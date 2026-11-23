@@ -1,0 +1,7 @@
+Teil: Quader mit zwei Bohrungen
+Koordinaten: Ursprung in einer Ecke, X = Länge, Y = Breite, Z = Höhe (alle Angaben in mm)
+Quader: 60 x 40 x 20 mm (X x Y x Z)
+Bohrungen: 2 Stück, Durchmesser 8 mm, Durchgang in Z-Richtung (durch die 20 mm Höhe)
+Position Bohrung 1: Mittelpunkt bei X = 15, Y = 20 (15 mm von der linken Kante, mittig in der Breite)
+Position Bohrung 2: Mittelpunkt bei X = 45, Y = 20 (15 mm von der rechten Kante, mittig in der Breite)
+Erwartete Flächen: 6 Ebenen (Quader) + 2 Zylinder (Bohrungen)

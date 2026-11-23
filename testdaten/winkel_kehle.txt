@@ -1,0 +1,10 @@
+Teil: Winkel mit Kehle (L-Profil mit Innenrundung) und Bohrung
+Erzeugt mit build123d (exaktes CAD-Netz).
+Koordinaten: Ursprung an der unteren Außenecke, X = Länge des liegenden Schenkels, Y = Breite, Z = Höhe (mm)
+Liegender Schenkel: 40 mm lang (X), 25 mm breit (Y), 5 mm dick (Z)
+Stehender Schenkel: 30 mm hoch (Z), 25 mm breit (Y), 5 mm dick (X)
+Kehle: Innenecke bei (x = 5, z = 5) mit Radius 4 mm gerundet (Material außen, nach innen gewölbt),
+  Achse parallel zu Y, Mittelpunkt bei x = 9, z = 9
+Bohrung: Durchmesser 6 mm, Durchgang in Z-Richtung durch den liegenden Schenkel, Mittelpunkt bei X = 25, Y = 12,5
+Erwartete Flächen: 8 Ebenen + 1 Zylinder (Kehle r 4) + 1 Zylinder (Bohrung r 3)
+Volumen: 8069.469 mm³

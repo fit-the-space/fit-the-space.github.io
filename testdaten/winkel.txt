@@ -1,0 +1,9 @@
+Teil: Winkel mit Bohrung (L-Profil)
+Koordinaten: Ursprung an der unteren Außenecke, X = Länge des liegenden Schenkels, Y = Breite, Z = Höhe (alle Angaben in mm)
+Liegender Schenkel: 40 mm lang (X), 25 mm breit (Y), 5 mm dick (Z)
+Stehender Schenkel: 30 mm hoch (Z, Außenmaß), 25 mm breit (Y), 5 mm dick (X)
+Dicke beider Schenkel: 5 mm
+Bohrung: 1 Stück, Durchmesser 6 mm, Durchgang in Z-Richtung durch den liegenden Schenkel
+Position Bohrung: Mittelpunkt bei X = 25, Y = 12,5
+Erwartete Flächen: 8 Ebenen + 1 Zylinder (Bohrung)
+Hinweis: Der Winkel hat innen eine scharfe Ecke (keine Rundung).

@@ -1,0 +1,59 @@
+/* ---------- Geladene Netze ----------
+   Die Netze selbst sind groß und bleiben nur im Speicher des Browsers (NETZE, nach Eingabe-ID); in der Kette stehen nur
+   Name, Rolle, Lizenz und Urheber. Nach dem Neuladen der Seite muss die STL deshalb neu geladen werden.
+   Ablauf beim Laden: lesen → (bei mehr als 100.000 Dreiecken) ausdünnen → kleine Löcher schließen → ausrichten →
+   im Hintergrund Abstandsfeld und dünnste Wand. */
+const NETZE=new Map();
+const LIZENZEN=[["eigen","Eigener Scan"],["cc0","CC0"],["cc-by","CC BY"],["cc-by-sa","CC BY-SA"],["cc-by-nc","CC BY-NC"],["cc-by-nd","CC BY-ND"],["unbekannt","Unbekannt"]];
+const LIZENZ_TEXT={
+  eigen:"Dein eigener Scan oder dein eigenes Modell – du darfst es frei ändern.",
+  cc0:"Der Urheber verzichtet auf alle Rechte; ändern ist ohne Bedingung erlaubt.",
+  "cc-by":"Ändern ist erlaubt, wenn der Urheber genannt wird. Er wird in der Datei mitgespeichert.",
+  "cc-by-sa":"Ändern ist erlaubt; der Urheber wird genannt, und die geänderte Datei muss unter derselben Lizenz weitergegeben werden.",
+  "cc-by-nc":"Ändern ist erlaubt, aber nicht für kommerzielle Zwecke; der Urheber wird genannt.",
+  "cc-by-nd":"Diese Lizenz verbietet Änderungen. Fit the Space ändert das Modell deshalb nicht.",
+  unbekannt:"Prüfe auf der Seite, von der das Modell stammt, ob du es ändern darfst. Fit the Space schlägt nur Modelle vor, die geändert werden dürfen."};
+const netzEingabe=k=>k.eingaben.find(e=>e.art==="netz")||null;
+const netzDaten=e=>e&&NETZE.get(e.id)||null;
+
+function netzHinzufuegen(rolle,h="du"){
+  const k=state.kette; let e=netzEingabe(k);
+  if(!e){ e={id:"e"+(++k.n),art:"netz",h,rolle,name:"",lizenz:"eigen",urheber:""}; k.eingaben.push(e); }
+  k.wahl=e.id; return e;
+}
+async function netzLaden(e,datei,melde){
+  const zeit=()=>new Promise(r=>setTimeout(r,20));
+  if(!/\.stl$/i.test(datei.name)) throw new Error("Bitte eine STL-Datei wählen.");
+  melde("Datei wird gelesen …"); await zeit();
+  const roh=stlLesen(await datei.arrayBuffer()), n0=roh.length/9;
+  let netz, zelle=0;
+  if(n0>AUSDUENNEN_ZIEL){ melde(`${n0.toLocaleString("de-DE")} Dreiecke – wird ausgedünnt …`); await zeit();
+    const idx=new Uint32Array(roh.length/3); for(let i=0;i<idx.length;i++) idx[i]=i;
+    const a=ausduennen({pos:roh,idx}); netz=a.netz; zelle=a.zelle; }
+  else netz=netzSchweissen(roh);
+  melde("Löcher werden geschlossen und das Teil ausgerichtet …"); await zeit();
+  const loch=loecherSchliessen(netz), lage=ausrichten(netz), bb=netzBox(netz);
+  const d={name:datei.name, netz, n0, n:netz.idx.length/3, zelle, loch, lage, bb, dims:[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]], feld:null, wand:null, feldFehler:""};
+  NETZE.set(e.id,d); e.name=datei.name; renderAll();
+  // Abstandsfeld im Hintergrund; danach die dünnste Wand
+  feldBerechnen(netz).then(F=>{ d.feld=F; d.wand=netzWandstaerke(netz,F); renderAll(); }).catch(err=>{ d.feldFehler=err.message; renderAll(); });
+  return d;
+}
+// Maße eines Gegenstands in die Maße-Eingabe übernehmen (Köcher: Gegenstand steht darin; Box/Schale: Gegenstand passt hinein)
+function masseAusNetz(e){
+  const d=netzDaten(e), g=grundVon(state.kette); if(!d||!g) return false;
+  const v=state.v[state.type], [x,y,z]=d.dims, auf=n=>Math.ceil(n);
+  if(g.b==="koecher"){ v.B=auf(x); v.T=auf(y); v.H=auf(z); }
+  else if(BOX_GRUND.includes(g.b)){ const rand=2*(v.t+1); v.L=auf(x+rand); v.B=auf(y+rand); v.H=auf(z+v.tb+(v.stack?BOX_FUSS:0)+2); }
+  else return false;
+  const m=state.kette.eingaben.find(x=>x.art==="masse"); if(m) m.h="du";
+  renderAll(); return true;
+}
+// Wo liegt der Gegenstand in der Vorschau? Köcher: im Bauteil-Platzhalter von Fill the Space; Box/Schale: mittig auf dem Boden
+function gegenstandLage(model,d){
+  const g=model.ghost&&model.ghost[0], [x,y,z]=d.dims;
+  if(g&&g.k==="box") return [(g.x0+g.x1-x)/2,(g.y0+g.y1-y)/2,g.z0];
+  if(g&&g.k==="rr") return [g.cx-x/2,g.cy-y/2,g.z0];
+  if(model.box){ const v=state.v[state.type]; return [(model.dims[0]-x)/2,(model.dims[1]-y)/2,(v.stack?BOX_FUSS:0)+v.tb]; }
+  return [(model.bb[0]+model.bb[1]-x)/2,(model.bb[2]+model.bb[3]-y)/2,model.bb[5]+2];
+}

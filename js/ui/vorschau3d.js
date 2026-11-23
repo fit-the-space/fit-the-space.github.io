@@ -35,6 +35,8 @@ function ghostMesh(gs,mat){
       if(r>0.05){ s.moveTo(-hw+r,-hh); s.lineTo(hw-r,-hh); s.absarc(hw-r,-hh+r,r,-Math.PI/2,0); s.lineTo(hw,hh-r); s.absarc(hw-r,hh-r,r,0,Math.PI/2); s.lineTo(-hw+r,hh); s.absarc(-hw+r,hh-r,r,Math.PI/2,Math.PI); s.lineTo(-hw,-hh+r); s.absarc(-hw+r,-hh+r,r,Math.PI,1.5*Math.PI); }
       else { s.moveTo(-hw,-hh); s.lineTo(hw,-hh); s.lineTo(hw,hh); s.lineTo(-hw,hh); }
       geo=new THREE.ExtrudeGeometry(s,{depth:g.z1-g.z0,bevelEnabled:false,curveSegments:16}); geo.translate(g.cx,g.cy,g.z0); }
+    // Fit the Space: geladenes Netz als Gegenstand (Geometrie einmal gerechnet und behalten, nur verschoben)
+    else if(g.k==="netz"){ if(!g.d.geo) g.d.geo=meshGeo(g.d.netz); const o=new THREE.Mesh(g.d.geo,mat); o.position.set(g.x,g.y,g.z); o.userData.keep=true; out.push(o); continue; }
     else if(g.k==="sdf"){ const b=g.bb, vol=(b[1]-b[0]+4)*(b[3]-b[2]+4)*(b[5]-b[4]+4), m=polygonize(g.f,b,Math.max(1.2,Math.cbrt(vol/150000)));
       geo=new THREE.BufferGeometry(); geo.setAttribute("position",new THREE.BufferAttribute(m.pos,3)); geo.setIndex(new THREE.BufferAttribute(m.idx,1)); geo.computeVertexNormals(); }
     out.push(new THREE.Mesh(geo,mat)); }
@@ -67,6 +69,26 @@ function show(model,mesh,textMesh,ueberTri){
   const box=new THREE.Box3().setFromObject(group.children[0]); model.ghost.length&&group.children.slice(1,-1).forEach(c=>box.expandByObject(c));
   if(textObj) group.add(textObj);
   box.getCenter(center); radius=box.getSize(new THREE.Vector3()).length()/2;
+  draw();
+}
+
+/* Fit the Space: ein geladenes Netz allein zeigen – grün, wenn es das Bauteil ist, grau als Gegenstand.
+   Überhang-Dreiecke wie bei show() orange darüber. */
+function showNetz(d,bauteil,ueberTri){
+  if(!renderer) return; clearGroup();
+  if(!d.geo) d.geo=meshGeo(d.netz);
+  const farbe=bauteil?cssColor("--model"):cssColor("--ghost");
+  const o=new THREE.Mesh(d.geo,new THREE.MeshStandardMaterial({color:new THREE.Color(farbe),roughness:0.7,metalness:0.02,transparent:!bauteil,opacity:bauteil?1:0.55})); o.userData.keep=true; group.add(o);
+  $("legendUeber").hidden=!ueberTri;
+  if(ueberTri){ const idx=new Uint32Array(ueberTri.length*3); ueberTri.forEach((t,i)=>{ idx[3*i]=d.netz.idx[3*t]; idx[3*i+1]=d.netz.idx[3*t+1]; idx[3*i+2]=d.netz.idx[3*t+2]; });
+    const g2=new THREE.BufferGeometry(); g2.setAttribute("position",d.geo.getAttribute("position")); g2.setIndex(new THREE.BufferAttribute(idx,1)); g2.computeVertexNormals();
+    group.add(new THREE.Mesh(g2,new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--alert-bg")),roughness:0.6,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}))); }
+  const b=d.bb, size=Math.max(b[1],b[3])*1.8, div=Math.max(4,Math.round(size/10));
+  const grid=new THREE.GridHelper(div*10,div,new THREE.Color(cssColor("--grid")),new THREE.Color(cssColor("--grid")));
+  grid.rotation.x=Math.PI/2; grid.position.set(b[1]/2,b[3]/2,-0.1); group.add(grid);
+  const box=new THREE.Box3().setFromObject(o); box.getCenter(center); radius=box.getSize(new THREE.Vector3()).length()/2;
+  document.querySelector(".legend i").style.background=bauteil?"var(--model)":"var(--ghost)";
+  $("legendModel").textContent=bauteil?"Bauteil":"Gegenstand"; $("legendGhost").hidden=true;
   draw();
 }
 

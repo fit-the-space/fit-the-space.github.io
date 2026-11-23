@@ -5,11 +5,11 @@
 let werkzeug="masse";   // wird von anordnung.js („Teil bearbeiten“) gesetzt; hier ohne Bedeutung
 const SCHRITTE=[
   {id:"wunsch",   name:"Wunsch",   hint:"Beschreibe, was du brauchst – oder wähle selbst, womit du anfängst. Die Kette zeigt, was dabei entsteht."},
-  {id:"eingaben", name:"Eingaben", hint:"Lege die Maße fest: beim Halter die des Gegenstands, bei Box und Schale die Außenmaße."},
+  {id:"eingaben", name:"Eingaben", hint:"Lege die Maße fest (beim Halter die des Gegenstands, bei Box und Schale die Außenmaße) oder lade ein Netz als STL."},
   {id:"anpassen", name:"Anpassen", hint:"Tippe ein Glied der Kette an und stelle es mit den Reglern ein. „+ Operation“ ergänzt die Kette, die Prüfung läuft mit."},
   {id:"export",   name:"Export",   hint:"Speichere die Druckdatei als STL oder 3MF oder gib sie an die App deines Druckers weiter."}
 ];
-const schrittErreichbar=id=>id==="wunsch"||!!grundVon(state.kette);
+const schrittErreichbar=id=>id==="wunsch"||!!grundVon(state.kette)||!!netzEingabe(state.kette);
 function schrittWechseln(id){
   if(!schrittErreichbar(id)||id===state.schritt) return;
   state.schritt=id; $("schrittMobil").open=false;
@@ -45,6 +45,10 @@ $("fussWeiter").addEventListener("click",()=>{ const i=SCHRITTE.findIndex(s=>s.i
   for(const [id,B] of Object.entries(KAT_B)) if(B.art==="grundkoerper"&&B.bereit){ const b=document.createElement("button"); b.type="button"; b.className="chip";
     b.innerHTML=symbol(id); const t=document.createElement("span"); t.textContent=B.name; b.appendChild(t); b.title=B.hint;
     b.addEventListener("click",()=>{ grundWaehlen(id); state.schritt="eingaben"; renderAll(); window.scrollTo({top:0,behavior:"smooth"}); }); box.appendChild(b); }
+  // Eigenes Modell oder Scan als STL: die Kette beginnt mit der Eingabe „Netz“, die verändert wird
+  { const b=document.createElement("button"); b.type="button"; b.className="chip"; b.innerHTML=symbol("netz"); const t=document.createElement("span"); t.textContent="Eigenes Modell (STL)"; b.appendChild(t);
+    b.title="Scan oder Online-Modell laden, ausdünnen, ausrichten und als Druckdatei speichern";
+    b.addEventListener("click",()=>{ netzHinzufuegen("modell"); state.schritt="eingaben"; renderAll(); window.scrollTo({top:0,behavior:"smooth"}); }); box.appendChild(b); }
   // Kurzliste „Was kann Fit the Space?“ aus dem Katalog
   const kann=Object.values(KAT_B).filter(B=>B.bereit).map(B=>B.name).join(", "), spaeter=[...Object.values(KATALOG.operationen),...Object.values(KAT_B)].filter(B=>!B.bereit).map(B=>B.name).join(", ");
   $("kannListe").textContent=`Jetzt schon: ${kann}. In den nächsten Etappen: ${spaeter}, dazu eigene Scans und Online-Modelle (STL). Nicht möglich: bewegliche Teile, freies Modellieren; Festigkeit wird nicht geprüft.`;

@@ -186,3 +186,40 @@ Grundlage: Aufgabe 6 (`Fit-the-Space_Aufgabe-6.pdf`: Ideenfindung, Benchmarking,
 **Screenshot:** prompt-log-bilder/8-stapelbar-rueckgaengig.jpg
 
 **Commit-Nachricht:** Prompt 8: Stapelbar vorher festlegen, Rückgängig neu platziert
+
+### Etappe: Etappe 1 – Gerüst und Kette (Prompts 6–8, 23.11.2026)
+
+**Ziel:** Der Ablauf Wunsch → Eingaben → Anpassen → Export mit sichtbarer, bearbeitbarer Kette, noch ohne Netze und ohne Chat.
+**Ergebnis:** Box, Schale und Halter entstehen nur über die Kette; Prüfung mit Wandstärke, Bauraum und Überhang; Druckerwahl, Rückgängig/Wiederholen, Anordnung, Export mehrerer Teile als ZIP; neues, schlichteres Logo.
+**Schlüssel-Prompt:** Nr. 7 – Liobas eigener Test am Desktop deckte fünf Punkte auf (mehrere Teile, Teilen, Stapeln, unverständlicher Überhang, Logo).
+**Schwierigkeiten:** Überhang-Prüfung zählte zuerst Rasterkanten am Druckbett und dann die Oberseite kleiner Schraublöcher; „Stapeln“ war ohne Stapelrand nur stumm ausgegraut; Teilen geht am Computer meist nicht.
+**Präsentationstauglich:** ja – Vorher/Nachher zum Logo (`7-app-symbol.png`) und zur Dateiliste (`7-export-mehrere-teile.jpg`).
+
+## Prompt 9 – Etappe 2: Netze laden, ausdünnen, ausrichten (23.11.2026)
+
+**Prompt:**
+> Etappe 2 starten
+
+(Auftrag: Etappe 2 aus `docs/design-und-uebernahme.md`, Abschnitt 6: Netz laden, ausdünnen, ausrichten, Abstandsfeld, Gegenstand in der Vorschau.)
+
+**Was sich geändert hat:**
+- **STL laden:** Im Schritt Wunsch gibt es „Eigenes Modell (STL)“, im Schritt Eingaben eine Netz-Karte zum Ablegen oder Auswählen. Die Datei wird nur im Browser verarbeitet und nicht hochgeladen; nach dem Neuladen der Seite muss sie neu geladen werden (die Kette merkt sich nur Name, Rolle und Lizenz).
+- **Aufbereitung:** Netze über 100.000 Dreiecke werden ausgedünnt (z. B. echter Scan 866.627 → 71.157 Dreiecke in 0,6 s), kleine Löcher bis 30 mm Umfang geschlossen, größere als „unsicher gescannt“ gemeldet; das Teil wird auf seine größte ebene Auflagefläche gelegt und gerade gedreht.
+- **Abstandsfeld:** wird im Hintergrund (Web Worker) gerechnet, macht das Netz zu einer Form wie in Fill the Space (Grundlage für Gegenstück und Strecken in Etappe 3) und misst schon jetzt die dünnste Wand (z. B. „Dünnste Wand etwa 1,4 mm“).
+- **Rolle:** „Wird verändert“ – das aufbereitete Netz ist das Bauteil (grün, Prüfung auf Wand, Bauraum, Überhang, speicherbar). „Gegenstand“ – das Netz steht grau im Köcher oder in der Box; „Maße für Köcher übernehmen“ setzt die Maße aus dem Netz.
+- **Lizenz (Muss aus dem Lastenheft):** Eigener Scan, CC0, CC BY, CC BY-SA, CC BY-NC, CC BY-ND, Unbekannt mit Erklärung; bei CC BY Feld für den Urheber. Lizenz und Urheber stehen im STL-Dateikopf und in den 3MF-Metadaten; CC BY-ND (keine Änderung erlaubt) ist eine Grenze an der Eingabe.
+- **Testdaten** aus Shape the Scan übernommen (21 MB, mit Sollmaßen); die großen Scans liegen nur lokal in `testdaten-gross/`.
+
+**Fehler beim Testen:**
+- Ein verrauschter Kasten-Scan wurde zuerst auf die Seite gelegt, weil die verrauschten Flächen nicht als eben galten. Korrigiert: Auflageflächen werden mit Toleranz gesucht, die sechs Achsrichtungen sind immer Kandidaten. Danach lagen alle 7 Testteile richtig, auch ein absichtlich schief gedrehter Kasten.
+- Die Erweiterung des 3MF-Exports um Lizenz-Metadaten war nur zur Hälfte in der Datei angekommen – damit ging kurzzeitig gar kein 3MF mehr. Beim Test aufgefallen und behoben (nicht veröffentlicht).
+- „3 kleine Locher“ statt „Löcher“ – korrigiert.
+- Die Dateiliste im Export wählt jetzt standardmäßig alle Teile (aktuelles Teil und Anordnung).
+
+**Geprüft:** Laptop 1280 × 800 und Handy 390 × 844 (dunkel), alle Testdaten ausgerichtet (Maße wie in den Sollmaß-Dateien), großer Scan Merge_03 (43 MB) in 0,6 s aufbereitet und 1,7 s Abstandsfeld, Köcher mit Gegenstand, Export STL/3MF mit Lizenz, Konsole ohne neue Fehler. Nicht geprüft: Smartphone-Rechenzeit (Abnahme verlangt ruckelfreies Drehen über 500.000 Dreiecke am Handy), Druck im Slicer.
+
+**Betroffene Dateien:** neu: js/netz/stl-lesen.js, ausduennen.js, ausrichten.js, abstandsfeld.js, feld-worker.js, netze.js, testdaten/; geändert: index.html, css/style.css, js/main.js, js/zustand.js, js/kette/kette.js, js/katalog/katalog.js, js/ui/eingaben.js, js/ui/kette-liste.js, js/ui/schritte.js, js/ui/pruefung.js, js/ui/vorschau3d.js, js/ui/export.js, js/export/dreimf.js, js/export/stl.js, README.md
+
+**Screenshot:** prompt-log-bilder/9-grosser-scan.jpg, 9-koecher-mit-gegenstand.jpg, 9-netz-handy-dunkel.jpg
+
+**Commit-Nachricht:** Prompt 9: Etappe 2 – Netze laden, ausdünnen, ausrichten

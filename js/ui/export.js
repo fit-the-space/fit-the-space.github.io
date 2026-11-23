@@ -15,6 +15,9 @@ function dateiName(type,v,dims,fmt,nr){
 function exportTeile(){
   const out=[], P=state.plan[state.page], inPlan=(P.on&&P.sel!=null)||P.edit!=null;
   if(grundVon(state.kette)&&!inPlan) out.push({key:"aktuell",titel:"Aktuelles Teil",type:state.type,v:state.v[state.type]});
+  // Fit the Space: aufbereitetes Netz ohne Grundkörper (Rolle „wird verändert“)
+  const ne=netzEingabe(state.kette), nd=netzDaten(ne);
+  if(!grundVon(state.kette)&&nd&&ne.rolle==="modell") out.push({key:"aktuell",titel:"Aktuelles Teil",netz:nd,eingabe:ne,v:{}});
   for(const [seite,ort] of [["box","im Kasten"],["halterung","an der Wand"]]) state.plan[seite].items.forEach((it,i)=>
     out.push({key:seite+":"+it.id,titel:`Teil ${i+1} ${ort}`+(state.plan[seite].sel===it.id&&state.page===seite?" (ausgewählt)":""),type:it.type,v:it.v}));
   return out;
@@ -22,12 +25,21 @@ function exportTeile(){
 function exportAuswahl(){
   const teile=exportTeile(), keys=new Set(teile.map(t=>t.key));
   for(const k of [...exportWahl]) if(!keys.has(k)) exportWahl.delete(k);
-  // Solange der Nutzer nichts selbst angehakt hat: alle Teile der Anordnung, sonst das aktuelle Teil
-  if(!exportAngefasst){ exportWahl.clear(); const plan=teile.filter(t=>t.key!=="aktuell"); (plan.length?plan:teile).forEach(t=>exportWahl.add(t.key)); }
+  // Solange der Nutzer nichts selbst angehakt hat: alle Teile (aktuelles Teil und Anordnung)
+  if(!exportAngefasst){ exportWahl.clear(); teile.forEach(t=>exportWahl.add(t.key)); }
   return teile.filter(t=>exportWahl.has(t.key));
 }
 // Datei für ein Teil: Modell bauen, Raster wie in der Vorschau bestimmen, dann fein rechnen
+function lizenzMeta(e){ if(!e||e.lizenz==="eigen") return {}; const L=(LIZENZEN.find(x=>x[0]===e.lizenz)||[0,""])[1]; return {license:L, designer:e.urheber||""}; }
+function netzDatei(teil,nr){
+  const d=teil.netz, e=teil.eingabe, meta=lizenzMeta(e), fmt=state.format==="3mf"?"3mf":"stl";
+  const name=(nr?nr+"-":"fit-the-space-")+umlaute(d.name.replace(/\.stl$/i,""))+"-"+d.dims.map(x=>Math.round(x)).join("x")+"."+fmt;
+  const file=fmt==="3mf"?dreiMF([{name:d.name,mesh:d.netz,color:state.farben.teil.toUpperCase()}],meta)
+    :new Blob([stl(d.netz,["FIT THE SPACE",meta.license,meta.designer&&"by "+meta.designer].filter(Boolean).join(" | "))],{type:"model/stl"});
+  return {name,file,fmt,nTri:d.netz.idx.length/3};
+}
 function teilDatei(teil,nr){
+  if(teil.netz) return netzDatei(teil,nr);
   const m=build(teil.type,teil.v), b=m.bb, vol=(b[1]-b[0]+4)*(b[3]-b[2]+4)*(b[5]-b[4]+4), wall=m.minWand||teil.v.t||teil.v.P||3;
   const h=Math.max(Math.min(0.8,wall*0.6),Math.min(Math.cbrt(vol/260000),wall*0.7)), teile=m.teile||[{f:m.f,bb:b}];
   const area=teile.map(t=>meshStats(polygonize(t.f,t.bb,h)).area).reduce((a,x)=>a+x,0);
@@ -59,7 +71,7 @@ $("dl").addEventListener("click",async()=>{
   try{ const d=await dateienErzeugen(st);
     if(d.length===1){ saveFile(d[0].name,d[0].file); st.textContent=`Gespeichert: ${d[0].name} (${groesse(d[0].file)}, ${d[0].nTri.toLocaleString("de-DE")} Dreiecke)`; }
     else { const z=await zip(d), name=`fit-the-space-${d.length}-teile.zip`; saveFile(name,z); st.textContent=`Gespeichert: ${name} (${groesse(z)}) mit ${d.map(x=>x.name).join(", ")}`; } }
-  catch(e){ st.textContent=e&&e.message==="leer"?"Bitte mindestens ein Teil auswählen.":"Speichern ist hier nicht möglich."; }
+  catch(e){ if(!(e&&e.message==="leer")) console.error(e); st.textContent=e&&e.message==="leer"?"Bitte mindestens ein Teil auswählen.":"Speichern ist hier nicht möglich."; }
   finally{ btn.disabled=false; }
 });
 // Teilen: nur wenn das Gerät es überhaupt kann; ob es 3D-Dateien annimmt, zeigt sich erst mit der echten Datei
@@ -77,7 +89,7 @@ $("teilen").addEventListener("click",async()=>{
 // Dateiformat: STL (eine Farbe) oder 3MF (Beschriftung als eigenes Teil); Auswahl erscheint, sobald ein Teil beschriftet ist
 const dateiFormat=()=>current&&current.model.text?state.format:"stl";
 function renderFormat(){
-  const teile=exportTeile(), wahl=exportAuswahl(), mitText=teile.some(t=>t.v.txt&&t.v.text);
+  const teile=exportTeile(), wahl=exportAuswahl(), mitText=teile.some(t=>t.netz||(t.v.txt&&t.v.text));
   $("fmt").hidden=!mitText; $("farben").hidden=!(mitText&&state.format==="3mf");
   for(const b of document.querySelectorAll("#fmt button")) b.setAttribute("aria-pressed",String(b.dataset.fmt===state.format));
   $("dl").textContent=wahl.length>1?`${wahl.length} Dateien als ZIP speichern`:"Speichern"; $("dl").disabled=!wahl.length;
@@ -86,10 +98,10 @@ function renderFormat(){
   for(const t of teile){ const li=document.createElement("li"); li.className="datei";
     const l=document.createElement("label"); l.className="check"; const c=document.createElement("input"); c.type="checkbox"; c.checked=exportWahl.has(t.key);
     c.addEventListener("change",()=>{ exportAngefasst=true; if(c.checked) exportWahl.add(t.key); else exportWahl.delete(t.key); renderFormat(); });
-    const bb=planEntry(t.type,t.v).bb, d=[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]];
-    const n=document.createElement("span"); n.textContent=`${t.titel} · ${teilName(t.type,t.v)}${t.v.stack?" mit Stapelrand":""}${t.v.lid&&HALTERUNGEN[t.type].fields.some(f=>f.k==="lid")?" und Deckel":""}`;
+    const bb=t.netz?t.netz.bb:planEntry(t.type,t.v).bb, d=[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]];
+    const n=document.createElement("span"); n.textContent=t.netz?`${t.titel} · ${t.netz.name}${t.eingabe.lizenz!=="eigen"?" · "+(LIZENZEN.find(x=>x[0]===t.eingabe.lizenz)||[0,""])[1]+(t.eingabe.urheber?" von "+t.eingabe.urheber:""):""}`:`${t.titel} · ${teilName(t.type,t.v)}${t.v.stack?" mit Stapelrand":""}${t.v.lid&&HALTERUNGEN[t.type].fields.some(f=>f.k==="lid")?" und Deckel":""}`;
     l.append(c,n); li.appendChild(l);
-    const s=document.createElement("small"); s.textContent=(d.length?d.map(x=>mmDE(x)).join(" × ")+" mm · ":"")+(t.v.txt&&t.v.text?(state.format==="3mf"?"3MF, Beschriftung als eigenes Teil":"STL"):"STL"); li.appendChild(s);
+    const s=document.createElement("small"); s.textContent=(d.length?d.map(x=>mmDE(x)).join(" × ")+" mm · ":"")+(t.netz?(state.format==="3mf"?"3MF mit Lizenz und Urheber":"STL"+(t.eingabe.lizenz!=="eigen"?", Lizenz im Dateikopf":"")):t.v.txt&&t.v.text?(state.format==="3mf"?"3MF, Beschriftung als eigenes Teil":"STL"):"STL"); li.appendChild(s);
     ul.appendChild(li); }
   if(!teile.length){ const li=document.createElement("li"); li.className="datei"; li.textContent="Noch kein Teil – erst einen Grundkörper wählen."; ul.appendChild(li); }
 }

@@ -1,0 +1,31 @@
+VERRAUSCHTE VARIANTE (simulierter Scan)
+Jeder Eckpunkt des sauberen Teils wurde zufällig verschoben: normalverteilt, sigma = 0.03 mm je Achse (Seed 21).
+Netz und Dreiecke sind sonst identisch mit halter_schraege.stl (47568 Dreiecke).
+Typische Verschiebung eines Punktes ca. 0.05 mm, Ausreißer bis etwa 0.16 mm; die Bounding Box fällt dadurch etwa 0.2 mm größer aus.
+Bei 5 % der Dreiecke weicht die Normale um mehr als 15° ab (das Raster ist grob, das ist so gewollt als härterer Test).
+Die Sollmaße unten sind die des unverrauschten Teils. Tipp: Wenn Flächen zerfallen, den Regler 'Abstand' auf 0,15 mm stellen.
+----------------------------------------------------------------------
+HALTER MIT SCHRÄGE UND LANGLÖCHERN (Winkelprofil, Testteil, mathematisch erzeugt)
+Alle Maße in mm. Koordinatenursprung = Außenecke der Biegung (x=0, z=0), y läuft entlang der Breite.
+
+Boden:  x = 0..50, y = 0..30, z = 0..5 (5 mm dick)
+Wand:   x = 0..5,  y = 0..30, 5 mm dick, von z = 0 bis zur schrägen Oberkante
+Schräge Oberkante der Wand: 30° gegen die Waagerechte, Höhe h(y) = 40 - y * tan(30°)
+  also 40 bei y = 0 und etwa 22,7 bei y = 30 (die Bounding-Box-Höhe im Netz ist 39,86, wegen der abgeflachten Spitze)
+
+Biegung: Radius innen (Kehle) r = 3, Radius außen r = 8 (beide um den Punkt x=8, z=8)
+Eckrundungen am freien Ende des Bodens (x = 50): 2 Stück, r = 4 (Achse parallel Z)
+
+Langlöcher in der Wand: 2 Stück, durch die Wand (Achse parallel X)
+  Breite 5, Gesamtlänge 14 (Mittellinie z = 13,5..22,5, Halbkreisenden r = 2,5), bei y = 8 und y = 20
+Bohrungen im Boden: 2 Stück, Ø 6, Achse parallel Z, bei (x=35, y=8) und (x=35, y=22)
+
+Volumen ca. 10.115 mm³
+
+Mögliche Schwachstellen der App (zur Prüfung):
+  - Schräge Fläche an der Wandoberkante: das Wandprofil in XZ ist nicht mehr konstant über y,
+    ein Profil-Extrusionskörper entlang Y gibt es daher nicht; entlang Z oder X sind die Höhen uneinheitlich
+  - Langlöcher (zwei Halbkreise + zwei Ebenen), Kehle r 3 und Biegung r 8
+
+Hinweis zum Netz: erzeugt per Marching Cubes (Rasterweite 0,5 mm). Scharfe Kanten sind
+  dadurch bis etwa 0,2 mm abgeflacht; Flächen liegen auf <0,01 mm genau auf den Sollflächen.

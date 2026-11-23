@@ -20,4 +20,4 @@ try{ const sv=JSON.parse(localStorage.getItem(STORE)||"null"); if(sv&&sv.v){ if(
     if(!P.items.some(i=>i.id===P.sel)) P.sel=null; if(!P.items.some(i=>i.id===P.edit)) P.edit=null; state.plan[p]=P; }
   for(const k in DEFAULTS) state.v[k]={...DEFAULTS[k],...(sv.v[k]||{})}; } }catch(e){}
 // Ohne Grundkörper gibt es nichts zum Eingeben oder Anpassen
-if(!grundVon(state.kette)) state.schritt="wunsch";
+if(!grundVon(state.kette)&&!state.kette.eingaben.some(e=>e.art==="netz")) state.schritt="wunsch";

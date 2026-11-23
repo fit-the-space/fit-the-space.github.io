@@ -5,9 +5,10 @@ let current=null, pending=false;
 function schedule(){ if(pending) return; pending=true; requestAnimationFrame(()=>{ pending=false; update(); }); }
 function speichern(){ try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){} }
 function update(){
-  const leer=!grundVon(state.kette);
-  $("leer").hidden=!leer; $("tag").hidden=leer;
+  const ne=netzEingabe(state.kette), nd=netzDaten(ne), ohneGrund=!grundVon(state.kette), leer=ohneGrund&&!nd;
+  $("leer").hidden=!leer; $("tag").hidden=leer; document.body.classList.toggle("ohne-grund",ohneGrund);
   if(leer){ current=null; if(renderer){ clearGroup(); draw(); } zeigePruefung(null,null,{}); renderFormat(); speichern(); verlaufMerken(); return; }
+  if(ohneGrund){ netzAnzeigen(ne,nd); return; }
   const v=state.v[state.type];
   // follow: Ein Wert, der noch auf einem anderen Maß steht (Schale = Bauteilhöhe, Hakenstärke = Wandstärke), wandert mit ihm mit,
   // bis man ihn selbst ändert. "@wand" ist das Wandmaß der jeweiligen Halterungsart.
@@ -25,6 +26,8 @@ function update(){
   const P=state.plan[state.page], selId=P.on?P.sel:P.edit, sel=(P.on||P.edit!=null)&&P.items.find(i=>i.id===selId);
   if(sel&&sel.type===state.type) sel.v=clone(v);
   const model=build(state.type,v,null,null);
+  // Geladener Gegenstand statt des Platzhalters von Fill the Space (grau in der Vorschau)
+  if(nd&&ne.rolle==="gegenstand"){ const [x,y,z]=gegenstandLage(model,nd); model.ghost=[{k:"netz",d:nd,x,y,z,z0:z}]; }
   // Nur Schraubenanzahlen anbieten, die auf die Rückwand passen
   if(model.screw){ const av=model.screw.avail, changed=av.join()!==screwAvail.join();
     screwAvail=av; if(v.holes&&model.screw.n&&v.sn!==model.screw.n){ v.sn=model.screw.n; renderFields(); } else if(changed) renderFields(); }
@@ -48,6 +51,26 @@ function update(){
   if(P.on){ if(!model.plan&&!planCache.has(planKey(state.type,v))) planCache.set(planKey(state.type,v),{bb:model.bb,mesh,mount:model.mount,textMesh}); drawPlan(); }
   else show(model,mesh,textMesh,model.ueberhang&&model.ueberhang.stellen.length?model.ueberhang.tri:null);
   planLabels();
+  speichern(); verlaufMerken();
+}
+
+/* Fit the Space: Kette ohne Grundkörper, nur ein geladenes Netz. Wird es verändert, ist das aufbereitete Netz das Bauteil
+   (grün, prüfbar, speicherbar); als Gegenstand wird es nur grau gezeigt, bis ein Grundkörper dazukommt. */
+function netzAnzeigen(ne,nd){
+  const model={bb:nd.bb, dims:nd.dims, printDims:nd.dims, dir:"Boden unten", ghost:[], warn:[], alerts:[], istNetz:true, netzWand:nd.wand};
+  bedAlert(model,model.alerts);
+  if(!nd.stats) nd.stats=meshStats(nd.netz);
+  const rec={mat:MATERIALIEN[0],walls:3,infill:0.15,text:"PLA · 3 Wände, 15 % Füllung",detail:"Standardwert für ein aufbereitetes Netz; Festigkeit und Belastung werden nicht geprüft."};
+  $("outRec").textContent=rec.text; $("outRecInfo").textContent=rec.detail;
+  const fmt=x=>x.toLocaleString("de-DE",{maximumFractionDigits:0}); $("outDim").textContent=nd.dims.map(fmt).join("×");
+  const use=filamentUse(Math.abs(nd.stats.vol),nd.stats.area,rec); $("outG").textContent=`≈ ${Math.round(use.g)} g`;
+  $("outGInfo").textContent=`${use.m.toLocaleString("de-DE",{maximumFractionDigits:1})} m ${rec.mat.kurz}`; $("outDir").textContent=model.dir;
+  $("warn").hidden=true;
+  current={model, area:nd.stats.area, h:nd.feld?nd.feld.h:0.5, netz:nd};
+  const bauteil=ne.rolle==="modell";
+  zeigePruefung(bauteil?model:null, bauteil?nd.netz:null, {});
+  renderFormat();
+  showNetz(nd,bauteil,bauteil&&model.ueberhang&&model.ueberhang.stellen.length?model.ueberhang.tri:null);
   speichern(); verlaufMerken();
 }
 

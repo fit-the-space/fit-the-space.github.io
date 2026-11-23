@@ -26,10 +26,8 @@ function ketteZeichnen(box,voll){
 
   // Eingaben
   gruppe("Eingaben"); const le=liste();
-  if(!k.eingaben.length){ const li=document.createElement("li"); li.className="glied fehlt"; li.textContent="Maße · noch nicht festgelegt"; le.appendChild(li); }
+  if(!k.eingaben.length){ const li=document.createElement("li"); li.className="glied fehlt"; li.textContent="Maße oder Netz · noch nicht festgelegt"; le.appendChild(li); }
   for(const e of k.eingaben) le.appendChild(gliedZeile(e,null,voll,pk));
-  // Netz: in Etappe 2
-  { const li=document.createElement("li"); li.className="glied fehlt spaeter"; li.textContent="Netz (STL) · kommt in Etappe 2"; le.appendChild(li); }
 
   // Operationen und Bausteine
   gruppe("Operationen · Reihenfolge zählt"); const lo=liste();
@@ -80,7 +78,8 @@ function gliedZeile(e,nr,voll,pk){
       knopf("✕","Entfernen",()=>gliedEntfernen(e.id),KAT_B[e.b].pflicht&&!!grundVon(k));
       const hint=document.createElement("span"); hint.className="hint"; hint.textContent=KAT_B[e.b].hint; akt.appendChild(hint);
       body.appendChild(akt);
-    } else { const hint=document.createElement("p"); hint.className="hint"; hint.textContent=KATALOG.eingaben[e.art].hint; body.appendChild(hint); }
+    } else { const hint=document.createElement("p"); hint.className="hint"; hint.textContent=KATALOG.eingaben[e.art].hint; body.appendChild(hint);
+      if(e.art==="netz"){ const b=document.createElement("button"); b.type="button"; b.className="btn small"; b.textContent="Netz im Schritt Eingaben bearbeiten"; b.addEventListener("click",()=>schrittWechseln("eingaben")); body.appendChild(b); } }
     if(!istEingabe&&KAT_B[e.b].art==="grundkoerper") body.appendChild(zusatzSchalter());
     const felder=felderVon(e), fb=document.createElement("div"); fb.className="felder";
     if(felder.length) felderZeichnen(fb,felder);

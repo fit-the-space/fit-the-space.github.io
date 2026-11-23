@@ -20,10 +20,11 @@ function zipOhneKompression(files){
   return new Blob([...parts,...central,new Uint8Array(e.buffer)],{type:"model/3mf"});
 }
 
-/* teile: [{name, mesh, color: "#RRGGBB"}] */
-function dreiMF(teile){
+/* teile: [{name, mesh, color: "#RRGGBB"}]; meta (Fit the Space): {designer, license} – Urheber und Lizenz eines geänderten Modells */
+const xmlText=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function dreiMF(teile,meta={}){
   const enc=new TextEncoder(), x=[];
-  x.push(`<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="de-DE" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n<metadata name="Title">FILL THE SPACE</metadata>\n<resources>\n<basematerials id="1">`);
+  x.push(`<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="de-DE" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n<metadata name="Title">FIT THE SPACE</metadata>\n${meta.designer?`<metadata name="Designer">${xmlText(meta.designer)}</metadata>\n`:""}${meta.license?`<metadata name="License">${xmlText(meta.license)}</metadata>\n`:""}<resources>\n<basematerials id="1">`);
   for(const t of teile) x.push(`<base name="${t.name}" displaycolor="${t.color}FF"/>`);
   x.push(`</basematerials>\n`);
   teile.forEach((t,i)=>{ const p=t.mesh.pos, idx=t.mesh.idx;
@@ -33,7 +34,7 @@ function dreiMF(teile){
     for(let k=0;k<idx.length;k+=3) x.push(`<triangle v1="${idx[k]}" v2="${idx[k+1]}" v3="${idx[k+2]}"/>`);
     x.push(`</triangles></mesh></object>\n`); });
   const gruppe=teile.length+2;
-  x.push(`<object id="${gruppe}" type="model" name="FILL THE SPACE"><components>${teile.map((t,i)=>`<component objectid="${i+2}"/>`).join("")}</components></object>\n`);
+  x.push(`<object id="${gruppe}" type="model" name="FIT THE SPACE"><components>${teile.map((t,i)=>`<component objectid="${i+2}"/>`).join("")}</components></object>\n`);
   x.push(`</resources>\n<build><item objectid="${gruppe}"/></build>\n</model>\n`);
   return zipOhneKompression([
     {name:"[Content_Types].xml",data:enc.encode(`<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>`)},

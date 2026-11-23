@@ -1,0 +1,85 @@
+/* ---------- Ausrichten und kleine Löcher schließen (F6) ----------
+   Ausrichten: Die größte ebene Fläche, auf der das Teil stehen kann (alle anderen Punkte liegen darüber), kommt nach unten
+   auf z = 0. Danach wird um die senkrechte Achse so gedreht, dass die Grundfläche möglichst klein ist, und das Teil in die
+   Ecke x = 0, y = 0 geschoben (Koordinaten wie in Fill the Space).
+   Löcher: Ränder (Kanten mit nur einem Dreieck) werden zu Schleifen verbunden. Schleifen bis LOCH_MAX mm Umfang werden mit
+   einem Fächer geschlossen; größere bleiben offen und gelten als unsicher gescannt. */
+const LOCH_MAX=30;
+
+function netzNormalen(m){ const p=m.pos, t=m.idx, n=new Float32Array(t.length), fl=new Float32Array(t.length/3);
+  for(let q=0;q<t.length;q+=3){ const A=3*t[q],B=3*t[q+1],C=3*t[q+2];
+    const ux=p[B]-p[A],uy=p[B+1]-p[A+1],uz=p[B+2]-p[A+2],vx=p[C]-p[A],vy=p[C+1]-p[A+1],vz=p[C+2]-p[A+2];
+    const nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx, L=Math.hypot(nx,ny,nz)||1;
+    n[q]=nx/L; n[q+1]=ny/L; n[q+2]=nz/L; fl[q/3]=L/2; }
+  return {n,fl}; }
+
+/* Drehung als 3×3-Matrix (Zeilen), die Vektor a auf Vektor b dreht (Rodrigues) */
+function drehungVonNach(a,b){
+  const v=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], c=a[0]*b[0]+a[1]*b[1]+a[2]*b[2], s=Math.hypot(...v);
+  if(s<1e-9) return c>0?[[1,0,0],[0,1,0],[0,0,1]]:[[1,0,0],[0,-1,0],[0,0,-1]];
+  const k=v.map(x=>x/s), K=[[0,-k[2],k[1]],[k[2],0,-k[0]],[-k[1],k[0],0]], KK=K.map(r=>[0,1,2].map(j=>r[0]*K[0][j]+r[1]*K[1][j]+r[2]*K[2][j]));
+  return [0,1,2].map(i=>[0,1,2].map(j=>(i===j?1:0)+s*K[i][j]+(1-c)*KK[i][j])); }
+function drehen(m,R){ const p=m.pos; for(let i=0;i<p.length;i+=3){ const x=p[i],y=p[i+1],z=p[i+2];
+  p[i]=R[0][0]*x+R[0][1]*y+R[0][2]*z; p[i+1]=R[1][0]*x+R[1][1]*y+R[1][2]*z; p[i+2]=R[2][0]*x+R[2][1]*y+R[2][2]*z; } }
+
+function ausrichten(m){
+  const {n,fl}=netzNormalen(m), p=m.pos, t=m.idx, b=netzBox(m), groesse=Math.hypot(b[1]-b[0],b[3]-b[2],b[5]-b[4]);
+  // Normalen in Fächer (je 6°) sortieren, Fläche je Fach aufsummieren
+  const faecher=new Map();
+  for(let i=0;i<fl.length;i++){ const nx=n[3*i],ny=n[3*i+1],nz=n[3*i+2];
+    const k=Math.round(Math.acos(Math.max(-1,Math.min(1,nz)))/0.105)+":"+Math.round((Math.atan2(ny,nx)+Math.PI)/0.105*Math.max(0.2,Math.sqrt(1-nz*nz)));
+    let f=faecher.get(k); if(!f){ f={a:0,x:0,y:0,z:0}; faecher.set(k,f); } f.a+=fl[i]; f.x+=nx*fl[i]; f.y+=ny*fl[i]; f.z+=nz*fl[i]; }
+  // Kandidaten: die größten Fächer und die sechs Achsrichtungen (Scans sind oft schon fast richtig gedreht).
+  // Für jede Richtung zählt nur die Fläche, die ganz außen in einer Ebene liegt (Auflagefläche); Rauschen wird mit
+  // Toleranz (1,5 % der Größe, Normale bis etwa 25° schief) aufgefangen. Danach wird die Richtung an dieser Fläche nachgeschärft.
+  const kand=[...faecher.values()].sort((x,y)=>y.a-x.a).slice(0,12).map(f=>{ const L=Math.hypot(f.x,f.y,f.z)||1; return [f.x/L,f.y/L,f.z/L]; });
+  kand.push([0,0,-1],[0,0,1],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0]);
+  const tol=Math.max(0.3,groesse*0.015);
+  const auflage=d=>{ let max=-1e9; for(let i=0;i<p.length;i+=3) max=Math.max(max,p[i]*d[0]+p[i+1]*d[1]+p[i+2]*d[2]);
+    let a=0, sx=0,sy=0,sz=0;
+    for(let i=0;i<fl.length;i++){ const nd=n[3*i]*d[0]+n[3*i+1]*d[1]+n[3*i+2]*d[2]; if(nd<0.9) continue;
+      let innen=true; for(let j=0;j<3;j++){ const A=3*t[3*i+j]; if(max-(p[A]*d[0]+p[A+1]*d[1]+p[A+2]*d[2])>tol){ innen=false; break; } }
+      if(innen){ a+=fl[i]; sx+=n[3*i]*fl[i]; sy+=n[3*i+1]*fl[i]; sz+=n[3*i+2]*fl[i]; } }
+    const L=Math.hypot(sx,sy,sz); return {a, d:L>1e-9?[sx/L,sy/L,sz/L]:d}; };
+  let wahl=null;
+  for(const d of kand){ let r=auflage(d); if(r.a>0){ const r2=auflage(r.d); if(r2.a>=r.a*0.9) r=r2; }
+    if(!wahl||r.a>wahl.aussen*1.05) wahl={d:r.d,aussen:r.a}; }
+  let gedreht=false;
+  if(wahl&&wahl.aussen>0){ const R=drehungVonNach(wahl.d,[0,0,-1]); drehen(m,R); gedreht=Math.abs(wahl.d[2]+1)>1e-3; }
+  // Um die Hochachse drehen: kleinste Grundfläche (Stichprobe der Punkte, 1°-Schritte)
+  const schritt=Math.max(1,Math.floor(p.length/3/4000)), xs=[], ys=[];
+  for(let i=0;i<p.length;i+=3*schritt){ xs.push(p[i]); ys.push(p[i+1]); }
+  let best=0, bestA=Infinity;
+  for(let g=0;g<90;g++){ const w=g*Math.PI/180, c=Math.cos(w), s=Math.sin(w); let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+    for(let i=0;i<xs.length;i++){ const x=c*xs[i]-s*ys[i], y=s*xs[i]+c*ys[i]; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
+    const A=(x1-x0)*(y1-y0)+((x1-x0)<(y1-y0)?1e-6:0); if(A<bestA-1e-6){ bestA=A; best=w; } }
+  if(best){ const c=Math.cos(best), s=Math.sin(best); drehen(m,[[c,-s,0],[s,c,0],[0,0,1]]); gedreht=true; }
+  // Längere Seite entlang x
+  let bb=netzBox(m); if(bb[3]-bb[2]>bb[1]-bb[0]+1e-6){ drehen(m,[[0,-1,0],[1,0,0],[0,0,1]]); bb=netzBox(m); }
+  for(let i=0;i<p.length;i+=3){ p[i]-=bb[0]; p[i+1]-=bb[2]; p[i+2]-=bb[4]; }
+  return {gedreht, auflage:wahl?wahl.aussen:0};
+}
+
+/* Ränder finden und kleine Löcher schließen. Liefert {geschlossen, offen:[{umfang, mitte}]} */
+function loecherSchliessen(m){
+  const t=m.idx, kanten=new Map();
+  for(let q=0;q<t.length;q+=3) for(let j=0;j<3;j++){ const a=t[q+j], b=t[q+(j+1)%3], k=a<b?a+","+b:b+","+a; const e=kanten.get(k); if(e) e.n++; else kanten.set(k,{a,b,n:1}); }
+  // Randkante a→b (Richtung wie im Dreieck); Schleife folgt next[b]
+  const next=new Map(); for(const e of kanten.values()) if(e.n===1) next.set(e.a,e.b);
+  const p=m.pos, neu=[], offen=[], neuePunkte=[]; let geschlossen=0; const besucht=new Set(), nv0=p.length/3;
+  for(const start of next.keys()){ if(besucht.has(start)) continue;
+    const schleife=[]; let v=start;
+    while(v!==undefined&&!besucht.has(v)&&schleife.length<100000){ besucht.add(v); schleife.push(v); v=next.get(v); }
+    if(v!==start||schleife.length<3) continue;
+    let umfang=0, mx=0,my=0,mz=0;
+    for(let i=0;i<schleife.length;i++){ const A=3*schleife[i], B=3*schleife[(i+1)%schleife.length]; umfang+=Math.hypot(p[B]-p[A],p[B+1]-p[A+1],p[B+2]-p[A+2]); mx+=p[A]; my+=p[A+1]; mz+=p[A+2]; }
+    const L=schleife.length, mitte=[mx/L,my/L,mz/L];
+    if(umfang>LOCH_MAX){ offen.push({umfang,mitte}); continue; }
+    const c=nv0+neuePunkte.length/3; neuePunkte.push(...mitte);
+    // Gegenrichtung zur Randkante, damit die Außenseite stimmt
+    for(let i=0;i<L;i++) neu.push(schleife[(i+1)%L],schleife[i],c);
+    geschlossen++; }
+  if(neu.length){ const pos=new Float32Array(p.length+neuePunkte.length); pos.set(p); pos.set(neuePunkte,p.length);
+    const idx=new Uint32Array(t.length+neu.length); idx.set(t); idx.set(neu,t.length); m.pos=pos; m.idx=idx; }
+  return {geschlossen, offen};
+}
