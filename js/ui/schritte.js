@@ -6,7 +6,7 @@ let werkzeug="masse";   // wird von anordnung.js („Teil bearbeiten“) gesetzt
 const SCHRITTE=[
   {id:"wunsch",   name:"Wunsch",   hint:"Beschreibe, was du brauchst – oder wähle selbst, womit du anfängst. Die Kette zeigt, was dabei entsteht."},
   {id:"eingaben", name:"Eingaben", hint:"Lege die Maße fest (beim Halter die des Gegenstands, bei Box und Schale die Außenmaße) oder lade ein Netz als STL."},
-  {id:"anpassen", name:"Anpassen", hint:"Tippe ein Glied der Kette an und stelle es mit den Reglern ein. „+ Operation“ ergänzt die Kette, die Prüfung läuft mit."},
+  {id:"anpassen", name:"Anpassen", hint:"Tippe ein Glied der Kette an und stelle es mit den Reglern ein. „+ Ergänzen“ zeigt, was zu deinem Teil passt, die Prüfung läuft mit."},
   {id:"export",   name:"Export",   hint:"Speichere die Druckdatei als STL oder 3MF oder gib sie an die App deines Druckers weiter."}
 ];
 const schrittErreichbar=id=>id==="wunsch"||!!grundVon(state.kette)||!!netzEingabe(state.kette);

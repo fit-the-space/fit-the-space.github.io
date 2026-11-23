@@ -16,7 +16,7 @@ function ketteZeichnen(box,voll){
   // Kopf
   const kopf=document.createElement("div"); kopf.className="kette-kopf";
   const t=document.createElement("span"); t.className="titel"; t.textContent="Kette"; kopf.appendChild(t);
-  if(voll){ const plus=document.createElement("button"); plus.type="button"; plus.className="btn small"; plus.textContent=katalogOffen?"Fertig":"+ Operation"; plus.setAttribute("aria-expanded",String(katalogOffen));
+  if(voll){ const plus=document.createElement("button"); plus.type="button"; plus.className="btn small"; plus.textContent=katalogOffen?"Fertig":"+ Ergänzen"; plus.setAttribute("aria-expanded",String(katalogOffen));
     plus.addEventListener("click",()=>{ katalogOffen=!katalogOffen; renderKette(); }); kopf.appendChild(plus); }
   box.appendChild(kopf);
   { const L=AUSGANGSLAGEN.find(x=>x.id===lageVon(k)); if(L){ const p=document.createElement("p"); p.className="lage-zeile"; p.textContent="Ausgangslage: "+L.name; box.appendChild(p); } }
@@ -32,7 +32,7 @@ function ketteZeichnen(box,voll){
 
   // Operationen und Bausteine
   gruppe("Operationen · Reihenfolge zählt"); const lo=liste();
-  if(!k.glieder.length){ const li=document.createElement("li"); li.className="glied fehlt"; li.textContent=voll?"Noch leer – über „+ Operation“ einen Grundkörper wählen":"Noch leer – wähle links, womit du anfangen möchtest"; lo.appendChild(li); }
+  if(!k.glieder.length){ const li=document.createElement("li"); li.className="glied fehlt"; li.textContent=voll?"Noch leer – im Schritt Wunsch einen Weg wählen":"Noch leer – wähle links, womit du anfangen möchtest"; lo.appendChild(li); }
   k.glieder.forEach((x,i)=>lo.appendChild(gliedZeile(x,i+1,voll,pk)));
 
   // Ergebnis
@@ -110,27 +110,30 @@ function zusatzSchalter(){
 
 /* Katalog: Bereichswahl Operationen | Bausteine, darunter Chips. Was es noch nicht gibt, ist gestrichelt mit „später“. */
 function katalogZeichnen(){
+  /* Nur, was zum gewählten Weg (Ausgangslage) und zum jetzigen Teil passt – kein Sprung in andere Wege.
+     „Neues nach Maß“: Grundkörper wechseln, Zusätze dazu, passende Operationen (z. B. Unterteilen).
+     „Bauteil für einen Gegenstand“: nur Zusätze zur gewählten Halte-Art (Kiste, Halter, Köcher).
+     „Modell ändern“: nur, was zum geladenen Netz passt (Strecken, Stapelrand, Deckel).
+     Andere Wege wählt man im Schritt Wunsch. */
   const box=document.createElement("div"); box.className="katalog";
-  const seg=document.createElement("div"); seg.className="seg"; seg.setAttribute("role","group"); seg.setAttribute("aria-label","Katalog");
-  for(const [id,name] of [["operationen","Operationen"],["bausteine","Bausteine"]]){ const b=document.createElement("button"); b.type="button"; b.textContent=name; b.setAttribute("aria-pressed",String(katalogBereich===id));
-    b.addEventListener("click",()=>{ katalogBereich=id; renderKette(); }); seg.appendChild(b); }
-  box.appendChild(seg);
-  const g=grundVon(state.kette);
-  const chips=(titel,eintraege)=>{ const s=document.createElement("span"); s.className="group-label"; s.textContent=titel; box.appendChild(s);
+  const k=state.kette, g=grundVon(k), lage=lageVon(k), netzModell=!g&&netzEingabe(k)&&netzEingabe(k).rolle==="modell";
+  const gruppen=[];
+  if(lage==="mass"&&g) gruppen.push(["Grundkörper wechseln",LAGE_GRUND.mass.filter(id=>id!==g.b&&KAT_B[id].bereit).map(id=>[id,KAT_B[id],"grund"])]);
+  const zus=Object.entries(KAT_B).filter(([id,Z])=>Z.art==="zusatz"&&Z.bereit&&!Z.pflicht&&!hatZusatz(k,id)&&
+    (g?Z.nurFuer&&Z.nurFuer.includes(g.b):netzModell&&Z.auchNetz&&netzPasst(id).ok));
+  gruppen.push(["Zusätze",zus.map(([id,Z])=>[id,Z,"zusatz"])]);
+  const ops=Object.entries(KATALOG.operationen).filter(([id,O])=>O.bereit&&!opMoeglich(id)&&!k.glieder.some(x=>x.op===id)&&!["einlegen","gegenstueck"].includes(id));
+  gruppen.push(["Operationen",ops.map(([id,O])=>[id,O,"op"])]);
+  let leer=true;
+  for(const [titel,liste] of gruppen){ if(!liste.length) continue; leer=false;
+    const s=document.createElement("span"); s.className="group-label"; s.textContent=titel; box.appendChild(s);
     const w=document.createElement("div"); w.className="chips";
-    for(const [id,E] of eintraege){ const b=document.createElement("button"); b.type="button"; b.className="chip";
-      const istOp=!!KATALOG.operationen[id]&&!KAT_B[id], netzModell=!g&&netzEingabe(state.kette)&&netzEingabe(state.kette).rolle==="modell";
-      const opGrund=istOp?opMoeglich(id):"", netzGrund=!istOp&&netzModell&&E.auchNetz&&!netzPasst(id).ok?netzPasst(id).grund:"", passt=istOp?!opGrund:!netzGrund&&!(E.nurMitGegenstand&&!gegenstaende(state.kette).length)&&(!E.nurFuer||(g&&E.nurFuer.includes(g.b))||(E.auchNetz&&netzModell)), da=istOp?state.kette.glieder.some(x=>x.op===id):(g&&g.b===id)||hatZusatz(state.kette,id);
-      b.innerHTML=symbol(id); const t=document.createElement("span"); t.textContent=E.name+(E.bereit?"":" · später"); b.appendChild(t);
-      if(!E.bereit){ b.disabled=true; b.classList.add("spaeter"); b.title=E.stufe==="spaeter"?"Kommt in einer späteren Ausbaustufe":"Kommt in einer der nächsten Etappen"; }
-      else if(!passt){ b.disabled=true; b.title=istOp?opGrund:netzGrund?netzGrund:g?`Passt nicht zu ${KAT_B[g.b].name}`:"Braucht zuerst einen Grundkörper"; }
-      b.setAttribute("aria-pressed",String(!!da));
-      b.addEventListener("click",()=>{ if(istOp) opHinzufuegen(id); else if(E.art==="grundkoerper") grundWaehlen(id); else zusatzHinzufuegen(id); });
+    for(const [id,E,art] of liste){ const b=document.createElement("button"); b.type="button"; b.className="chip"; b.title=E.hint||"";
+      b.innerHTML=symbol(id); const t=document.createElement("span"); t.textContent=E.name; b.appendChild(t);
+      b.addEventListener("click",()=>{ katalogOffen=false; if(art==="op") opHinzufuegen(id); else if(art==="grund") grundWaehlen(id); else zusatzHinzufuegen(id); });
       w.appendChild(b); }
-    box.appendChild(w); };
-  if(katalogBereich==="bausteine"){
-    chips(g?"Grundkörper (ersetzt den jetzigen)":"Grundkörper",Object.entries(KAT_B).filter(([,B])=>B.art==="grundkoerper"));
-    chips("Zusätze",Object.entries(KAT_B).filter(([,B])=>B.art==="zusatz"));
-  } else chips("Operationen",Object.entries(KATALOG.operationen));
+    box.appendChild(w); }
+  if(leer){ const p=document.createElement("p"); p.className="hint"; p.textContent="Für dieses Teil gibt es im Moment keine weiteren Ergänzungen."; box.appendChild(p); }
+  const h=document.createElement("p"); h.className="hint"; h.textContent="Einen anderen Weg (z. B. Halter statt Kiste) wählst du im Schritt Wunsch."; box.appendChild(h);
   return box;
 }

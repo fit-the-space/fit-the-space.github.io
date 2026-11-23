@@ -139,7 +139,7 @@ $("planRot").addEventListener("click",()=>{ const P=plan(), it=P.items.find(i=>i
 $("planStack").addEventListener("click",()=>{ const P=plan(), it=P.items.find(i=>i.id===P.sel); if(!it) return;
   const rects=P.items.map(planRect), me=rects.find(r=>r.it===it), others=rects.filter(r=>r.it!==it);
   if(it.stack){ it.stack=false; const floor=others.filter(r=>!r.it.stack); if(floor.some(o=>hit(me,o))){ const s=freeSpot(me.w,me.h,floor); it.a=s.a; it.b=s.b; } }
-  else { if(!stapelbar(me)){ planMsg=`Teil ${P.items.indexOf(it)+1} hat keinen Stapelrand und lässt sich deshalb nicht stapeln. Teil auswählen, zu „Einzelteil“ wechseln und in der Kette über „+ Operation“ → Bausteine → „Stapelrand“ ergänzen. Das gilt immer nur für das ausgewählte Teil.`; drawPlan(); return; }
+  else { if(!stapelbar(me)){ planMsg=`Teil ${P.items.indexOf(it)+1} hat keinen Stapelrand und lässt sich deshalb nicht stapeln. Teil auswählen, zu „Einzelteil“ wechseln und in der Kette über „+ Ergänzen“ → „Stapelrand“ hinzufügen. Das gilt immer nur für das ausgewählte Teil.`; drawPlan(); return; }
     const L=planLayout(rects), frei=others.filter(o=>stapelbar(o)&&gleich(me,o)&&fussPasst(me,o)&&![...L].some(([k,l])=>k!==it.id&&l.rest.includes(o.it.id)));
     if(!others.some(o=>hit(me,o))&&!frei.length){ planMsg="Gestapelt werden stapelbare Boxen der gleichen Art mit gleicher Länge und Breite (die Höhe darf anders sein), und hier ist keine passende frei. Am einfachsten: „Duplizieren“, die Höhe ändern und die Kopie „Stapeln“."; drawPlan(); return; }
     if(!others.some(o=>hit(me,o))){ const gleich=o=>Math.abs(o.w-me.w)<0.5&&Math.abs(o.h-me.h)<0.5;

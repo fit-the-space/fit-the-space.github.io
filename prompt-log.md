@@ -452,3 +452,22 @@ Claude: Bisher nur über die Kiste oder mehrere gleiche Halter an der Wand; Vors
 **Betroffene Dateien:** js/halterungen/formhalter.js, js/operationen/operationen.js, js/ui/eingaben.js, js/ui/schritte.js, index.html, js/netz/abstandsfeld.js (Versionsnummer)
 
 **Commit-Nachricht:** Prompt 20: Halter für mehrere, auch verschiedene Gegenstände
+
+## Prompt 21 – „+ Ergänzen“ zeigt nur, was zum gewählten Weg passt (23.11.2026)
+
+**Prompt:**
+> Was ich noch nicht so toll finde, ist, wenn ich mich für einen Pfad entschieden habe, dass ich durch Operation immer noch in 1000 andere Pfade reinkomme und die nichts miteinander zu tun haben. Wenn ich jetzt zum Beispiel an einer Box arbeite, die ich als STL geladen habe und ihr einen Sockel verpasse, kann ich oben auf Operationen klicken und auf Wandhalterung und kriege etwas ganz anderes. Das ist für mich nicht sinnvoll.
+
+**Was sich geändert hat:**
+- Der Knopf heißt jetzt **„+ Ergänzen“** und zeigt **nur noch, was zum gewählten Weg und zum jetzigen Teil passt** – keine Grundkörper anderer Wege, nichts Ausgegrautes, keine „später“-Einträge:
+  - *Modell ändern:* nur, was zum geladenen Netz passt (Kasten-STL: Deckel, Strecken; Winkel: nur Strecken).
+  - *Bauteil für einen Gegenstand:* nur Zusätze zur gewählten Halte-Art (Kiste: Deckel, Stapelrand, Beschriftung, Unterteilen; Köcher: Beschriftung; Halter: keine weiteren).
+  - *Neues nach Maß:* Grundkörper innerhalb dieses Wegs wechseln, Zusätze und passende Operationen.
+- Bereits enthaltene Glieder erscheinen nicht noch einmal. Darunter der Hinweis: „Einen anderen Weg (z. B. Halter statt Kiste) wählst du im Schritt Wunsch.“
+- Texte, die noch „+ Operation“ nannten, sind angepasst.
+
+**Geprüft:** alle drei Wege (Modell ändern mit Kasten und Winkel, Kiste, Halter, Köcher, Neues nach Maß mit Box) – Inhalt des Katalogs jeweils wie oben; keine Fehler in der Konsole.
+
+**Betroffene Dateien:** js/ui/kette-liste.js, js/ui/schritte.js, js/ui/anordnung.js, index.html, js/netz/abstandsfeld.js (Versionsnummer)
+
+**Commit-Nachricht:** Prompt 21: Knopf Ergänzen zeigt nur, was zum Weg passt
