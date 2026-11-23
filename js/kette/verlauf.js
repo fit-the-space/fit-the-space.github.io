@@ -16,8 +16,9 @@ function verlaufLaden(s){
 }
 function rueckgaengig(){ clearTimeout(verlauf.timer); if(!verlauf.zurueck.length) return; verlauf.vor.push(verlauf.letzter); verlaufLaden(verlauf.zurueck.pop()); }
 function wiederholen(){ if(!verlauf.vor.length) return; verlauf.zurueck.push(verlauf.letzter); verlaufLaden(verlauf.vor.pop()); }
-function verlaufKnoepfe(){ for(const b of document.querySelectorAll(".undo")) b.disabled=!verlauf.zurueck.length; }
+function verlaufKnoepfe(){ for(const b of document.querySelectorAll(".undo")) b.disabled=!verlauf.zurueck.length; for(const b of document.querySelectorAll(".redo")) b.disabled=!verlauf.vor.length; }
 for(const b of document.querySelectorAll(".undo")) b.addEventListener("click",rueckgaengig);
+for(const b of document.querySelectorAll(".redo")) b.addEventListener("click",wiederholen);
 document.addEventListener("keydown",e=>{
   if(!(e.ctrlKey||e.metaKey)||e.altKey) return; const t=e.target, feld=t&&(t.tagName==="INPUT"&&t.type!=="range"&&t.type!=="checkbox"||t.tagName==="TEXTAREA");
   if(feld) return;   // in Textfeldern bleibt Strg+Z das Rückgängig des Browsers

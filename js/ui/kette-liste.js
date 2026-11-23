@@ -81,12 +81,30 @@ function gliedZeile(e,nr,voll,pk){
       const hint=document.createElement("span"); hint.className="hint"; hint.textContent=KAT_B[e.b].hint; akt.appendChild(hint);
       body.appendChild(akt);
     } else { const hint=document.createElement("p"); hint.className="hint"; hint.textContent=KATALOG.eingaben[e.art].hint; body.appendChild(hint); }
+    if(!istEingabe&&KAT_B[e.b].art==="grundkoerper") body.appendChild(zusatzSchalter());
     const felder=felderVon(e), fb=document.createElement("div"); fb.className="felder";
     if(felder.length) felderZeichnen(fb,felder);
     else if(e.b==="stapelrand"){ const p=document.createElement("p"); p.className="hint"; p.textContent="Fußhöhe 3 mm und Spiel 0,3 mm sind fest eingestellt, damit gleich große Boxen sicher ineinander greifen."; fb.appendChild(p); }
     body.appendChild(fb); li.appendChild(body);
   }
   return li;
+}
+
+/* Zusätze direkt am Grundkörper ein- und ausschalten (z. B. „Stapelbar“), ohne den Katalog zu öffnen.
+   Schaltet das Glied in der Kette ein oder aus – gleiche Wirkung wie „+ Operation“ bzw. „✕“. */
+const SCHALTER_NAME={stapelrand:"Stapelbar (Stapelrand)",deckel:"Mit Deckel",beschriftung:"Beschriftung"};
+function zusatzSchalter(){
+  const k=state.kette, g=grundVon(k), w=document.createElement("div"); w.className="zusatz-schalter"; if(!g) return w;
+  const t=document.createElement("span"); t.className="seg-label"; t.textContent="Zusätze"; w.appendChild(t);
+  const chips=document.createElement("div"); chips.className="chips";
+  for(const [id,Z] of Object.entries(KAT_B)){ if(Z.art!=="zusatz"||!Z.bereit||Z.pflicht||!Z.nurFuer.includes(g.b)) continue;
+    const an=hatZusatz(k,id), b=document.createElement("button"); b.type="button"; b.className="chip"; b.setAttribute("aria-pressed",String(an)); b.title=Z.hint;
+    b.innerHTML=symbol(id); const s=document.createElement("span"); s.textContent=(an?"✓ ":"")+(SCHALTER_NAME[id]||Z.name); b.appendChild(s);
+    b.addEventListener("click",()=>{ const wahl=k.wahl; if(an) gliedEntfernen(k.glieder.find(x=>x.b===id).id); else zusatzHinzufuegen(id); k.wahl=wahl; renderAll(); });
+    chips.appendChild(b); }
+  w.appendChild(chips);
+  if(BOX_GRUND.includes(g.b)){ const p=document.createElement("p"); p.className="hint"; p.textContent="Stapelbar: Ein Fuß unten greift in die Box darunter. Nur so lassen sich Boxen später im Kasten stapeln."; w.appendChild(p); }
+  return w;
 }
 
 /* Katalog: Bereichswahl Operationen | Bausteine, darunter Chips. Was es noch nicht gibt, ist gestrichelt mit „später“. */

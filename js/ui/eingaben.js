@@ -14,6 +14,8 @@ function renderEingaben(){
     p.textContent=g&&KAT_B[g.b].halter?"Maße des Gegenstands, der in den Halter soll. Spiel und Wand rechnet die Kette dazu.":"Außenmaße des Grundkörpers. Wand, Boden und Fächer stellst du im Schritt Anpassen ein.";
     c.appendChild(p);
     const f=document.createElement("div"); f.className="felder"; felderZeichnen(f,felderVon(e)); c.appendChild(f);
+    // Zusätze wie „Stapelbar“ schon hier festlegen (nicht erst in der Anordnung)
+    c.appendChild(zusatzSchalter());
     box.appendChild(c);
   }
   for(const [art,txt] of [["netz","Netz (STL) laden · kommt in Etappe 2"],["normteil","Normteil, z. B. Schraube M4 · kommt in Etappe 3"]]){

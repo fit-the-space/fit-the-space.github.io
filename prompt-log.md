@@ -169,3 +169,20 @@ Grundlage: Aufgabe 6 (`Fit-the-Space_Aufgabe-6.pdf`: Ideenfindung, Benchmarking,
 **Screenshot:** prompt-log-bilder/7-export-mehrere-teile.jpg, prompt-log-bilder/7-app-symbol.png
 
 **Commit-Nachricht:** Prompt 7: Mehrere Teile speichern, Teilen, Stapeln, Überhang, Logo
+
+## Prompt 8 – Stapelbar vorher festlegen, Rückgängig neu platziert (23.11.2026)
+
+**Prompt:**
+> Okay, . Das mit dem Stapeln habe ich jetzt verstanden. Allerdings fände ich es gut, wenn man den Button Stapeln nach links einordnen würde. Und nicht erst, wenn man in der Box ist und versucht, verschiedene Boxen zu organisieren. Es wäre gut, wenn man das schon vorher festlegen könnte. Das Logo finde ich gut so, allerdings ist der Rückgängig-Button jetzt auf dem Logo. Der sollte irgendwo anders sinnvoll und vernünftig angeordnet werden. Und optisch ansprechend.
+
+**Was sich geändert hat:**
+- **Stapelbar vorher festlegen:** Bei Box und Schale stehen jetzt links direkt unter den Maßen (Schritt Eingaben) und am Grundkörper in der Kette (Schritt Anpassen) Schalter für die Zusätze: „Mit Deckel“, „Stapelbar (Stapelrand)“, „Beschriftung“. Ein Klick ergänzt bzw. entfernt das Glied in der Kette – wie „+ Operation“, aber ohne den Katalog zu öffnen. Bei Haltern erscheint dort „Beschriftung“.
+- **Rückgängig:** sitzt jetzt direkt rechts neben der Schrittleiste, durch eine Linie abgesetzt, im Stil der Schritt-Pillen (Rand, versetzter Schatten), nicht mehr auf den Op-Art-Kreisen. Neu daneben „Wiederholen“ (↷, auch Strg+Y). Am Handy zwei runde Knöpfe unter „Schritt n von 4“.
+
+**Geprüft:** Laptop 1280 × 800 und Handy 390 × 844: Stapelbar an- und ausschalten ändert Kette und Vorschau; Rückgängig und Wiederholen stellen den Stapelrand wieder her bzw. entfernen ihn; keine Fehler in der Konsole.
+
+**Betroffene Dateien:** index.html, css/style.css, js/kette/verlauf.js, js/ui/kette-liste.js, js/ui/eingaben.js
+
+**Screenshot:** prompt-log-bilder/8-stapelbar-rueckgaengig.jpg
+
+**Commit-Nachricht:** Prompt 8: Stapelbar vorher festlegen, Rückgängig neu platziert

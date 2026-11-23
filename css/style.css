@@ -356,3 +356,18 @@ header .netz-bg{position:absolute;right:0;top:0;height:100%;width:min(62%,560px)
 .panel .specs{grid-template-columns:repeat(2,minmax(0,1fr))}
 .panel .specs .spec:last-child{grid-column:1/-1}
 @media (max-width:820px){ .undo{margin-left:0;background:var(--bg)} header .netz-bg{opacity:.5} }
+
+/* Rückgängig / Wiederholen: direkt rechts neben der Schrittleiste, im Stil der Schritt-Pillen, abgesetzt durch eine Linie
+   (nicht mehr am rechten Rand, wo die Op-Art-Kreise liegen) */
+.schritt-zeile .undo{margin-left:0}
+.verlauf-knoepfe{display:flex;gap:6px;align-items:center;padding-left:12px;border-left:2px solid var(--line)}
+.verlauf-knoepfe button{display:inline-flex;align-items:center;gap:6px;font:800 12px var(--display);text-transform:uppercase;letter-spacing:.02em;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;box-shadow:3px 3px 0 var(--shadow)}
+.verlauf-knoepfe button span[aria-hidden]{font:700 16px var(--body);line-height:1}
+.verlauf-knoepfe .redo{padding:8px 11px}
+.verlauf-knoepfe button:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--shadow)}
+.verlauf-knoepfe button:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+.verlauf-knoepfe button:disabled{opacity:.4;cursor:default;box-shadow:none}
+@media (max-width:820px){ .verlauf-knoepfe{padding-left:0;border-left:0} .verlauf-knoepfe .lang-txt{display:none} .verlauf-knoepfe button{padding:8px 11px;background:var(--panel)} }
+/* Zusätze am Grundkörper */
+.zusatz-schalter{display:flex;flex-direction:column;gap:6px}
+.zusatz-schalter .hint{margin:0}
