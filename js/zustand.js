@@ -1,0 +1,23 @@
+/* ---------- Zustand ----------
+   Wie in Fill the Space: aktuelle Bauteilart (type), Werte je Art (v), Anordnung (plan), Dateiformat, Farben, Druckbett.
+   Neu: schritt (Wunsch, Eingaben, Anpassen, Export) und kette (siehe js/kette/kette.js). Gemerkt im Browser unter
+   „fit-the-space-v1“. Der Drucker liegt getrennt davon (js/ui/drucker.js), weil er für alle Projekte gilt. */
+const DEFAULTS={}; for(const k in HALTERUNGEN) DEFAULTS[k]=HALTERUNGEN[k].defaults;
+const STORE="fit-the-space-v1";
+const SCHRITT_IDS=["wunsch","eingaben","anpassen","export"];
+const state={schritt:"wunsch", kette:ketteLeer(), page:"box", type:"sortierkasten", format:"stl", farben:{teil:"#a4d63a",text:"#111111"}, last:{halterung:"koecher", box:"sortierkasten"}, bed:{x:DRUCKBETT,y:DRUCKBETT,z:DRUCKBETT},
+  // Anordnung: Wand (Halterungen) und Kasten (Boxen) mit den platzierten Teilen; on = Ansicht eingeschaltet, sel = ausgewähltes Teil
+  plan:{halterung:{on:false,dims:{wand:{W:1000,H:600},skadis:{W:560,H:560},tuer:{W:450,H:700}},items:[],sel:null,n:0}, box:{on:false,L:500,B:400,H:200,items:[],sel:null,n:0}}, v:JSON.parse(JSON.stringify(DEFAULTS))};
+try{ const sv=JSON.parse(localStorage.getItem(STORE)||"null"); if(sv&&sv.v){ if(HALTERUNGEN[sv.type]){ state.type=sv.type; state.page=bereichVon(sv.type); }
+  if(SCHRITT_IDS.includes(sv.schritt)) state.schritt=sv.schritt;
+  if(sv.kette&&Array.isArray(sv.kette.glieder)&&Array.isArray(sv.kette.eingaben)){
+    const k=sv.kette; k.glieder=k.glieder.filter(g=>KATALOG.bausteine[g.b]); k.n=+k.n||0; state.kette={...ketteLeer(),...k}; }
+  if(sv.format==="3mf") state.format="3mf";
+  if(sv.farben) for(const k of ["teil","text"]) if(/^#[0-9a-f]{6}$/i.test(sv.farben[k]||"")) state.farben[k]=sv.farben[k];
+  if(sv.plan) for(const p in state.plan) if(sv.plan[p]){ const P={...state.plan[p],...sv.plan[p]};
+    if(state.plan[p].dims) P.dims={...state.plan[p].dims,...(sv.plan[p].dims||{})};
+    P.items=(P.items||[]).filter(i=>HALTERUNGEN[i.type]&&bereichVon(i.type)===p).map(i=>({...i,v:{...DEFAULTS[i.type],...i.v}}));
+    if(!P.items.some(i=>i.id===P.sel)) P.sel=null; if(!P.items.some(i=>i.id===P.edit)) P.edit=null; state.plan[p]=P; }
+  for(const k in DEFAULTS) state.v[k]={...DEFAULTS[k],...(sv.v[k]||{})}; } }catch(e){}
+// Ohne Grundkörper gibt es nichts zum Eingeben oder Anpassen
+if(!grundVon(state.kette)) state.schritt="wunsch";

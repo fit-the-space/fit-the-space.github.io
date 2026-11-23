@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FIT THE SPACE</title>
+<meta name="description" content="Passende Bauteile für den 3D-Drucker: Wunsch beschreiben, Kette aus Eingaben und Bausteinen anpassen, als STL oder 3MF speichern.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#a4d63a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fit the Space">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1">
+<link rel="icon" type="image/svg+xml" href="icons/symbol.svg?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Bebas+Neue&family=Roboto+Slab:wght@400;700&family=Nunito:wght@400;800&display=swap">
+<link rel="stylesheet" href="css/style.css?v=6">
+</head>
+<body data-schritt="wunsch">
+
+<div class="wrap">
+  <header>
+    <!-- Dreiecksnetz als Hintergrundgrafik (Zeichen von Shape the Scan) -->
+    <svg class="netz-bg" viewBox="0 0 400 200" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+      <path d="M40 180L110 120L60 60L150 30L210 90L110 120M210 90L290 40L330 120L250 170L210 90L150 30M250 170L110 120M330 120L400 80L370 190L250 170M290 40L380 10L400 80M60 60L10 110L40 180L130 200L250 170M130 200L110 120M370 190L330 120"/>
+    </svg>
+    <div class="kopf">
+      <h1>FIT THE SPACE</h1>
+      <!-- Bildmarke: Quadrat mit Kreis (Shape the Scan) neben den Op-Art-Kreisen (Fill the Space, header::after) -->
+      <svg class="marke" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="12"/><circle cx="32" cy="32" r="12"/></svg>
+    </div>
+    <div class="schritt-zeile">
+      <nav class="schritte" id="schritte" aria-label="Schritte"></nav>
+      <details class="schritt-mobil" id="schrittMobil"><summary id="schrittMobilText">Schritt 1 von 4 · Wunsch</summary><nav class="schritte-liste" id="schritteListe" aria-label="Schritte"></nav></details>
+      <button type="button" class="undo" title="Rückgängig (Strg+Z)" disabled>↶ <span class="lang-txt">Rückgängig</span></button>
+    </div>
+    <p class="schritt-hint" id="schrittHint"></p>
+  </header>
+
+  <div class="grid">
+    <div class="panel">
+      <!-- 1 · Wunsch: Chat (folgt in Etappe 4) und Start ohne Chat -->
+      <section class="chat" data-schritt="wunsch" aria-label="Chat">
+        <span class="titel">Wunsch</span>
+        <div class="chat-verlauf" role="log" aria-live="polite">
+          <div class="blase app">Ich erzeuge druckbare Teile aus deinem Modell, einem Scan oder Maßen. Bewegliche Teile und freies Modellieren kann ich nicht.
+            <details class="info"><summary>Was kann Fit the Space?</summary><p class="hint" id="kannListe"></p></details>
+          </div>
+          <div class="blase app">Der Chat kommt in einer späteren Etappe. Bis dahin stellst du die Kette selbst zusammen: Womit möchtest du anfangen?
+            <div class="start-chips" id="startChips"></div>
+          </div>
+        </div>
+        <form class="chat-eingabe" onsubmit="return false"><input type="text" placeholder="Wunsch beschreiben … (folgt später)" disabled aria-label="Wunsch beschreiben"><button type="submit" class="senden" disabled aria-label="Senden">↑</button></form>
+      </section>
+
+      <!-- 2 · Eingaben -->
+      <section class="eingaben" data-schritt="eingaben" aria-label="Eingaben">
+        <span class="titel">Eingaben</span>
+        <div id="eingabeKarten" class="eingabe-karten"></div>
+      </section>
+
+      <!-- 3 · Anpassen: Kette mit Reglern -->
+      <section data-schritt="anpassen" aria-label="Kette">
+        <div class="kette" id="ketteAnpassen"></div>
+        <p class="selnote" id="formSel" hidden></p>
+        <p class="warn" id="warn" hidden></p>
+        <form class="chat-eingabe klein" onsubmit="return false"><span class="group-label">Änderung per Chat</span><input type="text" placeholder="Änderung beschreiben … (folgt später)" disabled aria-label="Änderung beschreiben"><button type="submit" class="senden" disabled aria-label="Senden">↑</button></form>
+      </section>
+
+      <!-- 4 · Export -->
+      <section class="export" data-schritt="export" aria-label="Export">
+        <span class="titel">Dateien</span>
+        <ul class="dateien" id="dateien"></ul>
+        <div class="actions">
+          <div class="seg fmt" id="fmt" role="group" aria-label="Dateiformat" hidden><button type="button" data-fmt="stl">STL</button><button type="button" data-fmt="3mf">3MF</button></div>
+          <div class="farben" id="farben" hidden><label>Bauteil <input type="color" id="farbeTeil" aria-label="Farbe des Bauteils"></label><label>Beschriftung <input type="color" id="farbeText" aria-label="Farbe der Beschriftung"></label></div>
+          <button class="btn primary" type="button" id="dl">STL speichern</button>
+          <button class="btn" type="button" id="teilen" hidden>Teilen</button>
+          <span class="status" id="status" role="status"></span>
+        </div>
+        <div class="specs">
+          <div class="spec"><span>Abmessungen B×T×H</span><b id="outDim">–</b></div>
+          <div class="spec"><span>Filamentverbrauch</span><b id="outG">–</b><small id="outGInfo"></small></div>
+          <div class="spec"><span>Druckrichtung</span><b id="outDir">–</b></div>
+        </div>
+        <div class="spec reco"><span>Druckempfehlung</span><b id="outRec">–</b><small id="outRecInfo"></small></div>
+        <details class="info note"><summary>Hinweise zu Datei und Befestigung</summary><p>Die STL wird fein berechnet und danach verkleinert: Ebene Flächen bestehen aus wenigen großen Dreiecken, Rundungen bleiben fein. Fast die ganze Oberfläche liegt dabei weniger als 0,1 mm neben der berechneten Form, Kanten sind leicht gebrochen. Die Löcher in der Rückwand sind für Senkkopfschrauben gemacht, damit kein Schraubenkopf in die Halterung ragt. Das Loch ist 0,5 mm größer als die Schraube. 4-mm-Schrauben passen zu 6er-Dübeln, 5-mm-Schrauben zu 8er-Dübeln.</p><p>Der Türhaken legt sich über die Oberkante einer Schranktür, die Oberseite der Halterung läuft dabei bündig weiter. Über der Tür muss so viel Luft sein, wie der Haken dick ist, sonst schließt die Tür nicht. Die SKÅDIS-Haken passen in die Schlitze der IKEA-Lochplatte (5 × 15 mm, 40 mm Abstand, Platte 5 mm dick): Haken waagerecht einstecken und die Halterung absenken. Am besten zuerst einen Probedruck machen.</p><p>Dateiformat: STL enthält alles in einem Teil und passt für jeden Drucker. 3MF enthält Bauteil und Beschriftung als zwei getrennte Teile mit eigener Farbe, für den Druck mit zwei Filamenten (z. B. mit AMS oder MMU). Im Slicer beim Öffnen „als ein Objekt mit mehreren Teilen laden“ bestätigen und der Beschriftung das zweite Filament zuweisen. „Teilen“ gibt die Datei direkt an eine andere App weiter, z. B. die App deines Druckers (nur wo der Browser das kann).</p><p>Der Filamentverbrauch gilt für die empfohlenen Einstellungen (Wände und Füllung), ohne Stützmaterial. Die Druckempfehlung ist eine grobe Schätzung aus dem Gewicht des Bauteils, der Befestigung und der Hebelwirkung, keine Statikberechnung.</p></details>
+      </section>
+    </div>
+
+    <section class="view">
+      <!-- 1 · Wunsch: rechts die Kette, die entsteht -->
+      <div class="kette" id="ketteWunsch" data-schritt="wunsch"></div>
+
+      <div class="seg viewmode" id="viewMode" role="group" aria-label="Ansicht" data-schritt="anpassen export"><button type="button" data-mode="teil">Einzelteil</button><button type="button" data-mode="plan" id="planBtn">An der Wand</button></div>
+      <div class="bed" id="bed" data-schritt="eingaben anpassen export">
+        <span class="tag" id="tag">Ziehen zum Drehen · Mausrad zum Zoomen</span>
+        <div class="legend"><span><i style="background:var(--model)"></i><b id="legendModel">Bauteil</b></span><span id="legendGhost"><i id="legendGhostDot" style="background:var(--ghost)"></i><b id="legendGhostText">Gegenstand</b></span><span id="legendUeber" hidden><i style="background:var(--alert-bg)"></i><b>Überhang</b></span></div>
+        <p class="leer" id="leer" hidden>Noch kein Bauteil. Wähle im Schritt Wunsch einen Grundkörper.</p>
+      </div>
+      <div class="plan" id="plan" hidden data-schritt="anpassen export">
+        <div class="plan-head"><span class="plan-title" id="planTitle">Wand</span><span class="plan-sum" id="planSum"></span></div>
+        <div class="nums" id="planSize"></div>
+        <div class="plan-board"><svg id="planSvg" role="img" aria-label="Anordnung von vorne"></svg></div>
+        <div class="plan-actions">
+          <button class="btn small primary" type="button" id="planAdd">Teil hinzufügen</button>
+          <button class="btn small" type="button" id="planDup">Duplizieren</button>
+          <button class="btn small" type="button" id="planRot">Drehen</button>
+          <button class="btn small" type="button" id="planStack">Stapeln</button>
+          <button class="btn small mob-only" type="button" id="planEdit">Teil bearbeiten</button>
+          <button class="btn small" type="button" id="planDel">Entfernen</button>
+          <button class="btn small reset" type="button" id="planReset">Neu anfangen</button>
+        </div>
+        <div class="nums two" id="planPos"></div>
+        <p class="selnote" id="planSel"></p>
+        <ul class="plan-list" id="planList"></ul>
+        <div class="plan-warn" id="planWarn"></div>
+        <details class="info"><summary>So geht’s</summary><p class="hint" id="planHint"></p></details>
+      </div>
+      <div class="pruef-block" data-schritt="eingaben anpassen export">
+        <div class="pruef-kopf"><span class="group-label" id="pruefTitel">Laufende Prüfung</span><span class="pruefung-kurz" aria-hidden="true"></span></div>
+        <div class="drucker-zeile"><span class="drucker-name"></span><button type="button" class="btn small drucker-aendern" aria-controls="druckerWahl">Ändern</button></div>
+        <div class="drucker-wahl" id="druckerWahl" hidden></div>
+        <ul class="pruefung" role="status"></ul>
+      </div>
+      <div class="actions" data-schritt="anpassen export"><button class="btn small" type="button" id="toPlan">An die Wand hängen</button></div>
+    </section>
+  </div>
+
+  <nav class="fuss" aria-label="Weiter und zurück">
+    <button type="button" class="btn" id="fussZurueck">Zurück</button>
+    <button type="button" class="btn primary" id="fussWeiter">Weiter</button>
+  </nav>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- Rechnen: Formen, Dreiecksnetz, Beschriftung (aus Fill the Space) -->
+<script src="js/geometrie/formen.js?v=6"></script>
+<script src="js/geometrie/netz.js?v=6"></script>
+<script src="js/geometrie/schrift.js?v=6"></script>
+<!-- Bauteilarten aus Fill the Space: Grundkörper und Zusätze der Kette -->
+<script src="js/halterungen/register.js?v=6"></script>
+<script src="js/halterungen/befestigung.js?v=6"></script>
+<script src="js/halterungen/schrauben.js?v=6"></script>
+<script src="js/halterungen/empfehlung.js?v=6"></script>
+<script src="js/halterungen/koecher.js?v=6"></script>
+<script src="js/halterungen/konsole.js?v=6"></script>
+<script src="js/halterungen/leiste.js?v=6"></script>
+<script src="js/boxen/grundform.js?v=6"></script>
+<script src="js/boxen/sortierkasten.js?v=6"></script>
+<script src="js/boxen/deckelbox.js?v=6"></script>
+<!-- Export -->
+<script src="js/export/stl.js?v=6"></script>
+<script src="js/export/vereinfachen.js?v=6"></script>
+<script src="js/export/dreimf.js?v=6"></script>
+<script src="js/export/download.js?v=6"></script>
+<!-- Katalog und Kette -->
+<script src="js/katalog/katalog.js?v=6"></script>
+<script src="js/drucker/vorlagen.js?v=6"></script>
+<script src="js/kette/kette.js?v=6"></script>
+<!-- Oberfläche -->
+<script src="js/ui/dom.js?v=6"></script>
+<script src="js/ui/symbole.js?v=6"></script>
+<script src="js/ui/vorschau3d.js?v=6"></script>
+<script src="js/zustand.js?v=6"></script>
+<script src="js/kette/verlauf.js?v=6"></script>
+<script src="js/ui/drucker.js?v=6"></script>
+<script src="js/ui/pruefung.js?v=6"></script>
+<script src="js/ui/formular.js?v=6"></script>
+<script src="js/ui/kette-liste.js?v=6"></script>
+<script src="js/ui/eingaben.js?v=6"></script>
+<script src="js/ui/anordnung.js?v=6"></script>
+<script src="js/ui/schritte.js?v=6"></script>
+<script src="js/ui/export.js?v=6"></script>
+<script src="js/main.js?v=6"></script>
+</body>
+</html>

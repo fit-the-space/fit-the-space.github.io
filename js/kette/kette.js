@@ -1,0 +1,143 @@
+/* ---------- Kette: Eingaben, Grundkörper und Bausteine ----------
+   Die Kette ist das, was der Nutzer sieht und bearbeitet. In Etappe 1 besteht sie aus der Eingabe „Maße“, einem Grundkörper
+   (Box, Schale, Köcher, Konsole, Leiste) und Zusatz-Bausteinen (Deckel, Stapelrand, Befestigung, Beschriftung).
+   Gerechnet wird weiter mit den Bauteilarten von Fill the Space: Die Kette bestimmt die Art (state.type) und schaltet in deren
+   Werten (state.v[type]) die Zusätze ein (stack, txt, lid). So funktionieren Vorschau, Prüfung, Anordnung und Export unverändert.
+   Die Werte selbst stehen in state.v[type]; jedes Glied „besitzt“ die Felder, die im Katalog bei ihm stehen.
+   state.kette = {eingaben:[{id,art,h}], glieder:[{id,b,h}], wahl:id|null, n}
+   h = Herkunft: "chat" (vom Chat) oder "du" (von dir) */
+const KAT_B=KATALOG.bausteine;
+const ketteLeer=()=>({eingaben:[],glieder:[],wahl:null,n:0});
+const grundVon=k=>k.glieder.find(g=>KAT_B[g.b]&&KAT_B[g.b].art==="grundkoerper")||null;
+const hatZusatz=(k,b)=>k.glieder.some(g=>g.b===b);
+const BOX_GRUND=["box","schale"];
+function typVon(k){ const g=grundVon(k); if(!g) return null; const B=KAT_B[g.b]; return hatZusatz(k,"deckel")&&B.typMitDeckel?B.typMitDeckel:B.typ; }
+let ketteMeldung="";   // kurzer Hinweis unter der Kette (z. B. warum etwas nicht geht)
+
+/* Kette auf die Bauteilart übertragen: Art wählen, Werte mitnehmen, Zusätze ein- oder ausschalten */
+function ketteAnwenden(std){
+  const k=state.kette, typ=typVon(k);
+  if(!typ){ renderAll(); return; }
+  if(typ!==state.type){ const alt=state.v[state.type]||{}, neu=state.v[typ];
+    // gleichnamige Werte mitnehmen (z. B. Maße und Wand beim Wechsel Box ↔ Box mit Deckel)
+    for(const key in neu) if(key in alt&&!key.startsWith("_")&&key!=="lid"&&key!=="stack") neu[key]=alt[key];
+    state.type=typ; }
+  state.page=bereichVon(typ);
+  const v=state.v[typ], g=grundVon(k);
+  if(std) Object.assign(v,std);
+  v._grund=g.b;
+  if(BOX_GRUND.includes(g.b)) v.stack=hatZusatz(k,"stapelrand");
+  v.txt=hatZusatz(k,"beschriftung");
+  if(v.stack&&v.lid==="steck") v.lid="einlege";   // Steckdeckel ist nicht stapelbar (Regel aus Fill the Space)
+  renderAll();
+}
+
+/* Grundkörper wählen oder ersetzen; Zusätze, die nicht passen, fallen weg; Pflicht-Zusätze kommen dazu */
+function grundWaehlen(b,h="du"){
+  const k=state.kette, B=KAT_B[b], alt=grundVon(k);
+  if(!B||!B.bereit||B.art!=="grundkoerper") return;
+  const g={id:"g"+(++k.n),b,h};
+  if(alt) k.glieder[k.glieder.indexOf(alt)]=g; else k.glieder.unshift(g);
+  k.glieder=k.glieder.filter(x=>x===g||!KAT_B[x.b].nurFuer||KAT_B[x.b].nurFuer.includes(b));
+  for(const [zb,Z] of Object.entries(KAT_B)) if(Z.pflicht&&Z.nurFuer.includes(b)&&!hatZusatz(k,zb)) k.glieder.push({id:"g"+(++k.n),b:zb,h});
+  if(!k.eingaben.some(e=>e.art==="masse")) k.eingaben.push({id:"e"+(++k.n),art:"masse",h});
+  // Standardwerte des Grundkörpers (z. B. Schale flacher als Box); ein anderer Halter startet mit seinen eigenen Werten
+  k.wahl=g.id; ketteMeldung="";
+  ketteAnwenden(alt&&alt.b===b?null:(B.std||DEFAULTS[B.typ]));
+}
+function zusatzHinzufuegen(b,h="du"){
+  const k=state.kette, Z=KAT_B[b], g=grundVon(k);
+  if(!Z||!Z.bereit) return;
+  if(Z.art==="grundkoerper") return grundWaehlen(b,h);
+  if(!g){ ketteMeldung=`${Z.name} braucht einen Grundkörper. Wähle zuerst Box, Schale oder einen Halter.`; renderAll(); return; }
+  if(Z.nurFuer&&!Z.nurFuer.includes(g.b)){ ketteMeldung=`${Z.name} passt nicht zu ${KAT_B[g.b].name}.`; renderAll(); return; }
+  if(hatZusatz(k,b)){ k.wahl=k.glieder.find(x=>x.b===b).id; renderAll(); return; }
+  const z={id:"g"+(++k.n),b,h}; k.glieder.push(z); k.wahl=z.id; ketteMeldung="";
+  ketteAnwenden();
+}
+function gliedEntfernen(id){
+  const k=state.kette, g=k.glieder.find(x=>x.id===id); if(!g) return;
+  if(KAT_B[g.b].pflicht&&grundVon(k)){ ketteMeldung=`Ein Halter braucht immer eine Befestigung. Ändere sie statt sie zu entfernen.`; renderAll(); return; }
+  k.glieder=k.glieder.filter(x=>x!==g); if(k.wahl===id) k.wahl=null; ketteMeldung="";
+  ketteAnwenden();
+}
+function gliedVerschieben(id,d){
+  const L=state.kette.glieder, i=L.findIndex(x=>x.id===id), j=i+d; if(i<0||j<0||j>=L.length) return;
+  [L[i],L[j]]=[L[j],L[i]]; renderAll(); verlaufMerken();
+}
+
+/* Felder eines Glieds aus den Feldern der Bauteilart; Zeilen mit Zahlenfeldern werden auf die eigenen Felder gekürzt */
+function felderAus(keys){
+  const T=HALTERUNGEN[state.type]; if(!T||!keys) return [];
+  const out=[];
+  for(const f of T.fields){
+    if(f.row){ const r=f.row.filter(c=>keys.includes(c.k)); if(r.length) out.push({...f,row:r,l:r.length===f.row.length?f.l:""}); }
+    else if(keys.includes(f.k)) out.push(f);
+  }
+  return out;
+}
+function felderVon(eintrag){
+  const g=grundVon(state.kette); if(!g) return [];
+  if(eintrag.art==="masse") return felderAus(KAT_B[g.b].masse);
+  return felderAus(KAT_B[eintrag.b].felder||[]);
+}
+// Wem gehört ein Feld? (für die Herkunft: wer etwas ändert, macht das Glied zu „von dir“)
+function besitzerVon(key){
+  const k=state.kette, g=grundVon(k); if(!g) return null;
+  if((KAT_B[g.b].masse||[]).includes(key)) return k.eingaben.find(e=>e.art==="masse")||null;
+  return k.glieder.find(x=>(KAT_B[x.b].felder||[]).includes(key))||null;
+}
+function feldGeaendert(key){ const b=besitzerVon(key); if(b&&b.h!=="du"){ b.h="du"; renderKette(); } }
+
+/* Kurzbeschreibung eines Glieds für die Liste */
+function gliedText(eintrag){
+  const v=state.v[state.type]||{}, n=x=>(+x).toLocaleString("de-DE",{maximumFractionDigits:1});
+  if(eintrag.art==="masse"){ const g=grundVon(state.kette); if(!g) return "Maße";
+    const ks=KAT_B[g.b].masse, T=HALTERUNGEN[state.type];
+    if(ks.every(x=>typeof v[x]==="number")&&ks.length===3) return `Maße · ${ks.map(x=>n(v[x])).join(" × ")} mm`;
+    const lab=x=>{ for(const f of T.fields) for(const c of (f.row||[])) if(c.k===x) return (c.lab?c.lab(v):c.l); return x; };
+    return "Maße · "+ks.map(x=>`${lab(x)} ${n(v[x])}${x==="n"?"":" mm"}`).join(", "); }
+  const B=KAT_B[eintrag.b], art=B.art==="grundkoerper"?"Grundkörper":"Baustein";
+  let extra="";
+  if(eintrag.b==="deckel") extra=({steck:"Steckdeckel",schiebe:"Schiebedeckel",einlege:"Einlegedeckel"})[v.lid]||"";
+  if(eintrag.b==="befestigung") extra=({schrauben:"Schrauben",tuer:"Türhaken",skadis:"SKÅDIS"})[v.mount]||"";
+  if(eintrag.b==="beschriftung") extra=v.text?`„${v.text}“`:"noch ohne Text";
+  return `${B.name} · ${extra||art}`;
+}
+
+/* Kette aus Art und Werten wiederherstellen (z. B. wenn in der Anordnung ein Teil ausgewählt wird) */
+function ketteAusTyp(type,v){
+  const k=ketteLeer(), id=()=>"g"+(++k.n);
+  const b=v._grund&&KAT_B[v._grund]&&KAT_B[v._grund].bereit?v._grund:Object.keys(KAT_B).find(x=>KAT_B[x].art==="grundkoerper"&&KAT_B[x].bereit&&(KAT_B[x].typ===type||KAT_B[x].typMitDeckel===type));
+  if(!b) return k;
+  k.eingaben.push({id:"e"+(++k.n),art:"masse",h:"du"});
+  k.glieder.push({id:id(),b,h:"du"});
+  if(KAT_B[b].typMitDeckel===type) k.glieder.push({id:id(),b:"deckel",h:"du"});
+  if(BOX_GRUND.includes(b)&&v.stack) k.glieder.push({id:id(),b:"stapelrand",h:"du"});
+  if(KAT_B[b].halter) k.glieder.push({id:id(),b:"befestigung",h:"du"});
+  if(v.txt) k.glieder.push({id:id(),b:"beschriftung",h:"du"});
+  return k;
+}
+// Passt die Kette noch zu Art und Werten? Sonst neu aufbauen (alte Herkunft und Auswahl bleiben, wo möglich)
+function ketteAbgleichen(){
+  const k=state.kette, v=state.v[state.type]; if(!grundVon(k)) return;
+  const passt=typVon(k)===state.type&&(!BOX_GRUND.includes(grundVon(k).b)||hatZusatz(k,"stapelrand")===!!v.stack)&&hatZusatz(k,"beschriftung")===!!v.txt;
+  if(passt) return;
+  const neu=ketteAusTyp(state.type,v);
+  for(const g of neu.glieder){ const alt=k.glieder.find(x=>x.b===g.b); if(alt){ g.h=alt.h; g.id=alt.id; } }
+  neu.n=Math.max(neu.n,k.n); neu.wahl=neu.glieder.some(g=>g.id===k.wahl)?k.wahl:null; state.kette=neu;
+}
+
+/* Prüfung der Kette gegen den Katalog: nur bekannte, verfügbare Bausteine, passende Zusätze, Pflicht-Zusätze vorhanden.
+   Liefert {ok, fehler:[{id, text, alternative}]} – Fehler stehen am betroffenen Glied. */
+function pruefeKette(k){
+  const fehler=[], g=grundVon(k);
+  if(!g) fehler.push({id:null,glied:"eingabe",text:KATALOG.grenzen.keine_eingabe.text,alternative:"Im Katalog unter „Bausteine“ einen Grundkörper wählen."});
+  if(k.glieder.filter(x=>KAT_B[x.b]&&KAT_B[x.b].art==="grundkoerper").length>1) fehler.push({id:null,glied:"operation",text:"Die Kette hat mehr als einen Grundkörper.",alternative:"Einen Grundkörper entfernen."});
+  for(const x of k.glieder){ const B=KAT_B[x.b];
+    if(!B||B.stufe!=="muss") fehler.push({id:x.id,glied:"operation",text:`„${x.b}“ steht nicht im Katalog.`,alternative:"Glied entfernen."});
+    else if(!B.bereit) fehler.push({id:x.id,glied:"operation",text:`${B.name} kommt in einer späteren Etappe.`,alternative:"Glied entfernen."});
+    else if(g&&B.nurFuer&&!B.nurFuer.includes(g.b)) fehler.push({id:x.id,glied:"operation",text:`${B.name} passt nicht zu ${KAT_B[g.b].name}.`,alternative:"Glied entfernen oder anderen Grundkörper wählen."}); }
+  if(g) for(const [zb,Z] of Object.entries(KAT_B)) if(Z.pflicht&&Z.nurFuer.includes(g.b)&&!hatZusatz(k,zb)) fehler.push({id:g.id,glied:"operation",text:`${KAT_B[g.b].name} braucht den Baustein ${Z.name}.`,alternative:`${Z.name} über „+ Baustein“ ergänzen.`});
+  return {ok:!fehler.length, fehler};
+}

@@ -105,3 +105,43 @@ Grundlage: Aufgabe 6 (`Fit-the-Space_Aufgabe-6.pdf`: Ideenfindung, Benchmarking,
 **Betroffene Dateien:** CLAUDE.md, prompt-log.md
 
 **Commit-Nachricht:** Prompt 5: Push-Zugang für Claude
+
+### Etappe: Planung und Einrichtung (Prompts 1–5, 23.11.2026)
+
+**Ziel:** Aus Lastenheft, Design Brief und den beiden Prototypen eine Spezifikation machen, die ohne Rückfrage umsetzbar ist, und das Projekt einrichten.
+**Ergebnis:** `docs/design-und-uebernahme.md` mit Design (JSON), Dateitabelle, Entscheidungen und Etappenplan; privates Repository in der neuen Organisation fit-the-space; Claude kann selbst committen und pushen.
+**Schlüssel-Prompt:** Nr. 1 – der Start-Prompt aus dem Design Brief legt Rollen, Material, Vorgaben und Grenzen fest; alles Weitere baut darauf auf.
+**Schwierigkeiten:** Das PDF ließ sich nicht direkt lesen (Hilfsprogramm fehlte, Text und Bilder über eine Python-Bibliothek ausgelesen). Shape the Scan lag in zwei Ständen vor (FRAGE 8). Zwei Antworten haben den Umfang erweitert (Überhang mit Fase, Druckerwahl). Für Prompt 1 und 2 gibt es keine eigenen Commits, weil das Repository erst in Prompt 3 entstand.
+**Präsentationstauglich:** ja – Bildvorlage und Zielbild (`1-bildvorlage.png`, `1-zielbild.png`) als Ausgangspunkt, die FRAGEN-Runde als Beispiel für „Offenes markieren statt raten“.
+
+## Prompt 6 – Etappe 1: Gerüst und Kette ohne Netz und Chat (23.11.2026)
+
+**Prompt:**
+> Etappe 1 starten
+
+(Auftrag ist der Umsetzungs-Prompt für Etappe 1 aus `docs/design-und-uebernahme.md`, Abschnitt 6.)
+
+**Was sich geändert hat:**
+- Fill the Space ist in den Ordner übernommen (Rechnen, Halterungen, Boxen, Export, Vorschau, Anordnung) und umgebaut: Statt „Halterungen | Boxen“ gibt es die Schrittleiste **Wunsch · Eingaben · Anpassen · Export** (am Handy „Schritt n von 4“), dazu Rückgängig/Wiederholen (Knopf und Strg+Z) und eine Fußleiste Zurück/Weiter.
+- **Kette:** Im Schritt Wunsch wählt man (bis der Chat kommt) den Grundkörper Box, Schale, Köcher, Konsole oder Leiste. Die Kette zeigt Eingaben, Glieder mit Nummer und Herkunft („von dir“; „vom Chat“ ist vorbereitet) und das Ergebnis. Im Schritt Anpassen klappt ein angetipptes Glied seine Regler auf; Glieder lassen sich verschieben und entfernen, „+ Operation“ öffnet den Katalog (Operationen | Bausteine). Was erst später kommt, steht gestrichelt mit „später“ da. Fehler wie „kein Grundkörper“ oder „Halter braucht Befestigung“ stehen als Grenze direkt am Glied.
+- **Katalog** (`js/katalog/katalog.js`, reines JSON) ist die einzige Quelle für Bausteine, Grenzen, Wandstärke-Grenze (1,2 mm) und Normteile.
+- **Laufende Prüfung** unter der Vorschau: Drucker, Wandstärke, Bauraum, **Überhang über 45°** (Flächen in der Vorschau orange), Hinweise zur Tragkraft aus Fill the Space und immer „Nicht geprüft: Festigkeit, Passung am echten Gegenstand“.
+- **Druckerwahl:** 11 Vorlagen (Bambu, Prusa, Creality, Anycubic, Elegoo), eigene Maße und „Als meinen Drucker speichern“; bleibt im Browser für alle künftigen Projekte.
+- **Export:** Dateiname aus der Kette, STL/3MF wie bisher, neu „Teilen“ (an die Drucker-App, wo der Browser das kann). Neues App-Symbol (Quadrat mit Op-Art-Ringen), Bildmarke und Dreiecksnetz im Kopf.
+
+**Vereinfachungen in Etappe 1 (bewusst, für spätere Etappen notiert):**
+- Die Werte stehen weiter in den Bauteilarten von Fill the Space (`state.v[type]`); die Kette bestimmt nur Art und Zusätze. Eigene Parameter je Glied kommen mit den Netz-Operationen.
+- Die Anordnung speichert Teile weiter als Art und Werte; wählt man dort ein Teil, baut sich die Kette daraus neu auf.
+- Die Wandstärke in der Prüfung ist der eingestellte Wert, noch nicht am Netz gemessen.
+- Box und Schale nutzen intern den Sortierkasten bzw. mit Deckel die Deckelbox von Fill the Space; `stapelbox.js` (geht in „Box + Stapelrand“ auf) und die Werkzeugleiste `werkzeuge.js` sind entfallen.
+- Die Maße der Drucker-Vorlagen sind aus dem Gedächtnis zusammengestellt und noch nicht mit den Datenblättern abgeglichen.
+
+**Fehler beim Testen:** Die Überhang-Prüfung meldete bei einer Box mit Stapelrand Überhang „ab 0,4 mm Höhe“ – das waren abgerundete Unterkanten des Rechenrasters direkt am Druckbett. Korrigiert: Gezählt wird erst ab 1,5 Rasterweiten über dem Bett; danach meldet nur noch die Stufe des Stapelfußes (wie im Zielbild „Fuß hat Überhang“).
+
+**Geprüft:** Laptop 1280 × 800, Handy 390 × 844 und 320 × 568, hell und dunkel, Konsole ohne Fehler. Abnahme der Etappe: Box mit 3 × 2 Fächern, Beschriftung „Schrauben“ und Stapelrand nur über die Kette erstellt, als 3MF gespeichert (Bauteil und Beschriftung als zwei Teile); Höhe 400 mm bzw. Bambu A1 mini → sofort „Größer als der Drucker“; Drucker nach dem Neuladen noch gewählt; Rückgängig stellt Deckel/Stapelrand wieder her; Box im Kasten angeordnet. Nicht geprüft: echtes Gerät, Teilen (gibt es im Test-Browser nicht), Datei im Slicer.
+
+**Betroffene Dateien:** index.html, css/style.css, js/main.js, js/zustand.js, js/ui/formular.js, js/ui/anordnung.js, js/ui/vorschau3d.js, neu: js/katalog/katalog.js, js/kette/kette.js, js/kette/verlauf.js, js/drucker/vorlagen.js, js/ui/schritte.js, js/ui/kette-liste.js, js/ui/eingaben.js, js/ui/pruefung.js, js/ui/drucker.js, js/ui/export.js, js/ui/symbole.js, icons/*; übernommen aus Fill the Space: js/geometrie, js/halterungen, js/boxen, js/export, sw.js, manifest.webmanifest, docs/DOKUMENTATION-VORGABE.md, docs/TECHNIK-NOTIZEN.md; README.md, CLAUDE.md, .claude/launch.json
+
+**Screenshot:** prompt-log-bilder/6-anpassen-laptop.jpg (Kette mit Box, Beschriftung, Stapelrand), 6-anpassen-handy.jpg (Vorschau oben, Prüfung mit Warnung „Größer als das Druckbett“), 6-wunsch-handy-dunkel.jpg (320 px, dunkel), 6-export-kasten.jpg (Export mit Anordnung im Kasten)
+
+**Commit-Nachricht:** Prompt 6: Etappe 1 – Schrittleiste, Kette, Prüfung, Druckerwahl

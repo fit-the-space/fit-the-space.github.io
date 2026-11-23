@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Fit the Space: Quadrat mit Kreis (Shape the Scan) und Op-Art-Ringe (Fill the Space) verschmolzen -->
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="#a4d63a" stroke="#111" stroke-width="4"/>
+  <circle cx="32" cy="32" r="17" fill="#111"/><circle cx="32" cy="32" r="11" fill="#a4d63a"/><circle cx="32" cy="32" r="5" fill="#111"/><circle cx="32" cy="32" r="2" fill="#a4d63a"/>
+</svg>

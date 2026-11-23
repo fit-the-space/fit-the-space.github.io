@@ -4,7 +4,23 @@ Web-App für Maker mit 3D-Drucker ohne CAD-Kenntnisse: aus eigenem Scan, Online-
 
 Entsteht aus zwei eigenen Prototypen: [Fill the Space](https://fill-the-space.github.io/) (Basis) und Shape the Scan (Quelle für Viewer, Testdaten und Flächenerkennung). Projekt im Modul Interaktionstechnologien, FH Südwestfalen.
 
-**Stand:** Planung abgeschlossen, Umsetzung beginnt mit Etappe 1.
+**Stand:** Etappe 1 umgesetzt – Ablauf in vier Schritten (Wunsch, Eingaben, Anpassen, Export) mit sichtbarer, bearbeitbarer Kette aus Maßen, Grundkörper (Box, Schale, Köcher, Konsole, Leiste) und Bausteinen (Deckel, Stapelrand, Befestigung, Beschriftung); laufende Prüfung (Wandstärke, Bauraum, Überhang), Druckerwahl mit Vorlagen, Rückgängig, Anordnung, Export als STL/3MF und Teilen. Noch nicht: eigene Scans/STL (Etappe 2), Netz-Operationen (Etappe 3), Chat (Etappe 4).
+
+**Lokal ausprobieren:** Im Ordner einen Webserver starten (Claude: `.claude/launch.json`, Eintrag `fit-windows`, Port 8770) und http://localhost:8770 öffnen.
+
+## Aufbau
+
+```
+index.html                 Seitenaufbau: Kopf mit Schrittleiste, links Chat/Eingaben/Kette/Dateien, rechts Vorschau und Prüfung
+css/style.css              Stil aus Fill the Space, am Ende die Ergänzungen für Fit the Space
+js/katalog/katalog.js      Fähigkeiten-Katalog (reines JSON): Eingaben, Operationen, Bausteine, Grenzen, Normteile
+js/kette/kette.js          Kette: Grundkörper wählen, Bausteine ergänzen/entfernen/verschieben, Prüfung gegen den Katalog
+js/kette/verlauf.js        Rückgängig / Wiederholen
+js/drucker/vorlagen.js     Bauraum häufiger Drucker
+js/ui/…                    Schrittleiste, Ketten-Liste mit Katalog, Eingaben, Prüfung, Drucker, Export, Symbole
+js/geometrie, halterungen, boxen, export   aus Fill the Space übernommen (Rechnen, Bauteilarten, STL/3MF)
+docs/design-und-uebernahme.md   verbindliche Spezifikation
+```
 
 - Spezifikation (Design, Dateien, Entscheidungen, Etappen): [docs/design-und-uebernahme.md](docs/design-und-uebernahme.md)
 - Prompt-Protokoll: [prompt-log.md](prompt-log.md)

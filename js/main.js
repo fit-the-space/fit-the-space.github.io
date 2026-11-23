@@ -1,0 +1,56 @@
+/* ---------- Berechnen, Anzeigen, Prüfen ----------
+   Aus Fill the Space: Bauteilart und Werte → Modell → Netz → Vorschau. Die Art kommt jetzt aus der Kette.
+   Neu: laufende Prüfung (pruefung.js), Überhang in der Vorschau, Rückgängig (verlauf.js). Speichern steht in export.js. */
+let current=null, pending=false;
+function schedule(){ if(pending) return; pending=true; requestAnimationFrame(()=>{ pending=false; update(); }); }
+function speichern(){ try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){} }
+function update(){
+  const leer=!grundVon(state.kette);
+  $("leer").hidden=!leer; $("tag").hidden=leer;
+  if(leer){ current=null; if(renderer){ clearGroup(); draw(); } zeigePruefung(null,null,{}); renderFormat(); speichern(); verlaufMerken(); return; }
+  const v=state.v[state.type];
+  // follow: Ein Wert, der noch auf einem anderen Maß steht (Schale = Bauteilhöhe, Hakenstärke = Wandstärke), wandert mit ihm mit,
+  // bis man ihn selbst ändert. "@wand" ist das Wandmaß der jeweiligen Halterungsart.
+  const T=HALTERUNGEN[state.type]; let moved=false;
+  // Befestigung steht durch die Teile an der Wand fest
+  const fest=bereichVon(state.type)==="halterung"&&befestigungFest(); if(fest&&v.mount&&v.mount!==fest){ v.mount=fest; moved=true; }
+  for(const f of T.fields.flatMap(f=>f.row||[f])){
+    const fk=f.follow==="@wand"?T.wall:f.follow;
+    // Nur das betroffene Feld aktualisieren, nicht alles, sonst bricht das Ziehen am Regler ab
+    if(fk){ const old=v["_"+fk]; if(old!=null&&v[f.k]===old&&v[fk]!==old){ v[f.k]=v[fk]; const el=$(`f-${state.type}-${f.k}`); if(el&&f.c!=="range") el.value=v[f.k]; else moved=true; } v["_"+fk]=v[fk]; }
+    if(f.c==="range"&&typeof f.min==="function") v[f.k]=Math.min(f.max(v),Math.max(f.min(v),v[f.k]));
+  }
+  if(moved||rangeLimits(v)!==shownLimits) renderFields();
+  // Anordnung: Ist ein Teil ausgewählt, übernimmt es die Werte
+  const P=state.plan[state.page], selId=P.on?P.sel:P.edit, sel=(P.on||P.edit!=null)&&P.items.find(i=>i.id===selId);
+  if(sel&&sel.type===state.type) sel.v=clone(v);
+  const model=build(state.type,v,null,null);
+  // Nur Schraubenanzahlen anbieten, die auf die Rückwand passen
+  if(model.screw){ const av=model.screw.avail, changed=av.join()!==screwAvail.join();
+    screwAvail=av; if(v.holes&&model.screw.n&&v.sn!==model.screw.n){ v.sn=model.screw.n; renderFields(); } else if(changed) renderFields(); }
+  const rec=recommend(state.type,v,model); $("outRec").textContent=rec.text; $("outRecInfo").textContent=rec.detail;
+  const b=model.bb, vol=(b[1]-b[0]+4)*(b[3]-b[2]+4)*(b[5]-b[4]+4);
+  const wall=model.minWand||v.t||v.P||3;
+  const h=Math.max(Math.min(0.8,wall*0.6),Math.min(Math.cbrt(vol/260000),wall*0.7));
+  // Teile (z. B. Box und Deckel) einzeln rechnen, sonst wird das Raster durch den Platz dazwischen unnötig grob
+  const teile=model.teile||[{f:model.f,bb:b}];
+  const mesh=teile.map(t=>polygonize(t.f,t.bb,h)).reduce((a,m)=>a?netzeVerbinden(a,m):m,null), st=meshStats(mesh);
+  const tx=model.text||model.textPreview, textMesh=tx?polygonize(tx.f,tx.bb,Math.max(0.12,Math.min(0.3,tx.th/30))):null;
+  const fmt=x=>x.toLocaleString("de-DE",{maximumFractionDigits:0});
+  $("outDim").textContent=model.dims.map(fmt).join("×");
+  const use=filamentUse(st.vol,st.area,rec); $("outG").textContent=`≈ ${Math.round(use.g)} g`;
+  $("outGInfo").textContent=`${use.m.toLocaleString("de-DE",{maximumFractionDigits:1})} m ${rec.mat.kurz}`;
+  $("outDir").textContent=model.dir;
+  const w=$("warn"); w.hidden=!model.warn.length; w.textContent=model.warn.join(" ");
+  current={model,area:st.area,h};
+  zeigePruefung(model,mesh,v);   // nach current, weil die Überhang-Prüfung die Rasterweite braucht
+  renderFormat();
+  if(P.on){ if(!model.plan&&!planCache.has(planKey(state.type,v))) planCache.set(planKey(state.type,v),{bb:model.bb,mesh,mount:model.mount,textMesh}); drawPlan(); }
+  else show(model,mesh,textMesh,model.ueberhang&&model.ueberhang.flaeche>=4?model.ueberhang.tri:null);
+  planLabels();
+  speichern(); verlaufMerken();
+}
+
+planCamera(); initGL(); renderAll(); verlaufMerken(true);
+// Web-App: Offline-Speicher nur auf der veröffentlichten Seite über https
+if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});

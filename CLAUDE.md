@@ -19,3 +19,7 @@ Neue Web-App aus zwei eigenen Prototypen: Fill the Space (`../fill-the-space.git
 - Schlägt der Push fehl: Lioba bitten, in GitHub Desktop auf „Push origin“ zu klicken.
 - Das PDF der Aufgabe 6 steht in `.gitignore` und darf nie ins Repository.
 - Kein Framework, kein Build-Schritt, Geometrie nur im Browser, Netze nie hochladen; einziger Server ist der Vermittler für das Sprachmodell.
+- **Versionsnummer:** Alle eigenen Dateien werden in `index.html` mit `?v=<Prompt-Nr.>` geladen; bei jeder Änderung an CSS oder JS überall hochsetzen.
+- **Testen:** Server `fit-windows` aus `.claude/launch.json` (Port 8770; 8766 ist Fill the Space). Immer Laptop (1280 × 800) und Handy (390 × 844, kleinste 320 × 568), hell und dunkel, Konsole ohne Fehler.
+- `js/katalog/katalog.js` muss reines JSON nach `const KATALOG =` bleiben (keine Funktionen, keine Kommentare) – der Vermittler liest dieselbe Datei.
+- Etappe 1 rechnet weiter mit den Bauteilarten von Fill the Space: Die Kette bestimmt `state.type` und schaltet in `state.v[type]` die Zusätze ein (siehe Kopf von `js/kette/kette.js`).
