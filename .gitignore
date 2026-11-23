@@ -1,0 +1,28 @@
+# Aufgabe 6 (PDF mit Lastenheft und Design Brief) bleibt nur lokal – Repository ist öffentlich
+Fit-the-Space_Aufgabe-6.pdf
+
+# Große Scans für die Abnahme, nur lokal (siehe docs/design-und-uebernahme.md, Punkt 9)
+/testdaten-gross/
+
+# macOS
+.DS_Store
+._*
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Editoren
+.vscode/
+.idea/
+*.swp
+*~
+
+# Persönliche Claude-Code-Einstellungen
+.claude/settings.local.json
+
+# Vermittler (Cloudflare Worker): lokale Abhängigkeiten und Geheimnisse
+node_modules/
+.wrangler/
+.dev.vars
+*.log

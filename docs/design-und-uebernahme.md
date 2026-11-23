@@ -1,0 +1,538 @@
+# Fit the Space – Design und Übernahme
+
+Stand: 23.11.2026 · Grundlage: Aufgabe 6 (Ideenfindung, Benchmarking, Lastenheft, Design Brief mit Bildvorlage und Zielbild),
+Fill the Space (Stand Prompt 103, `fill-the-space.github.io`), Shape the Scan (Stand Prompt 49, verschachtelter Ordner
+`stl-parametrisch-app/stl-parametrisch-app`, bestätigt). FRAGEN 1–11 geklärt am 23.11.2026 (Prompt 2), siehe Abschnitt 5.
+
+Umfang: die **Muss-Anforderungen F1–F19** und die Muss-Punkte aus Lastenheft Abschnitt 5, dazu auf Wunsch vorgezogen:
+**F24** (Überhang anzeigen und durch Fase ersetzen) und **F25** (Drucker wählen, mit Vorlagen, für spätere Projekte
+gespeichert). Aus F20 nur: Der Chat darf einen Suchbegriff im Text nennen. Alle übrigen Soll- und Kann-Fähigkeiten
+stehen im Katalog, sind aber als „später“ markiert und nicht wählbar.
+
+---
+
+## 1. Leitlinien für die Umsetzung
+
+1. **Kein Neuaufbau.** Das neue Repository startet als Kopie von Fill the Space. Was dort funktioniert, bleibt Code für
+   Code erhalten; neue Teile hängen sich an die vorhandenen Muster an (Registry-Objekte wie `HALTERUNGEN.<id>`,
+   SDF-Funktionen `f(x,y,z)`, Modellobjekt `{f, bb, dims, teile, minWand, warn, alerts, ghost, text, dir}`).
+2. **Kein Framework, kein Build-Schritt.** Klassische `<script>`-Tags in fester Reihenfolge, globale Funktionen,
+   three.js **r128** von cdnjs wie bisher. Aus Shape the Scan (three 0.170 als ES-Module) wird nur Logik portiert, kein
+   Modul-Code übernommen. Ein Web Worker (`js/netz/feld-worker.js`, per `importScripts`) ist erlaubt – er braucht keinen Build.
+3. **Geometrie nur im Browser.** Netze verlassen den Browser nie. Einziger Server ist der Vermittler `vermittler/`
+   für das Sprachmodell; er bekommt nur Wunschtext und Eckdaten der Kette.
+4. **Der Katalog ist die einzige Quelle.** `js/katalog/katalog.js` beschreibt Eingaben, Operationen, Bausteine,
+   Grenzen und Normteile. Chat-Vorschläge, Katalog-Auswahl, Regler-Grenzen und Prüfung lesen nur daraus.
+   Nichts, was nicht im Katalog steht, kann in eine Kette.
+5. **Der Chat schlägt vor, die Kette entscheidet.** Jeder Vorschlag läuft durch `pruefeKette()`, bevor er übernommen wird.
+   Die Kette ist in jedem Schritt sichtbar und ohne Chat vollständig bedienbar (Ausfall-Anforderung).
+6. **Grenzen dort, wo sie auftreten:** an der Chat-Antwort, am betroffenen Glied der Kette, am Regler, in der laufenden
+   Prüfung und noch einmal beim Export.
+7. **Sprache:** sachlich, Begriffe aus dem 3D-Druck (Wandstärke, Spiel, Überhang, Slicer, Bauraum), keine CAD-Begriffe
+   (nicht „Extrusion“, „Boolesche Operation“, „Feature“). Großbuchstaben-Stellen ohne „ß“ (Regel aus Fill the Space).
+
+---
+
+## 2. Design als JSON mit Kommentaren
+
+```jsonc
+{
+  // ─────────────────────────────────────────────────────────────────────────────
+  // THEME – unverändert aus Fill the Space (css/style.css, :root und Dark-Mode-Blöcke)
+  // ─────────────────────────────────────────────────────────────────────────────
+  "theme": {
+    "name": "Plakat / Aufkleber (wie Fill the Space)",
+    "modes": ["hell", "dunkel"],
+    "modeSwitch": "nach Systemeinstellung (prefers-color-scheme); data-theme=\"light|dark\" auf <html> überschreibt – Mechanik aus style.css bleibt",
+    "surfaceStyle": {
+      "border": "2px solid var(--line)",          // harte Ränder überall
+      "radiusPanel": "14px",                      // .panel, .bed, .plan, .specs
+      "radiusField": "10px",                      // Zahlenfelder, Titel-Aufkleber, Kettenglieder
+      "radiusPill": "999px",                      // Knöpfe, Segmentschalter, Schrittleiste, Chips
+      "shadowPanel": "5px 5px 0 var(--shadow)",   // versetzter Schatten wie Aufkleber
+      "shadowButton": "4px 4px 0 var(--shadow)",
+      "shadowSmall": "3px 3px 0 var(--shadow)",   // kleine Knöpfe, aktive Chips
+      "buttonHover": "translate(-1px,-1px) + Schatten 5px",
+      "buttonActive": "translate(3px,3px) + Schatten 1px",
+      "reducedMotion": "alle Übergänge aus (vorhandene Regel)"
+    },
+    "tone": "sachlich, Du-Form wie im Zielbild („von dir“, „Ich schlage dir … vor“)"
+  },
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // COLORS – Tokens aus style.css bleiben wörtlich; NEU nur die markierten
+  // ─────────────────────────────────────────────────────────────────────────────
+  "colors": {
+    "hell": {
+      "--bg": "#efefea",        // Hintergrund (Brief)
+      "--panel": "#efefea",
+      "--soft": "#e2e2db",      // Flächen (Brief): Chat-Blasen der App, „von dir“-Marke, Hinweisflächen
+      "--ink": "#111111",       // Schrift und Linien
+      "--line": "#111111",
+      "--muted": "#55554f",     // Nebentext
+      "--accent": "#a4d63a",    // aktiver/erledigter Schritt, Hauptaktion, Bauteil in der Vorschau, Wunsch-Blase
+      "--accent-ink": "#111111",
+      "--model": "#a4d63a",     // Bauteil grün
+      "--ghost": "#2b2b2b",     // Gegenstand grau (durchscheinend 0.28 wie bisher)
+      "--bed": "#e6e6df", "--grid": "#c8c8bf", "--shadow": "#111111",
+      "--alert-bg": "#ff7a59",  // Warnung / Grenze
+      "--alert": "#111111",
+      "--placed": "#9d9d94", "--wall": "#d6d6ce",
+      "--unsicher": "#ff7a59",  // NEU: unsichere Scan-Bereiche (3D: Eckpunktfarbe; 2D: Schraffur aus --unsicher/transparent)
+      "--erkannt": "#a4d63a",   // NEU: erkannte Bezüge (Auflage, Rand, Schnittebene, Bohrung) – = --accent
+      "--schnitt": "#111111"    // NEU: Schnittebene in der Vorschau (gestrichelter Rahmen, Fläche --accent 25 %)
+    },
+    "dunkel": {
+      "--bg": "#111111", "--panel": "#161616", "--soft": "#232323",
+      "--ink": "#efefea", "--line": "#efefea", "--muted": "#a9a9a0",
+      "--accent": "#b4e64a", "--model": "#b4e64a", "--ghost": "#c9c9c0",
+      "--bed": "#1b1b1b", "--grid": "#3a3a3a", "--shadow": "#b4e64a",   // grüner Schatten im Dunkeln (wie bisher)
+      "--alert-bg": "#ff8a6b", "--alert": "#111111",
+      "--placed": "#6c6c66", "--wall": "#2c2c2c",
+      "--unsicher": "#ff8a6b", "--erkannt": "#b4e64a", "--schnitt": "#efefea"
+    },
+    "rules": [
+      "Orange nie als Textfarbe auf hellem Grund (Kontrast < 3:1). Grenze/Warnung = orangefarbener Rand oder Fläche, Text immer --ink bzw. #111 (wie .alert in Fill the Space).",
+      "Grün = vom Programm bestätigt/aktiv; Orange = Grenze/Warnung; Grau = Gegenstand oder nicht geprüft. Keine weiteren Signalfarben.",
+      "Die Erkennungsfarben aus Shape the Scan (Blau/Orange/Lila je Flächentyp) und die Blau-Weiß-Rot-Farbkarte werden NICHT übernommen."
+    ]
+  },
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // TYPOGRAPHY – unverändert
+  // ─────────────────────────────────────────────────────────────────────────────
+  "typography": {
+    "fontsLink": "derselbe Google-Fonts-Link wie index.html von Fill the Space (Unbounded, Space Grotesk; Bebas Neue, Roboto Slab, Nunito bleiben für die Beschriftung)",
+    "display": "var(--display) = Unbounded 700/800 – Titel, Schrittleiste, Knöpfe, Gruppentitel (uppercase)",
+    "body": "var(--body) = Space Grotesk 400–700 – Text, Chat, Zahlen (font-variant-numeric: tabular-nums)",
+    "scale": {
+      "h1Titel": "Unbounded 800, clamp(22px,5.1vw,50px); Handy clamp(28px,6.4vw,62px); ≤360px 7.4vw",
+      "schrittleiste": "Unbounded 800, 12px uppercase, letter-spacing .02em (Handy 11px)",
+      "gruppentitel": "Unbounded 700, 11–13px uppercase, .04em (Klasse legend/.group-label) – z. B. KETTE, EINGABEN, OPERATIONEN · REIHENFOLGE ZÄHLT, LAUFENDE PRÜFUNG",
+      "knopf": "Unbounded 800, 14px (klein 12–13px) uppercase",
+      "text": "Space Grotesk 15px/1.5",
+      "chat": "Space Grotesk 14px/1.45",
+      "kettenglied": "Space Grotesk 600 13px; Nummer tabular",
+      "hinweis": "Space Grotesk 12px var(--muted) (.hint)",
+      "zahlen": "Space Grotesk 600 15px tabular; Einheit im Feld rechts (.inp[data-u])"
+    },
+    "numberFormat": "de-DE, Dezimalkomma, Längen immer mit „mm“, Spiel mit einer Nachkommastelle mehr (0,3 mm)"
+  },
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // LAYOUT
+  // ─────────────────────────────────────────────────────────────────────────────
+  "layout": {
+    "container": ".wrap max-width 1180px, Rand max(16px, safe-area) – unverändert",
+    "breakpoints": {
+      "laptop": "> 820px: zwei Spalten .grid = minmax(0,370px) | minmax(0,1fr) (unverändert)",
+      "handy": "≤ 820px: eine Spalte, Vorschau sticky oben (38vh, min 220px) – Mechanik aus style.css",
+      "klein": "≤ 620px Kopf kleiner; ≤ 480px Knöpfe kleiner; ≤ 360px (iPhone SE) Titel in einer Zeile",
+      "testgroessen": ["1280×800", "390×844", "320×568"]
+    },
+    "header": {
+      "links": "Titel-Aufkleber „FIT THE SPACE“ (grün, 2px #111, Radius 10px, Schatten 5px, rotate(-1.5deg))",
+      "rechts": "Bildmarke: Zeichen „Quadrat mit Kreis“ (Shape the Scan) und Op-Art-Kreise (Fill the Space) nebeneinander; Op-Art als vorhandenes header::after, Quadrat als <svg> links davon",
+      "hintergrund": "Dreiecksnetz als Hintergrundgrafik in der rechten Kopfhälfte: inline-SVG, Linien var(--grid) 1px, opacity .6, pointer-events none, hinter Bildmarke und Titel",
+      "darunter": "Schrittleiste (ersetzt die Bereichswahl Halterungen/Boxen an derselben Stelle, margin-top 28px)"
+    },
+    "schrittleiste": {
+      "laptop": "vier Pillen in einer Reihe: „1 · WUNSCH“ „2 · EINGABEN“ „3 · ANPASSEN“ „4 · EXPORT“; rechts davon „↶ Rückgängig“ (klein, --muted); darunter eine Zeile .schritt-hint mit der Erklärung des aktiven Schritts",
+      "zustaende": {
+        "erledigt": "Hintergrund --accent, Text #111, „✓ WUNSCH“",
+        "aktiv": "Hintergrund --ink, Text --bg, Schatten 3px",
+        "offen": "transparent, Rand 2px --line",
+        "nichtErreichbar": "wie offen, opacity .5, aria-disabled (z. B. Export ohne Kette)"
+      },
+      "handy": "eine Pille „SCHRITT 2 VON 4 · EINGABEN“ (Hintergrund --ink); Tippen öffnet eine Liste der vier Schritte (gleiche Zustände); daneben rund „↶“",
+      "regel": "Jeder Schritt lässt sich jederzeit über die Leiste wieder öffnen; Rückgängig wirkt immer auf die Kette (inkl. Eingabewerte)."
+    },
+    "schritte": {
+      "wunsch": {
+        "laptop": "links Chat-Panel (370px), rechts Ketten-Panel „KETTE“ (entsteht beim Gespräch); sobald eine Eingabe geladen ist, darüber die Vorschau",
+        "handy": "Chat, darunter Ketten-Panel; Vorschau erst, wenn es ein Bauteil gibt",
+        "fusszeile": "rechts „WEITER“ (primär), aktiv sobald die Kette mindestens ein Glied hat; links Link „Kette selbst zusammenstellen“ → Anpassen mit leerer Kette"
+      },
+      "eingaben": {
+        "laptop": "links Eingabe-Karten (eine je Eingabe der Kette), rechts Vorschau mit Markierungen + Liste „ERKANNT UND GEPRÜFT“",
+        "handy": "Vorschau oben, darunter Karten, darunter Erkannt-Liste"
+      },
+      "anpassen": {
+        "laptop": "links Ketten-Panel mit Reglern des gewählten Glieds, „+ OPERATION“, Katalog, „Änderung per Chat“; rechts Umschalter EINZELTEIL/ANORDNUNG, Vorschau, „LAUFENDE PRÜFUNG“ (wie Zielbild, Markierungen 1–6)",
+        "handy": "Vorschau oben (sticky, Umschalter als Pille auf der Vorschau wie in Fill the Space), darunter Kette; Prüfung als einklappbare Zeile direkt unter der Vorschau („✓ 2 · ! 1“)"
+      },
+      "export": {
+        "laptop": "links Dateien je Teil, Format STL/3MF, Farben (nur 3MF mit Beschriftung), „SPEICHERN“, „TEILEN“; rechts Vorschau, Prüfergebnis, Nicht geprüft, Abweichungen vom Wunsch, Lizenz, Kennzahlen (Abmessungen, Filament, Druckrichtung) und Druckempfehlung",
+        "handy": "Vorschau oben, darunter dieselben Blöcke untereinander"
+      }
+    },
+    "fusszeile": "pro Schritt unten im Panel: links „ZURÜCK“ (Rand), rechts „WEITER ZU <NÄCHSTER SCHRITT>“ (primär). Handy: Leiste sticky am unteren Rand mit Hintergrund --bg und 2px Linie oben, safe-area-inset-bottom",
+    "anordnung": "Umschalter EINZELTEIL / ANORDNUNG wie .viewmode; ANORDNUNG zeigt die vorhandene Ansicht aus anordnung.js (Wand, SKÅDIS, Tür, Kasten) mit den gespeicherten Ergebnissen"
+  },
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // COMPONENTS – vorhandene werden wiederverwendet, neue im selben Stil
+  // ─────────────────────────────────────────────────────────────────────────────
+  "components": {
+    "vorhanden": {
+      ".btn / .btn.primary / .btn.small": "unverändert – Hauptaktion immer grün, genau eine pro Bereich",
+      ".seg": "Segmentschalter (Bildvorlage 3, 11) – Format STL/3MF, Varianten in Reglern, Katalog-Bereiche",
+      ".nums / label.num / .inp[data-u]": "Zahlenfelder mit Einheit (Bildvorlage 4) – Maße-Eingabe",
+      ".slider": "Schieberegler mit Wert (Bildvorlage 5) – erweitert um Grenzmarken, siehe regler",
+      ".viewmode": "Einzelteil/Anordnung (Bildvorlage 6)",
+      ".bed + .legend": "3D-Vorschau mit Legende „Bauteil“ grün / „Gegenstand“ grau (Bildvorlage 7)",
+      ".alert / .alerts": "Warnkasten orange, Details aufklappbar – für Grenzen und Prüfung",
+      ".specs / .spec / .reco": "Kennzahlen und Druckempfehlung im Export",
+      ".info": "zugeklappte Erklärungen (i)",
+      ".plan*": "Anordnung, unverändert"
+    },
+    "neu": {
+      "bildmarke": {
+        "markup": "<div class=\"marke\" aria-hidden=\"true\"><svg class=\"marke-quadrat\">…</svg></div> neben header::after",
+        "quadrat": "Quadrat 2px Rand --line, Radius 12/64, Füllung transparent, Kreis r=12/64 2px – Form aus frontend/icon.svg von Shape the Scan, Füllung aber --bg statt #b6d85f, damit der grüne Aufkleber das einzige Grün im Kopf bleibt",
+        "groesse": "Laptop 72px, Handy 44px"
+      },
+      "schritt-pille": "button.schritt[aria-current=step] in nav.schritte; Klassen .erledigt/.offen; Tastatur: Pfeiltasten wechseln den Fokus",
+      "chat": {
+        "verlauf": "div.chat-verlauf[role=log][aria-live=polite], max-height laptop calc(100vh - 360px), scrollt für sich",
+        "intro": "erste Nachricht immer fest (nicht vom Sprachmodell): „Ich erzeuge druckbare Teile aus deinem Modell, einem Scan oder Maßen. Bewegliche Teile und freies Modellieren kann ich nicht.“ + .info „Was kann Fit the Space?“ (Kurzliste aus dem Katalog)",
+        "blase-du": "rechtsbündig, max 85 %, Hintergrund --accent, Rand 2px #111, Radius 12px 12px 4px 12px, Text #111",
+        "blase-app": "linksbündig, Hintergrund --panel, Rand 2px --line, Radius 12px 12px 12px 4px",
+        "grenze-in-blase": "unter dem Antworttext je Grenze ein .grenze (siehe unten)",
+        "warten": "drei Punkte in --muted in einer App-Blase, „Ich schlage etwas vor …“ als Screenreader-Text",
+        "eingabe": "form.chat-eingabe: Textfeld (Radius 999px, 2px Rand, placeholder „Wunsch beschreiben …“ bzw. im Schritt Anpassen „Änderung beschreiben …“), runder Sende-Knopf 36px mit Pfeil nach oben (primär); Enter sendet, Umschalt+Enter Zeilenumbruch; max. 600 Zeichen",
+        "ausfall": ".alert mit „Der Chat ist gerade nicht erreichbar. Du kannst die Kette selbst zusammenstellen.“ + Knopf „ZU ANPASSEN“"
+      },
+      "kette": {
+        "panel": "section.kette (wie .panel), Kopf „KETTE“ links, „+ OPERATION“ rechts (.btn.small)",
+        "gruppen": "Gruppentitel EINGABEN · OPERATIONEN · REIHENFOLGE ZÄHLT · ERGEBNIS",
+        "glied": "button.glied: Rand 2px --line, Radius 10px, Padding 7px 10px; Inhalt „<Nr>. <Name> · <Bezug>“ + Herkunftsmarke; ausgewählt: Schatten 3px --shadow und darunter aufgeklappte Regler",
+        "eingabe-fehlt": "Rand 2px gestrichelt, Text --muted, z. B. „Netz · noch nicht geladen“",
+        "herkunft": {
+          "vom Chat": "Marke: Pille 1.5px Rand --line, 11px, transparent",
+          "von dir": "Marke: Pille Hintergrund --soft, 11px",
+          "regel": "Herkunft wechselt auf „von dir“, sobald der Nutzer einen Wert des Glieds ändert"
+        },
+        "aktionen": "am ausgewählten Glied: ↑ ↓ (verschieben), ✕ (entfernen) als .btn.icon 32px; Handy zusätzlich lange drücken nicht nötig – Knöpfe immer sichtbar am gewählten Glied",
+        "neu-markiert": "neu vom Chat übernommene Glieder 1,2 s mit 2px --accent-Rahmen (bei reduced motion ohne Animation, nur Rahmen bis zur nächsten Aktion)",
+        "grenze-am-glied": "Rand 2px --alert-bg + kleines „!“ (wie .alert summary::before) + Text darunter"
+      },
+      "katalog": {
+        "auswahl": "aufklappender Bereich unter „+ OPERATION“, Vorbild Bereichswahl (Bildvorlage 2): .seg OPERATIONEN | BAUSTEINE, darunter Chips (.chip) mit Symbol",
+        "spaeter": "Soll/Kann-Fähigkeiten als Chip mit gestricheltem Rand, Text --muted, „· SPÄTER“, disabled, Tooltip „kommt in einer späteren Ausbaustufe“",
+        "nicht-passend": "Chips, deren Voraussetzung fehlt (z. B. Strecken ohne Netz), disabled mit Hinweis „braucht: Netz“"
+      },
+      "regler": {
+        "basis": "vorhandenes .slider-Markup; min/max/step/Standard aus dem Katalog",
+        "grenzmarke": "wenn eine Grenze innerhalb des Wertebereichs liegt (z. B. Bauraumhöhe): Strich in --alert-bg über der Spur + Text „Bauraum 250 mm“ darüber (Szenario Mülltonne)",
+        "zahl": "rechts neben dem Wert ein kleines Zahlenfeld zum Tippen (MakerWorld-Vorbild), gleiche Grenzen",
+        "hilfe": ".info mit Kurztext aus dem Katalog je Parameter"
+      },
+      "eingabe-karte": {
+        "netz": "Ablagefeld (Rand 2px gestrichelt, Radius 14px) „STL hier ablegen oder AUSWÄHLEN“; danach: Name, Dreiecke vorher → nachher, „ausgerichtet“, „n Löcher geschlossen“, Lizenz (.seg CC0 | CC BY | CC BY-SA | ANDERE) und Urheber (Textfeld), Knopf „ERSETZEN“",
+        "masse": ".nums mit den Feldern der Eingabe aus dem Katalog",
+        "normteil": ".seg mit den Größen (M3 … M8) + Hinweis auf Durchgangsloch nach ISO 273",
+        "rolle": "je Netz .seg „WIRD VERÄNDERT“ | „GEGENSTAND“ (Vorschlag kommt aus der Kette; bestimmt grün oder grau)"
+      },
+      "erkannt-liste": "ul.erkannt: Zeilen wie .plan-list (1.5px Rand, Radius 8px): ✓ „Boden eben“, ✓ „Rand oben 2,0 mm erkannt“, Grenzen als Zeile mit --alert-bg-Rand („18 mm zu schmal“, „Bereich unsicher gescannt“)",
+      "pruefung": {
+        "liste": "ul.pruefung unter der Vorschau, Gruppentitel LAUFENDE PRÜFUNG",
+        "ok": "Zeile mit ✓, Rand 1.5px --line: „Wandstärke 1,6 mm“, „Außenmaß 124 × 84 mm passt in den Bauraum“",
+        "warnung": "Zeile mit !, Rand 2px --alert-bg, Text --ink, aufklappbar wie .alert",
+        "ueberhang": "Warnzeile „Überhang 2 mm an der Unterseite des Fußes“ + Knopf „FASE EINFÜGEN“ (fügt das Glied fase mit Herkunft „von dir“ ein); die Stellen leuchten in der Vorschau in --alert-bg",
+        "nicht-geprueft": "letzte Zeile 12px --muted, ohne Rand: „Nicht geprüft: Festigkeit, Passung am echten Gegenstand“ – immer sichtbar"
+      },
+      "drucker": {
+        "zeile": "erste Zeile der laufenden Prüfung und im Export: „Drucker: Bambu Lab A1 · 256 × 256 × 256 mm“ + .btn.small „ÄNDERN“",
+        "auswahl": "aufklappender Bereich (wie Katalog): Liste der Vorlagen als .plan-list-Knöpfe (Name + Bauraum), darunter „MEINE DRUCKER“ (gespeicherte eigene) und „Eigene Maße“ mit .nums Länge/Breite/Höhe; Knopf „ALS MEINEN DRUCKER SPEICHERN“ (Name eingeben)",
+        "speicher": "localStorage-Schlüssel fit-the-space-drucker = {gewaehlt, eigene:[{name,x,y,z}]} – unabhängig vom Projektzustand, gilt für alle künftigen Projekte; Lesen/Schreiben in try/catch",
+        "handy": "Zeile unter der Vorschau, Auswahl als Liste im Ketten-Bereich"
+      },
+      "grenze": "div.grenze: Rand 2px --alert-bg, Radius 10px, Kopf „! GRENZE · <GLIED>“ (Unbounded 11px), Text „<was nicht geht>“, Zeile „Stattdessen: <Alternative>“ fett",
+      "datei-zeile": "li.datei: Name (z. B. kasten_stapelbar.3mf), Größe, Knopf ↓; „ALLE SPEICHERN“ primär darunter; „TEILEN“ (Web Share API mit Dateien, nur wenn navigator.canShare({files}) – sonst ausgeblendet)",
+      "markierungen-3d": "Schnittebene als halbtransparente Ebene (--accent 25 %) mit gestricheltem Rand --schnitt; erkannte Bezüge als Eckpunktfarbe --erkannt; unsichere Bereiche --unsicher; angeklickte Bohrung als Ring + Achse in --ink"
+    },
+    "zugaenglichkeit": [
+      "alle Knöpfe ≥ 44 × 44 px Trefferfläche auf dem Handy",
+      "Fokus sichtbar: outline 2px --accent, offset 2px (vorhanden)",
+      "Chat-Verlauf aria-live=polite; Prüfung role=status",
+      "Grenzen und Warnungen nie nur über Farbe – immer „!“ und Text"
+    ]
+  },
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // ICONS – keine Bibliothek. Unicode-Zeichen wie bisher + kleines Inline-SVG-Set
+  // (24×24, stroke currentColor 1.8, round caps – Stil von SCHRITT_ICONS aus Shape the Scan)
+  // in js/ui/symbole.js als SYMBOLE.<id>
+  // ─────────────────────────────────────────────────────────────────────────────
+  "icons": {
+    "zeichen": {
+      "erledigt": "✓", "warnung": "!", "info": "i", "aufklappen": "▸ / ▾",
+      "rueckgaengig": "↶", "hoch": "↑", "runter": "↓", "entfernen": "✕",
+      "hinzufuegen": "+", "senden": "↑ (im runden Knopf)", "speichern": "↓", "extern": "↗"
+    },
+    "svg": {
+      "eingabe.netz": "Dreieck aus drei Dreiecken (Netz)",
+      "eingabe.masse": "Lineal",
+      "eingabe.normteil": "Schraube von der Seite",
+      "eingabe.querschnitt": "Kreis + Rechteck (später)",
+      "op.grundformen": "Fadenkreuz (Kreis mit vier Strichen, wie SCHRITT_ICONS.bohrung)",
+      "op.strecken": "zwei Pfeile auseinander mit senkrechter Linie",
+      "op.gegenstueck": "Form und passende Mulde, versetzt",
+      "op.vereinigen": "zwei überlappende Quadrate, gefüllt",
+      "op.abziehen": "Quadrat mit ausgeschnittenem Kreis",
+      "op.versetzen": "Rechteck mit gestricheltem Rechteck außen",
+      "op.unterteilen": "Rechteck mit Gitter 2×2",
+      "op.fase": "Stufe mit 45°-Schräge darunter",
+      "op.uebergang / op.glaetten / op.spiegeln": "Platzhalter-Symbole für „später“-Chips",
+      "drucker": "Drucker von vorn (Rahmen mit Druckkopf)",
+      "baustein.wandplatte": "Platte mit zwei Löchern",
+      "baustein.box": "offener Kasten",
+      "baustein.schale": "flacher Kasten",
+      "baustein.fuss": "Platte mit Stufe",
+      "baustein.deckel": "Platte mit Rand nach unten",
+      "baustein.stapelrand": "zwei Kästen übereinander",
+      "baustein.befestigung": "Schraube in Wand",
+      "baustein.beschriftung": "„Aa“",
+      "baustein.halter": "Köcher-Umriss (für Köcher, Konsole, Leiste)",
+      "teilen": "Kasten mit Pfeil nach oben"
+    },
+    "app": {
+      "favicon / apple-touch / 192 / 512 / maskable": "verschmolzen (FRAGE 10): grünes Quadrat (#a4d63a, Rand #111, Radius 12/64) mit drei konzentrischen Op-Art-Ringen statt einem Kreis; maskable mit 20 % Sicherheitsrand; ersetzt icons/ von Fill the Space",
+      "theme-color": "#a4d63a (wie bisher)"
+    }
+  }
+}
+```
+
+---
+
+## 3. Verhalten, das zum Design gehört
+
+### 3.1 Datenmodell der Kette (`js/kette/kette.js`)
+
+```jsonc
+{
+  "version": 1,
+  "wunsch": "Meine Kästen aus dem Internet rutschen beim Stapeln ab.",
+  "eingaben": [
+    { "id": "e1", "art": "netz", "rolle": "modell",        // modell = wird verändert (grün), gegenstand = nur Bezug (grau)
+      "name": "kasten.stl", "lizenz": "CC BY-SA", "urheber": "…", "herkunft": "chat" }
+  ],
+  "glieder": [                                              // Reihenfolge zählt, von oben nach unten ausgewertet
+    { "id": "g1", "typ": "op", "op": "grundformen", "auf": "e1", "herkunft": "chat", "p": {} },
+    { "id": "g2", "typ": "op", "op": "gegenstueck", "auf": "e1", "bezug": "rand", "herkunft": "chat", "p": { "spiel": 0.3 } },
+    { "id": "g3", "typ": "baustein", "baustein": "stapelrand", "herkunft": "du", "p": { "randhoehe": 4 } }
+  ],
+  "grenzen": [ { "grenze": "beweglich", "glied": "ergebnis", "alternative": "aufgesteckter Deckel" } ]
+}
+```
+
+Auswertung (`werteKetteAus(kette, netze) → modell`): Ein Arbeitskörper A (SDF) läuft durch die Glieder.
+Eingabe „modell“ setzt A = Netzfeld; ein Grundkörper-Baustein vereinigt sich mit A (oder startet A).
+`grundformen` ändert keine Form, legt aber Bezüge in den Kontext (Auflage, Rand oben, Schnittebene, angeklickte Bohrungen);
+Glieder, die einen Bezug brauchen, prüfen das über `braucht` im Katalog. `gegenstueck` mit `bezug:"ganz"` zieht
+den versetzten Gegenstand von A ab (`max(A, -(G - spiel))`), mit `bezug:"rand"` legt es ein 2D-Profil (Innenkontur − Spiel)
+in den Kontext, das `stapelrand` oder `deckel` verwendet. Ergebnis ist ein Modellobjekt **im Format von Fill the Space**,
+damit `update()`, Vorschau, Prüfung, Anordnung und Export unverändert weiterarbeiten.
+
+### 3.2 Katalog (`js/katalog/katalog.js`)
+
+Die Datei enthält nur `const KATALOG = { … };` mit **reinem JSON** (keine Funktionen, keine Kommentare), damit der Vermittler
+dieselbe Datei lesen kann (siehe 3.4). Abhängige Grenzen (z. B. „Strecken höchstens bis Bauraum“) rechnet `pruefen.js`.
+
+| Bereich | Einträge (Muss, wählbar) | Später (sichtbar, nicht wählbar) |
+|---|---|---|
+| Eingaben | `netz`, `masse`, `normteil` | `querschnitt`, `raumscan` |
+| Operationen | `grundformen` (Auflage, Rand oben, Schnittebene, angeklickte Bohrung), `strecken`, `gegenstueck`, `vereinigen`, `abziehen` (Mulde, Bohrung, Kanal, Normteil-Bohrung), `versetzen`, `unterteilen` (Fächer, getrennte Schalen), `fase` (Überhang durch 45°-Fase ersetzen, vorgezogen aus F24) | `uebergang`, `glaetten`, `spiegeln` |
+| Bausteine | Grundkörper `wandplatte`, `box`, `schale`, `fuss`, Halter `koecher`/`konsole`/`leiste` (Grundkörper nach Maßen), `deckel`, `stapelrand`, `befestigung`, `beschriftung` | `scharnier`, `verbinder` |
+| Grenzen | `beweglich`, `ueber_bauraum`, `freies_modellieren`, `keine_eingabe`, `feine_details`, `lizenz_keine_aenderung`, `unsicher_gescannt`, `freiform`, `nicht_geprueft` | – |
+| Normteile | Durchgangslöcher ISO 273 mittel aus Shape the Scan: M3 3,4 · M4 4,5 · M5 5,5 · M6 6,6 · M8 9 mm | – (keine Magnete) |
+
+Jeder Eintrag hat: `id`, `name`, `glied` (eingabe/operation/ergebnis), `stufe` (`muss`/`spaeter`), `braucht`
+(z. B. `["netz","schnittebene"]`), `p` (Parameter mit `l`, `u`, `min`, `max`, `step`, `std`, `hilfe`), `hint`.
+Standardwerte aus Fill the Space: Spiel 0,3 mm (`BOX_SPIEL`), Stapelfuß 3 mm (`BOX_FUSS`), Wand 1–5 mm, Druckraum 250 mm.
+
+### 3.3 Prüfung (`js/katalog/pruefen.js`)
+
+- `pruefeKette(kette)` vor jeder Übernahme (Chat und Hand): nur Katalog-IDs, Stufe `muss`, `braucht` erfüllt,
+  Parameter in Grenzen (sonst auf Grenze setzen und als Abweichung merken). Ergebnis
+  `{ok, fehler:[{glied, index, text, alternative}]}`. Ein Vorschlag mit Fehlern wird **nicht** übernommen.
+- Laufende Prüfung nach jeder Neuberechnung (F14):
+  **Wandstärke** – an Stichproben der Vorschau-Eckpunkte nach innen laufen, bis das Feld wieder positiv ist; Minimum
+  anzeigen, Warnung unter **1,2 mm** (Konstante `WAND_MIN` im Katalog). **Bauraum** – `bedAlert()` aus `empfehlung.js`
+  unverändert, mit `state.bed` aus der Druckerwahl (3.6). **Überhang** – Dreiecke der Vorschau, deren Normale mehr als 45°
+  von der Senkrechten nach unten zeigt (`n.z < -cos 45°`), die nicht auf dem Druckbett liegen (z > 0,3 mm) und
+  zusammen mehr als 4 mm² ergeben; Meldung mit größter Breite und Lage, Stellen in der Vorschau markiert, Alternative
+  „Fase einfügen“. Druckrichtung wie in Fill the Space (`model.dir`). **Nicht geprüft** – feste Zeile.
+  **Randabstand** bei Normteil-Bohrung (Abnahme F16): Abstand Achse ↔ Außenfläche < 1,5 × Durchmesser → Warnung.
+- Operation **Fase** (`js/operationen/fase.js`): auf dem Rechenraster der Vorschau Schicht für Schicht von oben nach unten
+  `gefuellt[z] = innen[z] ∪ schrumpfe(gefuellt[z+1], h)` – füllt unter jedem Überhang einen 45°-Keil (waagerechte
+  Bohrungen werden oben spitz, wie ein Tropfen). Parameter: `breite` max. Fasenbreite 0–10 mm (Standard 5),
+  `bereich` „alle Überhänge“ | „nur gemeldete“. Das Ergebnis wird als Abstandsfeld weitergegeben wie ein Netz.
+
+### 3.4 Chat und Vermittler (F1, F3, Ausfall, Daten)
+
+- Browser → `POST <VERMITTLER_URL>/kette` mit `{wunsch, verlauf (die letzten 6 Texte), eckdaten}`. `eckdaten` sind nur:
+  Eingabe-Arten und Rollen, Außenmaße der geladenen Netze (Begrenzungsbox, gerundet auf 1 mm), die aktuelle Kette
+  (IDs und Parameter), Druckraum. **Keine Netzdaten, keine Dateinamen, kein Druckername.**
+- Vermittler (`vermittler/worker.js`, **Cloudflare Worker**, kostenlose Stufe bis 100.000 Anfragen am Tag; Schlüssel als
+  Worker-Secret `ANTHROPIC_API_KEY`): hält den API-Schlüssel, lässt nur den Ursprung der
+  App zu (CORS), begrenzt Textlänge (600 Zeichen) und Anfragen je Minute, lädt `katalog.js` von der veröffentlichten
+  Seite (Text nach `const KATALOG =` als JSON) und baut daraus Systemtext und JSON-Schema (Enums = Katalog-IDs der Stufe
+  `muss`). Aufruf über das offizielle SDK `@anthropic-ai/sdk` (wird von `wrangler deploy` gebündelt – das betrifft nur
+  den Vermittler, nicht die App): Modell als Worker-Variable `MODELL` (Standard `claude-opus-5-5`, FRAGE 12), `output_config: { effort: "low", format: { type: "json_schema", schema } }`,
+  `max_tokens` 16000, serverseitige Ersatzmodelle (`fallbacks: "default"`, Beta `server-side-fallback-2026-07-01`),
+  `stop_reason` prüfen (`refusal` → „Dazu kann ich keinen Vorschlag machen.“).
+- Antwortschema: `{ antwort: string, kette: {eingaben[], glieder[]}, grenzen: [{grenze, glied, wert?, alternative}], fehlt: [eingabeArt], suchbegriff?: string }`.
+  `suchbegriff` nur, wenn ein Modell fehlt; er erscheint als Text in der Blase („Suchbegriff: router wandhalter“) –
+  ohne Plattformliste, ohne Links (Rest von F20 bleibt „später“). Der Systemtext verlangt, auf Modelle hinzuweisen,
+  deren Lizenz Änderungen erlaubt.
+- Im Browser: Antwort → `pruefeKette` → übernehmen (Herkunft „vom Chat“) oder ablehnen mit Nennung des Glieds.
+  Grenzen erscheinen in der Blase, am Glied und – sofern messbar (Bauraum) – als Grenzmarke am Regler.
+- Zeitlimit 20 s; Fehler/Offline → Ausfall-Hinweis; die Kette bleibt im Schritt Anpassen voll bedienbar.
+
+### 3.5 Netz-Pipeline (F4–F6, F8–F11, F16)
+
+1. **Laden** `stl-lesen.js`: binär und ASCII, eigene kleine Lese-Funktion (kein STLLoader nötig, r128 bleibt).
+2. **Ausdünnen** `ausduennen.js`: Eckpunkt-Raster (Vertex Clustering), Rastergröße so gewählt, dass ≤ 100.000 Dreiecke bleiben.
+3. **Ausrichten und Löcher schließen** `ausrichten.js`: größte ebene Fläche (flächengewichtetes Normalen-Histogramm) nach
+   unten, auf z = 0, in x/y zentriert und nach der kleinsten Grundfläche gedreht; offene Randschleifen bis 30 mm Umfang
+   mit einem Fächer schließen, größere als „unsicher gescannt“ markieren.
+4. **Abstandsfeld** `abstandsfeld.js` + `feld-worker.js`: Rasterweite `max(0,5 mm, größtes Maß / 160)`, schmales Band
+   (3 Zellen) mit exaktem Punkt-Dreieck-Abstand, Vorzeichen über gewichtete Normalen, außen per Flutfüllung; Abfrage
+   trilinear als normale SDF-Funktion `f(x,y,z)` – passt damit direkt zu `formen.js`, `polygonize()` und `snapToSurface()`.
+5. **Grundformen** `grundformen.js`: Auflage (aus Schritt 3), Rand oben, Schnittebene (längster Abschnitt mit
+   gleichbleibendem Querschnitt über `schnitt.js`, ohne Bohrung, dessen Mitte), angeklickte Bohrung (Strahl aus der
+   Vorschau → Dreiecke im Umkreis → Zylinder-Anpassung nach `_cylinder_from` / `_refine_cylinder` aus `primitives.py`).
+6. **Operationen** `js/operationen/<id>.js`, Muster wie `HALTERUNGEN`: `OPERATIONEN.<id> = { anwenden(A, p, ctx) }`.
+   Strecken: Bereich hinter der Schnittebene verschieben, Lücke mit dem Querschnitt an der Ebene füllen – Bohrungen
+   bleiben dadurch unverzerrt.
+
+### 3.6 Drucker und Bauraum (F25, vorgezogen)
+
+- `js/drucker/vorlagen.js`: `DRUCKER_VORLAGEN = [{id, name, x, y, z}]` mit häufigen Druckern, z. B. Bambu Lab A1 mini
+  (180³), Bambu Lab A1 / P1S / X1C (256³), Prusa MINI+ (180³), Prusa MK4S (250 × 210 × 220), Prusa CORE One
+  (250 × 220 × 270), Creality Ender-3 V3 SE (220 × 220 × 250), Creality K1 (220 × 220 × 250), Anycubic Kobra 3
+  (250 × 250 × 260), Elegoo Neptune 4 (225 × 225 × 265). **Werte vor der Umsetzung mit den Herstellerangaben abgleichen.**
+- Ohne Wahl gilt wie bisher 250 × 250 × 250 mm (`DRUCKBETT`) mit dem Hinweis „Drucker wählen“.
+- Gewählter Drucker und eigene Drucker liegen unter `fit-the-space-drucker` im Browser und gelten für alle künftigen
+  Projekte; `state.bed` wird daraus gesetzt, `bedAlert()` bleibt unverändert. Das Feld „Drucker“ von Fill the Space
+  (drei Zahlenfelder) wird zur Option „Eigene Maße“ in dieser Auswahl.
+
+---
+
+## 4. Tabelle Datei · Herkunft · Änderung
+
+Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter Stand), **neu** = entsteht neu.
+Änderung: **unverändert** · **angepasst** · **portiert** (Logik übertragen, Code neu) · **neu** · **nicht übernommen**.
+
+| Datei | Herkunft | Änderung |
+|---|---|---|
+| `js/geometrie/formen.js` | FtS | unverändert |
+| `js/geometrie/netz.js` | FtS | unverändert |
+| `js/geometrie/schrift.js` | FtS | unverändert |
+| `js/halterungen/register.js` | FtS | unverändert (Registry bleibt Quelle der Halter- und Box-Bausteine) |
+| `js/halterungen/befestigung.js`, `schrauben.js`, `empfehlung.js` | FtS | unverändert |
+| `js/halterungen/koecher.js`, `konsole.js`, `leiste.js` | FtS | unverändert (Grundkörper nach Maßen) |
+| `js/boxen/grundform.js`, `stapelbox.js`, `deckelbox.js`, `sortierkasten.js` | FtS | unverändert (Box, Schale, Deckel, Stapelfuß, Fächer) |
+| `js/export/stl.js`, `vereinfachen.js`, `download.js` | FtS | unverändert |
+| `js/export/dreimf.js` | FtS | angepasst: Metadaten `Title`, `Designer` (Urheber), `License` je Teil; mehrere Teile als getrennte Objekte möglich |
+| `js/ui/dom.js` | FtS | unverändert |
+| `js/ui/anordnung.js` | FtS | angepasst: Teile sind gespeicherte Ergebnisse `{name, kette, modell}` statt `{type, v}`; `planEntry` holt das Netz aus dem Ergebnis; Wand oder Kasten richtet sich nach dem Grundkörper der Kette |
+| `js/ui/vorschau3d.js` | FtS + StS | angepasst: Gegenstand als graues Netz (neue Ghost-Art `netz`), Markierungen (Eckpunktfarben, Schnittebene, Bohrungsring), Klick-Auswahl mit Bewegungsschwelle 4 px und Raycaster (aus StS `main.js`), Kamera-Einpassung wie StS `showGeometry` |
+| `js/ui/formular.js` | FtS | angepasst: `renderFields(box, felder, werte, onChange)` allgemein für Parameter eines Glieds; `renderTypes` entfällt (Katalog ersetzt die Bereichswahl); Regler bekommen Grenzmarke und Zahlenfeld |
+| `js/ui/werkzeuge.js` | FtS | angepasst und umbenannt in `js/ui/schritte.js`: Werkzeugleiste → Schrittleiste; `data-tool` → `data-schritt`; Wisch-Code bleibt |
+| `js/zustand.js` | FtS | angepasst: `state = {schritt, kette, auswahl, chat, bed, format, farben, plan, ansicht, verlauf}`, Speicher-Schlüssel `fit-the-space-v1`; Netze werden **nicht** gespeichert (nach Neuladen „Netz neu laden“) |
+| `js/main.js` | FtS | angepasst: `update()` wertet die Kette aus statt `state.type`; Rechenraster-Formel bleibt; Speichern wandert nach `js/ui/export.js` |
+| `css/style.css` | FtS | angepasst: alle Tokens und vorhandenen Regeln bleiben; `.pages` → `.schritte`; Handy-Regeln für Schritte statt Werkzeuge; neue Komponenten am Ende (Abschnitt „Fit the Space“) |
+| `index.html` | FtS | angepasst: neuer Kopf (Titel, Bildmarke, Dreiecksnetz, Schrittleiste), vier Schritt-Bereiche `data-schritt`, Skriptliste ergänzt, `?v=`-Nummern ab 1 |
+| `manifest.webmanifest` | FtS | angepasst: Name „Fit the Space“, neue Symbole |
+| `sw.js` | FtS | angepasst: neuer Cache-Name, neue Dateien; Anfragen an den Vermittler nie zwischenspeichern |
+| `icons/*` | neu | neu nach Bildmarke (FRAGE 10) |
+| `.claude/launch.json` | FtS | angepasst: Port 8770 (8766 bleibt Fill the Space), Windows-Eintrag mit `python` |
+| `.gitattributes`, `.gitignore`, `.nojekyll` | FtS | unverändert |
+| `docs/DOKUMENTATION-VORGABE.md` | FtS | unverändert (Protokoll-Vorgabe) |
+| `docs/TECHNIK-NOTIZEN.md` | FtS | angepasst: Kette, Katalog, Netz-Pipeline, Vermittler ergänzt; Stolperfallen bleiben |
+| `README.md`, `CLAUDE.md`, `UEBERGABE.md` | FtS | angepasst bzw. neu geschrieben für Fit the Space |
+| `prompt-log.md`, `prompt-log-bilder/` | neu | neu (Fill the Space behält sein Protokoll; Verweis darauf im Kopf) |
+| `js/foto/erkennung.js`, `js/ui/foto.js`, `js/halterungen/individuell.js` | FtS | nicht übernommen (Foto-Kontur ist nicht Teil des Briefs) |
+| `archiv/halterung-demo.html`, `netlify.toml` | FtS | nicht übernommen |
+| `js/konfig.js` | neu | `VERMITTLER_URL`, Zeitlimit |
+| `js/katalog/katalog.js` | neu (Inhalt aus Lastenheft 1.4, Normteile aus StS `ISO273`) | neu |
+| `js/katalog/pruefen.js` | neu | neu |
+| `js/kette/kette.js` | neu | neu: Datenmodell, Auswertung zum FtS-Modellobjekt |
+| `js/kette/verlauf.js` | neu | neu: Rückgängig/Wiederholen (Schnappschüsse der Kette, max. 50) |
+| `js/netz/stl-lesen.js` | neu | neu |
+| `js/netz/ausduennen.js`, `ausrichten.js` | neu | neu |
+| `js/netz/abstandsfeld.js`, `feld-worker.js` | neu | neu |
+| `js/netz/schnitt.js` | StS `frontend/main.js` (`schnittRichtung`, `zeigeSchnitt`) | portiert: Kontur an einer Ebene, zusätzlich zu Polygonen verbunden (für `poly2` aus `formen.js`) |
+| `js/netz/grundformen.js` | StS `backend/primitives.py` (`_plane_from`, `_refine_plane`, `_cylinder_from`, `_CylinderFit`, `_refine_cylinder`, `estimate_noise`) | portiert nach JavaScript, nur Ebene und Zylinder, nur örtlich |
+| `js/operationen/grundformen.js`, `strecken.js`, `gegenstueck.js`, `vereinigen.js` (inkl. Abziehen), `versetzen.js`, `unterteilen.js`, `fase.js` | neu | neu |
+| `js/drucker/vorlagen.js`, `js/ui/drucker.js` | neu (Feld „Drucker“ aus FtS `index.html`/`main.js` geht darin auf) | neu: Vorlagen, Auswahl, eigene Drucker dauerhaft gespeichert |
+| `js/bausteine/bausteine.js` | neu, nutzt FtS-Builder | neu: Box/Schale → `buildBox`, Halter → `HALTERUNGEN.*`, Befestigung → `mountParts`, Beschriftung → `schriftModel`; Wandplatte, Fuß, Deckel/Stapelrand aus Randprofil neu |
+| `js/chat/chat.js`, `js/chat/vermittler.js` | neu | neu |
+| `js/ui/kette-liste.js`, `katalog-auswahl.js`, `eingaben.js`, `pruefung.js`, `export.js`, `symbole.js` | neu (Export-Teil aus FtS `main.js`) | neu |
+| `vermittler/worker.js`, `wrangler.toml`, `README.md` | neu | neu |
+| `testdaten/` | StS `testdaten/` | Auswahl kopiert: `winkel`, `quader_bohrungen`, `testdaten_praxis/kasten_gehaeuse`, `platte_tasche_nut`, `halter_schraege`, je mit `_rauschen` und `.txt`-Sollmaßen; `Mattes_Nuss.stl` (1,7 MB); Erzeuger-`.py` nicht |
+| `testdaten-gross/` | StS `reale_daten_scan/` | nur lokal, in `.gitignore`: `Merge_03_mesh.stl` (43 MB, ≈ 870.000 Dreiecke – Abnahme F4/F5 „über 500.000“) und `Merge_04_mesh.stl` (16 MB) |
+| `tests/pruefseite.html` | neu | neu (nur Entwicklung): lädt Testdaten im Browser und vergleicht mit den Sollmaßen |
+| StS `backend/` (außer Vorlage oben), `frontend/index.html`, `style.css`, `tests/`, `exports/`, `versuche/` | StS | nicht übernommen (Python-Server, build123d, STEP) |
+
+---
+
+## 5. Geklärte und offene Punkte
+
+| Nr. | Thema | Entscheidung (23.11.2026, Prompt 2) |
+|---|---|---|
+| 1 | Vermittler | Cloudflare Worker (kostenlose Stufe); Schlüssel als Worker-Secret; Bereitstellung mit `wrangler deploy` |
+| 2 | Suche nach Modellen | Nur ein Suchbegriff im Chat-Text, keine Plattformliste, keine Links |
+| 3 | Überhang | Wird eingebaut: Warnung in der laufenden Prüfung **und** Operation „Fase“ (F24 vorgezogen) |
+| 4 | Mindest-Wandstärke | Warnung unter 1,2 mm |
+| 5 | Drucker / Bauraum | Nutzer wählt den Drucker aus Vorlagen häufiger Drucker oder gibt eigene Maße ein; wird für künftige Projekte gespeichert (F25 vorgezogen, Abschnitt 3.6) |
+| 6 | Beschriftung, Befestigung | Nur auf Grundkörper-Bausteinen |
+| 7 | Repository | Neue GitHub-Organisation `fit-the-space`, Repository `fit-the-space.github.io` → Adresse `https://fit-the-space.github.io/` (wie bei Fill the Space). Ob der Name frei ist, prüft Lioba beim Anlegen; Einrichtung wie in `UEBERGABE.md` von Fill the Space (Deploy Keys in der Organisation erlauben) |
+| 8 | Stand Shape the Scan | Verschachtelter Ordner `stl-parametrisch-app/stl-parametrisch-app` |
+| 9 | Große Scans | Nicht ins Repository; `testdaten-gross/` lokal und in `.gitignore` (Entscheidung von Claude, Widerspruch jederzeit möglich) |
+| 10 | App-Symbol | Verschmolzen: grünes Quadrat mit Op-Art-Ringen; im Kopf beide Zeichen nebeneinander |
+| 11 | Normteile | Schrauben M3–M8 nach ISO 273, keine Magnete |
+
+- **FRAGE 12 – Modell und Kosten (offen):** Kostenlos ist nur der Cloudflare Worker (bis 100.000 Anfragen am Tag). Das
+  Sprachmodell selbst wird bei Anthropic nach Tokens abgerechnet und braucht ein API-Konto mit Guthaben. Grobe
+  Schätzung je Wunsch (≈ 4.000 Tokens Systemtext mit Katalog + Verlauf, ≈ 800 Tokens Antwort): Opus 5.5 ≈ 3 ct,
+  Sonnet 5.5 ≈ 1,6 ct, Haiku 5.5 ≈ 0,1 ct; mit Zwischenspeicher des Systemtexts (Prompt Caching) weniger. Das Modell ist im
+  Worker eine Variable und lässt sich ohne Code-Änderung wechseln. Entscheidung erst in Etappe 4 nötig.
+
+---
+
+## 6. Etappen
+
+1. **Gerüst und Kette ohne Netz und ohne Chat** (Ausgangslage „Neues nach Maß“, zugleich Ausfall-Weg)
+2. Netz laden, ausdünnen, ausrichten, Abstandsfeld, Gegenstand in der Vorschau
+3. Grundformen, Strecken, Gegenstück (ganz und Rand), Stapelrand, Deckel, Bohrung vergrößern, Unterteilen in Schalen, Fase
+4. Chat und Vermittler, Grenzen an allen Stellen
+5. Abnahme mit den Szenarien aus Lastenheft Abschnitt 3 auf Laptop und Smartphone
+
+### Umsetzungs-Prompt für Etappe 1
+
+```text
+<rolle>Du bist Frontend-Entwickler für 3D-Webanwendungen und baust auf vorhandenem Code auf.</rolle>
+<kontext>Fit the Space entsteht aus Fill the Space (../fill-the-space.github.io). Verbindlich ist
+docs/design-und-uebernahme.md in diesem Ordner.</kontext>
+<aufgabe>Etappe 1: Kopiere Fill the Space in diesen Ordner nach der Tabelle in Abschnitt 4 (nur Zeilen mit Herkunft FtS;
+„nicht übernommen“ weglassen). Baue dann Kopf mit Bildmarke und Dreiecksnetz, Schrittleiste mit vier Schritten
+(Laptop und „Schritt n von 4“ am Handy), Katalog (katalog.js, pruefen.js), Kette (kette.js, verlauf.js) und
+Ketten-Liste mit „+ Operation“, Herkunftsmarke, Verschieben, Entfernen, Reglern aus dem Katalog und Rückgängig.
+In dieser Etappe sind nur Eingabe „Maße“ und die Bausteine Box, Schale, Köcher, Konsole, Leiste, Deckel, Stapelrand,
+Befestigung und Beschriftung wählbar (alles über die vorhandenen Builder); Netz-Operationen und Chat erscheinen als
+„später“. Vorschau, laufende Prüfung (Drucker, Wandstärke ab 1,2 mm, Bauraum, Überhang über 45°, „Nicht geprüft“),
+Druckerwahl mit Vorlagen und dauerhaft gespeicherten eigenen Druckern (Abschnitt 3.6), Anordnung und Export
+(STL/3MF, Teilen) müssen mit der Kette funktionieren. Die Operation Fase folgt in Etappe 3.</aufgabe>
+<grenzen>Kein Framework, kein Build-Schritt, three.js r128 wie bisher, Fill the Space bleibt unverändert.
+Stil, Farben, Schriften, Radien und Schatten aus style.css nicht ändern, nur ergänzen.</grenzen>
+<pruefen>Testen am Laptop (1280 × 800) und am Handy (390 × 844 und 320 × 568), hell und dunkel, Konsole ohne Fehler.
+Abnahme dieser Etappe: Eine Box mit Fächern, Beschriftung und Stapelrand lässt sich nur über die Kette erstellen,
+ändern, rückgängig machen und als 3MF speichern; ein Maß über dem Bauraum des gewählten Druckers erscheint sofort in
+der Prüfung; der gewählte Drucker ist nach dem Neuladen noch da.</pruefen>
+<doku>Prompt wörtlich in prompt-log.md protokollieren, vorher/nachher-Screenshots in prompt-log-bilder/.</doku>
+```
