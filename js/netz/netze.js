@@ -4,16 +4,17 @@
    Ablauf beim Laden: lesen → (bei mehr als 100.000 Dreiecken) ausdünnen → kleine Löcher schließen → ausrichten →
    im Hintergrund Abstandsfeld und dünnste Wand. */
 const NETZE=new Map();
-const LIZENZEN=[["eigen","Eigener Scan"],["cc0","CC0"],["cc-by","CC BY"],["cc-by-sa","CC BY-SA"],["cc-by-nc","CC BY-NC"],["cc-by-nd","CC BY-ND"],["unbekannt","Unbekannt"]];
+/* Lizenzen in einfachen Worten; die Abkürzung steht nur in Klammern dahinter (Creative Commons, siehe Lastenheft Abschnitt 5) */
+const LIZENZEN=[["eigen","Mein eigenes Modell oder Scan"],["cc0","Frei verwendbar (CC0)"],["cc-by","Frei mit Namensnennung (CC BY)"],["cc-by-sa","Namensnennung, gleiche Lizenz weitergeben (CC BY-SA)"],["cc-by-nc","Namensnennung, nicht verkaufen (CC BY-NC)"],["cc-by-nd","Ändern verboten (CC BY-ND)"],["unbekannt","Weiß ich nicht"]];
+const LIZENZ_KURZ={eigen:"eigenes Modell",cc0:"frei verwendbar (CC0)","cc-by":"frei mit Namensnennung (CC BY)","cc-by-sa":"Namensnennung, gleiche Lizenz (CC BY-SA)","cc-by-nc":"Namensnennung, nicht kommerziell (CC BY-NC)","cc-by-nd":"Ändern verboten (CC BY-ND)",unbekannt:"Lizenz unbekannt"};
 const LIZENZ_TEXT={
-  eigen:"Dein eigener Scan oder dein eigenes Modell – du darfst es frei ändern.",
-  cc0:"Der Urheber verzichtet auf alle Rechte; ändern ist ohne Bedingung erlaubt.",
-  "cc-by":"Ändern ist erlaubt, wenn der Urheber genannt wird. Er wird in der Datei mitgespeichert.",
-  "cc-by-sa":"Ändern ist erlaubt; der Urheber wird genannt, und die geänderte Datei muss unter derselben Lizenz weitergegeben werden.",
-  "cc-by-nc":"Ändern ist erlaubt, aber nicht für kommerzielle Zwecke; der Urheber wird genannt.",
-  "cc-by-nd":"Diese Lizenz verbietet Änderungen. Fit the Space ändert das Modell deshalb nicht.",
-  unbekannt:"Prüfe auf der Seite, von der das Modell stammt, ob du es ändern darfst. Fit the Space schlägt nur Modelle vor, die geändert werden dürfen."};
-const netzEingabe=k=>k.eingaben.find(e=>e.art==="netz")||null;
+  eigen:"Du hast es selbst gemacht oder gescannt – du darfst alles damit tun.",
+  cc0:"Der Urheber hat alle Rechte aufgegeben. Du darfst es ohne Bedingungen ändern und verwenden.",
+  "cc-by":"Du darfst es ändern und weitergeben, musst aber sagen, von wem es stammt. Der Name wird in deiner Datei mitgespeichert.",
+  "cc-by-sa":"Wie „Namensnennung“; gibst du deine geänderte Datei weiter, muss sie unter derselben Lizenz stehen.",
+  "cc-by-nc":"Ändern ist erlaubt, aber du darfst das Teil nicht verkaufen. Den Urheber nennen.",
+  "cc-by-nd":"Der Urheber erlaubt keine Änderungen. Fit the Space ändert das Modell deshalb nicht – du kannst es nur als Gegenstand nutzen.",
+  unbekannt:"Schau auf der Seite nach, von der du das Modell hast (z. B. Printables, Thingiverse, MakerWorld). Dort steht die Lizenz meist unter „License“."};const netzEingabe=k=>k.eingaben.find(e=>e.art==="netz")||null;
 const netzDaten=e=>e&&NETZE.get(e.id)||null;
 
 function netzHinzufuegen(rolle,h="du"){
@@ -42,6 +43,8 @@ async function netzLaden(e,datei,melde){
   melde("Löcher werden geschlossen und das Teil ausgerichtet …"); await zeit();
   const loch=loecherSchliessen(netz), lage=ausrichten(netz), bb=netzBox(netz);
   const d={name:datei.name, netz, n0, n:netz.idx.length/3, zelle, loch, lage, bb, dims:[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]], feld:null, wand:null, feldFehler:""};
+  melde("Teil wird eingeordnet …"); await zeit();
+  try{ d.einordnung=netzEinordnen(netz); }catch(err){ d.einordnung=null; }
   NETZE.set(e.id,d); e.name=datei.name; renderAll();
   // Abstandsfeld im Hintergrund; danach die dünnste Wand
   feldBerechnen(netz).then(F=>{ d.feld=F; d.wand=netzWandstaerke(netz,F); renderAll(); }).catch(err=>{ d.feldFehler=err.message; renderAll(); });
@@ -64,4 +67,10 @@ function gegenstandLage(model,d){
   if(g&&g.k==="rr") return [g.cx-x/2,g.cy-y/2,g.z0];
   if(model.box){ const v=state.v[state.type]; return [(model.dims[0]-x)/2,(model.dims[1]-y)/2,(v.stack?BOX_FUSS:0)+v.tb]; }
   return [(model.bb[0]+model.bb[1]-x)/2,(model.bb[2]+model.bb[3]-y)/2,model.bb[5]+2];
+}
+
+/* Passt eine Ergänzung zum geladenen Netz? (Stapelrand, Deckel, Strecken – siehe einordnen.js) → {ok, grund} */
+function netzPasst(id){
+  const ne=netzEingabe(state.kette), d=netzDaten(ne); if(!d||!d.einordnung) return {ok:true};
+  const r=d.einordnung[id]; return r||{ok:true};
 }

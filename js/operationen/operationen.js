@@ -10,6 +10,7 @@
 function opMoeglich(id){
   const k=state.kette, g=grundVon(k), ne=netzEingabe(k), O=KATALOG.operationen[id]; if(!O||!O.bereit) return "Kommt in einer späteren Etappe";
   if(O.braucht.includes("netzModell")&&!(ne&&ne.rolle==="modell"&&!g)) return "Braucht ein Netz, das verändert wird (Ausgangslage „Modell ändern“)";
+  if(O.braucht.includes("netzModell")&&!netzPasst(id).ok) return netzPasst(id).grund;
   if(O.braucht.includes("netzGegenstand")&&!(ne&&ne.rolle==="gegenstand")) return "Braucht einen geladenen Gegenstand (Ausgangslage „Bauteil für einen Gegenstand“)";
   if(O.nurFuer&&!(g&&O.nurFuer.includes(g.b))) return g?`Passt nicht zu ${KAT_B[g.b].name}`:"Braucht einen Grundkörper";
   return "";
@@ -76,7 +77,7 @@ function netzErgebnis(nd,glieder){
   let m=nd.netz, info=[], ebene=null, streck=null; const teile=[];
   for(const x of glieder){
     if(x.op==="strecken"){ const w=opWerte(x), b0=netzBox(m);
-      let ax=w.achse==="auto"?null:ACHSE[w.achse];
+      let ax=w.achse==="auto"?(nd.einordnung&&nd.einordnung.strecken.ok?nd.einordnung.strecken.achse:null):ACHSE[w.achse];
       if(ax==null){ const d=[b0[1]-b0[0],b0[3]-b0[2],b0[5]-b0[4]]; ax=d.indexOf(Math.max(...d)); }
       const ber=nd.bereiche?.[ax]??(nd.bereiche=nd.bereiche||{}, nd.bereiche[ax]=konstanterBereich(m,ax));
       const alt=b0[2*ax+1]-b0[2*ax], L0=b0[2*ax];

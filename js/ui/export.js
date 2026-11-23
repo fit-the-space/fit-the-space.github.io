@@ -39,7 +39,7 @@ function netzDatei(teil,nr){
   const haupt=r?r.mesh:d.netz, alle=r?r.alle:d.netz, dims=r?r.dims:d.dims;
   const name=(nr?nr+"-":"fit-the-space-")+umlaute(d.name.replace(/\.stl$/i,""))+"-"+dims.map(x=>Math.round(x)).join("x")+"."+fmt;
   const file=fmt==="3mf"?dreiMF([{name:d.name,mesh:haupt,color:state.farben.teil.toUpperCase()},...(r?r.teile.map(t=>({name:t.name,mesh:t.mesh,color:state.farben.teil.toUpperCase()})):[])],meta)
-    :new Blob([stl(alle,["FIT THE SPACE",meta.license,meta.designer&&"by "+meta.designer].filter(Boolean).join(" | "))],{type:"model/stl"});
+    :new Blob([stl(alle,["FIT THE SPACE",meta.license&&"Lizenz "+meta.license,meta.designer&&"Modell von "+meta.designer].filter(Boolean).join(" | "))],{type:"model/stl"});
   return {name,file,fmt,nTri:alle.idx.length/3};
 }
 function teilDatei(teil,nr){
@@ -105,9 +105,9 @@ function renderFormat(){
     const l=document.createElement("label"); l.className="check"; const c=document.createElement("input"); c.type="checkbox"; c.checked=exportWahl.has(t.key);
     c.addEventListener("change",()=>{ exportAngefasst=true; if(c.checked) exportWahl.add(t.key); else exportWahl.delete(t.key); renderFormat(); });
     const bb=t.netz?(t.ergebnis?t.ergebnis.bb:t.netz.bb):t.dims?[0,t.dims[0],0,t.dims[1],0,t.dims[2]]:planEntry(t.type,t.v).bb, d=[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]];
-    const n=document.createElement("span"); n.textContent=t.netz?`${t.titel} · ${t.netz.name}${t.eingabe.lizenz!=="eigen"?" · "+(LIZENZEN.find(x=>x[0]===t.eingabe.lizenz)||[0,""])[1]+(t.eingabe.urheber?" von "+t.eingabe.urheber:""):""}`:`${t.titel} · ${teilName(t.type,t.v)}${t.v.stack?" mit Stapelrand":""}${t.v.lid&&HALTERUNGEN[t.type].fields.some(f=>f.k==="lid")?" und Deckel":""}`;
+    const n=document.createElement("span"); n.textContent=t.netz?`${t.titel} · ${t.netz.name}${t.eingabe.lizenz!=="eigen"?" · "+LIZENZ_KURZ[t.eingabe.lizenz]+(t.eingabe.urheber?", Modell von "+t.eingabe.urheber:""):""}`:`${t.titel} · ${teilName(t.type,t.v)}${t.v.stack?" mit Stapelrand":""}${t.v.lid&&HALTERUNGEN[t.type].fields.some(f=>f.k==="lid")?" und Deckel":""}`;
     l.append(c,n); li.appendChild(l);
-    const s=document.createElement("small"); s.textContent=(d.length?d.map(x=>mmDE(x)).join(" × ")+" mm · ":"")+(t.netz?(state.format==="3mf"?"3MF mit Lizenz und Urheber":"STL"+(t.eingabe.lizenz!=="eigen"?", Lizenz im Dateikopf":"")):t.v.txt&&t.v.text?(state.format==="3mf"?"3MF, Beschriftung als eigenes Teil":"STL"):"STL"); li.appendChild(s);
+    const s=document.createElement("small"); s.textContent=(d.length?d.map(x=>mmDE(x)).join(" × ")+" mm · ":"")+(t.netz?(state.format==="3mf"?"3MF"+(t.eingabe.lizenz!=="eigen"?" – Lizenz und Urheber stehen in der Datei":""):"STL"+(t.eingabe.lizenz!=="eigen"?" – Lizenz und Urheber stehen in der Datei":"")):t.v.txt&&t.v.text?(state.format==="3mf"?"3MF, Beschriftung als eigenes Teil":"STL"):"STL"); li.appendChild(s);
     ul.appendChild(li); }
   if(!teile.length){ const li=document.createElement("li"); li.className="datei"; li.textContent="Noch kein Teil – erst einen Grundkörper wählen."; ul.appendChild(li); }
 }

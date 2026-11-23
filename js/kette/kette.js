@@ -52,6 +52,7 @@ function zusatzHinzufuegen(b,h="du"){
   if(!Z||!Z.bereit) return;
   if(Z.art==="grundkoerper") return grundWaehlen(b,h);
   const ne=k.eingaben.find(e=>e.art==="netz"), netzModell=!g&&ne&&ne.rolle==="modell";
+  if(netzModell&&Z.auchNetz&&!netzPasst(b).ok){ ketteMeldung=`${Z.name}: ${netzPasst(b).grund}`; renderAll(); return; }
   if(!g&&!(Z.auchNetz&&netzModell)){ ketteMeldung=`${Z.name} braucht einen Grundkörper${Z.auchNetz?" oder ein Netz, das verändert wird":""}. Wähle zuerst Box, Schale oder einen Halter.`; renderAll(); return; }
   if(g&&Z.nurFuer&&!Z.nurFuer.includes(g.b)){ ketteMeldung=`${Z.name} passt nicht zu ${KAT_B[g.b].name}.`; renderAll(); return; }
   if(hatZusatz(k,b)){ k.wahl=k.glieder.find(x=>x.b===b).id; renderAll(); return; }
@@ -152,7 +153,8 @@ function pruefeKette(k){
   if(k.glieder.filter(x=>KAT_B[x.b]&&KAT_B[x.b].art==="grundkoerper").length>1) fehler.push({id:null,glied:"operation",text:"Die Kette hat mehr als einen Grundkörper.",alternative:"Einen Grundkörper entfernen."});
   for(const x of k.glieder){ const B=KG(x);
     if(x.op&&B&&B.bereit){ const f=opPruefen(x,k); if(f) fehler.push({id:x.id,glied:"operation",...f}); continue; }
-    if(!x.op&&B&&B.auchNetz&&!g){ const ne=k.eingaben.find(e=>e.art==="netz"); if(!ne||ne.rolle!=="modell") fehler.push({id:x.id,glied:"operation",text:`${B.name} braucht einen Grundkörper oder ein Netz, das verändert wird.`,alternative:"Glied entfernen."}); continue; }
+    if(!x.op&&B&&B.auchNetz&&!g){ const ne=k.eingaben.find(e=>e.art==="netz"); if(!ne||ne.rolle!=="modell") fehler.push({id:x.id,glied:"operation",text:`${B.name} braucht einen Grundkörper oder ein Netz, das verändert wird.`,alternative:"Glied entfernen."});
+      else if(!netzPasst(x.b).ok) fehler.push({id:x.id,glied:"operation",text:`${B.name} passt nicht zu diesem Teil: ${netzPasst(x.b).grund}`,alternative:"Glied entfernen."}); continue; }
     if(!B||B.stufe!=="muss") fehler.push({id:x.id,glied:"operation",text:`„${x.b}“ steht nicht im Katalog.`,alternative:"Glied entfernen."});
     else if(!B.bereit) fehler.push({id:x.id,glied:"operation",text:`${B.name} kommt in einer späteren Etappe.`,alternative:"Glied entfernen."});
     else if(g&&B.nurFuer&&!B.nurFuer.includes(g.b)) fehler.push({id:x.id,glied:"operation",text:`${B.name} passt nicht zu ${KAT_B[g.b].name}.`,alternative:"Glied entfernen oder anderen Grundkörper wählen."}); }

@@ -62,6 +62,7 @@ function netzKarte(e){
     zeile(true,`${d.dims.map(x=>mmDE(x)).join(" × ")} mm`);
     zeile(true,d.n0>d.n?`${d.n0.toLocaleString("de-DE")} → ${d.n.toLocaleString("de-DE")} Dreiecke (ausgedünnt, Details unter ${mmDE(Math.round(d.zelle*10)/10)} mm gehen verloren)`:`${d.n.toLocaleString("de-DE")} Dreiecke`);
     zeile(true,d.lage.gedreht?"Ausgerichtet: steht auf seiner größten ebenen Fläche":"Lage passt: steht auf seiner größten ebenen Fläche");
+    if(d.einordnung) zeile(true,d.einordnung.text);
     if(d.loch.geschlossen) zeile(true,`${d.loch.geschlossen} kleine${d.loch.geschlossen>1?" Löcher":"s Loch"} geschlossen`);
     if(d.loch.offen.length) zeile(false,`${d.loch.offen.length} größere offene Stelle${d.loch.offen.length>1?"n":""} – unsicher gescannt`);
     if(d.wand) zeile(d.wand.mm>=KATALOG.wandMin,isFinite(d.wand.mm)?`Dünnste Wand etwa ${mmDE(Math.round(d.wand.mm*10)/10)} mm`:`Wände mindestens ${mmDE(Math.round(d.wand.grenze*10)/10)} mm dick`);
@@ -73,16 +74,24 @@ function netzKarte(e){
       b.title=g.b==="koecher"?"Breite, Tiefe und Höhe des Gegenstands werden die Maße des Köchers":"Die Box wird so groß, dass der Gegenstand mit 1 mm Luft hineinpasst";
       b.addEventListener("click",()=>masseAusNetz(e)); c.appendChild(b); }
     // Was sich am Netz machen lässt: direkt ergänzen (wie „+ Operation“) und weiter zum Anpassen
-    if(e.rolle==="modell"&&!g){ const w=document.createElement("div"); w.className="zusatz-schalter"; const s=document.createElement("span"); s.className="seg-label"; s.textContent="Am Netz ergänzen"; w.appendChild(s);
+    // Nur anbieten, was zu diesem Teil passt (einordnen.js): Stapelrand und Deckel nur bei Behältern, Strecken nur mit gleichbleibendem Querschnitt
+    if(e.rolle==="modell"&&!g){ const E=d.einordnung, w=document.createElement("div"); w.className="zusatz-schalter vorschlag"; const s=document.createElement("span"); s.className="seg-label";
+      const alle=[["stapelrand","Stapelbar machen",()=>zusatzHinzufuegen("stapelrand")],["deckel","Deckel dazu",()=>zusatzHinzufuegen("deckel")],["strecken","Strecken",()=>opHinzufuegen("strecken")]];
+      const passend=alle.filter(([id])=>!E||E[id].ok), nicht=alle.filter(([id])=>E&&!E[id].ok);
+      s.textContent=E&&E.behaelter?"Das sieht aus wie ein Kasten – soll er stapelbar werden oder einen Deckel bekommen?":"Passt zu diesem Teil"; w.appendChild(s);
       const ch=document.createElement("div"); ch.className="chips";
-      for(const [id,name,tun] of [["strecken","Strecken",()=>opHinzufuegen("strecken")],["stapelrand","Stapelrand aus dem Rand",()=>zusatzHinzufuegen("stapelrand")],["deckel","Deckel aus dem Rand",()=>zusatzHinzufuegen("deckel")]]){
+      for(const [id,name,tun] of passend){
         const da=state.kette.glieder.some(x=>x.op===id||x.b===id), b=document.createElement("button"); b.type="button"; b.className="chip"; b.setAttribute("aria-pressed",String(da));
         b.innerHTML=symbol(id); const sp=document.createElement("span"); sp.textContent=(da?"✓ ":"")+name; b.appendChild(sp);
         b.addEventListener("click",()=>{ if(!da) tun(); state.schritt="anpassen"; renderAll(); window.scrollTo({top:0,behavior:"smooth"}); }); ch.appendChild(b); }
-      w.appendChild(ch); c.appendChild(w); }
-    c.appendChild(segment("Lizenz",LIZENZEN,e.lizenz,v=>{ e.lizenz=v; e.h="du"; renderAll(); }));
+      if(passend.length) w.appendChild(ch); else { const p=document.createElement("p"); p.className="hint"; p.textContent="Für dieses Teil passen weder Stapelrand, Deckel noch Strecken. Du kannst es so speichern."; w.appendChild(p); }
+      // Warum etwas fehlt, steht zugeklappt darunter
+      if(nicht.length){ const dt=document.createElement("details"); dt.className="info"; const su=document.createElement("summary"); su.textContent="Warum nicht "+nicht.map(([,n])=>"„"+n+"“").join(", ")+"?"; dt.appendChild(su);
+        for(const [id] of nicht){ const p=document.createElement("p"); p.className="hint"; p.textContent=E[id].grund; dt.appendChild(p); } w.appendChild(dt); }
+      c.appendChild(w); }
+    c.appendChild(segment("Darf ich das Modell ändern? (Lizenz)",LIZENZEN,e.lizenz,v=>{ e.lizenz=v; e.h="du"; renderAll(); }));
     const lh=document.createElement("p"); lh.className="hint"; lh.textContent=LIZENZ_TEXT[e.lizenz]||""; c.appendChild(lh);
-    if(/^cc-by/.test(e.lizenz)){ const l=document.createElement("label"); l.className="num"; l.textContent="Urheber"; const w=document.createElement("span"); w.className="inp";
+    if(/^cc-by/.test(e.lizenz)){ const l=document.createElement("label"); l.className="num"; l.textContent="Wer hat das Modell gemacht? (wird in der Datei genannt)"; const w=document.createElement("span"); w.className="inp";
       const i=document.createElement("input"); i.type="text"; i.id="netzUrheber"; i.value=e.urheber||""; i.maxLength=80; i.placeholder="z. B. Name auf Printables"; i.autocomplete="off";
       i.addEventListener("input",()=>{ e.urheber=i.value; speichern(); }); w.appendChild(i); l.appendChild(w); c.appendChild(l); }
   }

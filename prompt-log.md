@@ -310,3 +310,22 @@ Grundlage: Aufgabe 6 (`Fit-the-Space_Aufgabe-6.pdf`: Ideenfindung, Benchmarking,
 **Betroffene Dateien:** index.html, css/style.css, js/ui/schritte.js, js/netz/abstandsfeld.js (Versionsnummer)
 
 **Commit-Nachricht:** Prompt 13: Knopf Neu beginnen
+
+## Prompt 14 – Teil einordnen, nur passende Ergänzungen, Lizenzen in einfachen Worten (23.11.2026)
+
+**Prompt:**
+> die App muss auf jeden Fall cleverer werden. Wenn ich etwas reinlade, was stapelbar sein könnte oder was einen Deckel brauchen könnte, dann soll sie das kapieren. Wenn ich etwas reinlade, was keinen Deckel braucht, dann soll diese Option auch nicht zur Verfügung stehen. Oder wenn ich etwas reinlade, was eventuell nicht gestapelt werden kann. Punkt. Außerdem kann der Nutzer mit diesen CC-Abkürzungen im Dateiformat als STL nichts anfangen. Da sollten Erklärungen stehen oder vereinfachte  Worte.
+
+**Was sich geändert hat:**
+- **Die App ordnet ein geladenes Teil ein** (neu `js/netz/einordnen.js`), gleich nach dem Laden:
+  - *Behälter?* Oben offen (Öffnung knapp unter der Oberkante, mindestens 25 % der Grundfläche) und innen hohl (in 35, 55 oder 75 % Höhe noch eine Öffnung). → Deckel möglich.
+  - *Stapelbar?* Nur ein Behälter, dessen Öffnung über den Boden passt. Schalen, die nach oben weiter werden, gelten als nicht stapelbar – ein Fuß aus der Öffnung würde unter dem Boden überstehen.
+  - *Streckbar?* Nur wenn es einen Bereich mit gleichbleibendem Querschnitt gibt; die Richtung wird gleich mitgemerkt.
+- **Vorschlag statt Liste:** Bei einem Kasten fragt die Netz-Karte „Das sieht aus wie ein Kasten – soll er stapelbar werden oder einen Deckel bekommen?“ mit den Knöpfen „Stapelbar machen“, „Deckel dazu“, „Strecken“. Was nicht passt, wird nicht angeboten; zugeklappt steht „Warum nicht …?“ mit der Begründung. Auch im Katalog („+ Operation“) sind solche Ergänzungen ausgegraut, und die Kette lehnt sie mit Begründung ab.
+- **Lizenzen in einfachen Worten:** „Mein eigenes Modell oder Scan“, „Frei verwendbar (CC0)“, „Frei mit Namensnennung (CC BY)“, „Namensnennung, gleiche Lizenz weitergeben (CC BY-SA)“, „Namensnennung, nicht verkaufen (CC BY-NC)“, „Ändern verboten (CC BY-ND)“, „Weiß ich nicht“ – mit Erklärung darunter. Überschrift „Darf ich das Modell ändern? (Lizenz)“, Feld „Wer hat das Modell gemacht? (wird in der Datei genannt)“. In der Dateiliste steht „frei mit Namensnennung (CC BY), Modell von …“ und „Lizenz und Urheber stehen in der Datei“ statt „Lizenz im Dateikopf“.
+
+**Geprüft:** Kasten (glatt und verrauscht) → Behälter, Öffnung 55 × 35 mm, stapelbar, Deckel möglich; Winkel, Halter, Platte, Quader, Nuss → kein Behälter, nur Strecken; selbst erzeugte, nach oben weiter werdende Schale → Deckel ja, Stapeln nein (mit Begründung), gerade Schale → stapelbar. Deckel am Winkel wird abgelehnt („Das Teil ist oben nicht offen …“). Keine Fehler in der Konsole.
+
+**Betroffene Dateien:** neu: js/netz/einordnen.js; geändert: index.html, js/netz/netze.js, js/netz/abstandsfeld.js (Versionsnummer), js/operationen/operationen.js, js/kette/kette.js, js/ui/kette-liste.js, js/ui/eingaben.js, js/ui/export.js
+
+**Commit-Nachricht:** Prompt 14: Teil einordnen, nur passende Ergänzungen, Lizenzen in einfachen Worten

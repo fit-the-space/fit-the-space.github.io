@@ -120,10 +120,10 @@ function katalogZeichnen(){
     const w=document.createElement("div"); w.className="chips";
     for(const [id,E] of eintraege){ const b=document.createElement("button"); b.type="button"; b.className="chip";
       const istOp=!!KATALOG.operationen[id]&&!KAT_B[id], netzModell=!g&&netzEingabe(state.kette)&&netzEingabe(state.kette).rolle==="modell";
-      const opGrund=istOp?opMoeglich(id):"", passt=istOp?!opGrund:(!E.nurFuer||(g&&E.nurFuer.includes(g.b))||(E.auchNetz&&netzModell)), da=istOp?state.kette.glieder.some(x=>x.op===id):(g&&g.b===id)||hatZusatz(state.kette,id);
+      const opGrund=istOp?opMoeglich(id):"", netzGrund=!istOp&&netzModell&&E.auchNetz&&!netzPasst(id).ok?netzPasst(id).grund:"", passt=istOp?!opGrund:!netzGrund&&(!E.nurFuer||(g&&E.nurFuer.includes(g.b))||(E.auchNetz&&netzModell)), da=istOp?state.kette.glieder.some(x=>x.op===id):(g&&g.b===id)||hatZusatz(state.kette,id);
       b.innerHTML=symbol(id); const t=document.createElement("span"); t.textContent=E.name+(E.bereit?"":" · später"); b.appendChild(t);
       if(!E.bereit){ b.disabled=true; b.classList.add("spaeter"); b.title=E.stufe==="spaeter"?"Kommt in einer späteren Ausbaustufe":"Kommt in einer der nächsten Etappen"; }
-      else if(!passt){ b.disabled=true; b.title=istOp?opGrund:g?`Passt nicht zu ${KAT_B[g.b].name}`:"Braucht zuerst einen Grundkörper"; }
+      else if(!passt){ b.disabled=true; b.title=istOp?opGrund:netzGrund?netzGrund:g?`Passt nicht zu ${KAT_B[g.b].name}`:"Braucht zuerst einen Grundkörper"; }
       b.setAttribute("aria-pressed",String(!!da));
       b.addEventListener("click",()=>{ if(istOp) opHinzufuegen(id); else if(E.art==="grundkoerper") grundWaehlen(id); else zusatzHinzufuegen(id); });
       w.appendChild(b); }
