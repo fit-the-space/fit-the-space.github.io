@@ -70,7 +70,7 @@ const KATALOG = {
     "befestigung":{"name": "Befestigung", "art": "zusatz", "nurFuer": ["koecher", "konsole", "leiste", "formhalter"], "pflicht": true, "stufe": "muss", "bereit": true,
                    "felder": ["mass", "mount", "door", "hookL", "hookT", "doorScrews", "sd", "sn"],
                    "hint": "Schrauben, Türhaken oder IKEA SKÅDIS; ein Halter braucht immer eine Befestigung."},
-    "beschriftung":{"name": "Beschriftung", "art": "zusatz", "nurFuer": ["box", "schale", "koecher", "konsole", "leiste", "formhalter"], "stufe": "muss", "bereit": true,
+    "beschriftung":{"name": "Beschriftung", "art": "zusatz", "nurFuer": ["box", "schale", "koecher", "konsole", "leiste"], "stufe": "muss", "bereit": true,
                    "felder": ["text", "img", "font", "fett", "kursiv", "relief", "th", "flaeche", "lage"],
                    "hint": "Text oder kleines Bild als Relief, erhaben, eingelegt oder vertieft."},
     "scharnier":  {"name": "Scharnier", "art": "zusatz", "stufe": "spaeter", "bereit": false, "hint": "Schwenkbarer Deckel."},

@@ -413,3 +413,21 @@ Claude: Der Chat wählt nur Glieder aus – die Geometrie muss jetzt richtig sei
 **Betroffene Dateien:** js/netz/abstandsfeld.js (neu: feldSilhouette), js/operationen/operationen.js, js/halterungen/formhalter.js, js/katalog/katalog.js, index.html
 
 **Commit-Nachricht:** Prompt 18: Mulden aus dem Umriss – Teile lassen sich einlegen
+
+## Prompt 19 – Halter um den Gegenstand: Rückwand ohne überflüssige Fläche (23.11.2026)
+
+**Prompt:** (mit Screenshot `prompt-log-bilder/19-vorher-halter-tuerhaken.webp`: Halter mit Türhaken, Rückwand ragt über die Hülle)
+> Bei dieser Befestigungsart werden keine Schraublöcher erzeugt. Wenn man hier die Halterung Wand nimmt, erzeugt es eine zusätzliche Fläche, die überflüssig ist. Da stimmt auch noch nicht alles.
+
+**Ursache:** Die Rückwand ragte immer 12–28 mm über die Hülle hinaus – bei Schrauben, damit die Löcher von vorne erreichbar sind, bei Türhaken und SKÅDIS ohne Grund. Beim Türhaken sind keine Schraublöcher vorgesehen (er hängt über der Tür; Schrauben gibt es dort nur optional von oben in die Türkante).
+
+**Was sich geändert hat:**
+- **Schrauben:** Die Rückwand ist nur so hoch wie die Hülle und hat links und rechts je einen **Flügel** mit dem Schraubloch (bei 4 Schrauben und genug Höhe zwei übereinander) – von vorne erreichbar, keine Fläche mehr über der Hülle.
+- **Türhaken und SKÅDIS:** Rückwand genau so hoch wie die Hülle (SKÅDIS mindestens 20 mm, damit der Haken passt), ohne Flügel.
+- Beschriftung ist beim Halter um den Gegenstand vorerst nicht mehr wählbar (es gibt keine ebene Fläche dafür).
+
+**Geprüft (rechnerisch):** Für Schrauben, Türhaken und SKÅDIS ist das Bauteil jeweils **ein zusammenhängendes Teil**, nichts ragt über die Hülle; bei Schrauben 2 Löcher in den Flügeln, beide frei durch die Rückwand. Türhaken: Überhang unter der Brücke wird gemeldet (Hinweis „Stützmaterial“ wie in Fill the Space). Keine Fehler in der Konsole. Nicht geprüft: Druck, Ansicht als Bild.
+
+**Betroffene Dateien:** js/halterungen/formhalter.js, js/katalog/katalog.js, index.html, js/netz/abstandsfeld.js (Versionsnummer)
+
+**Commit-Nachricht:** Prompt 19: Halter um den Gegenstand – Rückwand ohne überflüssige Fläche
