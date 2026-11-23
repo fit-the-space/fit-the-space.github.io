@@ -15,7 +15,7 @@ Neue Web-App aus zwei eigenen Prototypen: Fill the Space (`../fill-the-space.git
 - Repository: https://github.com/fit-the-space/fit-the-space.github.io (Organisation „fit-the-space“, gehört zu lioba-source), **vorerst privat**; GitHub Pages erst, wenn es öffentlich wird.
 - Git ist nicht im PATH – das Git von GitHub Desktop benutzen: `%LOCALAPPDATA%\GitHubDesktop\app-<Version>\resources\app\git\cmd\git.exe`.
 - Push über **Deploy Key** nur für dieses Repository: Schlüssel `C:\Users\Admin\.ssh\fit-the-space_deploy` (auf GitHub „Claude Code (Windows-Rechner)“, mit Schreibrecht), Remote `claude` = `git@github.com:fit-the-space/fit-the-space.github.io.git`, lokale Einstellung `core.sshCommand` zeigt auf den Schlüssel.
-- Pushen: `git push claude main`, danach `git fetch origin`, damit GitHub Desktop den Stand kennt. `origin` (HTTPS) bleibt für GitHub Desktop, nicht umstellen.
+- Pushen: `git push claude main`, danach `git update-ref refs/remotes/origin/main refs/remotes/claude/main`, damit GitHub Desktop den Stand kennt (`git fetch origin` geht nicht, HTTPS braucht die Anmeldung von GitHub Desktop). `origin` (HTTPS) bleibt für GitHub Desktop, nicht umstellen.
 - Schlägt der Push fehl: Lioba bitten, in GitHub Desktop auf „Push origin“ zu klicken.
 - Das PDF der Aufgabe 6 steht in `.gitignore` und darf nie ins Repository.
 - Kein Framework, kein Build-Schritt, Geometrie nur im Browser, Netze nie hochladen; einziger Server ist der Vermittler für das Sprachmodell.
