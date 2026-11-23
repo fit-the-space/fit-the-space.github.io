@@ -83,3 +83,17 @@ function renderStart(){
 // Kurzliste „Was kann Fit the Space?“ aus dem Katalog
 { const kann=Object.values(KAT_B).filter(B=>B.bereit).map(B=>B.name).join(", "), spaeter=[...Object.values(KATALOG.operationen),...Object.values(KAT_B)].filter(B=>!B.bereit).map(B=>B.name).join(", ");
   $("kannListe").textContent=`Jetzt schon: ${kann}, eigene Scans und Online-Modelle (STL). In den nächsten Etappen: ${spaeter}. Nicht möglich: bewegliche Teile, freies Modellieren; Festigkeit wird nicht geprüft.`; }
+/* Neu beginnen: Kette, Werte, Anordnung und Export-Auswahl leeren, zurück zu Schritt 1. Der gewählte Drucker bleibt
+   (gilt für alle Projekte). Geladene Netze bleiben im Speicher, damit „↶ Rückgängig“ die letzte Kette samt Netz zurückholt;
+   die Anordnung lässt sich nicht zurückholen – deshalb fragt die App vorher nach, wenn dort Teile stehen. */
+function neuBeginnen(){
+  const n=state.plan.box.items.length+state.plan.halterung.items.length;
+  if(n&&!confirm(`Neu beginnen? Die Kette wird geleert und ${n===1?"das Teil":`alle ${n} Teile`} in der Anordnung entfernt. Die Kette lässt sich mit „Rückgängig“ zurückholen, die Anordnung nicht.`)) return;
+  verlaufMerken(true);
+  state.kette=ketteLeer(); state.v=JSON.parse(JSON.stringify(DEFAULTS)); state.type="sortierkasten"; state.page="box";
+  for(const P of Object.values(state.plan)){ P.items=[]; P.sel=null; P.edit=null; P.on=false; }
+  state.schritt="wunsch"; ketteMeldung=""; katalogOffen=false; zeigen="beides";
+  exportWahl.clear(); exportAngefasst=false; $("status").textContent="";
+  planCamera(); renderAll(); verlaufMerken(true); window.scrollTo({top:0,behavior:"smooth"});
+}
+$("neuBeginnen").addEventListener("click",neuBeginnen);

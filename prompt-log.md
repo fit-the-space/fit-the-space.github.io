@@ -294,3 +294,19 @@ Grundlage: Aufgabe 6 (`Fit-the-Space_Aufgabe-6.pdf`: Ideenfindung, Benchmarking,
 **Screenshot:** prompt-log-bilder/12-stapelrand-deckel-aus-rand.jpg (Kasten-Scan mit Fuß und Deckel aus dem Rand)
 
 **Commit-Nachricht:** Prompt 12: Etappe 3, Teil 1 – Strecken, Rand, Gegenstück, Unterteilen
+
+## Prompt 13 – Knopf „Neu beginnen“ (23.11.2026)
+
+**Prompt:**
+> Ich brauche erstmal dringend einen Button, der alles resettet, weil sonst kommt man total durcheinander, wenn man ein neues Teil laden möchte, weil das alte immer drin bleibt. Und man 1000-mal rückgängig machen muss, um wieder von Null zu starten.
+
+**Was sich geändert hat:**
+- Neuer Knopf **„✕ Neu beginnen“** neben Rückgängig/Wiederholen (orange abgesetzt wie „Neu anfangen“ in der Anordnung, am Handy mit Text). Er leert die Kette (Eingaben, Grundkörper, Bausteine, Operationen), setzt alle Werte auf Anfang, leert die Anordnung und die Dateiauswahl im Export und springt zu Schritt 1 „Wunsch“.
+- Der gewählte Drucker bleibt (gilt für alle Projekte).
+- Ein Klick auf „↶ Rückgängig“ holt die letzte Kette samt geladenem Netz zurück, falls man sich verklickt hat. Die Anordnung lässt sich nicht zurückholen – stehen dort Teile, fragt die App vorher nach.
+
+**Geprüft:** mit echtem Mausklick am Laptop: Kette mit Netz und „Strecken“ → Neu beginnen → leere Kette, Schritt Wunsch; Rückgängig → Kette mit Netz wieder da. Lage der Knöpfe am Laptop (1280 px) und Handy (390 px) ohne Überbreite geprüft.
+
+**Betroffene Dateien:** index.html, css/style.css, js/ui/schritte.js, js/netz/abstandsfeld.js (Versionsnummer)
+
+**Commit-Nachricht:** Prompt 13: Knopf Neu beginnen
