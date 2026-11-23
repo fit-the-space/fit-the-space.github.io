@@ -491,7 +491,7 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
 | 4 | Mindest-Wandstärke | Warnung unter 1,2 mm |
 | 5 | Drucker / Bauraum | Nutzer wählt den Drucker aus Vorlagen häufiger Drucker oder gibt eigene Maße ein; wird für künftige Projekte gespeichert (F25 vorgezogen, Abschnitt 3.6) |
 | 6 | Beschriftung, Befestigung | Nur auf Grundkörper-Bausteinen |
-| 7 | Repository | Neue GitHub-Organisation `fit-the-space`, Repository `fit-the-space.github.io` → Adresse `https://fit-the-space.github.io/` (wie bei Fill the Space). Ob der Name frei ist, prüft Lioba beim Anlegen; Einrichtung wie in `UEBERGABE.md` von Fill the Space (Deploy Keys in der Organisation erlauben) |
+| 7 | Repository | Neue GitHub-Organisation `fit-the-space`, Repository `fit-the-space.github.io` → Adresse `https://fit-the-space.github.io/` (wie bei Fill the Space). Ob der Name frei ist, prüft Lioba beim Anlegen; Einrichtung wie in `UEBERGABE.md` von Fill the Space (Deploy Keys in der Organisation erlauben). **Stand 23.11.2026:** Organisation und Repository angelegt, Repository vorerst **privat**; GitHub Pages erst, wenn es öffentlich wird (kostenloser Plan) – bis dahin Test nur über den lokalen Server |
 | 8 | Stand Shape the Scan | Verschachtelter Ordner `stl-parametrisch-app/stl-parametrisch-app` |
 | 9 | Große Scans | Nicht ins Repository; `testdaten-gross/` lokal und in `.gitignore` (Entscheidung von Claude, Widerspruch jederzeit möglich) |
 | 10 | App-Symbol | Verschmolzen: grünes Quadrat mit Op-Art-Ringen; im Kopf beide Zeichen nebeneinander |

@@ -76,3 +76,16 @@ Grundlage: Aufgabe 6 (`Fit-the-Space_Aufgabe-6.pdf`: Ideenfindung, Benchmarking,
 **Betroffene Dateien:** .gitignore, .gitattributes, README.md, prompt-log.md
 
 **Commit-Nachricht:** Prompt 1–3: Spezifikation, Entscheidungen und Repository
+
+## Prompt 4 – Entscheidung: Repository vorerst privat (23.11.2026)
+
+**Prompt:**
+> Ich habe die oben genannten Punkte gemacht, allerdings habe ich das Ganze noch nicht veröffentlicht. Punkt. Ich würde das erst gerne in einem späteren Schritt machen. Ich habe den Code auch privat gehalten. Ist das ein Problem für dich?
+
+**Entscheidung:** Organisation `fit-the-space` und Repository `fit-the-space.github.io` sind angelegt, der Code liegt dort **privat**. Für die Entwicklung ist das kein Problem: getestet wird über den lokalen Server, und ein Deploy Key für Claude funktioniert auch bei privaten Repositorys. Erst für die Live-Seite muss das Repository öffentlich werden, weil GitHub Pages im kostenlosen Plan nur öffentliche Repositorys veröffentlicht.
+
+**Was sich geändert hat:** Stand in `docs/design-und-uebernahme.md` (Punkt 7) nachgetragen.
+
+**Betroffene Dateien:** docs/design-und-uebernahme.md, prompt-log.md
+
+**Commit-Nachricht:** Prompt 4: Repository vorerst privat
