@@ -14,16 +14,35 @@ function renderEingaben(){
     const p=document.createElement("p"); p.className="hint";
     p.textContent=g&&KAT_B[g.b].halter?"Maße des Gegenstands, der in den Halter soll. Spiel und Wand rechnet die Kette dazu.":"Außenmaße des Grundkörpers. Wand, Boden und Fächer stellst du im Schritt Anpassen ein.";
     c.appendChild(p);
-    const f=document.createElement("div"); f.className="felder"; felderZeichnen(f,felderVon(e)); c.appendChild(f);
+    const auto=masseAutomatisch(c,g); 
+    if(!auto){ const f=document.createElement("div"); f.className="felder"; felderZeichnen(f,felderVon(e)); c.appendChild(f); }
     // Zusätze wie „Stapelbar“ schon hier festlegen (nicht erst in der Anordnung)
     c.appendChild(zusatzSchalter());
     box.appendChild(c);
   }
+  if(g&&g.b==="box"&&k.glieder.some(x=>x.op==="einlegen")&&gegenstaende(k).some(e=>NETZE.has(e.id))){ const c=document.createElement("button"); c.type="button"; c.className="eingabe-karte neu";
+    c.innerHTML=symbol("netz"); const s=document.createElement("span"); s.textContent="+ Weiteren Gegenstand laden"; c.appendChild(s);
+    c.addEventListener("click",()=>{ const e=netzHinzufuegen("gegenstand","du",true); e.rolle="gegenstand"; renderAll(); setTimeout(()=>{ const ii=[...document.querySelectorAll(".netz-datei")].pop(); if(ii) ii.click(); },50); });
+    box.appendChild(c); }
   if(!netzEingabe(k)){ const c=document.createElement("button"); c.type="button"; c.className="eingabe-karte neu";
     c.innerHTML=symbol("netz"); const s=document.createElement("span"); s.textContent=g?"+ Gegenstand als STL laden (Scan oder Online-Modell)":"+ Netz (STL) laden"; c.appendChild(s);
     c.addEventListener("click",()=>{ netzHinzufuegen(g?"gegenstand":"modell"); renderAll(); setTimeout(()=>{ const i=document.querySelector(".netz-datei"); if(i) i.click(); },50); });
     box.appendChild(c); }
   { const c=document.createElement("div"); c.className="eingabe-karte spaeter"; c.innerHTML=symbol("normteil"); const s=document.createElement("span"); s.textContent="Normteil, z. B. Schraube M4 · kommt in Etappe 3"; c.appendChild(s); box.appendChild(c); }
+}
+/* Bauteil für einen Gegenstand: Köcher-Maße kommen immer aus dem Gegenstand; die Kiste wahlweise passend oder in eigenen
+   Maßen (z. B. Innenmaß einer vorhandenen Kiste, in die mehrere Gegenstände sollen). Liefert true, wenn die Felder entfallen. */
+function masseAutomatisch(c,g){
+  const k=state.kette, v=state.v[state.type]; if(!g||lageVon(k)!=="gegenstand") return false;
+  const n=x=>mmDE(Math.round(x));
+  if(g.b==="koecher"){ const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=gegenstaende(k).some(e=>NETZE.has(e.id))?`Automatisch aus dem Gegenstand: ${n(v.B)} × ${n(v.T)} × ${n(v.H)} mm`:"Die Maße kommen automatisch aus dem Gegenstand."; c.appendChild(p); return true; }
+  const x=k.glieder.find(x=>x.op==="einlegen"); if(g.b!=="box"||!x) return false;
+  const w=opWerte(x);
+  c.appendChild(segment("Größe der Kiste",[["auto","Passend zu den Gegenständen"],["eigen","Eigene Maße"]],w.groesse,val=>{ x.p.groesse=val; x.h="du"; renderAll(); }));
+  if(w.groesse!=="eigen"){ const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=`Automatisch: ${n(v.L)} × ${n(v.B)} × ${n(v.H)} mm`; c.appendChild(p);
+    const h=document.createElement("p"); h.className="hint"; h.textContent="Die Kiste wächst mit den Gegenständen. Für eine vorhandene Kiste oder Schublade „Eigene Maße“ wählen und die Außenmaße eintragen."; c.appendChild(h); return true; }
+  const h=document.createElement("p"); h.className="hint"; h.textContent="Die Gegenstände werden in Reihen in diese Kiste gelegt. Was nicht hineinpasst, meldet die Prüfung."; c.appendChild(h);
+  return false;
 }
 function karteKopf(e,titel){
   const h=document.createElement("div"); h.className="karte-kopf"; h.innerHTML=symbol(e.art);
@@ -63,11 +82,13 @@ function netzKarte(e){
     const warn=[]; if(d.loch.offen.length) warn.push(`${d.loch.offen.length} größere offene Stelle${d.loch.offen.length>1?"n":""} – unsicher gescannt`);
     if(d.wand&&isFinite(d.wand.mm)&&d.wand.mm<KATALOG.wandMin) warn.push(`Dünnste Wand nur etwa ${mmDE(Math.round(d.wand.mm*10)/10)} mm`);
     if(warn.length){ const ul=document.createElement("ul"); ul.className="erkannt"; for(const w of warn){ const li=document.createElement("li"); li.className="warn"; li.textContent=w; ul.appendChild(li); } c.appendChild(ul); }
-    c.appendChild(segment("Rolle",[["modell","Wird verändert"],["gegenstand","Gegenstand (nur Bezug)"]],e.rolle,v=>{ if(v==="modell") netzAlsBauteil(); else { e.rolle=v; state.kette.lage="gegenstand"; } e.h="du"; renderAll(); }));
-    const rh=document.createElement("p"); rh.className="hint"; rh.textContent=e.rolle==="modell"?"Die STL wird selbst zum Bauteil (grün).":`Die STL zeigt den Gegenstand (grau).${g?` „Wird verändert“ nimmt ${KAT_B[g.b].name} aus der Kette.`:""}`; c.appendChild(rh);    if(g&&e.rolle==="gegenstand"&&(g.b==="koecher"||BOX_GRUND.includes(g.b))){ const b=document.createElement("button"); b.type="button"; b.className="btn small"; b.textContent=`Abmessungen für ${KAT_B[g.b].name} übernehmen`;   // kein „ß“: Knöpfe stehen in Großbuchstaben
-      b.title=g.b==="koecher"?"Breite, Tiefe und Höhe des Gegenstands werden die Maße des Köchers":"Die Box wird so groß, dass der Gegenstand mit 1 mm Luft hineinpasst";
-      b.addEventListener("click",()=>masseAusNetz(e)); c.appendChild(b); }
-    // Was sich am Netz machen lässt: direkt ergänzen (wie „+ Operation“) und weiter zum Anpassen
+    // Rolle nur zeigen, solange noch keine Halte-Art gewählt ist (Kiste, Halter, Köcher legen sie fest)
+    if(!halteartVon(state.kette)) c.appendChild(segment("Rolle",[["modell","Wird verändert"],["gegenstand","Gegenstand (nur Bezug)"]],e.rolle,v=>{ if(v==="modell") netzAlsBauteil(); else { e.rolle=v; state.kette.lage="gegenstand"; } e.h="du"; renderAll(); }));
+    const rh=document.createElement("p"); rh.className="hint"; if(halteartVon(state.kette)) rh.hidden=true; rh.textContent=e.rolle==="modell"?"Die STL wird selbst zum Bauteil (grün).":`Die STL zeigt den Gegenstand (grau).${g?` „Wird verändert“ nimmt ${KAT_B[g.b].name} aus der Kette.`:""}`; c.appendChild(rh);    // Kiste: wie oft liegt dieser Gegenstand darin?
+    if(g&&g.b==="box"&&state.kette.glieder.some(x=>x.op==="einlegen")){ const wr=document.createElement("div"); wr.className="slider"; const sp=document.createElement("span"); sp.textContent="Anzahl in der Kiste"; const o=document.createElement("output");
+      const i=document.createElement("input"); i.type="range"; i.min=1; i.max=12; i.step=1; i.value=e.anzahl||1; i.setAttribute("aria-label","Anzahl in der Kiste"); o.textContent=`${e.anzahl||1} ×`;
+      i.addEventListener("input",()=>{ e.anzahl=+i.value; o.textContent=`${e.anzahl} ×`; schedule(); }); i.addEventListener("change",()=>renderAll());
+      wr.append(sp,o,i); c.appendChild(wr); }    // Was sich am Netz machen lässt: direkt ergänzen (wie „+ Operation“) und weiter zum Anpassen
     // Nur anbieten, was zu diesem Teil passt (einordnen.js): Stapelrand und Deckel nur bei Behältern, Strecken nur mit gleichbleibendem Querschnitt
     if(e.rolle==="modell"&&!g){ const E=d.einordnung, w=document.createElement("div"); w.className="zusatz-schalter vorschlag"; const s=document.createElement("span"); s.className="seg-label";
       const alle=[["stapelrand","Stapelbar machen",()=>zusatzHinzufuegen("stapelrand")],["deckel","Deckel dazu",()=>zusatzHinzufuegen("deckel")],["strecken","Strecken",()=>opHinzufuegen("strecken")]];

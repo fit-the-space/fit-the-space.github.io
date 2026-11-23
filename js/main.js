@@ -25,11 +25,14 @@ function update(){
   // Anordnung: Ist ein Teil ausgewählt, übernimmt es die Werte
   const P=state.plan[state.page], selId=P.on?P.sel:P.edit, sel=(P.on||P.edit!=null)&&P.items.find(i=>i.id===selId);
   if(sel&&sel.type===state.type) sel.v=clone(v);
+  // Bauteil für einen Gegenstand: Maße aus den Gegenständen (Köcher, Kiste „passend“), Halter kennt seinen Gegenstand
+  const vorher=[v.L,v.B,v.H,v.T].join(), vor=gegenstandVorbereiten(v);
+  if([v.L,v.B,v.H,v.T].join()!==vorher) renderFields();   // automatische Maße auch in der Eingaben-Karte zeigen
   const model=build(state.type,v,null,null);
-  // Etappe 3: Operationen der Kette (Gegenstück, Unterteilen) auf das Modell anwenden
-  const opsInfo=modellOps(model,v,state.kette.glieder,ne,nd);
+  // Etappe 3: Operationen der Kette (Einlegen, Mulde, Unterteilen) auf das Modell anwenden
+  const opsInfo=modellOps(model,v,state.kette.glieder,ne,nd,vor);
   // Geladener Gegenstand statt des Platzhalters von Fill the Space (grau in der Vorschau)
-  if(nd&&ne.rolle==="gegenstand"&&!model.gegenstueck){ const [x,y,z]=gegenstandLage(model,nd); model.ghost=[{k:"netz",d:nd,x,y,z,z0:z}]; }
+  if(nd&&ne.rolle==="gegenstand"&&!model.gegenstueck&&!model.ghost.some(g=>g.k==="netz")){ const [x,y,z]=gegenstandLage(model,nd); model.ghost=[{k:"netz",d:nd,x,y,z,z0:z}]; }
   // Nur Schraubenanzahlen anbieten, die auf die Rückwand passen
   if(model.screw){ const av=model.screw.avail, changed=av.join()!==screwAvail.join();
     screwAvail=av; if(v.holes&&model.screw.n&&v.sn!==model.screw.n){ v.sn=model.screw.n; renderFields(); } else if(changed) renderFields(); }

@@ -366,3 +366,30 @@ Grundlage: Aufgabe 6 (`Fit-the-Space_Aufgabe-6.pdf`: Ideenfindung, Benchmarking,
 **Betroffene Dateien:** js/ui/schritte.js, js/netz/netze.js, index.html, js/netz/abstandsfeld.js (Versionsnummer)
 
 **Commit-Nachricht:** Prompt 16: Neu beginnen löscht auch die geladene STL
+
+## Prompt 17 – Gegenstück neu: Kiste mit Inlay, Halter um den Gegenstand, Köcher (23.11.2026)
+
+**Vorher (ohne Änderung, als Entscheidungsgrundlage):** Lioba fragte, ob das Zusammenführen zweier Bauteile schon funktionieren soll. Antwort: Das Gegenstück verbindet Grundkörper und Gegenstand schon; eine STL mit einem Grundkörper oder zwei STL verbinden („Vereinigen“, mehrere Netze) kommt später. Danach:
+
+> Die Sache mit dem Gegenstück macht im Moment für mich wenig Sinn. Sie funktioniert zwar, aber sie hat halt keinen sinnvollen Effekt. Wenn ich zum Beispiel ein Gegenstück erzeugen will in einer Kiste, dann soll die Kiste natürlich ausgefüllt werden mit dem Material, wo das Gegenstück eingelegt werden soll. Oder wenn ich eine Halterung habe, soll die Halterung sich um das Gegenstück herumlegen. Die Gegenstücke müssen einen Sinn ergeben und nicht einfach nur ein Abzugsmodell eines Körpers werden. Die Frage ist, ob man das später mit dem Chatbot vernünftig hinbekommt oder ob man das jetzt schon umsetzen muss, dass es richtig funktioniert. Im Moment ist die ganze Funktion total überladen. Ich würde zum Beispiel den Bereich box, Halterung und Köcher nicht pauschal mit allem kombinieren, sondern diese Funktion erstmal separat halten. Wenn man jetzt ein Bauteil abziehen möchte von etwas, müsste man natürlich 2 Teile laden oder sagen, ich möchte es in einer Kiste positionieren, ich möchte es in einem Halter positionieren oder in einem Köcher positionieren.
+
+Claude: Der Chat wählt nur Glieder aus – die Geometrie muss jetzt richtig sein. Vorschlag mit drei Halte-Arten. Dann:
+
+**Prompt:**
+> Ja, bau das so um Ich möchte nur noch bei der Kiste was hinzufügen. Da sollte der Benutzer schon weiter die Möglichkeit haben, etwas zu ordnen. Das heißt, wenn ich jetzt mehrere Gegenstände in eine Kiste legen will, sollte sich die Kiste nicht automatisch nur um einen Gegenstand anpassen. Oder das Inlay besser gesagt. Das ist etwas, was der Benutzer auswählen muss innerhalb der Kistenfunktion oder der Box-Funktion.
+
+**Was sich geändert hat:**
+- **„Bauteil für einen Gegenstand“ fragt jetzt: Wie soll der Gegenstand gehalten werden?** Drei Wege statt eines frei kombinierbaren „Gegenstück“-Glieds. „Neues nach Maß“ bleibt getrennt und ohne Gegenstück.
+- **In einer Kiste einlegen (Inlay):** Die Kiste wird bis zur Einlegetiefe mit Material gefüllt, jeder Gegenstand liegt in seiner Mulde (mit Spiel, senkrecht herausnehmbar, auf Wunsch mit Griffmulde). **Mehrere Gegenstände:** „+ Weiteren Gegenstand laden“ und „Anzahl in der Kiste“ je Gegenstand. **Größe der Kiste:** „Passend zu den Gegenständen“ (Kiste wächst mit, Anordnung als Raster) oder „Eigene Maße“ (z. B. Innenmaß einer vorhandenen Kiste; Gegenstände in Reihen, was nicht passt, meldet die Prüfung). Test: Nuss + 2 × Winkel → Kiste 104 × 74 × 22 mm, alle drei Mulden leer; eigene Maße 80 × 60 mm → „2 Gegenstände passen nicht in die Kiste“.
+- **Halter um den Gegenstand** (neue Bauteilart `js/halterungen/formhalter.js`): Hülle in der Form des Gegenstands mit Wandstärke und Spiel, oben offen, „Höhe der Halterung“ in Prozent; Rückwand ragt über die Hülle und trägt die Schraublöcher (oder Türhaken/SKÅDIS wie in Fill the Space). Geprüft: innen frei, etwa 2 mm Wand, außen frei.
+- **In einem Köcher stehen:** Maße kommen automatisch aus dem Gegenstand, unten eine „Mulde am Boden“ in seiner Form.
+- **Technik:** Das Abstandsfeld wird jetzt auch außerhalb des schmalen Bands gerechnet (Abstandstransformation), sonst ließe sich keine Hülle dicker als 1,5 mm um den Gegenstand legen. Die Rolle-Auswahl erscheint nicht mehr, sobald eine Halte-Art gewählt ist; der Knopf „Abmessungen übernehmen“ entfällt (geht automatisch).
+- In der Spezifikation als Punkt 14 eingetragen.
+
+**Fehler beim Testen:** Die automatische Kistengröße erschien in der Eingaben-Karte erst beim nächsten Neuzeichnen (zeigte noch 160 × 110 × 80 mm) – behoben.
+
+**Geprüft:** Kiste (passend und eigene Maße, mehrere Gegenstände), Halter (Wandprofil nachgemessen), Köcher (25 × 24 × 15 mm aus der Nuss), Laptop und Handy ohne Überbreite, keine Fehler in der Konsole. Nicht geprüft: Druck und Passung am echten Gegenstand; Ansicht nur rechnerisch geprüft (Bildschirmfotos der Vorschau zeigen zurzeit nur einen Ausschnitt).
+
+**Betroffene Dateien:** neu: js/halterungen/formhalter.js; geändert: js/netz/feld-worker.js, js/katalog/katalog.js, js/operationen/operationen.js, js/ui/schritte.js, js/ui/eingaben.js, js/ui/kette-liste.js, js/kette/kette.js, js/netz/netze.js, js/netz/abstandsfeld.js, js/main.js, index.html, README.md, docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 17: Kiste mit Inlay, Halter um den Gegenstand, Köcher

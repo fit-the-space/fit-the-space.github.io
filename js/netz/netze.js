@@ -17,8 +17,8 @@ const LIZENZ_TEXT={
   unbekannt:"Schau auf der Seite nach, von der du das Modell hast (z. B. Printables, Thingiverse, MakerWorld). Dort steht die Lizenz meist unter „License“."};const netzEingabe=k=>k.eingaben.find(e=>e.art==="netz")||null;
 const netzDaten=e=>e&&NETZE.get(e.id)||null;
 
-function netzHinzufuegen(rolle,h="du"){
-  const k=state.kette; let e=netzEingabe(k);
+function netzHinzufuegen(rolle,h="du",neu=false){
+  const k=state.kette; let e=neu?null:netzEingabe(k);
   // ID mit Zeitstempel: nach „Neu beginnen“ zählt k.n wieder von vorn, ein neues Netz darf nie die ID eines alten bekommen
   if(!e){ e={id:"n"+Date.now().toString(36)+(++k.n),art:"netz",h,rolle,name:"",lizenz:"eigen",urheber:""}; k.eingaben.push(e); }
   k.wahl=e.id; return e;

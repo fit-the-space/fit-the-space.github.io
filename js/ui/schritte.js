@@ -49,10 +49,25 @@ $("fussWeiter").addEventListener("click",()=>{ const i=SCHRITTE.findIndex(s=>s.i
    Die Wahl steht in der Kette (state.kette.lage) und bestimmt, was in den Eingaben und in der Vorschau zu sehen ist. */
 const AUSGANGSLAGEN=[
   {id:"mass", name:"Neues nach Maß", text:"Box, Schale oder Halter aus Maßen, ohne Scan.", sym:"masse"},
-  {id:"gegenstand", name:"Bauteil für einen Gegenstand", text:"Du hast einen Scan oder eine STL deines Gegenstands und brauchst einen Köcher oder eine Box dafür. Beides ist zu sehen: Bauteil grün, Gegenstand grau.", sym:"koecher"},
+  {id:"gegenstand", name:"Bauteil für einen Gegenstand", text:"Du hast einen Scan oder eine STL deines Gegenstands und brauchst eine Kiste, einen Halter oder einen Köcher dafür. Bauteil grün, Gegenstand grau.", sym:"koecher"},
   {id:"modell", name:"Modell ändern", text:"Eine STL aus dem Internet oder dein Scan passt fast. Die STL selbst wird zum Bauteil.", sym:"netz"}
 ];
-const LAGE_GRUND={mass:["box","schale","koecher","konsole","leiste"], gegenstand:["koecher","box","schale"]};
+const LAGE_GRUND={mass:["box","schale","koecher","konsole","leiste"], gegenstand:["box","formhalter","koecher"]};
+/* Wie soll der Gegenstand gehalten werden? Jede Art ist ein eigener Weg; das Gegenstück steckt darin und ist kein Extra-Glied. */
+const HALTEARTEN=[
+  {id:"kiste", grund:"box", op:"einlegen", name:"In einer Kiste einlegen", text:"Die Kiste wird mit Material gefüllt, jeder Gegenstand liegt in seiner Mulde. Mehrere Gegenstände möglich, Kiste passend oder in eigenen Maßen.", sym:"box"},
+  {id:"halter", grund:"formhalter", op:null, name:"Halter um den Gegenstand", text:"Eine Hülle in der Form des Gegenstands mit Rückwand für Wand, Schranktür oder SKÅDIS.", sym:"befestigung"},
+  {id:"koecher", grund:"koecher", op:"gegenstueck", name:"In einem Köcher stehen", text:"Ein Köcher in der Größe des Gegenstands, unten mit einer Mulde in seiner Form.", sym:"koecher"}
+];
+const halteartVon=k=>{ const g=grundVon(k); return g&&HALTEARTEN.find(h=>h.grund===g.b)||null; };
+function halteartWaehlen(id){
+  const H=HALTEARTEN.find(h=>h.id===id), k=state.kette; k.lage="gegenstand";
+  grundWaehlen(H.grund);
+  k.glieder=k.glieder.filter(x=>!x.op||x.op===H.op||!["einlegen","gegenstueck"].includes(x.op));
+  if(!gegenstaende(k).length){ const e=netzHinzufuegen("gegenstand"); e.rolle="gegenstand"; }
+  if(H.op&&!k.glieder.some(x=>x.op===H.op)){ const x={id:"g"+(++k.n),op:H.op,h:"du",p:{}}; k.glieder.push(x); k.wahl=x.id; }
+  state.schritt="eingaben"; renderAll(); window.scrollTo({top:0,behavior:"smooth"});
+}
 function lageVon(k){ if(k.lage) return k.lage; const ne=netzEingabe(k); return ne?(ne.rolle==="modell"?"modell":"gegenstand"):grundVon(k)?"mass":null; }
 function lageWaehlen(id){
   const k=state.kette; k.lage=id; ketteMeldung="";
@@ -73,8 +88,15 @@ function renderStart(){
     b.innerHTML=symbol(L.sym); const s=document.createElement("span"); const h=document.createElement("b"); h.textContent=L.name; const p=document.createElement("small"); p.textContent=L.text; s.append(h,p); b.appendChild(s);
     b.addEventListener("click",()=>lageWaehlen(L.id)); karten.appendChild(b); }
   box.appendChild(karten);
-  if(lage==="mass"||lage==="gegenstand"){
-    const f=document.createElement("p"); f.className="start-frage"; f.textContent=lage==="gegenstand"?"Welches Bauteil soll den Gegenstand aufnehmen?":"Welcher Grundkörper?"; box.appendChild(f);
+  if(lage==="gegenstand"){
+    const f=document.createElement("p"); f.className="start-frage"; f.textContent="Wie soll der Gegenstand gehalten werden?"; box.appendChild(f);
+    const karten2=document.createElement("div"); karten2.className="lagen"; const H0=halteartVon(k);
+    for(const H of HALTEARTEN){ const b=document.createElement("button"); b.type="button"; b.className="lage"; b.setAttribute("aria-pressed",String(!!H0&&H0.id===H.id));
+      b.innerHTML=symbol(H.sym); const s=document.createElement("span"); const h=document.createElement("b"); h.textContent=H.name; const p=document.createElement("small"); p.textContent=H.text; s.append(h,p); b.appendChild(s);
+      b.addEventListener("click",()=>halteartWaehlen(H.id)); karten2.appendChild(b); }
+    box.appendChild(karten2); }
+  if(lage==="mass"){
+    const f=document.createElement("p"); f.className="start-frage"; f.textContent="Welcher Grundkörper?"; box.appendChild(f);
     const chips=document.createElement("div"); chips.className="chips";
     for(const id of LAGE_GRUND[lage]){ const B=KAT_B[id], c=document.createElement("button"); c.type="button"; c.className="chip"; c.setAttribute("aria-pressed",String(!!g&&g.b===id));
       c.innerHTML=symbol(id); const t=document.createElement("span"); t.textContent=B.name; c.appendChild(t); c.title=B.hint; c.addEventListener("click",()=>grundAusStart(id)); chips.appendChild(c); }

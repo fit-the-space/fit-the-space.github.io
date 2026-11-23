@@ -21,7 +21,8 @@ function punktDreieck(px,py,pz,a,b,c,out){
 self.onmessage=e=>{
   const {pos,idx,h}=e.data, t0=Date.now();
   let b=[1e9,-1e9,1e9,-1e9,1e9,-1e9]; for(let i=0;i<pos.length;i+=3) for(let a=0;a<3;a++){ const x=pos[i+a]; if(x<b[2*a]) b[2*a]=x; if(x>b[2*a+1]) b[2*a+1]=x; }
-  const rand=(BAND+2)*h, o=[b[0]-rand,b[2]-rand,b[4]-rand], nx=Math.ceil((b[1]-b[0]+2*rand)/h)+1, ny=Math.ceil((b[3]-b[2]+2*rand)/h)+1, nz=Math.ceil((b[5]-b[4]+2*rand)/h)+1;
+  // Rand um das Netz: genug Platz für Hüllen um den Gegenstand (Wand + Spiel, bis etwa 10 mm)
+  const rand=Math.max((BAND+2)*h,12), o=[b[0]-rand,b[2]-rand,b[4]-rand], nx=Math.ceil((b[1]-b[0]+2*rand)/h)+1, ny=Math.ceil((b[3]-b[2]+2*rand)/h)+1, nz=Math.ceil((b[5]-b[4]+2*rand)/h)+1;
   const N=nx*ny*nz, d=new Float32Array(N).fill(Infinity), sg=new Int8Array(N), band=BAND*h;
   const A=[0,0,0],B=[0,0,0],C=[0,0,0],q=[0,0,0];
   for(let k=0;k<idx.length;k+=3){
@@ -41,7 +42,17 @@ self.onmessage=e=>{
   for(let kk=0;kk<nz;kk++) for(let jj=0;jj<ny;jj++) for(let ii=0;ii<nx;ii++) if(ii===0||jj===0||kk===0||ii===nx-1||jj===ny-1||kk===nz-1) rein((kk*ny+jj)*nx+ii);
   while(stapel.length){ const c=stapel.pop(), ii=c%nx, jj=((c/nx)|0)%ny, kk=(c/(nx*ny))|0;
     if(ii>0) rein(c-1); if(ii<nx-1) rein(c+1); if(jj>0) rein(c-nx); if(jj<ny-1) rein(c+nx); if(kk>0) rein(c-nx*ny); if(kk<nz-1) rein(c+nx*ny); }
+  // Abstand außerhalb des Bands: Chamfer-Abstandstransformation (zwei Durchläufe über die 26 Nachbarn, Gewichte h, h√2, h√3).
+  // Damit lassen sich auch Hüllen um den Gegenstand rechnen, die dicker als das Band sind (Halter um den Gegenstand).
+  const s2=h*Math.SQRT2, s3=h*Math.sqrt(3), sxy=nx*ny, nb=[];
+  for(let dk=-1;dk<=1;dk++) for(let dj=-1;dj<=1;dj++) for(let di=-1;di<=1;di++){ const n=Math.abs(di)+Math.abs(dj)+Math.abs(dk); if(n) nb.push([di,dj,dk,n===1?h:n===2?s2:s3]); }
+  const vor=nb.filter(([di,dj,dk])=>dk<0||(dk===0&&(dj<0||(dj===0&&di<0)))), rueck=nb.filter(x=>!vor.includes(x));
+  const pass=(liste,start,ende,schritt)=>{ for(let kk=start[2];kk!==ende[2];kk+=schritt) for(let jj=start[1];jj!==ende[1];jj+=schritt) for(let ii=start[0];ii!==ende[0];ii+=schritt){
+    const c=kk*sxy+jj*nx+ii; let v=d[c];
+    for(const [di,dj,dk,wt] of liste){ const a=ii+di,b2=jj+dj,cc=kk+dk; if(a<0||b2<0||cc<0||a>=nx||b2>=ny||cc>=nz) continue; const w2=d[cc*sxy+b2*nx+a]+wt; if(w2<v) v=w2; }
+    d[c]=v; } };
+  pass(vor,[0,0,0],[nx,ny,nz],1); pass(rueck,[nx-1,ny-1,nz-1],[-1,-1,-1],-1);
   const feld=new Float32Array(N); let innen=0;
-  for(let c=0;c<N;c++){ if(d[c]<=band) feld[c]=sg[c]*d[c]; else if(aussen[c]) feld[c]=band; else { feld[c]=-band; innen++; } }
+  for(let c=0;c<N;c++){ const dd=isFinite(d[c])?d[c]:band; if(d[c]<=band) feld[c]=sg[c]*dd; else if(aussen[c]) feld[c]=dd; else { feld[c]=-dd; innen++; } }
   self.postMessage({feld,o,h,nx,ny,nz,band,innen,ms:Date.now()-t0},[feld.buffer]);
 };

@@ -496,6 +496,7 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
 | 9 | Große Scans | Nicht ins Repository; `testdaten-gross/` lokal und in `.gitignore` (Entscheidung von Claude, Widerspruch jederzeit möglich) |
 | 10 | App-Symbol | Verschmolzen: grünes Quadrat mit Op-Art-Ringen; im Kopf beide Zeichen nebeneinander |
 | 11 | Normteile | Schrauben M3–M8 nach ISO 273, keine Magnete |
+| 14 | Bauteil für einen Gegenstand (Prompt 17) | Statt eines frei kombinierbaren Glieds „Gegenstück“ drei klare Halte-Arten: **In einer Kiste einlegen** (Inlay, mehrere Gegenstände mit Anzahl, Kiste passend oder eigene Maße), **Halter um den Gegenstand** (Hülle in Gegenstandsform mit Rückwand und Befestigung, neue Bauteilart `formhalter`), **In einem Köcher stehen** (Maße aus dem Gegenstand, Mulde am Boden). „Neues nach Maß“ bleibt ohne Gegenstück. Abziehen eines zweiten eigenen Teils folgt mit „mehrere Netze“ und „Vereinigen“. |
 | 13 | Lizenz (Prompt 15) | Bei selbst geladenen Dateien keine Lizenzabfrage – dafür ist der Nutzer selbst verantwortlich. Lizenz und Urheber werden erst bei Modellen aus der späteren Suche (F20) automatisch mitgeladen und in die Datei geschrieben (Export-Technik dafür ist schon vorhanden). |
 
 - **FRAGE 12 – Modell und Kosten (offen):** Kostenlos ist nur der Cloudflare Worker (bis 100.000 Anfragen am Tag). Das

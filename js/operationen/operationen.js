@@ -24,7 +24,8 @@ function opHinzufuegen(id,h="du"){
 function opPruefen(x,k){ const grund=opMoeglich(x.op); return grund?{text:`${KATALOG.operationen[x.op].name}: ${grund}.`,alternative:"Glied entfernen oder die Ausgangslage ändern."}:null; }
 function opText(x){ const O=KATALOG.operationen[x.op]; if(!O) return x.op; const w=opWerte(x), n=v=>mmDE(Math.round(v*10)/10);
   if(x.op==="strecken"){ const s=current&&current.streckInfo; return s?`Strecken · ${s.achsName} ${n(s.alt)} → ${n(s.neu)} mm`:"Strecken"; }
-  if(x.op==="gegenstueck") return `Gegenstück · Spiel ${n(w.spiel)} mm, ${Math.round(w.tiefe)} % tief`;
+  if(x.op==="gegenstueck") return `Mulde am Boden · ${Math.round(w.tiefe)} % tief, Spiel ${n(w.spiel)} mm`;
+  if(x.op==="einlegen"){ const anz=gegenstaende(state.kette).reduce((s,e)=>s+(e.anzahl||1),0); return `Einlegen · ${anz} Gegenst${anz>1?"ände":"and"}, Kiste ${w.groesse==="eigen"?"eigene Maße":"passend"}`; }
   if(x.op==="unterteilen") return `Unterteilen · ${w.nx} × ${w.ny} Teile`;
   return O.name; }
 
@@ -140,8 +141,9 @@ function senkrechtesFeld(F){ if(F.senkrecht) return F.senkrecht;
   const {feld,nx,ny,nz}=F, s=new Float32Array(feld.length), sxy=nx*ny;
   for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ let mn=Infinity; for(let k=0;k<nz;k++){ const c=k*sxy+j*nx+i; mn=Math.min(mn,feld[c]); s[c]=mn; } }
   F.senkrecht={...F,feld:s}; return F.senkrecht; }
-function modellOps(model,v,glieder,ne,nd){
+function modellOps(model,v,glieder,ne,nd,vor){
   const info=[];
+  if(vor) einlegenAnwenden(model,v,vor,info);
   for(const x of glieder){ if(!x.op) continue; const w=opWerte(x);
     if(x.op==="gegenstueck"){
       if(!nd||!nd.feld){ info.push([true,"Gegenstück wartet auf das Abstandsfeld des Gegenstands …"]); continue; }
@@ -159,7 +161,7 @@ function modellOps(model,v,glieder,ne,nd){
       model.gegenstueck={gz,fuellOben};
       const zuHoch=fuellOben>model.bb[5]-0.5;
       info.push(zuHoch?[false,`Einlegetiefe ragt über den Rand (${mmDE(Math.round(fuellOben*10)/10)} mm bei ${mmDE(Math.round(model.bb[5]*10)/10)} mm Höhe)`,"Grundkörper höher machen oder die Einlegetiefe verringern."]
-        :[true,`Gegenstück: Mulde ${mmDE(Math.round(tief*10)/10)} mm tief, ${mmDE(sp)} mm Spiel${w.senkrecht?", senkrecht herausnehmbar":""}`]);
+        :[true,`Mulde am Boden: ${mmDE(Math.round(tief*10)/10)} mm tief, ${mmDE(sp)} mm Spiel${w.senkrecht?", senkrecht herausnehmbar":""}`]);
     }
     if(x.op==="unterteilen"){ const nx=Math.max(1,Math.round(w.nx)), ny=Math.max(1,Math.round(w.ny));
       if(nx*ny>1){ const T=HALTERUNGEN[state.type], fuge=w.fuge, teile=[], L=v.L, B=v.B, lx=(L-(nx-1)*fuge)/nx, ly=(B-(ny-1)*fuge)/ny;
@@ -174,6 +176,56 @@ function modellOps(model,v,glieder,ne,nd){
   }
   return info;
 }
+/* ---------- Bauteil für einen Gegenstand: Kiste (Inlay), Halter, Köcher ---------- */
+const gegenstaende=k=>k.eingaben.filter(e=>e.art==="netz"&&e.rolle==="gegenstand");
+/* Anordnung der Gegenstände in der Kiste (von oben gesehen, Maße in mm, ohne Wand):
+   „Passend“: Raster mit möglichst quadratischem Seitenverhältnis, Kiste wächst mit.
+   „Eigene Maße“: Reihen von links nach rechts in den Innenraum; was nicht passt, wird gemeldet. */
+function kisteLayout(w,v){
+  const items=[];
+  for(const e of gegenstaende(state.kette)){ const d=NETZE.get(e.id); if(!d||!d.feld) continue; for(let i=0;i<Math.max(1,Math.round(e.anzahl||1));i++) items.push({d,e}); }
+  const sp=w.spiel, a=w.rand, fx=it=>it.d.dims[0]+2*sp, fy=it=>it.d.dims[1]+2*sp, pos=[]; let nicht=0, innenL, innenB;
+  if(!items.length) return {pos,innenL:0,innenB:0,maxH:0,nicht,n:0};
+  if(w.groesse!=="eigen"){ const cols=Math.ceil(Math.sqrt(items.length)), rows=Math.ceil(items.length/cols), cw=Array(cols).fill(0), rh=Array(rows).fill(0);
+    items.forEach((it,i)=>{ cw[i%cols]=Math.max(cw[i%cols],fx(it)); rh[Math.floor(i/cols)]=Math.max(rh[Math.floor(i/cols)],fy(it)); });
+    const cx=[a], ry=[a]; for(let c=1;c<cols;c++) cx[c]=cx[c-1]+cw[c-1]+a; for(let r=1;r<rows;r++) ry[r]=ry[r-1]+rh[r-1]+a;
+    items.forEach((it,i)=>{ const c=i%cols, r=Math.floor(i/cols); pos.push({...it,x:cx[c]+(cw[c]-fx(it))/2+sp,y:ry[r]+(rh[r]-fy(it))/2+sp}); });
+    innenL=cx[cols-1]+cw[cols-1]+a; innenB=ry[rows-1]+rh[rows-1]+a; }
+  else { innenL=v.L-2*v.t; innenB=v.B-2*v.t; let x=a, y=a, zeile=0;
+    for(const it of items){ if(x+fx(it)>innenL-a+1e-6){ x=a; y+=zeile+a; zeile=0; }
+      if(x+fx(it)>innenL-a+1e-6||y+fy(it)>innenB-a+1e-6){ nicht++; continue; }
+      pos.push({...it,x:x+sp,y:y+sp}); x+=fx(it)+a; zeile=Math.max(zeile,fy(it)); } }
+  return {pos,innenL,innenB,maxH:Math.max(...items.map(it=>it.d.dims[2])),nicht,n:items.length};
+}
+/* Vor dem Bauen: Maße aus den Gegenständen übernehmen (Köcher immer, Kiste bei „Passend“), Halter kennt seinen Gegenstand */
+function gegenstandVorbereiten(v){
+  const k=state.kette, g=grundVon(k); if(!g||lageVon(k)!=="gegenstand") return null;
+  const e=gegenstaende(k)[0], d=e&&NETZE.get(e.id);
+  if(g.b==="formhalter"){ v.netzId=e?e.id:""; return null; }
+  if(g.b==="koecher"&&d){ const [x,y,z]=d.dims; v.B=Math.ceil(x); v.T=Math.ceil(y); v.H=Math.ceil(z); v.hs=v.H; v._H=v.H; return null; }
+  const x=k.glieder.find(x=>x.op==="einlegen"); if(g.b!=="box"||!x) return null;
+  const w=opWerte(x), L=kisteLayout(w,v);
+  const basis=(v.stack?BOX_FUSS:0)+v.tb, gz=basis+w.boden, fuellOben=gz+L.maxH*w.tiefe/100;
+  if(w.groesse!=="eigen"&&L.n){ v.L=Math.ceil(L.innenL+2*v.t); v.B=Math.ceil(L.innenB+2*v.t); v.H=Math.max(10,Math.ceil(fuellOben)); v.r=Math.min(v.r,6); }
+  return {L,w,gz,fuellOben};
+}
+function einlegenAnwenden(model,v,vor,info){
+  const {L,w,gz}=vor; if(!L.pos.length){ info.push([true,"Einlegen wartet auf geladene Gegenstände …"]); return; }
+  const boden=(v.stack?BOX_FUSS:0)+v.tb, fuellOben=Math.min(vor.fuellOben,model.box&&model.box.lid?v.H-3:v.H), fuell=innenFuellung(model,v,boden,fuellOben);
+  const mulden=L.pos.map(p=>({G:feldFunktion(senkrechtesFeld(p.d.feld)),x:v.t+p.x,y:v.t+p.y,d:p.d}));
+  const sp=w.spiel, r=Math.min(10,Math.max(5,L.maxH*w.tiefe/100*0.8));
+  const f0=model.teile?model.teile[0].f:model.f;
+  const fNeu=(x,y,z)=>{ let s=Math.min(f0(x,y,z),fuell(x,y,z));
+    for(const m of mulden){ s=Math.max(s,-(m.G(x-m.x,y-m.y,z-gz)-sp));
+      // Griffmulde: halbe Kugel vorne an jeder Mulde, damit man den Gegenstand greifen kann
+      if(w.griff){ const cx=m.x+m.d.dims[0]/2, cy=m.y-sp; s=Math.max(s,-(Math.hypot(x-cx,y-cy,z-fuellOben)-r)); } }
+    return s; };
+  if(model.teile){ model.teile[0]={...model.teile[0],f:fNeu}; const rest=model.teile.slice(1); model.f=(x,y,z)=>Math.min(fNeu(x,y,z),...rest.map(t=>t.f(x,y,z))); } else model.f=fNeu;
+  model.ghost=mulden.map(m=>({k:"netz",d:m.d,x:m.x,y:m.y,z:gz,z0:gz})); model.gegenstueck={gz,fuellOben};
+  info.push([true,`Inlay: ${L.pos.length} Gegenst${L.pos.length>1?"ände":"and"} in passenden Mulden (${mmDE(sp)} mm Spiel, ${Math.round(w.tiefe)} % tief), Kiste ${mmDE(v.L)} × ${mmDE(v.B)} × ${mmDE(v.H)} mm`]);
+  if(L.nicht) info.push([false,`${L.nicht} Gegenst${L.nicht>1?"ände passen":"and passt"} nicht in die Kiste`,"Kiste größer machen, den Rand verkleinern, die Anzahl verringern – oder „Größe der Kiste: Passend zu den Gegenständen“ wählen."]);
+}
+
 // Innenboden und Innenraum des Grundkörpers (Box/Schale aus grundform.js, Köcher aus dem Platzhalter des Bauteils)
 function innenBoden(model,v){ if(model.box) return (v.stack?BOX_FUSS:0)+v.tb; const g=model.ghost&&model.ghost.find(g=>g.k==="rr"); return g?g.z0:v.t||2; }
 function innenFuellung(model,v,z0,z1){

@@ -42,7 +42,9 @@ function grundWaehlen(b,h="du"){
   if(alt) k.glieder[k.glieder.indexOf(alt)]=g; else k.glieder.unshift(g);
   k.glieder=k.glieder.filter(x=>x===g||!KG(x)||!KG(x).nurFuer||KG(x).nurFuer.includes(b));
   for(const [zb,Z] of Object.entries(KAT_B)) if(Z.pflicht&&Z.nurFuer.includes(b)&&!hatZusatz(k,zb)) k.glieder.push({id:"g"+(++k.n),b:zb,h});
-  if(!k.eingaben.some(e=>e.art==="masse")) k.eingaben.push({id:"e"+(++k.n),art:"masse",h});
+  // Maße nur, wenn der Grundkörper welche hat (der Halter um den Gegenstand nimmt sie aus dem Netz)
+  if(B.masse&&B.masse.length){ if(!k.eingaben.some(e=>e.art==="masse")) k.eingaben.push({id:"e"+(++k.n),art:"masse",h}); }
+  else k.eingaben=k.eingaben.filter(e=>e.art!=="masse");
   // Standardwerte des Grundkörpers (z. B. Schale flacher als Box); ein anderer Halter startet mit seinen eigenen Werten
   k.wahl=g.id; ketteMeldung="";
   ketteAnwenden(alt&&alt.b===b?null:(B.std||DEFAULTS[B.typ]));
@@ -146,7 +148,8 @@ function pruefeKette(k){
   const ne=k.eingaben.find(e=>e.art==="netz"), modellNetz=ne&&ne.rolle==="modell";
   if(!g&&!modellNetz) fehler.push({id:null,glied:"eingabe",text:KATALOG.grenzen.keine_eingabe.text,alternative:ne?"Einen Grundkörper wählen, in den der Gegenstand kommt, oder das Netz auf „Wird verändert“ stellen.":"Im Katalog unter „Bausteine“ einen Grundkörper wählen."});
   if(g&&modellNetz) fehler.push({id:ne.id,glied:"operation",text:"Ein Netz, das verändert wird, und ein Grundkörper lassen sich erst mit der Operation „Vereinigen“ verbinden (Etappe 3).",alternative:"Das Netz als „Gegenstand“ nutzen oder den Grundkörper entfernen."});
-  if(ne){ const d=NETZE.get(ne.id);
+  // Alle Netze prüfen (in der Kiste können mehrere Gegenstände liegen)
+  for(const ne of k.eingaben.filter(e=>e.art==="netz")){ const d=NETZE.get(ne.id);
     if(!d) fehler.push({id:ne.id,glied:"eingabe",text:ne.name?`„${ne.name}“ ist nicht mehr geladen – Netze werden aus Datenschutzgründen nicht gespeichert.`:"Noch kein Netz geladen.",alternative:"STL im Schritt Eingaben laden."});
     if(ne.lizenz==="cc-by-nd"&&modellNetz) fehler.push({id:ne.id,glied:"eingabe",text:KATALOG.grenzen.lizenz_keine_aenderung.text,alternative:"Ein Modell mit CC0 oder CC BY suchen – oder das Netz nur als Gegenstand nutzen."});
     if(d&&d.loch.offen.length) fehler.push({id:ne.id,glied:"eingabe",warnung:true,text:`${d.loch.offen.length} größere offene Stelle${d.loch.offen.length>1?"n":""} im Netz – ${KATALOG.grenzen.unsicher_gescannt.text}`,alternative:KATALOG.grenzen.unsicher_gescannt.alternative}); }
