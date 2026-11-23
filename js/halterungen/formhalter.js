@@ -23,19 +23,20 @@ function buildFormhalter(p){
   // Ohne geladenen Gegenstand (z. B. nach dem Neuladen der Seite): nur eine flache Platte als Platzhalter
   if(!d||!d.feld){ warn.push(d?"Die Form des Gegenstands wird noch berechnet …":"Der Gegenstand ist nicht geladen. STL im Schritt Eingaben laden.");
     const f=(x,y,z)=>box3(x,y,z,0,40,0,3,0,40); return {f,bb:[0,40,0,3,0,40],dims:[40,3,40],ghost:[],dir:"Rückwand unten",warn,schilder:{},minWand:3}; }
-  const S=feldFunktion(senkrechtesFeld(d.feld)), [gx,gy,gz]=d.dims, t=p.t, s=p.s;
+  // Umriss des Gegenstands von oben (Löcher gefüllt): Die Hülle ist ein Becher in dieser Form, senkrecht offen
+  const S=feldSilhouette(d.feld), [gx,gy,gz]=d.dims, t=p.t, s=p.s;
   const sc=screwSpec(p), tb=Math.max(t+1,p.holes?screwWall(sc):3);
   // Lage des Gegenstands: Rückseite mit Spiel an der Rückwand, Boden auf einer Wand der Stärke t
-  const ox=s+t, oy=tb+s, oz=t+s, W=gx+2*(s+t), D=oy+gy+s+t, zTop=oz+gz*p.hoehe/100;
+  const ox=s+t, oy=tb+s, oz=t, W=gx+2*(s+t), D=oy+gy+s+t, zTop=oz+gz*p.hoehe/100;
   // Rückwand ragt über die Hülle hinaus: Platz für die Schrauben (RAND Abstand oben und unten) bzw. die Haken
   const lasche=p.holes?2*(RAND*0.6+sc.hole/2):12, zPlatte=zTop+lasche;
   const acc={x0:-1e9,x1:1e9,z0:zTop+2,z1:1e9,msg:"Über der Hülle ist kein Platz für Schraublöcher."};
   const plan=screwPlan({...p},sc,0,W,0,zPlatte,warn,acc), holes=plan.pts;
   const f=(x,y,z)=>{
-    const g=S(x-ox,y-oy,z-oz);                          // Abstand zum (nach oben ausgefegten) Gegenstand
-    let h=Math.max(g-(s+t),z-zTop,-z);                   // Hülle außen: Gegenstand + Spiel + Wand, bis zur Haltehöhe
+    const g=S(x-ox,y-oy);                                // Abstand zum Umriss des Gegenstands (von oben)
+    let h=Math.max(g-(s+t),z-zTop,-z);                   // Hülle außen: Umriss + Spiel + Wand, Boden ab z = 0, bis zur Haltehöhe
     h=Math.min(h,box3(x,y,z,0,W,0,tb,0,zPlatte));        // Rückwand
-    h=Math.max(h,-(g-s));                                // Innenraum: Gegenstand + Spiel
+    h=Math.max(h,-Math.max(g-s,oz-z));                   // Innenraum: Umriss + Spiel, über dem Boden (Stärke t) offen
     return screwCut(h,x,y,z,holes,sc,-5,tb+0.01,tb);
   };
   if(zTop-oz<gz*0.2) warn.push("Die Halterung ist sehr niedrig – der Gegenstand kann herausfallen.");

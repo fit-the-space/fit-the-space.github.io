@@ -147,13 +147,13 @@ function modellOps(model,v,glieder,ne,nd,vor){
   for(const x of glieder){ if(!x.op) continue; const w=opWerte(x);
     if(x.op==="gegenstueck"){
       if(!nd||!nd.feld){ info.push([true,"Gegenstück wartet auf das Abstandsfeld des Gegenstands …"]); continue; }
-      const F=w.senkrecht?senkrechtesFeld(nd.feld):nd.feld, G=feldFunktion(F), sp=w.spiel;
+      const S2=feldSilhouette(nd.feld), sp=w.spiel;
       const [gx,gy,gz0]=gegenstandLage(model,nd), H=nd.dims[2], tief=H*w.tiefe/100;
       const boden=innenBoden(model,v), gz=boden+w.boden;               // Gegenstand steht auf dem neuen Boden
       const fuellOben=gz+tief, fuell=innenFuellung(model,v,boden,Math.min(fuellOben,model.bb[5]-(model.box&&model.box.lid?3:0)));
       if(!fuell){ info.push([false,"Gegenstück: kein Innenraum zum Auffüllen gefunden"]); continue; }
       // Nur das erste Teil (die Box selbst, nicht der danebenliegende Deckel) bekommt die Mulde
-      const f0=model.teile?model.teile[0].f:model.f, mulde=(x_,y_,z_)=>G(x_-gx,y_-gy,z_-gz)-sp;
+      const f0=model.teile?model.teile[0].f:model.f, mulde=(x_,y_,z_)=>Math.max(S2(x_-gx,y_-gy)-sp,gz-z_);   // Umriss von oben, nach oben offen
       const fNeu=(x_,y_,z_)=>Math.max(Math.min(f0(x_,y_,z_),fuell(x_,y_,z_)),-mulde(x_,y_,z_));
       if(model.teile){ model.teile[0]={...model.teile[0],f:fNeu}; const rest=model.teile.slice(1); model.f=(x_,y_,z_)=>Math.min(fNeu(x_,y_,z_),...rest.map(t=>t.f(x_,y_,z_))); }
       else model.f=fNeu;
@@ -161,7 +161,7 @@ function modellOps(model,v,glieder,ne,nd,vor){
       model.gegenstueck={gz,fuellOben};
       const zuHoch=fuellOben>model.bb[5]-0.5;
       info.push(zuHoch?[false,`Einlegetiefe ragt über den Rand (${mmDE(Math.round(fuellOben*10)/10)} mm bei ${mmDE(Math.round(model.bb[5]*10)/10)} mm Höhe)`,"Grundkörper höher machen oder die Einlegetiefe verringern."]
-        :[true,`Mulde am Boden: ${mmDE(Math.round(tief*10)/10)} mm tief, ${mmDE(sp)} mm Spiel${w.senkrecht?", senkrecht herausnehmbar":""}`]);
+        :[true,`Mulde am Boden: ${mmDE(Math.round(tief*10)/10)} mm tief in der Form des Gegenstands, ${mmDE(sp)} mm Spiel`]);
     }
     if(x.op==="unterteilen"){ const nx=Math.max(1,Math.round(w.nx)), ny=Math.max(1,Math.round(w.ny));
       if(nx*ny>1){ const T=HALTERUNGEN[state.type], fuge=w.fuge, teile=[], L=v.L, B=v.B, lx=(L-(nx-1)*fuge)/nx, ly=(B-(ny-1)*fuge)/ny;
@@ -212,11 +212,12 @@ function gegenstandVorbereiten(v){
 function einlegenAnwenden(model,v,vor,info){
   const {L,w,gz}=vor; if(!L.pos.length){ info.push([true,"Einlegen wartet auf geladene Gegenstände …"]); return; }
   const boden=(v.stack?BOX_FUSS:0)+v.tb, fuellOben=Math.min(vor.fuellOben,model.box&&model.box.lid?v.H-3:v.H), fuell=innenFuellung(model,v,boden,fuellOben);
-  const mulden=L.pos.map(p=>({G:feldFunktion(senkrechtesFeld(p.d.feld)),x:v.t+p.x,y:v.t+p.y,d:p.d}));
+  // Mulde = Umriss des Gegenstands von oben (Löcher gefüllt), senkrecht nach oben offen, flacher Boden auf Höhe gz
+  const mulden=L.pos.map(p=>({S:feldSilhouette(p.d.feld),x:v.t+p.x,y:v.t+p.y,d:p.d}));
   const sp=w.spiel, r=Math.min(10,Math.max(5,L.maxH*w.tiefe/100*0.8));
   const f0=model.teile?model.teile[0].f:model.f;
   const fNeu=(x,y,z)=>{ let s=Math.min(f0(x,y,z),fuell(x,y,z));
-    for(const m of mulden){ s=Math.max(s,-(m.G(x-m.x,y-m.y,z-gz)-sp));
+    for(const m of mulden){ s=Math.max(s,-Math.max(m.S(x-m.x,y-m.y)-sp,gz-z));
       // Griffmulde: halbe Kugel vorne an jeder Mulde, damit man den Gegenstand greifen kann
       if(w.griff){ const cx=m.x+m.d.dims[0]/2, cy=m.y-sp; s=Math.max(s,-(Math.hypot(x-cx,y-cy,z-fuellOben)-r)); } }
     return s; };

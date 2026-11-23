@@ -393,3 +393,23 @@ Claude: Der Chat wählt nur Glieder aus – die Geometrie muss jetzt richtig sei
 **Betroffene Dateien:** neu: js/halterungen/formhalter.js; geändert: js/netz/feld-worker.js, js/katalog/katalog.js, js/operationen/operationen.js, js/ui/schritte.js, js/ui/eingaben.js, js/ui/kette-liste.js, js/kette/kette.js, js/netz/netze.js, js/netz/abstandsfeld.js, js/main.js, index.html, README.md, docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 17: Kiste mit Inlay, Halter um den Gegenstand, Köcher
+
+## Prompt 18 – Mulden aus dem Umriss: Teile lassen sich einlegen (23.11.2026)
+
+**Prompt:** (mit Screenshot `prompt-log-bilder/18-vorher-mulden-zu.webp`: Kiste mit fünf Scan-Teilen, Mulden oben zu, Zapfen in den Löchern)
+> Ich habe jetzt hier mal verschiedene Gegenstände in eine Box reingelegt. Von der Aufteilung passt das schon ganz gut, nur leider kann man die Teile nicht in die Box legen, weil sie oben zugemacht werden und irgendwelche Schraublöcher nach oben extrudiert werden. Das kann ja nichts in der Sache sein.
+
+**Ursache:** Die Mulde folgte der 3D-Form des Gegenstands. Über Material blieb sie offen, aber wo der Gegenstand Löcher oder Taschen hat (z. B. Schraublöcher), blieb in der Kiste Material stehen – als Zapfen bis zur Füllhöhe. Bei schräg oder seitlich offenen Formen konnte die Mulde oben teilweise geschlossen sein. Einlegen war so nicht möglich.
+
+**Was sich geändert hat:**
+- Mulden entstehen jetzt aus dem **Umriss des Gegenstands von oben**: Jede Stelle, über der irgendwo Material liegt, gehört dazu; **Löcher im Umriss werden gefüllt**. Die Mulde hat einen flachen Boden und ist senkrecht nach oben offen – jeder Gegenstand lässt sich hineinlegen und herausnehmen.
+- Gilt für alle drei Wege: Kiste (Inlay), Halter um den Gegenstand (Becher in Umrissform mit Boden) und Köcher (Mulde am Boden).
+- Der Schalter „Senkrecht herausnehmbar“ entfällt, weil es jetzt immer so ist.
+
+**Fehler beim Testen:** Die Köcher-Mulde war beim ersten Umstellen nicht mitgeändert (Fehlermeldung in der Konsole) – behoben und erneut geprüft.
+
+**Geprüft (rechnerisch, je Gegenstand alle Punkte im Umriss zwischen Muldenboden und Füllhöhe):** Kiste mit 2 × echtem Scan Merge_04 (mit Bohrungen) und der Nuss → 0 von 77.488 bzw. 10.288 Punkten mit Material; Halter → 0 von 51.492; Köcher → 0 von 29.424. Keine neuen Fehler in der Konsole. Nicht geprüft: Druck.
+
+**Betroffene Dateien:** js/netz/abstandsfeld.js (neu: feldSilhouette), js/operationen/operationen.js, js/halterungen/formhalter.js, js/katalog/katalog.js, index.html
+
+**Commit-Nachricht:** Prompt 18: Mulden aus dem Umriss – Teile lassen sich einlegen

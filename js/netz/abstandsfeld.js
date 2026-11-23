@@ -6,7 +6,7 @@
 function feldRasterweite(m){ const b=netzBox(m); return Math.max(0.5,Math.max(b[1]-b[0],b[3]-b[2],b[5]-b[4])/160); }
 function feldBerechnen(m){
   return new Promise((ok,fehler)=>{ let w;
-    try{ w=new Worker("js/netz/feld-worker.js?v=17"); }catch(e){ fehler(new Error("Hintergrund-Rechnung nicht möglich (Seite über einen Webserver öffnen).")); return; }
+    try{ w=new Worker("js/netz/feld-worker.js?v=18"); }catch(e){ fehler(new Error("Hintergrund-Rechnung nicht möglich (Seite über einen Webserver öffnen).")); return; }
     w.onmessage=e=>{ w.terminate(); ok(e.data); };
     w.onerror=e=>{ w.terminate(); fehler(new Error(e.message||"Abstandsfeld fehlgeschlagen")); };
     w.postMessage({pos:m.pos, idx:m.idx, h:feldRasterweite(m)}); });
@@ -41,4 +41,32 @@ function netzWandstaerke(m,F){
       werte.push(dick); } }
   werte.sort((a,b)=>a-b); const v=werte[Math.floor(werte.length*0.05)];
   return {mm:v, grenze:F.band};
+}
+
+/* Umriss des Gegenstands von oben (Silhouette) als 2D-Abstandsfeld, für Mulden und Halter:
+   Eine Spalte gehört zum Gegenstand, wenn darin irgendwo Material ist; Löcher im Umriss (Schraublöcher, Taschen) werden
+   gefüllt. So entsteht eine Mulde, die senkrecht nach oben offen ist und keine Zapfen in Löchern stehen lässt – der
+   Gegenstand lässt sich immer einlegen und herausnehmen. Abstand per 2D-Chamfer (Gewichte h, h√2). Liefert f(x,y) in mm. */
+function feldSilhouette(F){
+  if(F.silhouette) return F.silhouette;
+  const {feld,nx,ny,nz,o,h}=F, sxy=nx*ny, N=nx*ny, innen=new Uint8Array(N);
+  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ for(let k=0;k<nz;k++) if(feld[k*sxy+j*nx+i]<0){ innen[j*nx+i]=1; break; } }
+  // Löcher füllen: alles, was vom Rand aus nicht erreichbar ist, gehört dazu
+  const aussen=new Uint8Array(N), st=[];
+  const rein=c=>{ if(!aussen[c]&&!innen[c]){ aussen[c]=1; st.push(c); } };
+  for(let i=0;i<nx;i++){ rein(i); rein((ny-1)*nx+i); } for(let j=0;j<ny;j++){ rein(j*nx); rein(j*nx+nx-1); }
+  while(st.length){ const c=st.pop(), i=c%nx, j=(c/nx)|0; if(i>0) rein(c-1); if(i<nx-1) rein(c+1); if(j>0) rein(c-nx); if(j<ny-1) rein(c+nx); }
+  // Abstand zur Grenze innen/außen (2D-Chamfer), Vorzeichen: innen negativ
+  const d=new Float32Array(N).fill(1e9), s2=h*Math.SQRT2;
+  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ const c=j*nx+i, a=!aussen[c];
+    const rand=(i>0&&!aussen[c-1]!==a)||(i<nx-1&&!aussen[c+1]!==a)||(j>0&&!aussen[c-nx]!==a)||(j<ny-1&&!aussen[c+nx]!==a); if(rand) d[c]=h/2; }
+  const nb=[[-1,0,h],[0,-1,h],[-1,-1,s2],[1,-1,s2]];
+  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ const c=j*nx+i; for(const [di,dj,w] of nb){ const a=i+di,b=j+dj; if(a<0||b<0||a>=nx) continue; const v=d[b*nx+a]+w; if(v<d[c]) d[c]=v; } }
+  for(let j=ny-1;j>=0;j--) for(let i=nx-1;i>=0;i--){ const c=j*nx+i; for(const [di,dj,w] of nb){ const a=i-di,b=j-dj; if(a<0||b>=ny||a>=nx) continue; const v=d[b*nx+a]+w; if(v<d[c]) d[c]=v; } }
+  for(let c=0;c<N;c++) if(!aussen[c]) d[c]=-d[c];
+  F.silhouette=(x,y)=>{ const fx=(x-o[0])/h, fy=(y-o[1])/h;
+    if(fx<0||fy<0||fx>nx-1||fy>ny-1) return 20+h*Math.hypot(Math.max(-fx,0,fx-nx+1),Math.max(-fy,0,fy-ny+1));
+    const i=Math.min(nx-2,fx|0), j=Math.min(ny-2,fy|0), u=fx-i, v=fy-j, c=j*nx+i;
+    return (d[c]*(1-u)+d[c+1]*u)*(1-v)+(d[c+nx]*(1-u)+d[c+nx+1]*u)*v; };
+  return F.silhouette;
 }
