@@ -19,7 +19,8 @@ const netzDaten=e=>e&&NETZE.get(e.id)||null;
 
 function netzHinzufuegen(rolle,h="du"){
   const k=state.kette; let e=netzEingabe(k);
-  if(!e){ e={id:"e"+(++k.n),art:"netz",h,rolle,name:"",lizenz:"eigen",urheber:""}; k.eingaben.push(e); }
+  // ID mit Zeitstempel: nach „Neu beginnen“ zählt k.n wieder von vorn, ein neues Netz darf nie die ID eines alten bekommen
+  if(!e){ e={id:"n"+Date.now().toString(36)+(++k.n),art:"netz",h,rolle,name:"",lizenz:"eigen",urheber:""}; k.eingaben.push(e); }
   k.wahl=e.id; return e;
 }
 /* Das Netz soll selbst das Bauteil werden: Ein Grundkörper (z. B. Box) passt dann nicht mehr dazu, bis es „Vereinigen“

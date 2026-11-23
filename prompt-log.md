@@ -348,3 +348,21 @@ Grundlage: Aufgabe 6 (`Fit-the-Space_Aufgabe-6.pdf`: Ideenfindung, Benchmarking,
 **Betroffene Dateien:** js/ui/eingaben.js, css/style.css, index.html, js/netz/abstandsfeld.js (Versionsnummer), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 15: Netz-Karte aufgeräumt, keine Lizenzabfrage bei eigenen Dateien
+
+## Prompt 16 – Neu beginnen löscht auch die geladene STL (23.11.2026)
+
+**Prompt:**
+> Was mir auch noch auffällt, ist, wenn ich auf Neubeginn tippe, ist das STL, was ich vorgeladen habe, trotzdem noch geladen. Neubeginn sollte auch das löschen.
+
+**Ursache:** „Neu beginnen“ (Prompt 13) hat die geladenen Netze absichtlich im Speicher gelassen, damit Rückgängig sie zurückholen kann. Nach dem Leeren zählte die Kette ihre Nummern aber wieder von vorn – ein neues Netz bekam dieselbe Nummer wie das alte und zeigte deshalb sofort die alte STL. Ein Fehler von mir.
+
+**Was sich geändert hat:**
+- „Neu beginnen“ löscht jetzt auch alle geladenen STL-Dateien aus dem Speicher (samt Vorschau).
+- Netz-Eingaben bekommen eine eindeutige Nummer mit Zeitstempel, sodass ein neues Netz nie an ein altes geraten kann.
+- „Rückgängig“ nach „Neu beginnen“ holt weiterhin die Kette zurück; eine STL muss dann neu geladen werden.
+
+**Geprüft:** Kasten-STL geladen → „Neu beginnen“ (echter Klick) → kein Netz mehr im Speicher → „Modell ändern“ zeigt das leere Ablagefeld statt der alten STL; keine Fehler in der Konsole.
+
+**Betroffene Dateien:** js/ui/schritte.js, js/netz/netze.js, index.html, js/netz/abstandsfeld.js (Versionsnummer)
+
+**Commit-Nachricht:** Prompt 16: Neu beginnen löscht auch die geladene STL
