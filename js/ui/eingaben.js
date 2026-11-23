@@ -67,7 +67,7 @@ function netzKarte(e){
     if(d.wand) zeile(d.wand.mm>=KATALOG.wandMin,isFinite(d.wand.mm)?`Dünnste Wand etwa ${mmDE(Math.round(d.wand.mm*10)/10)} mm`:`Wände mindestens ${mmDE(Math.round(d.wand.grenze*10)/10)} mm dick`);
     else zeile(true,d.feldFehler?`Wandstärke nicht messbar: ${d.feldFehler}`:"Wandstärke wird gemessen …");
     c.appendChild(ul);
-    c.appendChild(segment("Rolle",[["modell","Wird verändert"],["gegenstand","Gegenstand (nur Bezug)"]],e.rolle,v=>{ if(v==="modell") netzAlsBauteil(); else e.rolle=v; e.h="du"; renderAll(); }));
+    c.appendChild(segment("Rolle",[["modell","Wird verändert"],["gegenstand","Gegenstand (nur Bezug)"]],e.rolle,v=>{ if(v==="modell") netzAlsBauteil(); else { e.rolle=v; state.kette.lage="gegenstand"; } e.h="du"; renderAll(); }));
     const rh=document.createElement("p"); rh.className="hint"; rh.textContent=e.rolle==="modell"?"Das Netz selbst wird zum Bauteil (grün) und lässt sich als Druckdatei speichern.":`Das Netz zeigt den Gegenstand (grau), für den das Bauteil gemacht wird – in der Vorschau unten links zwischen „Beides“, „Bauteil“ und „Gegenstand“ wechseln.${g?` Soll das Netz selbst das Bauteil sein, „Wird verändert“ wählen; ${KAT_B[g.b].name} wird dann aus der Kette genommen.`:""}`; c.appendChild(rh);
     if(g&&e.rolle==="gegenstand"&&(g.b==="koecher"||BOX_GRUND.includes(g.b))){ const b=document.createElement("button"); b.type="button"; b.className="btn small"; b.textContent=`Abmessungen für ${KAT_B[g.b].name} übernehmen`;   // kein „ß“: Knöpfe stehen in Großbuchstaben
       b.title=g.b==="koecher"?"Breite, Tiefe und Höhe des Gegenstands werden die Maße des Köchers":"Die Box wird so groß, dass der Gegenstand mit 1 mm Luft hineinpasst";

@@ -12,7 +12,7 @@ function verlaufMerken(sofort){
 }
 function verlaufLaden(s){
   const o=JSON.parse(s); state.kette=o.kette; state.type=o.type; state.v[o.type]=o.v; state.page=bereichVon(o.type);
-  verlauf.letzter=s; renderAll(); verlaufKnoepfe();
+  verlauf.letzter=s; ketteMeldung=""; renderAll(); verlaufKnoepfe();
 }
 function rueckgaengig(){ clearTimeout(verlauf.timer); if(!verlauf.zurueck.length) return; verlauf.vor.push(verlauf.letzter); verlaufLaden(verlauf.zurueck.pop()); }
 function wiederholen(){ if(!verlauf.vor.length) return; verlauf.zurueck.push(verlauf.letzter); verlaufLaden(verlauf.vor.pop()); }

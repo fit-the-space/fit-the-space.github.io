@@ -11,12 +11,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fit the Space">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=10">
-<link rel="icon" type="image/svg+xml" href="icons/symbol.svg?v=10">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=10">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=11">
+<link rel="icon" type="image/svg+xml" href="icons/symbol.svg?v=11">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=11">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Bebas+Neue&family=Roboto+Slab:wght@400;700&family=Nunito:wght@400;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=10">
+<link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body data-schritt="wunsch">
 
@@ -42,7 +42,7 @@
           <div class="blase app">Ich erzeuge druckbare Teile aus deinem Modell, einem Scan oder Maßen. Bewegliche Teile und freies Modellieren kann ich nicht.
             <details class="info"><summary>Was kann Fit the Space?</summary><p class="hint" id="kannListe"></p></details>
           </div>
-          <div class="blase app">Der Chat kommt in einer späteren Etappe. Bis dahin stellst du die Kette selbst zusammen: Womit möchtest du anfangen?
+          <div class="blase app">Der Chat kommt in einer späteren Etappe. Bis dahin stellst du die Kette selbst zusammen. Was hast du vor?
             <div class="start-chips" id="startChips"></div>
           </div>
         </div>
@@ -132,49 +132,49 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- Rechnen: Formen, Dreiecksnetz, Beschriftung (aus Fill the Space) -->
-<script src="js/geometrie/formen.js?v=10"></script>
-<script src="js/geometrie/netz.js?v=10"></script>
-<script src="js/geometrie/schrift.js?v=10"></script>
+<script src="js/geometrie/formen.js?v=11"></script>
+<script src="js/geometrie/netz.js?v=11"></script>
+<script src="js/geometrie/schrift.js?v=11"></script>
 <!-- Bauteilarten aus Fill the Space: Grundkörper und Zusätze der Kette -->
-<script src="js/halterungen/register.js?v=10"></script>
-<script src="js/halterungen/befestigung.js?v=10"></script>
-<script src="js/halterungen/schrauben.js?v=10"></script>
-<script src="js/halterungen/empfehlung.js?v=10"></script>
-<script src="js/halterungen/koecher.js?v=10"></script>
-<script src="js/halterungen/konsole.js?v=10"></script>
-<script src="js/halterungen/leiste.js?v=10"></script>
-<script src="js/boxen/grundform.js?v=10"></script>
-<script src="js/boxen/sortierkasten.js?v=10"></script>
-<script src="js/boxen/deckelbox.js?v=10"></script>
+<script src="js/halterungen/register.js?v=11"></script>
+<script src="js/halterungen/befestigung.js?v=11"></script>
+<script src="js/halterungen/schrauben.js?v=11"></script>
+<script src="js/halterungen/empfehlung.js?v=11"></script>
+<script src="js/halterungen/koecher.js?v=11"></script>
+<script src="js/halterungen/konsole.js?v=11"></script>
+<script src="js/halterungen/leiste.js?v=11"></script>
+<script src="js/boxen/grundform.js?v=11"></script>
+<script src="js/boxen/sortierkasten.js?v=11"></script>
+<script src="js/boxen/deckelbox.js?v=11"></script>
 <!-- Export -->
-<script src="js/export/stl.js?v=10"></script>
-<script src="js/export/vereinfachen.js?v=10"></script>
-<script src="js/export/dreimf.js?v=10"></script>
-<script src="js/export/download.js?v=10"></script>
+<script src="js/export/stl.js?v=11"></script>
+<script src="js/export/vereinfachen.js?v=11"></script>
+<script src="js/export/dreimf.js?v=11"></script>
+<script src="js/export/download.js?v=11"></script>
 <!-- Katalog und Kette -->
-<script src="js/katalog/katalog.js?v=10"></script>
-<script src="js/drucker/vorlagen.js?v=10"></script>
-<script src="js/kette/kette.js?v=10"></script>
+<script src="js/katalog/katalog.js?v=11"></script>
+<script src="js/drucker/vorlagen.js?v=11"></script>
+<script src="js/kette/kette.js?v=11"></script>
 <!-- Netze: STL lesen, ausdünnen, ausrichten, Abstandsfeld (Etappe 2) -->
-<script src="js/netz/stl-lesen.js?v=10"></script>
-<script src="js/netz/ausduennen.js?v=10"></script>
-<script src="js/netz/ausrichten.js?v=10"></script>
-<script src="js/netz/abstandsfeld.js?v=10"></script>
-<script src="js/netz/netze.js?v=10"></script>
+<script src="js/netz/stl-lesen.js?v=11"></script>
+<script src="js/netz/ausduennen.js?v=11"></script>
+<script src="js/netz/ausrichten.js?v=11"></script>
+<script src="js/netz/abstandsfeld.js?v=11"></script>
+<script src="js/netz/netze.js?v=11"></script>
 <!-- Oberfläche -->
-<script src="js/ui/dom.js?v=10"></script>
-<script src="js/ui/symbole.js?v=10"></script>
-<script src="js/ui/vorschau3d.js?v=10"></script>
-<script src="js/zustand.js?v=10"></script>
-<script src="js/kette/verlauf.js?v=10"></script>
-<script src="js/ui/drucker.js?v=10"></script>
-<script src="js/ui/pruefung.js?v=10"></script>
-<script src="js/ui/formular.js?v=10"></script>
-<script src="js/ui/kette-liste.js?v=10"></script>
-<script src="js/ui/eingaben.js?v=10"></script>
-<script src="js/ui/anordnung.js?v=10"></script>
-<script src="js/ui/schritte.js?v=10"></script>
-<script src="js/ui/export.js?v=10"></script>
-<script src="js/main.js?v=10"></script>
+<script src="js/ui/dom.js?v=11"></script>
+<script src="js/ui/symbole.js?v=11"></script>
+<script src="js/ui/vorschau3d.js?v=11"></script>
+<script src="js/zustand.js?v=11"></script>
+<script src="js/kette/verlauf.js?v=11"></script>
+<script src="js/ui/drucker.js?v=11"></script>
+<script src="js/ui/pruefung.js?v=11"></script>
+<script src="js/ui/formular.js?v=11"></script>
+<script src="js/ui/kette-liste.js?v=11"></script>
+<script src="js/ui/eingaben.js?v=11"></script>
+<script src="js/ui/anordnung.js?v=11"></script>
+<script src="js/ui/schritte.js?v=11"></script>
+<script src="js/ui/export.js?v=11"></script>
+<script src="js/main.js?v=11"></script>
 </body>
 </html>

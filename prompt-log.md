@@ -243,3 +243,27 @@ Grundlage: Aufgabe 6 (`Fit-the-Space_Aufgabe-6.pdf`: Ideenfindung, Benchmarking,
 **Screenshot:** prompt-log-bilder/10-gegenstand-in-box.jpg
 
 **Commit-Nachricht:** Prompt 10: Geladenes Netz im Kasten sichtbar und bearbeitbar
+
+## Prompt 11 – Umschalter klickbar, Start mit drei Ausgangslagen (23.11.2026)
+
+**Prompt:**
+> Die Button funktionieren nicht. Sie sind zwar sichtbar, aber sie lassen sich nicht anklicken. Außerdem bin ich mir nicht im Klaren, wie man beide Bauteile über diese Schrittleiste sich anzeigen lassen kann. Wenn ich mit Scan anfange, sehe ich erstmal den Kasten nicht, und wenn ich mit Kasten anfange, sehe ich den Scan mit im Kasten. Da müsste es eine Kombination geben, wie man am Anfang auswählt, welche Bauteile man sehen möchte und nicht. Rein logisch ist es noch nicht klar am Anfang der Schritte.
+
+**Fehler aus Prompt 10:** Die Knöpfe „Beides / Bauteil / Gegenstand“ liegen auf der 3D-Vorschau. Die Vorschau „fängt“ beim Drücken die Maus ein, damit man das Teil drehen kann – dadurch kam der Klick nie beim Knopf an. Mein Test in Prompt 10 hatte die Knöpfe nur per Skript ausgelöst, nicht mit einem echten Mausklick, deshalb fiel es nicht auf. Behoben: Auf Knöpfen beginnt kein Drehen mehr. Diesmal mit echten Klicks geprüft.
+
+**Was sich geändert hat:**
+- **Start mit drei Ausgangslagen** (aus Lastenheft Abschnitt 1.3) im Schritt Wunsch, als Karten:
+  - **Neues nach Maß** – Box, Schale oder Halter aus Maßen, ohne Scan.
+  - **Bauteil für einen Gegenstand** – Scan/STL des Gegenstands plus Köcher, Box oder Schale; beides ist zu sehen (Bauteil grün, Gegenstand grau).
+  - **Modell ändern** – die STL selbst ist das Bauteil, ohne Grundkörper.
+  Danach fragt die App „Welches Bauteil soll den Gegenstand aufnehmen?“ bzw. „Welcher Grundkörper?“ und geht zu den Eingaben. Die Ausgangslage steht oben in der Kette und lässt sich jederzeit wechseln (Rückgängig holt den vorigen Stand zurück).
+- Am Anfang (leere Kette) erscheint keine Grenz-Meldung mehr; „Neues nach Maß“ behält sein „ß“ (Kartentitel nicht in Großbuchstaben).
+- Hinweise unter der Kette verschwinden beim Rückgängigmachen.
+
+**Geprüft:** Laptop und Handy (390 px): Ausgangslage „Bauteil für einen Gegenstand“ → Box → STL laden → Abmessungen übernehmen; Umschalter mit echten Mausklicks: „Bauteil“ zeigt nur die Box, „Gegenstand“ nur die STL; „Modell ändern“ nimmt die Box heraus, Rückgängig holt Box (57 × 37 × 44 mm) und Rolle zurück; keine Fehler in der Konsole.
+
+**Betroffene Dateien:** index.html, css/style.css, js/ui/schritte.js, js/ui/vorschau3d.js, js/ui/kette-liste.js, js/ui/eingaben.js, js/netz/netze.js, js/netz/abstandsfeld.js, js/kette/verlauf.js
+
+**Screenshot:** prompt-log-bilder/11-ausgangslage-laptop.jpg, 11-ausgangslage-handy.jpg, 11-umschalter-bauteil.jpg
+
+**Commit-Nachricht:** Prompt 11: Umschalter klickbar, Start mit drei Ausgangslagen

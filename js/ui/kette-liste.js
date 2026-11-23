@@ -19,6 +19,7 @@ function ketteZeichnen(box,voll){
   if(voll){ const plus=document.createElement("button"); plus.type="button"; plus.className="btn small"; plus.textContent=katalogOffen?"Fertig":"+ Operation"; plus.setAttribute("aria-expanded",String(katalogOffen));
     plus.addEventListener("click",()=>{ katalogOffen=!katalogOffen; renderKette(); }); kopf.appendChild(plus); }
   box.appendChild(kopf);
+  { const L=AUSGANGSLAGEN.find(x=>x.id===lageVon(k)); if(L){ const p=document.createElement("p"); p.className="lage-zeile"; p.textContent="Ausgangslage: "+L.name; box.appendChild(p); } }
   if(voll&&katalogOffen) box.appendChild(katalogZeichnen());
 
   const gruppe=txt=>{ const s=document.createElement("span"); s.className="group-label"; s.textContent=txt; box.appendChild(s); };
@@ -40,7 +41,7 @@ function ketteZeichnen(box,voll){
   li.textContent=!g?"–":hatZusatz(k,"deckel")?"1 Datei · Box und Deckel nebeneinander":v.txt&&v.relief!=="vertieft"?"1 Teil, Beschriftung als eigenes Teil (3MF)":"1 Teil";
   lr.appendChild(li);
   // Fehler ohne eigenes Glied (z. B. fehlender Grundkörper) stehen am Ergebnis
-  for(const f of pk.fehler.filter(f=>!f.id)) box.appendChild(grenzeKasten(f));
+  if(k.eingaben.length||k.glieder.length) for(const f of pk.fehler.filter(f=>!f.id)) box.appendChild(grenzeKasten(f));   // ganz am Anfang noch keine Grenze zeigen
   if(ketteMeldung){ const p=document.createElement("p"); p.className="selnote"; p.textContent=ketteMeldung; box.appendChild(p); }
 }
 

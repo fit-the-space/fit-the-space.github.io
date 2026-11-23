@@ -12,7 +12,8 @@ function initGL(){
   group=new THREE.Group(); scene.add(group);
   new ResizeObserver(resize).observe(bed); resize();
   let drag=null;
-  bed.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};bed.setPointerCapture(e.pointerId);bed.style.cursor="grabbing";});
+  // Knöpfe auf der Vorschau (Umschalter Beides/Bauteil/Gegenstand) nicht als Drehen werten – sonst fängt die Vorschau den Klick ab
+  bed.addEventListener("pointerdown",e=>{ if(e.target.closest("button")) return; drag={x:e.clientX,y:e.clientY};bed.setPointerCapture(e.pointerId);bed.style.cursor="grabbing";});
   bed.addEventListener("pointermove",e=>{if(!drag)return;view.theta-=(e.clientX-drag.x)*0.01;view.phi=Math.min(1.55,Math.max(0.12,view.phi-(e.clientY-drag.y)*0.01));drag={x:e.clientX,y:e.clientY};draw();});
   const end=()=>{drag=null;bed.style.cursor="grab";};
   bed.addEventListener("pointerup",end);bed.addEventListener("pointercancel",end);

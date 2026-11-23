@@ -390,3 +390,16 @@ body.ohne-grund #viewMode, body.ohne-grund #toPlan{display:none!important}
 .bed .zeigen{position:absolute;left:12px;bottom:12px;z-index:2;background:var(--panel);box-shadow:3px 3px 0 var(--shadow)}
 .bed .zeigen button{font:800 11px var(--display);text-transform:uppercase;padding:7px 12px}
 @media (max-width:820px){ .bed .zeigen{bottom:8px;left:8px} .bed .zeigen button{font-size:10px;padding:6px 9px} .bed .legend{bottom:auto;top:8px} }
+/* Start ohne Chat: drei Ausgangslagen als Karten, darunter der Grundkörper */
+.lagen{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.lage{display:flex;align-items:flex-start;gap:10px;text-align:left;font:500 13px var(--body);color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.lage .sym{width:22px;height:22px;margin-top:1px}
+.lage span{display:flex;flex-direction:column;gap:2px}
+.lage b{font:800 12px var(--display);text-transform:uppercase;letter-spacing:.02em}
+.lage small{font-size:12px;color:var(--muted);line-height:1.4}
+.lage:hover{background:var(--soft)}
+.lage[aria-pressed="true"]{background:var(--accent);border-color:#111;color:#111;box-shadow:3px 3px 0 var(--shadow)}
+.lage[aria-pressed="true"] small{color:#111}
+.start-frage{margin:12px 0 6px;font-weight:600}
+.lage-zeile{margin:0;font-size:12px;color:var(--muted)}
+.lage b{text-transform:none;font-size:13px}   /* „Maß“ behält sein ß (in Großbuchstaben würde daraus „MASS“) */
