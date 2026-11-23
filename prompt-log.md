@@ -89,3 +89,19 @@ Grundlage: Aufgabe 6 (`Fit-the-Space_Aufgabe-6.pdf`: Ideenfindung, Benchmarking,
 **Betroffene Dateien:** docs/design-und-uebernahme.md, prompt-log.md
 
 **Commit-Nachricht:** Prompt 4: Repository vorerst privat
+
+## Prompt 5 – Push-Zugang für Claude (23.11.2026)
+
+**Prompt:**
+> Das habe ich gemacht. Kannst du selber pushen?
+
+(Folge-Nachrichten: „wie komme ich dahin fit-the-space/fit-the-space.github.io“ – Claude hat den direkten Link zu Settings → Deploy keys genannt –, dann „ok ist gemacht“.)
+
+**Was sich geändert hat:**
+- Claude konnte zunächst nicht pushen, weil die Anmeldung von GitHub Desktop für Claude nicht nutzbar ist. Nach Liobas Zustimmung hat Claude einen eigenen Deploy Key nur für dieses Repository erzeugt (der Schlüssel von Fill the Space geht nicht, GitHub erlaubt einen Deploy Key nur für ein Repository). Lioba hat den öffentlichen Teil auf GitHub mit Schreibrecht eingetragen.
+- Remote `claude` (SSH) eingerichtet; `origin` bleibt für GitHub Desktop. Zugriff getestet, dieser Eintrag ist der erste Push durch Claude.
+- `CLAUDE.md` um Repository, Push-Zugang und die Regel „selbst committen und pushen“ ergänzt (wie bei Fill the Space).
+
+**Betroffene Dateien:** CLAUDE.md, prompt-log.md
+
+**Commit-Nachricht:** Prompt 5: Push-Zugang für Claude
