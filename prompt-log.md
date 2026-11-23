@@ -431,3 +431,24 @@ Claude: Der Chat wählt nur Glieder aus – die Geometrie muss jetzt richtig sei
 **Betroffene Dateien:** js/halterungen/formhalter.js, js/katalog/katalog.js, index.html, js/netz/abstandsfeld.js (Versionsnummer)
 
 **Commit-Nachricht:** Prompt 19: Halter um den Gegenstand – Rückwand ohne überflüssige Fläche
+
+## Prompt 20 – Halter für mehrere, auch verschiedene Gegenstände (23.11.2026)
+
+**Vorher (Frage, mit Screenshot `prompt-log-bilder/20-vorher-ein-gegenstand.webp`):**
+> Was mache ich, wenn ich mehrere Teile in einer Halterung platzieren möchte?
+
+Claude: Bisher nur über die Kiste oder mehrere gleiche Halter an der Wand; Vorschlag „Mehrfach-Halter“ mit Hüllen nebeneinander auf einer Rückwand.
+
+**Prompt:**
+> Ja, das kannst du gerne machen. Wichtig wäre halt, dass man vielleicht auch verschiedene Teile einbauen könnte. Und alles sollte relativ simpel sein. Nicht zu aufwendig in der Anwendung.
+
+**Was sich geändert hat:**
+- **Halter um den Gegenstand** nimmt jetzt **mehrere Gegenstände**, auch verschiedene: In den Eingaben „+ Weiteren Gegenstand laden“ und je Gegenstand „Anzahl im Halter“ – dieselben Bedienelemente wie bei der Kiste.
+- Alle Hüllen stehen **nebeneinander auf einer Rückwand**; jede ist so hoch, wie es zu ihrem Gegenstand passt („Höhe der Halterung“ in Prozent gilt für alle). Neu nur ein Regler „Abstand zwischen den Hüllen“ (erscheint erst ab zwei Gegenständen).
+- Schrauben sitzen weiter in den Flügeln an den Enden; bei sehr langen Rückwänden (über 250 mm) rät ein Hinweis zu zwei Haltern.
+
+**Geprüft (rechnerisch):** Halter mit einem schrägen Halter-Teil und 2 × Nuss → 3 Hüllen auf einer Rückwand, 171 × 36 × 26 mm, **ein zusammenhängendes Teil**, alle Innenräume frei, 2 Schraublöcher; keine Fehler in der Konsole. Nicht geprüft: Druck, Ansicht als Bild.
+
+**Betroffene Dateien:** js/halterungen/formhalter.js, js/operationen/operationen.js, js/ui/eingaben.js, js/ui/schritte.js, index.html, js/netz/abstandsfeld.js (Versionsnummer)
+
+**Commit-Nachricht:** Prompt 20: Halter für mehrere, auch verschiedene Gegenstände

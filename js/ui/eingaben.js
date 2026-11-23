@@ -20,7 +20,7 @@ function renderEingaben(){
     c.appendChild(zusatzSchalter());
     box.appendChild(c);
   }
-  if(g&&g.b==="box"&&k.glieder.some(x=>x.op==="einlegen")&&gegenstaende(k).some(e=>NETZE.has(e.id))){ const c=document.createElement("button"); c.type="button"; c.className="eingabe-karte neu";
+  if(g&&((g.b==="box"&&k.glieder.some(x=>x.op==="einlegen"))||g.b==="formhalter")&&gegenstaende(k).some(e=>NETZE.has(e.id))){ const c=document.createElement("button"); c.type="button"; c.className="eingabe-karte neu";
     c.innerHTML=symbol("netz"); const s=document.createElement("span"); s.textContent="+ Weiteren Gegenstand laden"; c.appendChild(s);
     c.addEventListener("click",()=>{ const e=netzHinzufuegen("gegenstand","du",true); e.rolle="gegenstand"; renderAll(); setTimeout(()=>{ const ii=[...document.querySelectorAll(".netz-datei")].pop(); if(ii) ii.click(); },50); });
     box.appendChild(c); }
@@ -85,8 +85,9 @@ function netzKarte(e){
     // Rolle nur zeigen, solange noch keine Halte-Art gewählt ist (Kiste, Halter, Köcher legen sie fest)
     if(!halteartVon(state.kette)) c.appendChild(segment("Rolle",[["modell","Wird verändert"],["gegenstand","Gegenstand (nur Bezug)"]],e.rolle,v=>{ if(v==="modell") netzAlsBauteil(); else { e.rolle=v; state.kette.lage="gegenstand"; } e.h="du"; renderAll(); }));
     const rh=document.createElement("p"); rh.className="hint"; if(halteartVon(state.kette)) rh.hidden=true; rh.textContent=e.rolle==="modell"?"Die STL wird selbst zum Bauteil (grün).":`Die STL zeigt den Gegenstand (grau).${g?` „Wird verändert“ nimmt ${KAT_B[g.b].name} aus der Kette.`:""}`; c.appendChild(rh);    // Kiste: wie oft liegt dieser Gegenstand darin?
-    if(g&&g.b==="box"&&state.kette.glieder.some(x=>x.op==="einlegen")){ const wr=document.createElement("div"); wr.className="slider"; const sp=document.createElement("span"); sp.textContent="Anzahl in der Kiste"; const o=document.createElement("output");
-      const i=document.createElement("input"); i.type="range"; i.min=1; i.max=12; i.step=1; i.value=e.anzahl||1; i.setAttribute("aria-label","Anzahl in der Kiste"); o.textContent=`${e.anzahl||1} ×`;
+    const mehrfach=g&&((g.b==="box"&&state.kette.glieder.some(x=>x.op==="einlegen"))||g.b==="formhalter");
+    if(mehrfach){ const wr=document.createElement("div"); wr.className="slider"; const sp=document.createElement("span"); sp.textContent=g.b==="formhalter"?"Anzahl im Halter":"Anzahl in der Kiste"; const o=document.createElement("output");
+      const i=document.createElement("input"); i.type="range"; i.min=1; i.max=12; i.step=1; i.value=e.anzahl||1; i.setAttribute("aria-label",sp.textContent); o.textContent=`${e.anzahl||1} ×`;
       i.addEventListener("input",()=>{ e.anzahl=+i.value; o.textContent=`${e.anzahl} ×`; schedule(); }); i.addEventListener("change",()=>renderAll());
       wr.append(sp,o,i); c.appendChild(wr); }    // Was sich am Netz machen lässt: direkt ergänzen (wie „+ Operation“) und weiter zum Anpassen
     // Nur anbieten, was zu diesem Teil passt (einordnen.js): Stapelrand und Deckel nur bei Behältern, Strecken nur mit gleichbleibendem Querschnitt

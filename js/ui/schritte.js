@@ -56,7 +56,7 @@ const LAGE_GRUND={mass:["box","schale","koecher","konsole","leiste"], gegenstand
 /* Wie soll der Gegenstand gehalten werden? Jede Art ist ein eigener Weg; das Gegenstück steckt darin und ist kein Extra-Glied. */
 const HALTEARTEN=[
   {id:"kiste", grund:"box", op:"einlegen", name:"In einer Kiste einlegen", text:"Die Kiste wird mit Material gefüllt, jeder Gegenstand liegt in seiner Mulde. Mehrere Gegenstände möglich, Kiste passend oder in eigenen Maßen.", sym:"box"},
-  {id:"halter", grund:"formhalter", op:null, name:"Halter um den Gegenstand", text:"Eine Hülle in der Form des Gegenstands mit Rückwand für Wand, Schranktür oder SKÅDIS.", sym:"befestigung"},
+  {id:"halter", grund:"formhalter", op:null, name:"Halter um den Gegenstand", text:"Hüllen in der Form deiner Gegenstände auf einer Rückwand für Wand, Schranktür oder SKÅDIS. Auch mehrere verschiedene Gegenstände.", sym:"befestigung"},
   {id:"koecher", grund:"koecher", op:"gegenstueck", name:"In einem Köcher stehen", text:"Ein Köcher in der Größe des Gegenstands, unten mit einer Mulde in seiner Form.", sym:"koecher"}
 ];
 const halteartVon=k=>{ const g=grundVon(k); return g&&HALTEARTEN.find(h=>h.grund===g.b)||null; };

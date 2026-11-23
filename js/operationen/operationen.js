@@ -201,7 +201,7 @@ function kisteLayout(w,v){
 function gegenstandVorbereiten(v){
   const k=state.kette, g=grundVon(k); if(!g||lageVon(k)!=="gegenstand") return null;
   const e=gegenstaende(k)[0], d=e&&NETZE.get(e.id);
-  if(g.b==="formhalter"){ v.netzId=e?e.id:""; return null; }
+  if(g.b==="formhalter"){ v.teile=gegenstaende(k).map(x=>({id:x.id,n:Math.max(1,Math.round(x.anzahl||1))})); return null; }
   if(g.b==="koecher"&&d){ const [x,y,z]=d.dims; v.B=Math.ceil(x); v.T=Math.ceil(y); v.H=Math.ceil(z); v.hs=v.H; v._H=v.H; return null; }
   const x=k.glieder.find(x=>x.op==="einlegen"); if(g.b!=="box"||!x) return null;
   const w=opWerte(x), L=kisteLayout(w,v);
