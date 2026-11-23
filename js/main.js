@@ -26,8 +26,10 @@ function update(){
   const P=state.plan[state.page], selId=P.on?P.sel:P.edit, sel=(P.on||P.edit!=null)&&P.items.find(i=>i.id===selId);
   if(sel&&sel.type===state.type) sel.v=clone(v);
   const model=build(state.type,v,null,null);
+  // Etappe 3: Operationen der Kette (Gegenstück, Unterteilen) auf das Modell anwenden
+  const opsInfo=modellOps(model,v,state.kette.glieder,ne,nd);
   // Geladener Gegenstand statt des Platzhalters von Fill the Space (grau in der Vorschau)
-  if(nd&&ne.rolle==="gegenstand"){ const [x,y,z]=gegenstandLage(model,nd); model.ghost=[{k:"netz",d:nd,x,y,z,z0:z}]; }
+  if(nd&&ne.rolle==="gegenstand"&&!model.gegenstueck){ const [x,y,z]=gegenstandLage(model,nd); model.ghost=[{k:"netz",d:nd,x,y,z,z0:z}]; }
   // Nur Schraubenanzahlen anbieten, die auf die Rückwand passen
   if(model.screw){ const av=model.screw.avail, changed=av.join()!==screwAvail.join();
     screwAvail=av; if(v.holes&&model.screw.n&&v.sn!==model.screw.n){ v.sn=model.screw.n; renderFields(); } else if(changed) renderFields(); }
@@ -46,7 +48,7 @@ function update(){
   $("outDir").textContent=model.dir;
   const w=$("warn"); w.hidden=!model.warn.length; w.textContent=model.warn.join(" ");
   current={model,area:st.area,h};
-  zeigePruefung(model,mesh,v);   // nach current, weil die Überhang-Prüfung die Rasterweite braucht
+  zeigePruefung(model,mesh,v,opsInfo);   // nach current, weil die Überhang-Prüfung die Rasterweite braucht
   renderFormat();
   if(P.on){ if(!model.plan&&!planCache.has(planKey(state.type,v))) planCache.set(planKey(state.type,v),{bb:model.bb,mesh,mount:model.mount,textMesh}); drawPlan(); }
   else show(model,mesh,textMesh,model.ueberhang&&model.ueberhang.stellen.length?model.ueberhang.tri:null);
@@ -57,20 +59,28 @@ function update(){
 /* Fit the Space: Kette ohne Grundkörper, nur ein geladenes Netz. Wird es verändert, ist das aufbereitete Netz das Bauteil
    (grün, prüfbar, speicherbar); als Gegenstand wird es nur grau gezeigt, bis ein Grundkörper dazukommt. */
 function netzAnzeigen(ne,nd){
-  const model={bb:nd.bb, dims:nd.dims, printDims:nd.dims, dir:"Boden unten", ghost:[], warn:[], alerts:[], istNetz:true, netzWand:nd.wand};
+  const bauteil=ne.rolle==="modell";
+  // Etappe 3: Strecken, Stapelrand, Deckel direkt am Netz (Ergebnis zwischengespeichert, solange sich nichts ändert)
+  const schluessel=JSON.stringify([state.kette.glieder.map(x=>[x.op||x.b,x.p]),state.bed]);
+  if(!bauteil) nd.erg=null; else if(!nd.erg||nd.ergKey!==schluessel){ if(nd.erg&&nd.erg.d&&nd.erg.d.geo) nd.erg.d.geo.dispose(); nd.erg=netzErgebnis(nd,state.kette.glieder); nd.ergKey=schluessel; nd.ergStats=meshStats(nd.erg.alle); }
+  const erg=nd.erg||{mesh:nd.netz,alle:nd.netz,teile:[],bb:nd.bb,dims:nd.dims,info:[]};
+  const model={bb:erg.bb, dims:erg.dims, printDims:erg.dims, dir:"Boden unten", ghost:[], warn:[], alerts:[], istNetz:true, netzWand:nd.wand};
   bedAlert(model,model.alerts);
   if(!nd.stats) nd.stats=meshStats(nd.netz);
+  if(nd.ergStats&&nd.erg) nd.stats=nd.ergStats;
   const rec={mat:MATERIALIEN[0],walls:3,infill:0.15,text:"PLA · 3 Wände, 15 % Füllung",detail:"Standardwert für ein aufbereitetes Netz; Festigkeit und Belastung werden nicht geprüft."};
   $("outRec").textContent=rec.text; $("outRecInfo").textContent=rec.detail;
-  const fmt=x=>x.toLocaleString("de-DE",{maximumFractionDigits:0}); $("outDim").textContent=nd.dims.map(fmt).join("×");
+  const fmt=x=>x.toLocaleString("de-DE",{maximumFractionDigits:0}); $("outDim").textContent=erg.dims.map(fmt).join("×");
   const use=filamentUse(Math.abs(nd.stats.vol),nd.stats.area,rec); $("outG").textContent=`≈ ${Math.round(use.g)} g`;
   $("outGInfo").textContent=`${use.m.toLocaleString("de-DE",{maximumFractionDigits:1})} m ${rec.mat.kurz}`; $("outDir").textContent=model.dir;
   $("warn").hidden=true;
-  current={model, area:nd.stats.area, h:nd.feld?nd.feld.h:0.5, netz:nd};
-  const bauteil=ne.rolle==="modell";
-  zeigePruefung(bauteil?model:null, bauteil?nd.netz:null, {});
+  current={model, area:nd.stats.area, h:nd.feld?nd.feld.h:0.5, netz:nd, netzErg:nd.erg, streckInfo:nd.erg&&nd.erg.streck};
+  zeigePruefung(bauteil?model:null, bauteil?erg.alle:null, {}, erg.info);
   renderFormat();
-  showNetz(nd,bauteil,bauteil&&model.ueberhang&&model.ueberhang.stellen.length?model.ueberhang.tri:null);
+  // Schnittebene zeigen, solange das Glied „Strecken“ aufgeklappt ist
+  const gew=state.kette.glieder.find(x=>x.id===state.kette.wahl), ebene=gew&&gew.op==="strecken"&&state.schritt==="anpassen"?erg.ebene:null;
+  const anzeige=nd.erg?(nd.erg.d||(nd.erg.d={netz:erg.alle,bb:erg.bb})):nd;
+  showNetz(anzeige,bauteil,bauteil&&model.ueberhang&&model.ueberhang.stellen.length?model.ueberhang.tri:null,ebene);
   speichern(); verlaufMerken();
 }
 

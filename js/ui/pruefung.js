@@ -40,11 +40,13 @@ function zeile(ok,text,lang){
   li.appendChild(d); return li;
 }
 let letzteWarnungen=0;
-function zeigePruefung(model,mesh,v){
+function zeigePruefung(model,mesh,v,extra){
   const listen=document.querySelectorAll(".pruefung"), offen=new Set([...document.querySelectorAll(".pruefung details[open]")].map(d=>d.dataset.id));
   const zeilen=[], mmT=x=>mmDE(x);
   // Kette selbst
   const pk=pruefeKette(state.kette); for(const f of pk.fehler) zeilen.push([false,f.text,f.alternative]);
+  // Ergebnisse der Operationen (Strecken, Gegenstück, Unterteilen, Rand) – dort, wo sie auftreten
+  for(const z of (extra||[])) zeilen.push(z);
   if(model){
     const wand=Math.min(...[v.t,v.tb,v.P].filter(x=>typeof x==="number"));
     // Netz: am Abstandsfeld gemessen (5-%-Wert der dünnsten Stellen)

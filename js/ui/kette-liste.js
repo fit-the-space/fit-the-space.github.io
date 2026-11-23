@@ -60,7 +60,7 @@ function gliedZeile(e,nr,voll,pk){
   const b=document.createElement("button"); b.type="button"; b.className="glied"+(gewaehlt?" gewaehlt":"");
   const fehler=pk.fehler.filter(f=>f.id===e.id); if(fehler.length) b.classList.add("bad");
   b.setAttribute("aria-expanded",String(gewaehlt));
-  const sym=istEingabe?e.art:e.b;
+  const sym=istEingabe?e.art:(e.op||e.b);
   b.innerHTML=symbol(sym);
   const txt=document.createElement("span"); txt.className="glied-text"; txt.textContent=(nr?nr+". ":"")+gliedText(e); b.appendChild(txt);
   const h=document.createElement("span"); h.className="herkunft "+e.h; h.textContent=HERKUNFT[e.h]||""; b.appendChild(h);
@@ -76,12 +76,13 @@ function gliedZeile(e,nr,voll,pk){
       const knopf=(t,label,on,aus)=>{ const x=document.createElement("button"); x.type="button"; x.className="btn small icon"; x.textContent=t; x.setAttribute("aria-label",label); x.title=label; x.disabled=!!aus; x.addEventListener("click",on); akt.appendChild(x); };
       knopf("↑","Nach oben",()=>gliedVerschieben(e.id,-1),i<=0);
       knopf("↓","Nach unten",()=>gliedVerschieben(e.id,1),i>=L.length-1);
-      knopf("✕","Entfernen",()=>gliedEntfernen(e.id),KAT_B[e.b].pflicht&&!!grundVon(k));
-      const hint=document.createElement("span"); hint.className="hint"; hint.textContent=KAT_B[e.b].hint; akt.appendChild(hint);
+      knopf("✕","Entfernen",()=>gliedEntfernen(e.id),!!(KG(e)&&KG(e).pflicht)&&!!grundVon(k));
+      const hint=document.createElement("span"); hint.className="hint"; hint.textContent=KG(e)?KG(e).hint:""; akt.appendChild(hint);
       body.appendChild(akt);
     } else { const hint=document.createElement("p"); hint.className="hint"; hint.textContent=KATALOG.eingaben[e.art].hint; body.appendChild(hint);
       if(e.art==="netz"){ const b=document.createElement("button"); b.type="button"; b.className="btn small"; b.textContent="Netz im Schritt Eingaben bearbeiten"; b.addEventListener("click",()=>schrittWechseln("eingaben")); body.appendChild(b); } }
-    if(!istEingabe&&KAT_B[e.b].art==="grundkoerper") body.appendChild(zusatzSchalter());
+    if(!istEingabe&&!e.op&&KAT_B[e.b].art==="grundkoerper") body.appendChild(zusatzSchalter());
+    if(e.op||(!istEingabe&&gliedParams(e))){ const ob=document.createElement("div"); ob.className="felder"; opFelderZeichnen(ob,e); body.appendChild(ob); }
     const felder=felderVon(e), fb=document.createElement("div"); fb.className="felder";
     if(felder.length) felderZeichnen(fb,felder);
     else if(e.b==="stapelrand"){ const p=document.createElement("p"); p.className="hint"; p.textContent="Fußhöhe 3 mm und Spiel 0,3 mm sind fest eingestellt, damit gleich große Boxen sicher ineinander greifen."; fb.appendChild(p); }
@@ -118,12 +119,13 @@ function katalogZeichnen(){
   const chips=(titel,eintraege)=>{ const s=document.createElement("span"); s.className="group-label"; s.textContent=titel; box.appendChild(s);
     const w=document.createElement("div"); w.className="chips";
     for(const [id,E] of eintraege){ const b=document.createElement("button"); b.type="button"; b.className="chip";
-      const passt=!E.nurFuer||(g&&E.nurFuer.includes(g.b)), da=g&&(g.b===id||hatZusatz(state.kette,id));
+      const istOp=!!KATALOG.operationen[id]&&!KAT_B[id], netzModell=!g&&netzEingabe(state.kette)&&netzEingabe(state.kette).rolle==="modell";
+      const opGrund=istOp?opMoeglich(id):"", passt=istOp?!opGrund:(!E.nurFuer||(g&&E.nurFuer.includes(g.b))||(E.auchNetz&&netzModell)), da=istOp?state.kette.glieder.some(x=>x.op===id):(g&&g.b===id)||hatZusatz(state.kette,id);
       b.innerHTML=symbol(id); const t=document.createElement("span"); t.textContent=E.name+(E.bereit?"":" · später"); b.appendChild(t);
       if(!E.bereit){ b.disabled=true; b.classList.add("spaeter"); b.title=E.stufe==="spaeter"?"Kommt in einer späteren Ausbaustufe":"Kommt in einer der nächsten Etappen"; }
-      else if(!passt){ b.disabled=true; b.title=g?`Passt nicht zu ${KAT_B[g.b].name}`:"Braucht zuerst einen Grundkörper"; }
+      else if(!passt){ b.disabled=true; b.title=istOp?opGrund:g?`Passt nicht zu ${KAT_B[g.b].name}`:"Braucht zuerst einen Grundkörper"; }
       b.setAttribute("aria-pressed",String(!!da));
-      b.addEventListener("click",()=>{ if(E.art==="grundkoerper") grundWaehlen(id); else zusatzHinzufuegen(id); });
+      b.addEventListener("click",()=>{ if(istOp) opHinzufuegen(id); else if(E.art==="grundkoerper") grundWaehlen(id); else zusatzHinzufuegen(id); });
       w.appendChild(b); }
     box.appendChild(w); };
   if(katalogBereich==="bausteine"){

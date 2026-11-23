@@ -72,6 +72,14 @@ function netzKarte(e){
     if(g&&e.rolle==="gegenstand"&&(g.b==="koecher"||BOX_GRUND.includes(g.b))){ const b=document.createElement("button"); b.type="button"; b.className="btn small"; b.textContent=`Abmessungen für ${KAT_B[g.b].name} übernehmen`;   // kein „ß“: Knöpfe stehen in Großbuchstaben
       b.title=g.b==="koecher"?"Breite, Tiefe und Höhe des Gegenstands werden die Maße des Köchers":"Die Box wird so groß, dass der Gegenstand mit 1 mm Luft hineinpasst";
       b.addEventListener("click",()=>masseAusNetz(e)); c.appendChild(b); }
+    // Was sich am Netz machen lässt: direkt ergänzen (wie „+ Operation“) und weiter zum Anpassen
+    if(e.rolle==="modell"&&!g){ const w=document.createElement("div"); w.className="zusatz-schalter"; const s=document.createElement("span"); s.className="seg-label"; s.textContent="Am Netz ergänzen"; w.appendChild(s);
+      const ch=document.createElement("div"); ch.className="chips";
+      for(const [id,name,tun] of [["strecken","Strecken",()=>opHinzufuegen("strecken")],["stapelrand","Stapelrand aus dem Rand",()=>zusatzHinzufuegen("stapelrand")],["deckel","Deckel aus dem Rand",()=>zusatzHinzufuegen("deckel")]]){
+        const da=state.kette.glieder.some(x=>x.op===id||x.b===id), b=document.createElement("button"); b.type="button"; b.className="chip"; b.setAttribute("aria-pressed",String(da));
+        b.innerHTML=symbol(id); const sp=document.createElement("span"); sp.textContent=(da?"✓ ":"")+name; b.appendChild(sp);
+        b.addEventListener("click",()=>{ if(!da) tun(); state.schritt="anpassen"; renderAll(); window.scrollTo({top:0,behavior:"smooth"}); }); ch.appendChild(b); }
+      w.appendChild(ch); c.appendChild(w); }
     c.appendChild(segment("Lizenz",LIZENZEN,e.lizenz,v=>{ e.lizenz=v; e.h="du"; renderAll(); }));
     const lh=document.createElement("p"); lh.className="hint"; lh.textContent=LIZENZ_TEXT[e.lizenz]||""; c.appendChild(lh);
     if(/^cc-by/.test(e.lizenz)){ const l=document.createElement("label"); l.className="num"; l.textContent="Urheber"; const w=document.createElement("span"); w.className="inp";

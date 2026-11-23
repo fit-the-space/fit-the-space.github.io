@@ -267,3 +267,30 @@ Grundlage: Aufgabe 6 (`Fit-the-Space_Aufgabe-6.pdf`: Ideenfindung, Benchmarking,
 **Screenshot:** prompt-log-bilder/11-ausgangslage-laptop.jpg, 11-ausgangslage-handy.jpg, 11-umschalter-bauteil.jpg
 
 **Commit-Nachricht:** Prompt 11: Umschalter klickbar, Start mit drei Ausgangslagen
+
+## Prompt 12 – Etappe 3, Teil 1: Strecken, Rand, Gegenstück, Unterteilen (23.11.2026)
+
+**Prompt:**
+> Etappe 3 starten
+
+(Davor, ohne Änderung: Lioba hat den Einstieg mit den drei Ausgangslagen mit „Ja, verständlich“ bestätigt.)
+
+**Was sich geändert hat:**
+- **Operationen in der Kette:** Neben Bausteinen gibt es jetzt Operationen als Glieder („+ Operation“ → Operationen). Jede hat Regler mit Grenzen aus dem Katalog bzw. aus dem Modell; was nicht passt, ist ausgegraut und sagt warum (z. B. „Braucht ein Netz, das verändert wird“). Am Netz gibt es außerdem Abkürzungen „Strecken“, „Stapelrand aus dem Rand“, „Deckel aus dem Rand“.
+- **Strecken (F10):** Die App sucht den längsten Bereich mit gleichbleibendem Querschnitt und legt die Schnittebene in dessen Mitte (in der Vorschau grün eingezeichnet). Nur dort wird das Netz länger oder kürzer – Bohrungen bleiben rund. Test: Winkel 40 → 60 mm, Bohrung unverändert. Kürzer geht nur so weit, wie der gleichbleibende Bereich reicht; länger bis zum Bauraum.
+- **Stapelrand und Deckel aus dem Rand (F11):** Aus dem Umriss knapp unter der Oberkante eines geladenen Kastens entstehen ein Fuß (Öffnung minus Spiel, Höhe einstellbar) bzw. ein Deckel mit Steckrand, der neben dem Teil liegt. Test: Kasten 60 × 40 mm → Öffnung 55 × 35 mm erkannt, Fuß 3 mm mit 0,3 mm Spiel, Deckel mit 4-mm-Steckrand.
+- **Gegenstück (F8, F9):** Box, Schale oder Köcher wird innen bis zur Einlegetiefe aufgefüllt, der Gegenstand mit Spiel als Mulde abgezogen – auf Wunsch „senkrecht herausnehmbar“ (über dem Gegenstand wird alles freigeräumt, keine Hinterschnitte). Regler: Spiel, Einlegetiefe, Boden unter dem Gegenstand. Rechnerisch geprüft: Mulde leer, Rest gefüllt, Boden geschlossen, Netz ohne offene Kanten.
+- **Unterteilen (F12):** Eine Box oder Schale, die größer als der Bauraum ist, wird in getrennte Teile zerlegt, die einzeln hineinpassen. Test: Schale 290 × 290 mm (Brettspiel-Szenario) → 2 × 2 Schalen zu 145 × 145 mm, im Export vier Dateien als ZIP.
+- **Wandstärke am Netz genauer:** Gemessen wird jetzt an Punkten innerhalb der Dreiecke statt an Ecken – vorher meldete der Winkel (5 mm Wand) fälschlich 0,2 mm.
+
+**Noch nicht (Etappe 3, Teil 2):** Bohrung anklicken und auf M4 vergrößern (F16) und die Operation Fase (F24) – beide brauchen das Umrechnen des Netzes ins Abstandsfeld und zurück.
+
+**Fehler beim Testen:** Wandstärke am Winkel (siehe oben, behoben); die Anzeige der Schnittebene war zunächst nicht in der Datei angekommen (beim Prüfen bemerkt, nachgetragen). Beim Köcher mit Gegenstück passt die Höhe der Schale nicht automatisch zur neuen Höhe des Gegenstands (Köcher wird zu hoch) – offen.
+
+**Geprüft:** Laptop und Handy (390 px, keine Überbreite), Strecken, Stapelrand, Deckel, Gegenstück in Box und Köcher, Unterteilen mit ZIP-Export, keine neuen Fehler in der Konsole. Nicht geprüft: Druck und Passung am echten Gegenstand, Rechenzeit am Handy.
+
+**Betroffene Dateien:** neu: js/netz/schnitt.js, js/operationen/operationen.js; geändert: index.html, js/katalog/katalog.js, js/kette/kette.js, js/main.js, js/ui/kette-liste.js, js/ui/eingaben.js, js/ui/pruefung.js, js/ui/vorschau3d.js, js/ui/export.js, js/netz/abstandsfeld.js, README.md
+
+**Screenshot:** prompt-log-bilder/12-stapelrand-deckel-aus-rand.jpg (Kasten-Scan mit Fuß und Deckel aus dem Rand)
+
+**Commit-Nachricht:** Prompt 12: Etappe 3, Teil 1 – Strecken, Rand, Gegenstück, Unterteilen

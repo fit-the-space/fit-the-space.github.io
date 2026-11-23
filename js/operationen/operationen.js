@@ -1,0 +1,182 @@
+/* ---------- Operationen der Kette (Etappe 3) ----------
+   Glieder mit „op“ statt „b“: {id, op, h, p:{…}}. Parameter und Grenzen stehen im Katalog (KATALOG.operationen[op].p);
+   was vom Modell abhängt (z. B. wie weit sich strecken lässt), rechnet opGrenzen() hier.
+   Zwei Wege:
+   - Netz als Bauteil (ohne Grundkörper): netzErgebnis() wendet Strecken, Stapelrand und Deckel direkt auf das Dreiecksnetz an.
+     So bleibt die volle Auflösung erhalten; Stapelrand und Deckel entstehen aus dem oberen Rand des Netzes.
+   - Grundkörper aus Fill the Space: modellOps() verändert das Modell (Gegenstück, Unterteilen) über Abstandsfelder. */
+
+/* ---------- Kette: Operationen ergänzen, prüfen, beschriften ---------- */
+function opMoeglich(id){
+  const k=state.kette, g=grundVon(k), ne=netzEingabe(k), O=KATALOG.operationen[id]; if(!O||!O.bereit) return "Kommt in einer späteren Etappe";
+  if(O.braucht.includes("netzModell")&&!(ne&&ne.rolle==="modell"&&!g)) return "Braucht ein Netz, das verändert wird (Ausgangslage „Modell ändern“)";
+  if(O.braucht.includes("netzGegenstand")&&!(ne&&ne.rolle==="gegenstand")) return "Braucht einen geladenen Gegenstand (Ausgangslage „Bauteil für einen Gegenstand“)";
+  if(O.nurFuer&&!(g&&O.nurFuer.includes(g.b))) return g?`Passt nicht zu ${KAT_B[g.b].name}`:"Braucht einen Grundkörper";
+  return "";
+}
+function opHinzufuegen(id,h="du"){
+  const grund=opMoeglich(id); if(grund){ ketteMeldung=`${KATALOG.operationen[id].name}: ${grund}.`; renderAll(); return; }
+  const k=state.kette; let x=k.glieder.find(g=>g.op===id);
+  if(!x){ x={id:"g"+(++k.n),op:id,h,p:{}}; k.glieder.push(x); }
+  k.wahl=x.id; ketteMeldung=""; renderAll();
+}
+function opPruefen(x,k){ const grund=opMoeglich(x.op); return grund?{text:`${KATALOG.operationen[x.op].name}: ${grund}.`,alternative:"Glied entfernen oder die Ausgangslage ändern."}:null; }
+function opText(x){ const O=KATALOG.operationen[x.op]; if(!O) return x.op; const w=opWerte(x), n=v=>mmDE(Math.round(v*10)/10);
+  if(x.op==="strecken"){ const s=current&&current.streckInfo; return s?`Strecken · ${s.achsName} ${n(s.alt)} → ${n(s.neu)} mm`:"Strecken"; }
+  if(x.op==="gegenstueck") return `Gegenstück · Spiel ${n(w.spiel)} mm, ${Math.round(w.tiefe)} % tief`;
+  if(x.op==="unterteilen") return `Unterteilen · ${w.nx} × ${w.ny} Teile`;
+  return O.name; }
+
+/* Parameter eines Glieds: Operation → Katalog p; Stapelrand/Deckel am Netz → pNetz */
+function gliedParams(x){
+  if(x.op) return KATALOG.operationen[x.op].p||null;
+  const B=KAT_B[x.b]; return B&&B.pNetz&&!grundVon(state.kette)?B.pNetz:null;
+}
+// Grenzen und Standardwerte, die vom Modell abhängen
+function opGrenzen(x){
+  const g={};
+  if(x.op==="strecken"){ const s=current&&current.streckInfo; if(s){ g.mass={min:Math.max(1,Math.round((s.alt-s.bereich*0.9)*2)/2), max:Math.round(Math.min(s.alt*3,s.bauraum)*2)/2, std:Math.round(s.alt*2)/2}; g.lage={std:s.lageStd}; } }
+  if(x.op==="unterteilen"){ const v=state.v[state.type]||{}, b=state.bed; g.nx={std:Math.max(1,Math.ceil(v.L/b.x-1e-9))}; g.ny={std:Math.max(1,Math.ceil(v.B/b.y-1e-9))}; }
+  return g;
+}
+function opWerte(x){ const P=gliedParams(x)||{}, G=opGrenzen(x), w={};
+  for(const [k,d] of Object.entries(P)){ const gk=G[k]||{}, std=gk.std??d.std; let v=x.p&&x.p[k]!==undefined?x.p[k]:std;
+    if(d.typ==="range"&&typeof v==="number"){ const mn=gk.min??d.min, mx=gk.max??d.max; if(mn!=null) v=Math.max(mn,v); if(mx!=null) v=Math.min(mx,v); }
+    w[k]=v; }
+  return w; }
+// Regler und Schalter für die Parameter eines Glieds (Stil wie die Felder aus Fill the Space)
+function opFelderZeichnen(box,x){
+  const P=gliedParams(x); if(!P) return; const G=opGrenzen(x), w=opWerte(x); x.p=x.p||{};
+  const setze=(k,v,neu)=>{ x.p[k]=v; x.h="du"; if(neu) renderKette(); schedule(); };
+  for(const [k,d] of Object.entries(P)){
+    if(d.typ==="seg"){ const wr=document.createElement("div"); wr.style.cssText="display:flex;flex-direction:column;gap:4px";
+      const l=document.createElement("span"); l.className="seg-label"; l.textContent=d.l; const s=document.createElement("div"); s.className="seg";
+      for(const [val,lab] of d.o){ const b=document.createElement("button"); b.type="button"; b.textContent=lab; b.setAttribute("aria-pressed",String(w[k]===val));
+        b.addEventListener("click",()=>{ x.p[k]=val; if(x.op==="strecken"&&k==="achse"){ delete x.p.mass; delete x.p.lage; } setze(k,val,true); }); s.appendChild(b); }
+      wr.append(l,s); box.appendChild(wr); continue; }
+    if(d.typ==="check"){ const l=document.createElement("label"); l.className="check"; const i=document.createElement("input"); i.type="checkbox"; i.checked=!!w[k];
+      i.addEventListener("change",()=>setze(k,i.checked,true)); l.append(i,document.createTextNode(" "+d.l)); box.appendChild(l); continue; }
+    const gk=G[k]||{}, mn=gk.min??d.min, mx=gk.max??d.max; if(mn==null||mx==null) continue;
+    const wr=document.createElement("div"); wr.className="slider"; const sp=document.createElement("span"); sp.textContent=d.l; const o=document.createElement("output");
+    const i=document.createElement("input"); i.type="range"; i.min=mn; i.max=mx; i.step=d.step||1; i.value=w[k]; i.setAttribute("aria-label",d.l); i.id=`op-${x.id}-${k}`;
+    const fmt=v=>`${(+v).toLocaleString("de-DE",{maximumFractionDigits:2})}${d.u?" "+d.u:""}`; o.textContent=fmt(w[k]);
+    i.addEventListener("input",()=>{ o.textContent=fmt(i.value); setze(k,parseFloat(i.value),false); });
+    i.addEventListener("change",()=>renderKette());
+    wr.append(sp,o,i);
+    const gr=document.createElement("small"); gr.className="grenzen"; gr.textContent=`${fmt(mn)} – ${fmt(mx)}`+(x.op==="strecken"&&k==="mass"&&current&&current.streckInfo?` (kürzer nur im gleichbleibenden Bereich, länger bis zum Bauraum)`:""); wr.appendChild(gr);
+    if(d.hilfe){ const h=document.createElement("small"); h.className="grenzen"; h.textContent=d.hilfe; wr.appendChild(h); }
+    box.appendChild(wr); }
+}
+
+/* ---------- Netz als Bauteil: Strecken, Stapelrand, Deckel ---------- */
+const AXN=["Länge","Breite","Höhe"];
+function netzKopie(m){ return {pos:new Float32Array(m.pos), idx:m.idx}; }
+/* Ergebnis der Kette für ein Netz. Liefert {mesh, teile:[{name,mesh}], bb, dims, info, ebene} und merkt Infos fürs Strecken. */
+function netzErgebnis(nd,glieder){
+  let m=nd.netz, info=[], ebene=null, streck=null; const teile=[];
+  for(const x of glieder){
+    if(x.op==="strecken"){ const w=opWerte(x), b0=netzBox(m);
+      let ax=w.achse==="auto"?null:ACHSE[w.achse];
+      if(ax==null){ const d=[b0[1]-b0[0],b0[3]-b0[2],b0[5]-b0[4]]; ax=d.indexOf(Math.max(...d)); }
+      const ber=nd.bereiche?.[ax]??(nd.bereiche=nd.bereiche||{}, nd.bereiche[ax]=konstanterBereich(m,ax));
+      const alt=b0[2*ax+1]-b0[2*ax], L0=b0[2*ax];
+      const lageStd=ber?Math.round((ber.mitte-L0)/alt*100):50;
+      const lage=x.p&&x.p.lage!==undefined?x.p.lage:lageStd, pos=L0+alt*lage/100;
+      const bauraum=[state.bed.x,state.bed.y,state.bed.z][ax];
+      streck={achse:ax, achsName:AXN[ax], alt, bereich:ber?ber.laenge:0, lageStd, bauraum};
+      current&&(current.streckInfo=streck);
+      let neu=x.p&&x.p.mass!==undefined?x.p.mass:alt; neu=Math.max(alt-(ber?ber.laenge*0.9:0),Math.min(Math.min(alt*3,bauraum),neu));
+      const delta=neu-alt; streck.neu=neu;
+      if(Math.abs(delta)>1e-6){ m=netzKopie(m); const p=m.pos;
+        // Verkürzen: Punkte im Streifen hinter der Ebene zusammenschieben (nur im gleichbleibenden Bereich sinnvoll)
+        for(let i=ax;i<p.length;i+=3){ if(p[i]>pos) p[i]=delta>=0?p[i]+delta:Math.max(pos,p[i]+delta); } }
+      ebene={ax,pos,neu};
+      const imBereich=ber&&pos>=ber.von-1e-6&&pos<=ber.bis+1e-6;
+      info.push(imBereich?[true,`Gestreckt an einer Ebene mit gleichbleibendem Querschnitt (${AXN[ax]} ${mmDE(Math.round((pos-L0)*10)/10)} mm von der Kante) – Bohrungen bleiben rund`]
+        :[false,`Die Schnittebene liegt außerhalb des gleichbleibenden Bereichs`,`Dort ändert sich der Querschnitt; Bohrungen oder Rundungen an dieser Stelle werden verzerrt. Lage der Schnittebene auf ${lageStd} % stellen.`]);
+    }
+    else if(!x.op&&x.b==="stapelrand"){ const w=opWerte(x), r=randOben(m);
+      if(!r||!r.innen){ info.push([false,"Stapelrand: kein oberer Rand mit Öffnung gefunden","Der Fuß wird aus der Öffnung oben abgeleitet. Das geht bei Kästen und Schalen, die oben offen sind."]); continue; }
+      const innen=versetzePolygon(r.innen,-w.spiel), H=w.hoehe;
+      const f=(px,py,pz)=>ext(poly2(px,py,innen),pz,-H,0.4), bb=polyBox(innen,-H,0.4);
+      const fuss=polygonize(f,bb,Math.max(0.25,Math.min(0.6,polyKleinsteBreite(innen)/40)));
+      // Netz und Fuß um die Fußhöhe anheben, damit alles auf z ≥ 0 steht
+      m=netzVerbindenVerschoben(m,fuss,[0,0,H]);
+      info.push([true,`Stapelrand: Fuß ${mmDE(H)} mm hoch aus der Öffnung oben (${mmDE(Math.round(polyMasse(r.innen)[0]))} × ${mmDE(Math.round(polyMasse(r.innen)[1]))} mm) mit ${mmDE(w.spiel)} mm Spiel`]);
+    }
+    else if(!x.op&&x.b==="deckel"){ const w=opWerte(x), r=randOben(m);
+      if(!r){ info.push([false,"Deckel: kein oberer Rand gefunden","Der Deckel wird aus dem Umriss oben abgeleitet."]); continue; }
+      const aussen=r.aussen, steck=r.innen?versetzePolygon(r.innen,-w.spiel):null, d=w.dicke, R=w.rand, wand=1.6;
+      // Platte in Größe des Außenumrisses, darunter (beim Druck oben) ein Steckrand, der in die Öffnung greift
+      const f=(px,py,pz)=>{ let s=ext(poly2(px,py,aussen),pz,0,d);
+        if(steck){ const ring=Math.max(poly2(px,py,steck),-poly2(px,py,steck)-wand); s=Math.min(s,ext(ring,pz,d-0.3,d+R)); } return s; };
+      const bb=polyBox(aussen,0,d+R), dk=polygonize(f,bb,Math.max(0.25,Math.min(0.6,polyKleinsteBreite(aussen)/60)));
+      const b=netzBox(m), dx=b[1]-bb[0]+10;   // neben das Netz legen
+      teile.push({name:"Deckel",mesh:verschieben(dk,[dx,0,0])});
+      info.push([true,`Deckel aus dem Umriss oben, Steckrand ${mmDE(R)} mm mit ${mmDE(w.spiel)} mm Spiel – liegt neben dem Teil`]);
+    }
+  }
+  const alle=teile.reduce((a,t)=>netzeVerbinden(a,t.mesh),m), bb=netzBox(alle);
+  return {mesh:m, alle, teile, bb, dims:[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]], info, ebene, streck};
+}
+function verschieben(m,d){ const p=new Float32Array(m.pos); for(let i=0;i<p.length;i+=3){ p[i]+=d[0]; p[i+1]+=d[1]; p[i+2]+=d[2]; } return {pos:p,idx:m.idx}; }
+function netzVerbindenVerschoben(a,b,d){ return netzeVerbinden(verschieben(a,d),verschieben(b,d)); }
+function polyBox(l,z0,z1){ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; for(const [x,y] of l){ x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y); } return [x0,x1,y0,y1,z0,z1]; }
+function polyMasse(l){ const b=polyBox(l,0,0); return [b[1]-b[0],b[3]-b[2]]; }
+function polyKleinsteBreite(l){ const m=polyMasse(l); return Math.min(m[0],m[1]); }
+/* Umriss um d nach außen (d > 0) oder innen (d < 0) versetzen: je Punkt entlang der gemittelten Normalen der Nachbarkanten */
+function versetzePolygon(l,d){ const n=l.length, s=flaeche2(l)>0?1:-1, out=[];
+  for(let i=0;i<n;i++){ const a=l[(i-1+n)%n], b=l[i], c=l[(i+1)%n];
+    const n1=[(b[1]-a[1]),-(b[0]-a[0])], n2=[(c[1]-b[1]),-(c[0]-b[0])], l1=Math.hypot(...n1)||1, l2=Math.hypot(...n2)||1;
+    let nx=n1[0]/l1+n2[0]/l2, ny=n1[1]/l1+n2[1]/l2; const L=Math.hypot(nx,ny)||1; nx/=L; ny/=L;
+    out.push([b[0]+s*d*nx, b[1]+s*d*ny]); }
+  return out; }
+
+/* ---------- Grundkörper: Gegenstück und Unterteilen ---------- */
+/* Gegenstück: Grundkörper innen bis zur Einlegetiefe auffüllen und den Gegenstand mit Spiel abziehen.
+   Senkrecht herausnehmbar: Über jedem Punkt des Gegenstands wird alles bis oben freigeräumt (keine Hinterschnitte). */
+function senkrechtesFeld(F){ if(F.senkrecht) return F.senkrecht;
+  const {feld,nx,ny,nz}=F, s=new Float32Array(feld.length), sxy=nx*ny;
+  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ let mn=Infinity; for(let k=0;k<nz;k++){ const c=k*sxy+j*nx+i; mn=Math.min(mn,feld[c]); s[c]=mn; } }
+  F.senkrecht={...F,feld:s}; return F.senkrecht; }
+function modellOps(model,v,glieder,ne,nd){
+  const info=[];
+  for(const x of glieder){ if(!x.op) continue; const w=opWerte(x);
+    if(x.op==="gegenstueck"){
+      if(!nd||!nd.feld){ info.push([true,"Gegenstück wartet auf das Abstandsfeld des Gegenstands …"]); continue; }
+      const F=w.senkrecht?senkrechtesFeld(nd.feld):nd.feld, G=feldFunktion(F), sp=w.spiel;
+      const [gx,gy,gz0]=gegenstandLage(model,nd), H=nd.dims[2], tief=H*w.tiefe/100;
+      const boden=innenBoden(model,v), gz=boden+w.boden;               // Gegenstand steht auf dem neuen Boden
+      const fuellOben=gz+tief, fuell=innenFuellung(model,v,boden,Math.min(fuellOben,model.bb[5]-(model.box&&model.box.lid?3:0)));
+      if(!fuell){ info.push([false,"Gegenstück: kein Innenraum zum Auffüllen gefunden"]); continue; }
+      // Nur das erste Teil (die Box selbst, nicht der danebenliegende Deckel) bekommt die Mulde
+      const f0=model.teile?model.teile[0].f:model.f, mulde=(x_,y_,z_)=>G(x_-gx,y_-gy,z_-gz)-sp;
+      const fNeu=(x_,y_,z_)=>Math.max(Math.min(f0(x_,y_,z_),fuell(x_,y_,z_)),-mulde(x_,y_,z_));
+      if(model.teile){ model.teile[0]={...model.teile[0],f:fNeu}; const rest=model.teile.slice(1); model.f=(x_,y_,z_)=>Math.min(fNeu(x_,y_,z_),...rest.map(t=>t.f(x_,y_,z_))); }
+      else model.f=fNeu;
+      model.ghost=[{k:"netz",d:nd,x:gx,y:gy,z:gz,z0:gz}];
+      model.gegenstueck={gz,fuellOben};
+      const zuHoch=fuellOben>model.bb[5]-0.5;
+      info.push(zuHoch?[false,`Einlegetiefe ragt über den Rand (${mmDE(Math.round(fuellOben*10)/10)} mm bei ${mmDE(Math.round(model.bb[5]*10)/10)} mm Höhe)`,"Grundkörper höher machen oder die Einlegetiefe verringern."]
+        :[true,`Gegenstück: Mulde ${mmDE(Math.round(tief*10)/10)} mm tief, ${mmDE(sp)} mm Spiel${w.senkrecht?", senkrecht herausnehmbar":""}`]);
+    }
+    if(x.op==="unterteilen"){ const nx=Math.max(1,Math.round(w.nx)), ny=Math.max(1,Math.round(w.ny));
+      if(nx*ny>1){ const T=HALTERUNGEN[state.type], fuge=w.fuge, teile=[], L=v.L, B=v.B, lx=(L-(nx-1)*fuge)/nx, ly=(B-(ny-1)*fuge)/ny;
+        for(let i=0;i<nx;i++) for(let j=0;j<ny;j++){ const m=T.build({...v,L:lx,B:ly,holes:false}), dx=i*(lx+fuge+8), dy=j*(ly+fuge+8);
+          const ts=(m.teile||[{f:m.f,bb:m.bb}]).map(t=>({f:(px,py,pz)=>t.f(px-dx,py-dy,pz), bb:[t.bb[0]+dx,t.bb[1]+dx,t.bb[2]+dy,t.bb[3]+dy,t.bb[4],t.bb[5]]})); teile.push(...ts); }
+        const bb=[Math.min(...teile.map(t=>t.bb[0])),Math.max(...teile.map(t=>t.bb[1])),Math.min(...teile.map(t=>t.bb[2])),Math.max(...teile.map(t=>t.bb[3])),Math.min(...teile.map(t=>t.bb[4])),Math.max(...teile.map(t=>t.bb[5]))];
+        model.teile=teile; model.f=(px,py,pz)=>Math.min(...teile.map(t=>t.f(px,py,pz))); model.bb=bb;
+        model.printDims=[lx,ly,model.dims[2]]; model.unterteilt={nx,ny,lx,ly};
+        model.text=null; model.textPreview=null;
+        info.push([true,`Unterteilt in ${nx} × ${ny} = ${nx*ny} Teile zu je ${mmDE(Math.round(lx))} × ${mmDE(Math.round(ly))} mm – jedes passt einzeln in den Bauraum, zusammen füllen sie ${mmDE(L)} × ${mmDE(B)} mm`]); }
+    }
+  }
+  return info;
+}
+// Innenboden und Innenraum des Grundkörpers (Box/Schale aus grundform.js, Köcher aus dem Platzhalter des Bauteils)
+function innenBoden(model,v){ if(model.box) return (v.stack?BOX_FUSS:0)+v.tb; const g=model.ghost&&model.ghost.find(g=>g.k==="rr"); return g?g.z0:v.t||2; }
+function innenFuellung(model,v,z0,z1){
+  if(model.box){ const t=v.t, r=Math.max(0,(v.r||0)-t); return (x,y,z)=>ext(rr2(x,y,v.L/2,v.B/2,v.L/2-t+0.2,v.B/2-t+0.2,r),z,z0-0.2,z1); }
+  const g=model.ghost&&model.ghost.find(g=>g.k==="rr"); if(!g) return null;
+  const s=(v.s||0)+0.2; return (x,y,z)=>ext(rr2(x,y,g.cx,g.cy,g.w/2+s,g.d/2+s,g.r+s),z,z0-0.2,z1);
+}

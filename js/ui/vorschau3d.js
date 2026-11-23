@@ -85,7 +85,7 @@ function show(model,mesh,textMesh,ueberTri){
 
 /* Fit the Space: ein geladenes Netz allein zeigen – grün, wenn es das Bauteil ist, grau als Gegenstand.
    Überhang-Dreiecke wie bei show() orange darüber. */
-function showNetz(d,bauteil,ueberTri){
+function showNetz(d,bauteil,ueberTri,ebene){
   if(!renderer) return; clearGroup();
   if(!d.geo) d.geo=meshGeo(d.netz);
   const farbe=bauteil?cssColor("--model"):cssColor("--ghost");
@@ -98,6 +98,13 @@ function showNetz(d,bauteil,ueberTri){
   const grid=new THREE.GridHelper(div*10,div,new THREE.Color(cssColor("--grid")),new THREE.Color(cssColor("--grid")));
   grid.rotation.x=Math.PI/2; grid.position.set(b[1]/2,b[3]/2,-0.1); group.add(grid);
   const box=new THREE.Box3().setFromObject(o); box.getCenter(center); radius=box.getSize(new THREE.Vector3()).length()/2;
+  // Schnittebene beim Strecken: halbdurchsichtige Fläche in Akzentfarbe mit Rahmen
+  if(ebene){ const s=box.getSize(new THREE.Vector3()), mx=Math.max(s.x,s.y,s.z)*0.75+10, g=new THREE.PlaneGeometry(mx,mx);
+    if(ebene.ax===0) g.rotateY(Math.PI/2); else if(ebene.ax===1) g.rotateX(Math.PI/2);
+    const c=box.getCenter(new THREE.Vector3()), pos=[c.x,c.y,c.z]; pos[ebene.ax]=ebene.pos;
+    const pl=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:new THREE.Color(cssColor("--accent")),transparent:true,opacity:0.3,side:THREE.DoubleSide,depthWrite:false}));
+    pl.position.set(...pos); group.add(pl);
+    const rand=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:new THREE.Color(cssColor("--schnitt"))})); rand.position.copy(pl.position); group.add(rand); }
   document.querySelector(".legend i").style.background=bauteil?"var(--model)":"var(--ghost)";
   $("legendModel").textContent=bauteil?"Bauteil":"Gegenstand"; $("legendGhost").hidden=true;
   draw();

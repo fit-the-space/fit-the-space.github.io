@@ -4,7 +4,7 @@ Web-App für Maker mit 3D-Drucker ohne CAD-Kenntnisse: aus eigenem Scan, Online-
 
 Entsteht aus zwei eigenen Prototypen: [Fill the Space](https://fill-the-space.github.io/) (Basis) und Shape the Scan (Quelle für Viewer, Testdaten und Flächenerkennung). Projekt im Modul Interaktionstechnologien, FH Südwestfalen.
 
-**Stand:** Etappe 1 umgesetzt – Ablauf in vier Schritten (Wunsch, Eingaben, Anpassen, Export) mit sichtbarer, bearbeitbarer Kette aus Maßen, Grundkörper (Box, Schale, Köcher, Konsole, Leiste) und Bausteinen (Deckel, Stapelrand, Befestigung, Beschriftung); laufende Prüfung (Wandstärke, Bauraum, Überhang), Druckerwahl mit Vorlagen, Rückgängig, Anordnung, Export als STL/3MF und Teilen. Etappe 2: eigene Scans und Online-Modelle als STL laden (nur im Browser), große Netze auf höchstens 100.000 Dreiecke ausdünnen, ausrichten, kleine Löcher schließen, Abstandsfeld und gemessene Wandstärke; Netz als Bauteil speichern (mit Lizenz und Urheber) oder als grauer Gegenstand im Köcher bzw. in der Box. Noch nicht: Netz-Operationen wie Gegenstück und Strecken (Etappe 3), Chat (Etappe 4).
+**Stand:** Etappe 1 umgesetzt – Ablauf in vier Schritten (Wunsch, Eingaben, Anpassen, Export) mit sichtbarer, bearbeitbarer Kette aus Maßen, Grundkörper (Box, Schale, Köcher, Konsole, Leiste) und Bausteinen (Deckel, Stapelrand, Befestigung, Beschriftung); laufende Prüfung (Wandstärke, Bauraum, Überhang), Druckerwahl mit Vorlagen, Rückgängig, Anordnung, Export als STL/3MF und Teilen. Etappe 2: eigene Scans und Online-Modelle als STL laden (nur im Browser), große Netze auf höchstens 100.000 Dreiecke ausdünnen, ausrichten, kleine Löcher schließen, Abstandsfeld und gemessene Wandstärke; Netz als Bauteil speichern (mit Lizenz und Urheber) oder als grauer Gegenstand im Köcher bzw. in der Box. Etappe 3 (Teil 1): Strecken an einer Schnittebene, Stapelrand und Deckel aus dem oberen Rand eines Netzes, Gegenstück (Mulde mit Spiel, senkrecht herausnehmbar) in Box, Schale und Köcher, Unterteilen zu großer Schalen für den Bauraum. Noch nicht: Bohrung vergrößern und Fase (Etappe 3, Teil 2), Chat (Etappe 4).
 
 **Lokal ausprobieren:** Im Ordner einen Webserver starten (Claude: `.claude/launch.json`, Eintrag `fit-windows`, Port 8770) und http://localhost:8770 öffnen.
 
@@ -17,7 +17,8 @@ js/katalog/katalog.js      Fähigkeiten-Katalog (reines JSON): Eingaben, Operati
 js/kette/kette.js          Kette: Grundkörper wählen, Bausteine ergänzen/entfernen/verschieben, Prüfung gegen den Katalog
 js/kette/verlauf.js        Rückgängig / Wiederholen
 js/drucker/vorlagen.js     Bauraum häufiger Drucker
-js/netz/…                  STL lesen, ausdünnen, ausrichten und Löcher schließen, Abstandsfeld (Hintergrund-Rechnung), geladene Netze
+js/netz/…                  STL lesen, ausdünnen, ausrichten und Löcher schließen, Abstandsfeld (Hintergrund-Rechnung), geladene Netze, Schnitte
+js/operationen/operationen.js   Operationen der Kette: Strecken, Stapelrand/Deckel aus dem Rand, Gegenstück, Unterteilen
 testdaten/                 Test-STLs mit Sollmaßen aus Shape the Scan (große Scans nur lokal in testdaten-gross/)
 js/ui/…                    Schrittleiste, Ketten-Liste mit Katalog, Eingaben, Prüfung, Drucker, Export, Symbole
 js/geometrie, halterungen, boxen, export   aus Fill the Space übernommen (Rechnen, Bauteilarten, STL/3MF)

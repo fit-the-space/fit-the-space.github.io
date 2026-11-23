@@ -7,6 +7,8 @@
    state.kette = {eingaben:[{id,art,h}], glieder:[{id,b,h}], wahl:id|null, n}
    h = Herkunft: "chat" (vom Chat) oder "du" (von dir) */
 const KAT_B=KATALOG.bausteine;
+// Katalogeintrag eines Glieds: Baustein (b) oder Operation (op, Etappe 3)
+const KG=x=>x.op?(KATALOG.operationen[x.op]?{...KATALOG.operationen[x.op],art:"operation"}:null):KAT_B[x.b];
 const ketteLeer=()=>({eingaben:[],glieder:[],wahl:null,n:0});
 const grundVon=k=>k.glieder.find(g=>KAT_B[g.b]&&KAT_B[g.b].art==="grundkoerper")||null;
 const hatZusatz=(k,b)=>k.glieder.some(g=>g.b===b);
@@ -38,7 +40,7 @@ function grundWaehlen(b,h="du"){
   if(!B||!B.bereit||B.art!=="grundkoerper") return;
   const g={id:"g"+(++k.n),b,h};
   if(alt) k.glieder[k.glieder.indexOf(alt)]=g; else k.glieder.unshift(g);
-  k.glieder=k.glieder.filter(x=>x===g||!KAT_B[x.b].nurFuer||KAT_B[x.b].nurFuer.includes(b));
+  k.glieder=k.glieder.filter(x=>x===g||!KG(x)||!KG(x).nurFuer||KG(x).nurFuer.includes(b));
   for(const [zb,Z] of Object.entries(KAT_B)) if(Z.pflicht&&Z.nurFuer.includes(b)&&!hatZusatz(k,zb)) k.glieder.push({id:"g"+(++k.n),b:zb,h});
   if(!k.eingaben.some(e=>e.art==="masse")) k.eingaben.push({id:"e"+(++k.n),art:"masse",h});
   // Standardwerte des Grundkörpers (z. B. Schale flacher als Box); ein anderer Halter startet mit seinen eigenen Werten
@@ -49,15 +51,17 @@ function zusatzHinzufuegen(b,h="du"){
   const k=state.kette, Z=KAT_B[b], g=grundVon(k);
   if(!Z||!Z.bereit) return;
   if(Z.art==="grundkoerper") return grundWaehlen(b,h);
-  if(!g){ ketteMeldung=`${Z.name} braucht einen Grundkörper. Wähle zuerst Box, Schale oder einen Halter.`; renderAll(); return; }
-  if(Z.nurFuer&&!Z.nurFuer.includes(g.b)){ ketteMeldung=`${Z.name} passt nicht zu ${KAT_B[g.b].name}.`; renderAll(); return; }
+  const ne=k.eingaben.find(e=>e.art==="netz"), netzModell=!g&&ne&&ne.rolle==="modell";
+  if(!g&&!(Z.auchNetz&&netzModell)){ ketteMeldung=`${Z.name} braucht einen Grundkörper${Z.auchNetz?" oder ein Netz, das verändert wird":""}. Wähle zuerst Box, Schale oder einen Halter.`; renderAll(); return; }
+  if(g&&Z.nurFuer&&!Z.nurFuer.includes(g.b)){ ketteMeldung=`${Z.name} passt nicht zu ${KAT_B[g.b].name}.`; renderAll(); return; }
   if(hatZusatz(k,b)){ k.wahl=k.glieder.find(x=>x.b===b).id; renderAll(); return; }
-  const z={id:"g"+(++k.n),b,h}; k.glieder.push(z); k.wahl=z.id; ketteMeldung="";
+  const z={id:"g"+(++k.n),b,h,p:{}}; k.glieder.push(z); k.wahl=z.id; ketteMeldung="";
+  if(netzModell){ renderAll(); return; }   // am Netz: kein Wechsel der Bauteilart
   ketteAnwenden();
 }
 function gliedEntfernen(id){
   const k=state.kette, g=k.glieder.find(x=>x.id===id); if(!g) return;
-  if(KAT_B[g.b].pflicht&&grundVon(k)){ ketteMeldung=`Ein Halter braucht immer eine Befestigung. Ändere sie statt sie zu entfernen.`; renderAll(); return; }
+  if(KG(g)&&KG(g).pflicht&&grundVon(k)){ ketteMeldung=`Ein Halter braucht immer eine Befestigung. Ändere sie statt sie zu entfernen.`; renderAll(); return; }
   k.glieder=k.glieder.filter(x=>x!==g); if(k.wahl===id) k.wahl=null; ketteMeldung="";
   ketteAnwenden();
 }
@@ -79,13 +83,14 @@ function felderAus(keys){
 function felderVon(eintrag){
   const g=grundVon(state.kette); if(!g||eintrag.art==="netz") return [];
   if(eintrag.art==="masse") return felderAus(KAT_B[g.b].masse);
+  if(eintrag.op) return [];
   return felderAus(KAT_B[eintrag.b].felder||[]);
 }
 // Wem gehört ein Feld? (für die Herkunft: wer etwas ändert, macht das Glied zu „von dir“)
 function besitzerVon(key){
   const k=state.kette, g=grundVon(k); if(!g) return null;
   if((KAT_B[g.b].masse||[]).includes(key)) return k.eingaben.find(e=>e.art==="masse")||null;
-  return k.glieder.find(x=>(KAT_B[x.b].felder||[]).includes(key))||null;
+  return k.glieder.find(x=>!x.op&&(KAT_B[x.b].felder||[]).includes(key))||null;
 }
 function feldGeaendert(key){ const b=besitzerVon(key); if(b&&b.h!=="du"){ b.h="du"; renderKette(); } }
 
@@ -99,6 +104,7 @@ function gliedText(eintrag){
     if(ks.every(x=>typeof v[x]==="number")&&ks.length===3) return `Maße · ${ks.map(x=>n(v[x])).join(" × ")} mm`;
     const lab=x=>{ for(const f of T.fields) for(const c of (f.row||[])) if(c.k===x) return (c.lab?c.lab(v):c.l); return x; };
     return "Maße · "+ks.map(x=>`${lab(x)} ${n(v[x])}${x==="n"?"":" mm"}`).join(", "); }
+  if(eintrag.op) return opText(eintrag);
   const B=KAT_B[eintrag.b], art=B.art==="grundkoerper"?"Grundkörper":"Baustein";
   let extra="";
   if(eintrag.b==="deckel") extra=({steck:"Steckdeckel",schiebe:"Schiebedeckel",einlege:"Einlegedeckel"})[v.lid]||"";
@@ -128,6 +134,7 @@ function ketteAbgleichen(){
   const neu=ketteAusTyp(state.type,v);
   for(const g of neu.glieder){ const alt=k.glieder.find(x=>x.b===g.b); if(alt){ g.h=alt.h; g.id=alt.id; } }
   neu.eingaben.push(...k.eingaben.filter(e=>e.art==="netz"));   // Netze bleiben in der Kette
+  neu.glieder.push(...k.glieder.filter(x=>x.op));                   // Operationen auch
   neu.n=Math.max(neu.n,k.n); neu.wahl=neu.glieder.some(g=>g.id===k.wahl)?k.wahl:null; state.kette=neu;
 }
 
@@ -143,7 +150,9 @@ function pruefeKette(k){
     if(ne.lizenz==="cc-by-nd"&&modellNetz) fehler.push({id:ne.id,glied:"eingabe",text:KATALOG.grenzen.lizenz_keine_aenderung.text,alternative:"Ein Modell mit CC0 oder CC BY suchen – oder das Netz nur als Gegenstand nutzen."});
     if(d&&d.loch.offen.length) fehler.push({id:ne.id,glied:"eingabe",warnung:true,text:`${d.loch.offen.length} größere offene Stelle${d.loch.offen.length>1?"n":""} im Netz – ${KATALOG.grenzen.unsicher_gescannt.text}`,alternative:KATALOG.grenzen.unsicher_gescannt.alternative}); }
   if(k.glieder.filter(x=>KAT_B[x.b]&&KAT_B[x.b].art==="grundkoerper").length>1) fehler.push({id:null,glied:"operation",text:"Die Kette hat mehr als einen Grundkörper.",alternative:"Einen Grundkörper entfernen."});
-  for(const x of k.glieder){ const B=KAT_B[x.b];
+  for(const x of k.glieder){ const B=KG(x);
+    if(x.op&&B&&B.bereit){ const f=opPruefen(x,k); if(f) fehler.push({id:x.id,glied:"operation",...f}); continue; }
+    if(!x.op&&B&&B.auchNetz&&!g){ const ne=k.eingaben.find(e=>e.art==="netz"); if(!ne||ne.rolle!=="modell") fehler.push({id:x.id,glied:"operation",text:`${B.name} braucht einen Grundkörper oder ein Netz, das verändert wird.`,alternative:"Glied entfernen."}); continue; }
     if(!B||B.stufe!=="muss") fehler.push({id:x.id,glied:"operation",text:`„${x.b}“ steht nicht im Katalog.`,alternative:"Glied entfernen."});
     else if(!B.bereit) fehler.push({id:x.id,glied:"operation",text:`${B.name} kommt in einer späteren Etappe.`,alternative:"Glied entfernen."});
     else if(g&&B.nurFuer&&!B.nurFuer.includes(g.b)) fehler.push({id:x.id,glied:"operation",text:`${B.name} passt nicht zu ${KAT_B[g.b].name}.`,alternative:"Glied entfernen oder anderen Grundkörper wählen."}); }

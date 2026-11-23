@@ -14,10 +14,13 @@ function dateiName(type,v,dims,fmt,nr){
 // Alle Teile, die man speichern kann: aktuelles Teil (falls es nicht gerade ein ausgewähltes Teil der Anordnung ist) und die Anordnung
 function exportTeile(){
   const out=[], P=state.plan[state.page], inPlan=(P.on&&P.sel!=null)||P.edit!=null;
-  if(grundVon(state.kette)&&!inPlan) out.push({key:"aktuell",titel:"Aktuelles Teil",type:state.type,v:state.v[state.type]});
+  // Unterteilte Box: jedes Teil eine eigene Datei (passt einzeln in den Bauraum)
+  const ut=current&&current.model&&current.model.unterteilt;
+  if(grundVon(state.kette)&&!inPlan&&ut) current.model.teile.forEach((t,i)=>out.push({key:"aktuell:"+i,titel:`Teil ${i+1} von ${current.model.teile.length}`,type:state.type,v:state.v[state.type],modellTeil:t,dims:[ut.lx,ut.ly,current.model.dims[2]]}));
+  else if(grundVon(state.kette)&&!inPlan) out.push({key:"aktuell",titel:"Aktuelles Teil",type:state.type,v:state.v[state.type],modell:current&&current.model});
   // Fit the Space: aufbereitetes Netz ohne Grundkörper (Rolle „wird verändert“)
   const ne=netzEingabe(state.kette), nd=netzDaten(ne);
-  if(!grundVon(state.kette)&&nd&&ne.rolle==="modell") out.push({key:"aktuell",titel:"Aktuelles Teil",netz:nd,eingabe:ne,v:{}});
+  if(!grundVon(state.kette)&&nd&&ne.rolle==="modell") out.push({key:"aktuell",titel:"Aktuelles Teil",netz:nd,eingabe:ne,v:{},ergebnis:nd.erg});
   for(const [seite,ort] of [["box","im Kasten"],["halterung","an der Wand"]]) state.plan[seite].items.forEach((it,i)=>
     out.push({key:seite+":"+it.id,titel:`Teil ${i+1} ${ort}`+(state.plan[seite].sel===it.id&&state.page===seite?" (ausgewählt)":""),type:it.type,v:it.v}));
   return out;
@@ -32,15 +35,18 @@ function exportAuswahl(){
 // Datei für ein Teil: Modell bauen, Raster wie in der Vorschau bestimmen, dann fein rechnen
 function lizenzMeta(e){ if(!e||e.lizenz==="eigen") return {}; const L=(LIZENZEN.find(x=>x[0]===e.lizenz)||[0,""])[1]; return {license:L, designer:e.urheber||""}; }
 function netzDatei(teil,nr){
-  const d=teil.netz, e=teil.eingabe, meta=lizenzMeta(e), fmt=state.format==="3mf"?"3mf":"stl";
-  const name=(nr?nr+"-":"fit-the-space-")+umlaute(d.name.replace(/\.stl$/i,""))+"-"+d.dims.map(x=>Math.round(x)).join("x")+"."+fmt;
-  const file=fmt==="3mf"?dreiMF([{name:d.name,mesh:d.netz,color:state.farben.teil.toUpperCase()}],meta)
-    :new Blob([stl(d.netz,["FIT THE SPACE",meta.license,meta.designer&&"by "+meta.designer].filter(Boolean).join(" | "))],{type:"model/stl"});
-  return {name,file,fmt,nTri:d.netz.idx.length/3};
+  const d=teil.netz, e=teil.eingabe, meta=lizenzMeta(e), fmt=state.format==="3mf"?"3mf":"stl", r=teil.ergebnis;
+  const haupt=r?r.mesh:d.netz, alle=r?r.alle:d.netz, dims=r?r.dims:d.dims;
+  const name=(nr?nr+"-":"fit-the-space-")+umlaute(d.name.replace(/\.stl$/i,""))+"-"+dims.map(x=>Math.round(x)).join("x")+"."+fmt;
+  const file=fmt==="3mf"?dreiMF([{name:d.name,mesh:haupt,color:state.farben.teil.toUpperCase()},...(r?r.teile.map(t=>({name:t.name,mesh:t.mesh,color:state.farben.teil.toUpperCase()})):[])],meta)
+    :new Blob([stl(alle,["FIT THE SPACE",meta.license,meta.designer&&"by "+meta.designer].filter(Boolean).join(" | "))],{type:"model/stl"});
+  return {name,file,fmt,nTri:alle.idx.length/3};
 }
 function teilDatei(teil,nr){
   if(teil.netz) return netzDatei(teil,nr);
-  const m=build(teil.type,teil.v), b=m.bb, vol=(b[1]-b[0]+4)*(b[3]-b[2]+4)*(b[5]-b[4]+4), wall=m.minWand||teil.v.t||teil.v.P||3;
+  // Aktuelles Teil mit den Operationen der Kette (Gegenstück, Unterteilen); Teile der Anordnung wie in Fill the Space
+  const m0=teil.modell||(teil.modellTeil?current.model:null)||build(teil.type,teil.v);
+  const m=teil.modellTeil?{...m0,teile:[teil.modellTeil],f:teil.modellTeil.f,bb:teil.modellTeil.bb,text:null,dims:teil.dims}:m0, b=m.bb, vol=(b[1]-b[0]+4)*(b[3]-b[2]+4)*(b[5]-b[4]+4), wall=m.minWand||teil.v.t||teil.v.P||3;
   const h=Math.max(Math.min(0.8,wall*0.6),Math.min(Math.cbrt(vol/260000),wall*0.7)), teile=m.teile||[{f:m.f,bb:b}];
   const area=teile.map(t=>meshStats(polygonize(t.f,t.bb,h)).area).reduce((a,x)=>a+x,0);
   const hE0=Math.min(h, Math.max(0.4, Math.sqrt(2*area/400000)), m.schnitt?Math.max(0.4,m.schnitt/16):1e9, m.minWand?Math.max(0.3,m.minWand*0.45):1e9);
@@ -98,7 +104,7 @@ function renderFormat(){
   for(const t of teile){ const li=document.createElement("li"); li.className="datei";
     const l=document.createElement("label"); l.className="check"; const c=document.createElement("input"); c.type="checkbox"; c.checked=exportWahl.has(t.key);
     c.addEventListener("change",()=>{ exportAngefasst=true; if(c.checked) exportWahl.add(t.key); else exportWahl.delete(t.key); renderFormat(); });
-    const bb=t.netz?t.netz.bb:planEntry(t.type,t.v).bb, d=[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]];
+    const bb=t.netz?(t.ergebnis?t.ergebnis.bb:t.netz.bb):t.dims?[0,t.dims[0],0,t.dims[1],0,t.dims[2]]:planEntry(t.type,t.v).bb, d=[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]];
     const n=document.createElement("span"); n.textContent=t.netz?`${t.titel} · ${t.netz.name}${t.eingabe.lizenz!=="eigen"?" · "+(LIZENZEN.find(x=>x[0]===t.eingabe.lizenz)||[0,""])[1]+(t.eingabe.urheber?" von "+t.eingabe.urheber:""):""}`:`${t.titel} · ${teilName(t.type,t.v)}${t.v.stack?" mit Stapelrand":""}${t.v.lid&&HALTERUNGEN[t.type].fields.some(f=>f.k==="lid")?" und Deckel":""}`;
     l.append(c,n); li.appendChild(l);
     const s=document.createElement("small"); s.textContent=(d.length?d.map(x=>mmDE(x)).join(" × ")+" mm · ":"")+(t.netz?(state.format==="3mf"?"3MF mit Lizenz und Urheber":"STL"+(t.eingabe.lizenz!=="eigen"?", Lizenz im Dateikopf":"")):t.v.txt&&t.v.text?(state.format==="3mf"?"3MF, Beschriftung als eigenes Teil":"STL"):"STL"); li.appendChild(s);
