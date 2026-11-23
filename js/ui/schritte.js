@@ -48,7 +48,7 @@ $("fussWeiter").addEventListener("click",()=>{ const i=SCHRITTE.findIndex(s=>s.i
   // Eigenes Modell oder Scan als STL: die Kette beginnt mit der Eingabe „Netz“, die verändert wird
   { const b=document.createElement("button"); b.type="button"; b.className="chip"; b.innerHTML=symbol("netz"); const t=document.createElement("span"); t.textContent="Eigenes Modell (STL)"; b.appendChild(t);
     b.title="Scan oder Online-Modell laden, ausdünnen, ausrichten und als Druckdatei speichern";
-    b.addEventListener("click",()=>{ netzHinzufuegen("modell"); state.schritt="eingaben"; renderAll(); window.scrollTo({top:0,behavior:"smooth"}); }); box.appendChild(b); }
+    b.addEventListener("click",()=>{ netzAlsBauteil(); state.schritt="eingaben"; renderAll(); window.scrollTo({top:0,behavior:"smooth"}); }); box.appendChild(b); }
   // Kurzliste „Was kann Fit the Space?“ aus dem Katalog
   const kann=Object.values(KAT_B).filter(B=>B.bereit).map(B=>B.name).join(", "), spaeter=[...Object.values(KATALOG.operationen),...Object.values(KAT_B)].filter(B=>!B.bereit).map(B=>B.name).join(", ");
   $("kannListe").textContent=`Jetzt schon: ${kann}. In den nächsten Etappen: ${spaeter}, dazu eigene Scans und Online-Modelle (STL). Nicht möglich: bewegliche Teile, freies Modellieren; Festigkeit wird nicht geprüft.`;

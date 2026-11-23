@@ -21,6 +21,14 @@ function netzHinzufuegen(rolle,h="du"){
   if(!e){ e={id:"e"+(++k.n),art:"netz",h,rolle,name:"",lizenz:"eigen",urheber:""}; k.eingaben.push(e); }
   k.wahl=e.id; return e;
 }
+/* Das Netz soll selbst das Bauteil werden: Ein Grundkörper (z. B. Box) passt dann nicht mehr dazu, bis es „Vereinigen“
+   gibt (Etappe 3). Grundkörper, Zusätze und Maße kommen aus der Kette; Rückgängig holt sie zurück. */
+function netzAlsBauteil(h="du"){
+  const k=state.kette, g=grundVon(k), e=netzHinzufuegen("modell",h); e.rolle="modell";
+  if(g){ k.glieder=[]; k.eingaben=k.eingaben.filter(x=>x.art==="netz");
+    ketteMeldung=`${KAT_B[g.b].name} aus der Kette genommen, damit das Netz das Bauteil ist. „↶ Rückgängig“ holt sie zurück.`; }
+  k.wahl=e.id; return e;
+}
 async function netzLaden(e,datei,melde){
   const zeit=()=>new Promise(r=>setTimeout(r,20));
   if(!/\.stl$/i.test(datei.name)) throw new Error("Bitte eine STL-Datei wählen.");

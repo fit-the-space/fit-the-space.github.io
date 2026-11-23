@@ -386,3 +386,7 @@ body.ohne-grund #viewMode, body.ohne-grund #toPlan{display:none!important}
 .erkannt li.ok::before{content:"✓ ";font-weight:700}
 .erkannt li.warn{border:2px solid var(--alert-bg)}
 .erkannt li.warn::before{content:"! ";font-weight:700}
+/* Umschalter auf der Vorschau: Beides / Bauteil / Gegenstand (nur mit geladenem Gegenstand) */
+.bed .zeigen{position:absolute;left:12px;bottom:12px;z-index:2;background:var(--panel);box-shadow:3px 3px 0 var(--shadow)}
+.bed .zeigen button{font:800 11px var(--display);text-transform:uppercase;padding:7px 12px}
+@media (max-width:820px){ .bed .zeigen{bottom:8px;left:8px} .bed .zeigen button{font-size:10px;padding:6px 9px} .bed .legend{bottom:auto;top:8px} }

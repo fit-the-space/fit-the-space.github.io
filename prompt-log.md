@@ -223,3 +223,23 @@ Grundlage: Aufgabe 6 (`Fit-the-Space_Aufgabe-6.pdf`: Ideenfindung, Benchmarking,
 **Screenshot:** prompt-log-bilder/9-grosser-scan.jpg, 9-koecher-mit-gegenstand.jpg, 9-netz-handy-dunkel.jpg
 
 **Commit-Nachricht:** Prompt 9: Etappe 2 – Netze laden, ausdünnen, ausrichten
+
+## Prompt 10 – Geladenes Netz im Kasten sichtbar und bearbeitbar (23.11.2026)
+
+**Prompt:**
+> Ich habe direkt mal als erstes das Problem, dass ich das STL gar nicht sehe, weil ich vorher einen Kasten ausgewählt habe und immer nur den Kasten sehe. Ich kann das STL gar nicht bearbeiten, beziehungsweise es gibt kein Fenster dafür, wenn ich etwas anderes ausgewählt habe.
+
+**Ursache:** Mit einem Grundkörper in der Kette wird eine geladene STL als „Gegenstand“ in den Kasten gestellt. Der grüne Kasten war undurchsichtig und der Gegenstand nur zu 28 % sichtbar (wie die Platzhalter in Fill the Space) – von außen sah man ihn nicht. Um das Netz selbst zu bearbeiten, hätte man die Rolle auf „Wird verändert“ stellen müssen; das ergab mit dem Kasten nur eine Fehlermeldung.
+
+**Was sich geändert hat:**
+- **Umschalter auf der Vorschau** (unten links, nur wenn ein Gegenstand geladen ist): „Beides“ – Bauteil durchscheinend, Gegenstand kräftig grau darin; „Bauteil“ – nur der Kasten; „Gegenstand“ – nur die STL.
+- **Netz als Bauteil:** „Wird verändert“ in der Netz-Karte und „Eigenes Modell (STL)“ im Schritt Wunsch nehmen einen vorhandenen Grundkörper (z. B. Box) aus der Kette, statt einen Fehler zu zeigen. Ein Hinweis sagt das, „↶ Rückgängig“ holt die Box zurück.
+- Die Netz-Karte erklärt beide Möglichkeiten; der Knopf heißt „Abmessungen für Box übernehmen“ (kein „ß“ in Großbuchstaben).
+
+**Geprüft:** Laptop und Handy (390 px): Box wählen → STL laden → Gegenstand im Kasten sichtbar, Umschalter blendet Bauteil bzw. Gegenstand aus; „Wird verändert“ → Box weg, Netz grün mit Prüfung; Rückgängig → Box und Rolle „Gegenstand“ wieder da; keine Fehler in der Konsole.
+
+**Betroffene Dateien:** index.html, css/style.css, js/ui/vorschau3d.js, js/ui/eingaben.js, js/ui/schritte.js, js/netz/netze.js, js/netz/abstandsfeld.js
+
+**Screenshot:** prompt-log-bilder/10-gegenstand-in-box.jpg
+
+**Commit-Nachricht:** Prompt 10: Geladenes Netz im Kasten sichtbar und bearbeitbar

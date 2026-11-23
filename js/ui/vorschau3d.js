@@ -45,24 +45,34 @@ function ghostMesh(gs,mat){
 // Alte Darstellung entfernen; Netze aus dem Zwischenspeicher der Anordnung (keep) bleiben erhalten
 function clearGroup(){ while(group.children.length){const c=group.children.pop(); if(!c.userData.keep) c.geometry&&c.geometry.dispose(); c.material&&c.material.dispose();} }
 function meshGeo(mesh){ const geo=new THREE.BufferGeometry(); geo.setAttribute("position",new THREE.BufferAttribute(mesh.pos,3)); geo.setIndex(new THREE.BufferAttribute(mesh.idx,1)); geo.computeVertexNormals(); return geo; }
+/* Fit the Space: Liegt ein geladener Gegenstand im Bauteil (z. B. im Kasten), wählt der Umschalter auf der Vorschau,
+   was zu sehen ist: beides (Bauteil durchscheinend), nur das Bauteil oder nur der Gegenstand. */
+let zeigen="beides";
 function show(model,mesh,textMesh,ueberTri){
   if(!renderer)return;
   clearGroup();
-  const geo=meshGeo(mesh);
+  const geo=meshGeo(mesh), netzGhost=model.ghost.some(g=>g.k==="netz");
+  $("zeigen").hidden=!netzGhost; $("legendGhost").hidden=!model.ghost.length;
+  for(const b of document.querySelectorAll("#zeigen button")) b.setAttribute("aria-pressed",String(b.dataset.zeigen===zeigen));
+  const nurBauteil=netzGhost&&zeigen==="bauteil", nurGegenstand=netzGhost&&zeigen==="gegenstand", durch=netzGhost&&zeigen==="beides";
   // Bei 3MF die gewählten Druckfarben zeigen, sonst die Farben der App
   const zwei=typeof dateiFormat==="function"&&dateiFormat()==="3mf";
   document.querySelector(".legend i").style.background=zwei?state.farben.teil:"var(--model)";
-  group.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:new THREE.Color(zwei?state.farben.teil:cssColor("--model")),roughness:0.6,metalness:0.02})));
+  const hauptteil=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:new THREE.Color(zwei?state.farben.teil:cssColor("--model")),roughness:0.6,metalness:0.02,transparent:durch,opacity:durch?0.4:1,depthWrite:!durch}));
+  hauptteil.visible=!nurGegenstand; group.add(hauptteil);
   // Fit the Space: Überhang-Dreiecke in Warnfarbe über das Bauteil legen (gleiche Eckpunkte, nur ausgewählte Dreiecke)
   $("legendUeber").hidden=!ueberTri;
   if(ueberTri){ const idx=new Uint32Array(ueberTri.length*3); ueberTri.forEach((t,i)=>{ idx[3*i]=mesh.idx[3*t]; idx[3*i+1]=mesh.idx[3*t+1]; idx[3*i+2]=mesh.idx[3*t+2]; });
     const g2=new THREE.BufferGeometry(); g2.setAttribute("position",geo.getAttribute("position")); g2.setIndex(new THREE.BufferAttribute(idx,1)); g2.computeVertexNormals();
     const o=new THREE.Mesh(g2,new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--alert-bg")),roughness:0.6,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
-    o.userData.ueber=true; group.add(o); }
+    o.userData.ueber=true; o.visible=!nurGegenstand; group.add(o); }
   // Beschriftung in der zweiten Farbe (am Ende eingefügt, damit die Kamera weiter am Bauteil ausgerichtet wird)
   const textObj=textMesh?new THREE.Mesh(meshGeo(textMesh),new THREE.MeshStandardMaterial({color:new THREE.Color(zwei?state.farben.text:cssColor("--ink")),roughness:0.5})):null;
   const gmat=new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--ghost")),transparent:true,opacity:0.28,depthWrite:false,roughness:0.8});
-  ghostMesh(model.ghost,gmat).forEach(m=>group.add(m));
+  // Geladener Gegenstand: kräftig grau, damit er im Bauteil gut zu sehen ist
+  const nmat=new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--ghost")),roughness:0.7,metalness:0.02});
+  for(const g of model.ghost) ghostMesh([g],g.k==="netz"?nmat:gmat).forEach(m=>{ if(g.k==="netz") m.visible=!nurBauteil; group.add(m); });
+  if(textObj) textObj.visible=!nurGegenstand;
   const b=model.bb, size=Math.max(b[1],b[3])*1.8, div=Math.max(4,Math.round(size/10));
   const grid=new THREE.GridHelper(div*10,div,new THREE.Color(cssColor("--grid")),new THREE.Color(cssColor("--grid")));
   grid.rotation.x=Math.PI/2; grid.position.set(b[1]/2,b[3]/2,Math.min(0,...model.ghost.map(g=>g.z0))-0.1); group.add(grid);
@@ -124,3 +134,6 @@ function showPlan(sp){
     center.set(sp.L/2,sp.B/2,sp.H/3); radius=Math.hypot(sp.L,sp.B,sp.H)/2; }
   draw();
 }
+
+// Umschalter Beides / Bauteil / Gegenstand
+for(const b of document.querySelectorAll("#zeigen button")) b.addEventListener("click",()=>{ zeigen=b.dataset.zeigen; schedule(); });
