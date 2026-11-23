@@ -145,3 +145,27 @@ Grundlage: Aufgabe 6 (`Fit-the-Space_Aufgabe-6.pdf`: Ideenfindung, Benchmarking,
 **Screenshot:** prompt-log-bilder/6-anpassen-laptop.jpg (Kette mit Box, Beschriftung, Stapelrand), 6-anpassen-handy.jpg (Vorschau oben, Prüfung mit Warnung „Größer als das Druckbett“), 6-wunsch-handy-dunkel.jpg (320 px, dunkel), 6-export-kasten.jpg (Export mit Anordnung im Kasten)
 
 **Commit-Nachricht:** Prompt 6: Etappe 1 – Schrittleiste, Kette, Prüfung, Druckerwahl
+
+## Prompt 7 – Mehrere Teile speichern, Teilen, Stapeln, Überhang, Logo (23.11.2026)
+
+**Prompt:**
+> ich habe erstmal nur auf dem Desktop getestet. Ich habe eine Sache, die mir aufgefallen ist. Ich habe gerade in einer Box 2 Teile erstellt, konnte aber nur ein Teil speichern. Wenn man jetzt mehrere Teile erstellt, dann sollte irgendwie auch eine Liste auftauchen und die sollte entweder anklickbar oder aus wählbar sein, damit mehrere Teile gleichzeitig gespeichert werden können. Teilen hat nicht funktioniert. Das Stapeln der Boxen funktioniert gerade auch nicht. Die Aussage beim einfachen Köcher mit Schraublöchern bezüglich Überhang verstehe ich nicht. Es gibt eine Warnung zum Überhang, aber bei dem einfachen Köcher kann ich nicht nachvollziehen, wo da das Problem sein soll. Das Logo ist mir gerade viel zu überladen. Ich würde erstmal nur mit den Kreisen von Fill the Space gehen.
+
+**Was sich geändert hat:**
+- **Mehrere Teile speichern:** Im Schritt Export steht jetzt eine Liste mit Häkchen: das aktuelle Teil und alle Teile aus der Anordnung (Kasten und Wand). Anfangs sind alle Teile der Anordnung angehakt. Ein Teil → eine Datei, mehrere → eine ZIP-Datei mit einer Datei je Teil („2 Dateien als ZIP speichern“).
+- **Teilen:** Am Computer können Browser 3D-Dateien meist nicht an andere Apps weitergeben; der Knopf blieb dann ohne Wirkung. Jetzt prüft die App mit der echten Datei, ob Teilen geht; wenn nicht, wird gespeichert und das gesagt. Am Handy muss es noch getestet werden.
+- **Stapeln:** Im Test funktionierte es mit Boxen, die den Baustein „Stapelrand“ haben. Ohne Stapelrand war der Knopf „Stapeln“ nur stumm ausgegraut – vermutlich der Grund. Er bleibt jetzt anklickbar und erklärt, was fehlt und wie man den Stapelrand für das ausgewählte Teil ergänzt.
+- **Überhang:** Die Warnung beim Köcher kam von der Oberseite der waagerechten Schraublöcher (innen im Loch, nicht zu sehen). Solche kleinen Stellen (bis 10 mm) druckt jeder Drucker ohne Stütze; sie werden jetzt nur gezählt („6 kleine Stellen unbedenklich“). Gemeldet wird nur noch, was größer ist, mit Ort und Größe, z. B. „Überhang in 2,2 mm Höhe, Bereich 159 × 109 mm“ (Stufe am Stapelfuß).
+- **Logo:** Quadrat mit Kreis und Dreiecksnetz sind aus dem Kopf entfernt; es bleiben die Op-Art-Kreise von Fill the Space. Das App-Symbol zeigt nur noch die Kreise auf Grün.
+
+**Fehler beim Testen:** Die Dateiliste hakte zuerst nur das erste Teil an, weil die Auswahl beim Hinzufügen weiterer Teile nicht mitwuchs – behoben (bis man selbst etwas anhakt, gelten alle Teile der Anordnung).
+
+**Geprüft (Laptop-Größe):** Köcher, Leiste, Konsole ohne Überhang-Warnung, Box mit Stapelrand mit Warnung samt Ort; zwei Boxen im Kasten als ZIP gespeichert (beide Dateien drin), Abwählen eines Teils → einzelne Datei; Teilen im Test-Browser → speichert mit Hinweis; Konsole ohne Fehler. Nicht geprüft: Teilen am Handy, Öffnen der ZIP/STL im Slicer.
+
+**Offen:** Falls das Stapeln auch mit Stapelrand nicht ging, brauche ich die genauen Schritte (z. B. Stapelrand nachträglich ergänzt, während Teile schon im Kasten standen – das gilt immer nur für das ausgewählte Teil).
+
+**Betroffene Dateien:** index.html, js/ui/export.js, js/ui/pruefung.js, js/ui/anordnung.js, js/main.js, icons/*
+
+**Screenshot:** prompt-log-bilder/7-export-mehrere-teile.jpg, prompt-log-bilder/7-app-symbol.png
+
+**Commit-Nachricht:** Prompt 7: Mehrere Teile speichern, Teilen, Stapeln, Überhang, Logo

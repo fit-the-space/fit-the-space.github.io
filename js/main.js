@@ -46,7 +46,7 @@ function update(){
   zeigePruefung(model,mesh,v);   // nach current, weil die Überhang-Prüfung die Rasterweite braucht
   renderFormat();
   if(P.on){ if(!model.plan&&!planCache.has(planKey(state.type,v))) planCache.set(planKey(state.type,v),{bb:model.bb,mesh,mount:model.mount,textMesh}); drawPlan(); }
-  else show(model,mesh,textMesh,model.ueberhang&&model.ueberhang.flaeche>=4?model.ueberhang.tri:null);
+  else show(model,mesh,textMesh,model.ueberhang&&model.ueberhang.stellen.length?model.ueberhang.tri:null);
   planLabels();
   speichern(); verlaufMerken();
 }

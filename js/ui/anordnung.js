@@ -139,7 +139,7 @@ $("planRot").addEventListener("click",()=>{ const P=plan(), it=P.items.find(i=>i
 $("planStack").addEventListener("click",()=>{ const P=plan(), it=P.items.find(i=>i.id===P.sel); if(!it) return;
   const rects=P.items.map(planRect), me=rects.find(r=>r.it===it), others=rects.filter(r=>r.it!==it);
   if(it.stack){ it.stack=false; const floor=others.filter(r=>!r.it.stack); if(floor.some(o=>hit(me,o))){ const s=freeSpot(me.w,me.h,floor); it.a=s.a; it.b=s.b; } }
-  else { if(!stapelbar(me)) return;
+  else { if(!stapelbar(me)){ planMsg=`Teil ${P.items.indexOf(it)+1} hat keinen Stapelrand und lässt sich deshalb nicht stapeln. Teil auswählen, zu „Einzelteil“ wechseln und in der Kette über „+ Operation“ → Bausteine → „Stapelrand“ ergänzen. Das gilt immer nur für das ausgewählte Teil.`; drawPlan(); return; }
     const L=planLayout(rects), frei=others.filter(o=>stapelbar(o)&&gleich(me,o)&&fussPasst(me,o)&&![...L].some(([k,l])=>k!==it.id&&l.rest.includes(o.it.id)));
     if(!others.some(o=>hit(me,o))&&!frei.length){ planMsg="Gestapelt werden stapelbare Boxen der gleichen Art mit gleicher Länge und Breite (die Höhe darf anders sein), und hier ist keine passende frei. Am einfachsten: „Duplizieren“, die Höhe ändern und die Kopie „Stapeln“."; drawPlan(); return; }
     if(!others.some(o=>hit(me,o))){ const gleich=o=>Math.abs(o.w-me.w)<0.5&&Math.abs(o.h-me.h)<0.5;
@@ -258,7 +258,8 @@ function drawPlan(){
   for(const id of ["planDup","planRot","planStack","planEdit","planDel"]) $(id).disabled=!it;
   $("planReset").disabled=!P.items.length;
   const meR=it&&rects.find(r=>r.it===it);
-  $("planStack").textContent=it&&it.stack?"Auf den Boden":"Stapeln"; if(it&&!it.stack&&!stapelbar(meR)) $("planStack").disabled=true;
+  // Fit the Space: „Stapeln“ bleibt auch ohne Stapelrand anklickbar und erklärt dann, was fehlt (vorher nur ausgegraut)
+  $("planStack").textContent=it&&it.stack?"Auf den Boden":"Stapeln";
   $("planPos").hidden=!it;
   if(it){ const ins=$("planPos").querySelectorAll("input"); [it.a,it.b].forEach((x,k)=>{ if(document.activeElement!==ins[k]) ins[k].value=Math.round(x); }); ins[1].disabled=A.art==="tuer"; }
   const nichtStapelbar = it&&!wand&&!stapelbar(meR) ? (HALTERUNGEN[it.type].fields.some(f=>f.k==="stack") ? " Zum Stapeln in der Kette den Baustein „Stapelrand“ ergänzen." : "") : "";
