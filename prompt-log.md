@@ -329,3 +329,22 @@ Grundlage: Aufgabe 6 (`Fit-the-Space_Aufgabe-6.pdf`: Ideenfindung, Benchmarking,
 **Betroffene Dateien:** neu: js/netz/einordnen.js; geändert: index.html, js/netz/netze.js, js/netz/abstandsfeld.js (Versionsnummer), js/operationen/operationen.js, js/kette/kette.js, js/ui/kette-liste.js, js/ui/eingaben.js, js/ui/export.js
 
 **Commit-Nachricht:** Prompt 14: Teil einordnen, nur passende Ergänzungen, Lizenzen in einfachen Worten
+
+## Prompt 15 – Netz-Karte aufgeräumt, keine Lizenzabfrage bei eigenen Dateien (23.11.2026)
+
+**Prompt:**
+> Was ich im Moment nicht so schön finde, ist, wenn man ein Scan-Teil eingibt, dass unheimlich viel Text auf der linken Seite ist. Es wird beschrieben, wie groß das Bauteil ist, wie dick die Wattenstärke ist und all sowas und darunter kommen dann erst die Button. Ich denke, das sollte man erstmal einklappen und als Option nur aufklappbar machen. Genauso die Lizenzsache. Das sind Button, die erstmal unschön aussehen und außerdem für einen Benutzer erstmal fraglich sind, was damit gemeint ist. Die Lizenzverweise sollten immer dann kommen, wenn wir später selber Bauteile aus dem Internet suchen und sollten dann automatisch mit der heruntergeladenen Bauteilgruppe oder dem Bauteil geladen werden. Wenn der Nutzer selbst ein Bauteil hochlädt, ist er selber dafür verantwortlich, was für eine Lizenz das Teil hat.
+
+**Entscheidung:** Keine Lizenzabfrage bei selbst geladenen Dateien; Lizenz und Urheber kommen später automatisch mit Modellen aus der Suche (F20). In der Spezifikation als Punkt 13 eingetragen. Die Technik, Lizenz und Urheber in STL und 3MF zu schreiben, bleibt dafür erhalten.
+
+**Was sich geändert hat:**
+- Die Netz-Karte zeigt oben nur noch eine Zeile („60 × 40,1 × 25,1 mm · aufbereitet ✓“), dann die Rolle, den Vorschlag („Stapelbar machen“, „Deckel dazu“, „Strecken“) und die Knöpfe. Dreiecke, Ausrichtung, geschlossene Löcher, Einordnung und Wandstärke stehen zugeklappt unter „Details zum Netz“.
+- Warnungen (unsicher gescannte Stellen, zu dünne Wand) bleiben sichtbar, weil sie wichtig sind.
+- Die Lizenz-Knöpfe und das Feld „Urheber“ sind entfernt; im Export steht keine Lizenz mehr bei eigenen Dateien.
+- Die Erklärungen unter „Rolle“ sind kürzer.
+
+**Geprüft:** Kasten-Scan geladen → Karte 394 px hoch statt vorher deutlich länger, Details zugeklappt, Reihenfolge Kopf · Maße · Rolle · Vorschlag · Details · Knöpfe; Export ohne Lizenztext; keine Fehler in der Konsole.
+
+**Betroffene Dateien:** js/ui/eingaben.js, css/style.css, index.html, js/netz/abstandsfeld.js (Versionsnummer), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 15: Netz-Karte aufgeräumt, keine Lizenzabfrage bei eigenen Dateien

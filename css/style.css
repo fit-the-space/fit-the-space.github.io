@@ -407,3 +407,6 @@ body.ohne-grund #viewMode, body.ohne-grund #toPlan{display:none!important}
 .verlauf-knoepfe .neu-beginnen{background:var(--alert-bg);color:#111;border-color:#111;margin-left:6px}
 .verlauf-knoepfe .neu-beginnen span[aria-hidden]{font-size:13px}
 @media (max-width:820px){ .verlauf-knoepfe .neu-beginnen .lang-txt{display:inline} .verlauf-knoepfe .neu-beginnen{padding:8px 12px} }   /* am Handy mit Text, ein rotes ✕ allein wäre unklar */
+/* Netz-Karte: kurze Zeile oben, Einzelheiten zugeklappt */
+.netz-kurz{margin:0;font:600 13px var(--body)}
+.netz-details .erkannt{margin-top:6px}

@@ -496,6 +496,7 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
 | 9 | Große Scans | Nicht ins Repository; `testdaten-gross/` lokal und in `.gitignore` (Entscheidung von Claude, Widerspruch jederzeit möglich) |
 | 10 | App-Symbol | Verschmolzen: grünes Quadrat mit Op-Art-Ringen; im Kopf beide Zeichen nebeneinander |
 | 11 | Normteile | Schrauben M3–M8 nach ISO 273, keine Magnete |
+| 13 | Lizenz (Prompt 15) | Bei selbst geladenen Dateien keine Lizenzabfrage – dafür ist der Nutzer selbst verantwortlich. Lizenz und Urheber werden erst bei Modellen aus der späteren Suche (F20) automatisch mitgeladen und in die Datei geschrieben (Export-Technik dafür ist schon vorhanden). |
 
 - **FRAGE 12 – Modell und Kosten (offen):** Kostenlos ist nur der Cloudflare Worker (bis 100.000 Anfragen am Tag). Das
   Sprachmodell selbst wird bei Anthropic nach Tokens abgerechnet und braucht ein API-Konto mit Guthaben. Grobe

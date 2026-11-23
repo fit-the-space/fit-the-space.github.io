@@ -57,20 +57,14 @@ function netzKarte(e){
     const hp=document.createElement("p"); hp.className="hint"; hp.textContent="Die Datei wird nur in deinem Browser verarbeitet und nicht hochgeladen. Große Scans werden auf höchstens 100.000 Dreiecke ausgedünnt."; c.appendChild(hp); }
   const st=document.createElement("p"); st.className="netz-status"; st.setAttribute("role","status"); st.textContent=netzMeldung; c.appendChild(st);
   if(d){
-    const ul=document.createElement("ul"); ul.className="erkannt";
-    const zeile=(ok,t)=>{ const li=document.createElement("li"); li.className=ok?"ok":"warn"; li.textContent=t; ul.appendChild(li); };
-    zeile(true,`${d.dims.map(x=>mmDE(x)).join(" × ")} mm`);
-    zeile(true,d.n0>d.n?`${d.n0.toLocaleString("de-DE")} → ${d.n.toLocaleString("de-DE")} Dreiecke (ausgedünnt, Details unter ${mmDE(Math.round(d.zelle*10)/10)} mm gehen verloren)`:`${d.n.toLocaleString("de-DE")} Dreiecke`);
-    zeile(true,d.lage.gedreht?"Ausgerichtet: steht auf seiner größten ebenen Fläche":"Lage passt: steht auf seiner größten ebenen Fläche");
-    if(d.einordnung) zeile(true,d.einordnung.text);
-    if(d.loch.geschlossen) zeile(true,`${d.loch.geschlossen} kleine${d.loch.geschlossen>1?" Löcher":"s Loch"} geschlossen`);
-    if(d.loch.offen.length) zeile(false,`${d.loch.offen.length} größere offene Stelle${d.loch.offen.length>1?"n":""} – unsicher gescannt`);
-    if(d.wand) zeile(d.wand.mm>=KATALOG.wandMin,isFinite(d.wand.mm)?`Dünnste Wand etwa ${mmDE(Math.round(d.wand.mm*10)/10)} mm`:`Wände mindestens ${mmDE(Math.round(d.wand.grenze*10)/10)} mm dick`);
-    else zeile(true,d.feldFehler?`Wandstärke nicht messbar: ${d.feldFehler}`:"Wandstärke wird gemessen …");
-    c.appendChild(ul);
+    // Oben nur das Wichtigste; Einzelheiten der Aufbereitung zugeklappt (unten)
+    const kurz=document.createElement("p"); kurz.className="netz-kurz"; kurz.textContent=`${d.dims.map(x=>mmDE(Math.round(x*10)/10)).join(" × ")} mm · aufbereitet ✓`; c.appendChild(kurz);
+    // Warnungen bleiben sichtbar (unsicher gescannt, zu dünne Wand)
+    const warn=[]; if(d.loch.offen.length) warn.push(`${d.loch.offen.length} größere offene Stelle${d.loch.offen.length>1?"n":""} – unsicher gescannt`);
+    if(d.wand&&isFinite(d.wand.mm)&&d.wand.mm<KATALOG.wandMin) warn.push(`Dünnste Wand nur etwa ${mmDE(Math.round(d.wand.mm*10)/10)} mm`);
+    if(warn.length){ const ul=document.createElement("ul"); ul.className="erkannt"; for(const w of warn){ const li=document.createElement("li"); li.className="warn"; li.textContent=w; ul.appendChild(li); } c.appendChild(ul); }
     c.appendChild(segment("Rolle",[["modell","Wird verändert"],["gegenstand","Gegenstand (nur Bezug)"]],e.rolle,v=>{ if(v==="modell") netzAlsBauteil(); else { e.rolle=v; state.kette.lage="gegenstand"; } e.h="du"; renderAll(); }));
-    const rh=document.createElement("p"); rh.className="hint"; rh.textContent=e.rolle==="modell"?"Das Netz selbst wird zum Bauteil (grün) und lässt sich als Druckdatei speichern.":`Das Netz zeigt den Gegenstand (grau), für den das Bauteil gemacht wird – in der Vorschau unten links zwischen „Beides“, „Bauteil“ und „Gegenstand“ wechseln.${g?` Soll das Netz selbst das Bauteil sein, „Wird verändert“ wählen; ${KAT_B[g.b].name} wird dann aus der Kette genommen.`:""}`; c.appendChild(rh);
-    if(g&&e.rolle==="gegenstand"&&(g.b==="koecher"||BOX_GRUND.includes(g.b))){ const b=document.createElement("button"); b.type="button"; b.className="btn small"; b.textContent=`Abmessungen für ${KAT_B[g.b].name} übernehmen`;   // kein „ß“: Knöpfe stehen in Großbuchstaben
+    const rh=document.createElement("p"); rh.className="hint"; rh.textContent=e.rolle==="modell"?"Die STL wird selbst zum Bauteil (grün).":`Die STL zeigt den Gegenstand (grau).${g?` „Wird verändert“ nimmt ${KAT_B[g.b].name} aus der Kette.`:""}`; c.appendChild(rh);    if(g&&e.rolle==="gegenstand"&&(g.b==="koecher"||BOX_GRUND.includes(g.b))){ const b=document.createElement("button"); b.type="button"; b.className="btn small"; b.textContent=`Abmessungen für ${KAT_B[g.b].name} übernehmen`;   // kein „ß“: Knöpfe stehen in Großbuchstaben
       b.title=g.b==="koecher"?"Breite, Tiefe und Höhe des Gegenstands werden die Maße des Köchers":"Die Box wird so groß, dass der Gegenstand mit 1 mm Luft hineinpasst";
       b.addEventListener("click",()=>masseAusNetz(e)); c.appendChild(b); }
     // Was sich am Netz machen lässt: direkt ergänzen (wie „+ Operation“) und weiter zum Anpassen
@@ -89,13 +83,19 @@ function netzKarte(e){
       if(nicht.length){ const dt=document.createElement("details"); dt.className="info"; const su=document.createElement("summary"); su.textContent="Warum nicht "+nicht.map(([,n])=>"„"+n+"“").join(", ")+"?"; dt.appendChild(su);
         for(const [id] of nicht){ const p=document.createElement("p"); p.className="hint"; p.textContent=E[id].grund; dt.appendChild(p); } w.appendChild(dt); }
       c.appendChild(w); }
-    c.appendChild(segment("Darf ich das Modell ändern? (Lizenz)",LIZENZEN,e.lizenz,v=>{ e.lizenz=v; e.h="du"; renderAll(); }));
-    const lh=document.createElement("p"); lh.className="hint"; lh.textContent=LIZENZ_TEXT[e.lizenz]||""; c.appendChild(lh);
-    if(/^cc-by/.test(e.lizenz)){ const l=document.createElement("label"); l.className="num"; l.textContent="Wer hat das Modell gemacht? (wird in der Datei genannt)"; const w=document.createElement("span"); w.className="inp";
-      const i=document.createElement("input"); i.type="text"; i.id="netzUrheber"; i.value=e.urheber||""; i.maxLength=80; i.placeholder="z. B. Name auf Printables"; i.autocomplete="off";
-      i.addEventListener("input",()=>{ e.urheber=i.value; speichern(); }); w.appendChild(i); l.appendChild(w); c.appendChild(l); }
-  }
-  const akt=document.createElement("div"); akt.className="field-btn";
+    // Einzelheiten zugeklappt. Lizenzangaben gibt es hier bewusst nicht: Wer eine eigene Datei lädt, ist selbst für ihre
+    // Lizenz verantwortlich. Lizenz und Urheber kommen später automatisch mit Modellen aus der Suche (F20).
+    const det=document.createElement("details"); det.className="info netz-details"; const su=document.createElement("summary"); su.textContent="Details zum Netz"; det.appendChild(su);
+    const ul=document.createElement("ul"); ul.className="erkannt";
+    const zeile=(ok,t)=>{ const li=document.createElement("li"); li.className=ok?"ok":"warn"; li.textContent=t; ul.appendChild(li); };
+    zeile(true,d.n0>d.n?`${d.n0.toLocaleString("de-DE")} → ${d.n.toLocaleString("de-DE")} Dreiecke (ausgedünnt, Details unter ${mmDE(Math.round(d.zelle*10)/10)} mm gehen verloren)`:`${d.n.toLocaleString("de-DE")} Dreiecke`);
+    zeile(true,d.lage.gedreht?"Ausgerichtet: steht auf seiner größten ebenen Fläche":"Lage passt: steht auf seiner größten ebenen Fläche");
+    if(d.einordnung) zeile(true,d.einordnung.text);
+    if(d.loch.geschlossen) zeile(true,`${d.loch.geschlossen} kleine${d.loch.geschlossen>1?" Löcher":"s Loch"} geschlossen`);
+    if(d.wand) zeile(!isFinite(d.wand.mm)||d.wand.mm>=KATALOG.wandMin,isFinite(d.wand.mm)?`Dünnste Wand etwa ${mmDE(Math.round(d.wand.mm*10)/10)} mm`:`Wände mindestens ${mmDE(Math.round(d.wand.grenze*10)/10)} mm dick`);
+    else zeile(true,d.feldFehler?`Wandstärke nicht messbar: ${d.feldFehler}`:"Wandstärke wird gemessen …");
+    det.appendChild(ul); c.appendChild(det);
+  }  const akt=document.createElement("div"); akt.className="field-btn";
   if(d){ const r=document.createElement("button"); r.type="button"; r.className="btn small"; r.textContent="Ersetzen"; r.addEventListener("click",()=>inp.click()); akt.appendChild(r); }
   const x=document.createElement("button"); x.type="button"; x.className="btn small"; x.textContent="Netz entfernen";
   x.addEventListener("click",()=>{ const k=state.kette; k.eingaben=k.eingaben.filter(y=>y!==e); if(!grundVon(k)&&!k.eingaben.length) state.schritt="wunsch"; renderAll(); });
