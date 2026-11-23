@@ -83,6 +83,11 @@ function gliedZeile(e,nr,voll,pk){
       if(e.art==="netz"){ const b=document.createElement("button"); b.type="button"; b.className="btn small"; b.textContent="Netz im Schritt Eingaben bearbeiten"; b.addEventListener("click",()=>schrittWechseln("eingaben")); body.appendChild(b); } }
     if(!istEingabe&&!e.op&&KAT_B[e.b].art==="grundkoerper") body.appendChild(zusatzSchalter());
     if(e.op||(!istEingabe&&gliedParams(e))){ const ob=document.createElement("div"); ob.className="felder"; opFelderZeichnen(ob,e); body.appendChild(ob); }
+    // Bohrung vergrößern: Liste der angeklickten Bohrungen, jede mit ✕
+    if(e.op==="bohrung"){ const L=(e.p&&e.p.bohrungen)||[];
+      const ul=document.createElement("ul"); ul.className="bohr-liste"; L.forEach((B,i)=>{ const li=document.createElement("li"); const s=document.createElement("span"); s.textContent=`Bohrung ${i+1} · erkannt mit Ø ${mmDE(Math.round(B.r*20)/10)} mm`;
+        const x=document.createElement("button"); x.type="button"; x.className="chip"; x.textContent="✕"; x.setAttribute("aria-label",`Bohrung ${i+1} entfernen`); x.addEventListener("click",()=>{ L.splice(i,1); renderAll(); });
+        li.append(s,x); ul.appendChild(li); }); body.appendChild(ul); }
     const felder=felderVon(e), fb=document.createElement("div"); fb.className="felder";
     if(felder.length) felderZeichnen(fb,felder);
     else if(e.b==="stapelrand"){ const p=document.createElement("p"); p.className="hint"; p.textContent="Fußhöhe 3 mm und Spiel 0,3 mm sind fest eingestellt, damit gleich große Boxen sicher ineinander greifen."; fb.appendChild(p); }

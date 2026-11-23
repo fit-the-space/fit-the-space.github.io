@@ -410,3 +410,7 @@ body.ohne-grund #viewMode, body.ohne-grund #toPlan{display:none!important}
 /* Netz-Karte: kurze Zeile oben, Einzelheiten zugeklappt */
 .netz-kurz{margin:0;font:600 13px var(--body)}
 .netz-details .erkannt{margin-top:6px}
+body.bohrung-waehlen .bed{cursor:crosshair}
+.bohr-liste{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.bohr-liste li{display:flex;align-items:center;gap:8px;font:500 13px var(--body);border:1.5px solid var(--line);border-radius:8px;padding:4px 4px 4px 10px}
+.bohr-liste li span{flex:1}

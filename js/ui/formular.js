@@ -70,4 +70,5 @@ function renderAll(){
   ketteAbgleichen();
   $("legendModel").textContent="Bauteil"; $("legendGhost").hidden=state.page==="box";
   renderSchritte(); renderFields(); renderPlanPanel(); renderDrucker(); schedule();
+  document.body.classList.toggle("bohrung-waehlen",typeof bohrungWaehlen==="function"&&bohrungWaehlen());
 }

@@ -4,12 +4,12 @@
    Rasterweite: höchstens 160 Zellen über die größte Seite, mindestens 0,5 mm. Abfrage trilinear; außerhalb des Rasters
    der Abstand zur Rasterbox plus Band. Werte über dem Band sind auf das Band begrenzt (reicht für Spiel und Wandstärke). */
 function feldRasterweite(m){ const b=netzBox(m); return Math.max(0.5,Math.max(b[1]-b[0],b[3]-b[2],b[5]-b[4])/160); }
-function feldBerechnen(m){
+function feldBerechnen(m,h){   // h: Rasterweite (sonst feldRasterweite)
   return new Promise((ok,fehler)=>{ let w;
-    try{ w=new Worker("js/netz/feld-worker.js?v=21"); }catch(e){ fehler(new Error("Hintergrund-Rechnung nicht möglich (Seite über einen Webserver öffnen).")); return; }
+    try{ w=new Worker("js/netz/feld-worker.js?v=22"); }catch(e){ fehler(new Error("Hintergrund-Rechnung nicht möglich (Seite über einen Webserver öffnen).")); return; }
     w.onmessage=e=>{ w.terminate(); ok(e.data); };
     w.onerror=e=>{ w.terminate(); fehler(new Error(e.message||"Abstandsfeld fehlgeschlagen")); };
-    w.postMessage({pos:m.pos, idx:m.idx, h:feldRasterweite(m)}); });
+    w.postMessage({pos:m.pos, idx:m.idx, h:h||feldRasterweite(m)}); });
 }
 function feldFunktion(F){
   const {feld,o,h,nx,ny,nz,band}=F, sxy=nx*ny;

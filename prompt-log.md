@@ -268,6 +268,14 @@ Grundlage: Aufgabe 6 (`Fit-the-Space_Aufgabe-6.pdf`: Ideenfindung, Benchmarking,
 
 **Commit-Nachricht:** Prompt 11: Umschalter klickbar, Start mit drei Ausgangslagen
 
+### Etappe: Etappe 2 – Netze laden und zeigen (Prompts 9–11, 23.11.2026; Zusammenfassung nachgetragen mit Prompt 22)
+
+**Ziel:** Eigene STL-Dateien und Scans laden, aufbereiten und als Bauteil oder als Gegenstand zeigen – alles nur im Browser.
+**Ergebnis:** Netze werden gelesen, bei Bedarf ausgedünnt, kleine Löcher geschlossen, ausgerichtet und im Hintergrund in ein Abstandsfeld umgerechnet. Der Start fragt nach drei Ausgangslagen (Neues nach Maß, Bauteil für einen Gegenstand, Modell ändern); ein Umschalter zeigt Bauteil, Gegenstand oder beides.
+**Schlüssel-Prompt:** Nr. 11 – Lioba merkte, dass am Anfang unklar war, was man sehen und bearbeiten will; daraus entstanden die drei Ausgangslagen.
+**Schwierigkeiten:** Knöpfe auf der Vorschau ließen sich nicht klicken, weil mein Test nur per Skript klickte; verrauschte Scans lagen zuerst auf der Seite; der 3MF-Export war kurz kaputt.
+**Präsentationstauglich:** ja – großer Scan (`9-grosser-scan.jpg`) und die Ausgangslagen (`11-ausgangslage-laptop.jpg`).
+
 ## Prompt 12 – Etappe 3, Teil 1: Strecken, Rand, Gegenstück, Unterteilen (23.11.2026)
 
 **Prompt:**
@@ -471,3 +479,41 @@ Claude: Bisher nur über die Kiste oder mehrere gleiche Halter an der Wand; Vors
 **Betroffene Dateien:** js/ui/kette-liste.js, js/ui/schritte.js, js/ui/anordnung.js, index.html, js/netz/abstandsfeld.js (Versionsnummer)
 
 **Commit-Nachricht:** Prompt 21: Knopf Ergänzen zeigt nur, was zum Weg passt
+
+## Prompt 22 – Etappe 3, Teil 2: Bohrung, Fase, Fuß und Wandplatte (23.11.2026)
+
+**Prompt:**
+> Weiter mit Etappe 3 Teil 2
+
+(Auftrag aus Prompt 12: die restlichen Operationen von Etappe 3 – Bohrung vergrößern, Fase unter Überhängen, Vereinigen mit Fuß oder Wandplatte.)
+
+**Was sich geändert hat:**
+- **Bohrung vergrößern** (nur bei „Modell ändern“): Glied aufklappen, dann in der Vorschau auf die Innenwand einer Bohrung klicken. Die App erkennt den Zylinder (Achse und Durchmesser) und weitet ihn durchgehend auf das Durchgangsloch der gewählten Schraube M3–M8 auf. Jede Bohrung steht als Zeile mit ✕ im Glied. Die Prüfung meldet, wie viel Rand bis zur Außenseite bleibt, und warnt, wenn das Teil dort ausbrechen könnte. Ist das Loch schon größer, bleibt es so.
+- **Fuß darunter / Wandplatte dahinter** (Operation „Vereinigen“): Platte unter bzw. hinter das geladene Teil, Stärke und Überstand einstellbar. Ab 12 mm Überstand bekommt die Wandplatte zwei Senklöcher.
+- **Fase unter Überhängen:** füllt unter breiten Überhängen eine Schräge (gut 50°) auf, an der Wand am tiefsten und an der freien Kante null. Brücken über einen Spalt bleiben frei. Die Fase gibt es für Netze und für Teile aus Fill the Space, die mit dem Boden unten gedruckt werden. Meldet die Prüfung einen Überhang, gibt es dort den Knopf „Fase einfügen“.
+- Für diese drei Operationen wird das Netz im Hintergrund fein in ein Abstandsfeld umgerechnet (meist 0,3 mm Raster); die Prüfung sagt das dazu.
+- **Überhang-Prüfung genauer:** Schmale Stufen bis 2,5 mm (z. B. der Stapelrand) zählen nicht mehr als Überhang – die druckt jeder Drucker ohne Stütze.
+
+**Fehler beim Testen:**
+- Die erste Fase am Stapelrand machte aus 1 Überhang 4: Die Schräge lag genau bei 45° und kippte durch das Rechenraster teils darüber. Außerdem galten kleine Lücken im Raster und die Wand knapp neben dem Rand als „freie Kante“. Korrigiert: Schräge etwas steiler, freie Kante wird weiter und tiefer geprüft.
+- Danach füllte die Fase den Stapelrand fast ganz auf – dann passt die Box nicht mehr in die untere. Entscheidung: Schmale Stufen bis 2,5 mm sind kein Überhang (siehe oben); die Fase ist für breite Überhänge da.
+- Der echte Mausklick auf eine Bohrung meldete „Zapfen“, obwohl der Test per Skript klappte: Nahe der Oberkante zogen viele kleine Dreiecke der Deckfläche die erkannte Achse schief. Korrigiert: Die Achse kommt nur aus Flächen, die ähnlich stehen wie die angeklickte Wand, und wird auf die Hauptachse gerade gezogen, wenn sie fast passt. Diesmal mit echten Klicks geprüft.
+- Die Meldung „Ø 8 → 6,6 mm“ war falsch, wenn das Loch schon größer als die Schraube ist – jetzt „Ø 8 mm bleibt“.
+
+**Geprüft:** `quader_bohrungen.stl` – beide Bohrungen (Ø 8 mm) per echtem Klick erkannt, auf M8 danach genau 9 mm, Rand 10,6 mm; ✕ entfernt eine Bohrung. Fuß 70 × 50 × 23 mm, Wandplatte 70 × 43 × 25 mm (Volumen stimmt mit Quader + Platte überein). Fase an einem Testnetz mit Regalbrett: 1 Überhang vorher, 0 danach; Pilzform und Steg ebenso. Box mit Stapelrand: kein Überhang mehr gemeldet. Laptop 1280 × 800 dunkel, Handy 390 × 844 dunkel und 320 × 568 hell ohne seitliches Scrollen; keine neuen Fehler in der Konsole. Nicht geprüft: Druck im Slicer, Rechenzeit am Handy.
+
+**Grenzen (ehrlich):** Die Fase arbeitet mit dem Rechenraster; bei Überhängen, die an mehreren Seiten frei sind, entsteht darunter eine Dachform statt einer glatten Schräge. Eine Bohrung wird immer ganz durch das Teil geführt (wie in Shape the Scan).
+
+**Betroffene Dateien:** neu: js/operationen/sdfops.js; geändert: js/operationen/operationen.js, js/main.js, js/ui/pruefung.js, js/ui/kette-liste.js, js/ui/vorschau3d.js, js/ui/formular.js, js/katalog/katalog.js, js/netz/abstandsfeld.js, css/style.css, index.html
+
+**Screenshot:** prompt-log-bilder/22-fuss-und-bohrung-laptop.jpg, 22-bohrung-handy-dunkel.jpg
+
+**Commit-Nachricht:** Prompt 22: Etappe 3, Teil 2 – Bohrung, Fase, Fuß/Wandplatte
+
+### Etappe: Etappe 3 – Operationen (Prompts 12–22, 23.11.2026)
+
+**Ziel:** Die Operationen aus dem Katalog an Grundkörpern und geladenen Netzen nutzbar machen.
+**Ergebnis:** Strecken, Stapelrand/Deckel am Netz, Kiste mit Inlay für mehrere Gegenstände, Halter um einen oder mehrere Gegenstände, Köcher, Unterteilen, Bohrung vergrößern, Fase sowie Fuß und Wandplatte. „Neu beginnen“ setzt alles zurück, „+ Ergänzen“ zeigt nur, was zum gewählten Weg passt.
+**Schlüssel-Prompt:** Nr. 17 – Liobas Einwand, dass das „Gegenstück“ keinen Sinn ergab, führte zu den drei Halte-Arten Kiste, Halter und Köcher.
+**Schwierigkeiten:** Mulden hatten zuerst Zapfen und waren oben zu; der Halter hatte eine überflüssige Platte; alte STL blieb nach „Neu beginnen“; die Fase störte zuerst den Stapelrand; Bohrungen wurden beim echten Klick zuerst nicht erkannt. Viele Fehler fielen erst bei Liobas eigenen Tests oder bei echten Klicks auf.
+**Präsentationstauglich:** ja – Kiste mit Inlay (Prompt 18) und Bohrung per Klick (`22-fuss-und-bohrung-laptop.jpg`).

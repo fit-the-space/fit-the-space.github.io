@@ -42,7 +42,14 @@ function update(){
   const h=Math.max(Math.min(0.8,wall*0.6),Math.min(Math.cbrt(vol/260000),wall*0.7));
   // Teile (z. B. Box und Deckel) einzeln rechnen, sonst wird das Raster durch den Platz dazwischen unnötig grob
   const teile=model.teile||[{f:model.f,bb:b}];
-  const mesh=teile.map(t=>polygonize(t.f,t.bb,h)).reduce((a,m)=>a?netzeVerbinden(a,m):m,null), st=meshStats(mesh);
+  let mesh=teile.map(t=>polygonize(t.f,t.bb,h)).reduce((a,m)=>a?netzeVerbinden(a,m):m,null);
+  // Etappe 3, Teil 2: Fase unter Überhängen (nur am ersten Teil, z. B. der Box, nicht am Deckel daneben)
+  if(state.kette.glieder.some(x=>x.op==="fase")){ const m0=polygonize(teile[0].f,teile[0].bb,h), r=faseAnwenden(teile[0].f,m0,{...model,bb:teile[0].bb},h);
+    if(r.stellen){ teile[0]={...teile[0],f:r.f}; const rest=teile.slice(1); model.teile=teile; model.f=rest.length?(x,y,z)=>Math.min(r.f(x,y,z),...rest.map(t=>t.f(x,y,z))):r.f;
+      mesh=teile.map(t=>polygonize(t.f,t.bb,h)).reduce((a,m)=>a?netzeVerbinden(a,m):m,null); }
+    opsInfo.push(r.nichtBoden?[false,"Fase nur bei Druck mit dem Boden unten","Dieses Teil wird anders gedruckt (z. B. seitlich wegen der Haken); dafür gibt es noch keine Fase."]:
+      r.stellen?[true,`Fase unter ${r.stellen} Überhang-Stelle${r.stellen>1?"n":""}${r.bruecken?` (${r.bruecken} Brücke${r.bruecken>1?"n":""} ohne Fase)`:""}`]:[true,r.bruecken?"Nur Brücken über Spalte – dort keine Fase":"Keine Überhänge, die eine Fase brauchen"]); }
+  const st=meshStats(mesh);
   const tx=model.text||model.textPreview, textMesh=tx?polygonize(tx.f,tx.bb,Math.max(0.12,Math.min(0.3,tx.th/30))):null;
   const fmt=x=>x.toLocaleString("de-DE",{maximumFractionDigits:0});
   $("outDim").textContent=model.dims.map(fmt).join("×");

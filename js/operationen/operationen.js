@@ -27,6 +27,9 @@ function opText(x){ const O=KATALOG.operationen[x.op]; if(!O) return x.op; const
   if(x.op==="gegenstueck") return `Mulde am Boden · ${Math.round(w.tiefe)} % tief, Spiel ${n(w.spiel)} mm`;
   if(x.op==="einlegen"){ const anz=gegenstaende(state.kette).reduce((s,e)=>s+(e.anzahl||1),0); return `Einlegen · ${anz} Gegenst${anz>1?"ände":"and"}, Kiste ${w.groesse==="eigen"?"eigene Maße":"passend"}`; }
   if(x.op==="unterteilen") return `Unterteilen · ${w.nx} × ${w.ny} Teile`;
+  if(x.op==="bohrung"){ const n=((x.p&&x.p.bohrungen)||[]).length; return `Bohrung vergrößern · ${n?n+" × auf "+w.norm:"noch keine gewählt"}`; }
+  if(x.op==="vereinigen") return w.mit==="fuss"?"Fuß darunter":"Wandplatte dahinter";
+  if(x.op==="fase") return "Fase unter Überhängen";
   return O.name; }
 
 /* Parameter eines Glieds: Operation → Katalog p; Stapelrand/Deckel am Netz → pNetz */
@@ -118,6 +121,9 @@ function netzErgebnis(nd,glieder){
       info.push([true,`Deckel aus dem Umriss oben, Steckrand ${mmDE(R)} mm mit ${mmDE(w.spiel)} mm Spiel – liegt neben dem Teil`]);
     }
   }
+  // Etappe 3, Teil 2: Fuß/Wandplatte, Bohrungen und Fase über das Abstandsfeld des bisherigen Ergebnisses
+  const sdf=glieder.filter(x=>["vereinigen","bohrung","fase"].includes(x.op));
+  if(sdf.length) m=netzSdfOps(nd,m,sdf,info,JSON.stringify(glieder.filter(x=>!sdf.includes(x)).map(x=>[x.op||x.b,x.p])));
   const alle=teile.reduce((a,t)=>netzeVerbinden(a,t.mesh),m), bb=netzBox(alle);
   return {mesh:m, alle, teile, bb, dims:[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]], info, ebene, streck};
 }
@@ -233,4 +239,51 @@ function innenFuellung(model,v,z0,z1){
   if(model.box){ const t=v.t, r=Math.max(0,(v.r||0)-t); return (x,y,z)=>ext(rr2(x,y,v.L/2,v.B/2,v.L/2-t+0.2,v.B/2-t+0.2,r),z,z0-0.2,z1); }
   const g=model.ghost&&model.ghost.find(g=>g.k==="rr"); if(!g) return null;
   const s=(v.s||0)+0.2; return (x,y,z)=>ext(rr2(x,y,g.cx,g.cy,g.w/2+s,g.d/2+s,g.r+s),z,z0-0.2,z1);
+}
+
+/* Netz → Abstandsfeld (im Hintergrund, zwischengespeichert je Stand der Kette davor) → Fuß/Wandplatte vereinigen,
+   Bohrungen vergrößern, Fase → wieder Dreiecke. Solange das Feld noch rechnet, bleibt das bisherige Netz sichtbar. */
+function netzSdfOps(nd,m,sdf,info,schluessel){
+  nd.sdfFelder=nd.sdfFelder||{};
+  let F=nd.sdfFelder[schluessel];
+  if(!F){ const b=netzBox(m), h=Math.max(0.3,Math.max(b[1]-b[0],b[3]-b[2],b[5]-b[4])/220);
+    nd.sdfFelder[schluessel]="rechnet"; feldBerechnen(m,h).then(E=>{ nd.sdfFelder[schluessel]=E; nd.ergKey=null; schedule(); }).catch(()=>{ nd.sdfFelder[schluessel]="fehler"; schedule(); });
+    info.push([true,"Fuß, Bohrung oder Fase werden berechnet …"]); return m; }
+  if(F==="rechnet"){ info.push([true,"Fuß, Bohrung oder Fase werden berechnet …"]); return m; }
+  if(F==="fehler"){ info.push([false,"Fuß, Bohrung oder Fase konnten nicht berechnet werden","Die Hintergrund-Rechnung ist fehlgeschlagen. Seite neu laden und erneut versuchen."]); return m; }
+  const f0=feldFunktion(F), b=netzBox(m); let f=f0, bb=b.slice();
+  for(const x of sdf){ const w=opWerte(x);
+    if(x.op==="vereinigen"){ const r=w.rand, d=w.dicke;
+      if(w.mit==="fuss"){ const pl=[b[0]-r,b[1]+r,b[2]-r,b[3]+r,b[4]-d,b[4]+0.3]; const g=f; f=(X,Y,Z)=>Math.min(g(X,Y,Z),box3(X,Y,Z,...pl)); bb[4]=Math.min(bb[4],b[4]-d); bb[0]=Math.min(bb[0],pl[0]); bb[1]=Math.max(bb[1],pl[1]); bb[2]=Math.min(bb[2],pl[2]); bb[3]=Math.max(bb[3],pl[3]);
+        info.push([true,`Fuß darunter: ${mmDE(d)} mm stark, ${mmDE(r)} mm Überstand`]); }
+      else { const pl=[b[0]-r,b[1]+r,b[2]-d,b[2]+0.3,b[4],b[5]+r]; const sc=screwSpec({sd:4}), loch=r>=12?[[b[0]-r/2,(b[4]+b[5])/2],[b[1]+r/2,(b[4]+b[5])/2]]:[]; const g=f;
+        f=(X,Y,Z)=>{ let v=Math.min(g(X,Y,Z),box3(X,Y,Z,...pl)); for(const [hx,hz] of loch) v=Math.max(v,-screw(X,Y,Z,hx,hz,pl[2]-1,pl[3]+0.1,pl[3],sc.hole,sc.depth)); return v; };
+        bb[2]=Math.min(bb[2],pl[2]); bb[0]=Math.min(bb[0],pl[0]); bb[1]=Math.max(bb[1],pl[1]); bb[5]=Math.max(bb[5],pl[5]);
+        info.push(loch.length?[true,`Wandplatte dahinter: ${mmDE(d)} mm stark, 2 Senklöcher für 4-mm-Schrauben links und rechts`]:[false,"Wandplatte ohne Schraublöcher",`Für Schraublöcher den Überstand auf mindestens 12 mm stellen (jetzt ${mmDE(r)} mm).`]); } }
+    if(x.op==="bohrung"){ const lst=(x.p&&x.p.bohrungen)||[], dn=KATALOG.normteile[w.norm]||4.5;
+      if(!lst.length) info.push([true,"Bohrung vergrößern: In der Vorschau auf eine Bohrung klicken"]);
+      for(const [i,B] of lst.entries()){ const rn=Math.max(dn/2,B.r), rand=randAbstand(f0,B.punkt,B.achse,rn), g=f, P=B.punkt, A=B.achse;
+        f=(X,Y,Z)=>{ const dx=X-P[0],dy=Y-P[1],dz=Z-P[2], s=dx*A[0]+dy*A[1]+dz*A[2]; return Math.max(g(X,Y,Z),-(Math.hypot(dx-s*A[0],dy-s*A[1],dz-s*A[2])-rn)); };
+        const ok=rand>=Math.max(1.2,dn*0.4);
+        const alt=mmDE(Math.round(B.r*20)/10), was=B.r*2>=dn?`Ø ${alt} mm bleibt (schon größer als ${w.norm} mit ${mmDE(dn)} mm)`:`Ø ${alt} → ${mmDE(dn)} mm (${w.norm})`;
+        info.push(ok?[true,`Bohrung ${i+1}: ${was}, Rand ${isFinite(rand)?mmDE(Math.round(rand*10)/10)+" mm":"ausreichend"}`]
+          :[false,`Bohrung ${i+1}: Rand nur ${mmDE(Math.round(rand*10)/10)} mm`,`Nach dem Vergrößern auf ${w.norm} (${mmDE(dn)} mm) bleibt bis zur Außenseite zu wenig Material – das Teil kann dort ausbrechen. Kleinere Schraube wählen.`]); } }
+    if(x.op==="fase"){ const mm0=polygonize(f,bb,F.h), r=faseAnwenden(f,mm0,{dir:"Boden unten",bb},F.h);
+      f=r.f; info.push(r.stellen?[true,`Fase unter ${r.stellen} Überhang-Stelle${r.stellen>1?"n":""}${r.bruecken?` (${r.bruecken} Brücke${r.bruecken>1?"n":""} ohne Fase)`:""}`]:[true,r.bruecken?"Nur Brücken über Spalte – dort keine Fase":"Keine Überhänge, die eine Fase brauchen"]); }
+  }
+  info.push([true,`Neu berechnet mit ${mmDE(Math.round(F.h*100)/100)} mm Rasterweite – feinere Details des Netzes können dabei weicher werden`]);
+  return polygonize(f,bb,F.h);
+}
+/* Bohrung auswählen: aktiv, solange im Schritt Anpassen das Glied „Bohrung vergrößern“ aufgeklappt ist */
+function bohrungGlied(){ const k=state.kette; const x=k.glieder.find(g=>g.id===k.wahl); return state.schritt==="anpassen"&&x&&x.op==="bohrung"?x:null; }
+function bohrungWaehlen(){ return !!bohrungGlied(); }
+function vorschauKlick(P){
+  const x=bohrungGlied(), nd=netzDaten(netzEingabe(state.kette)); if(!x||!nd) return;
+  const mesh=(nd.erg&&nd.erg.alle)||nd.netz, B=bohrungFinden(mesh,P);
+  if(B.fehler){ ketteMeldung=B.fehler; renderKette(); return; }
+  x.p.bohrungen=x.p.bohrungen||[];
+  // dieselbe Bohrung nicht zweimal (Achsen fast gleich)
+  const gleich=x.p.bohrungen.find(o=>{ const d=[0,1,2].map(i=>B.punkt[i]-o.punkt[i]), s=d[0]*o.achse[0]+d[1]*o.achse[1]+d[2]*o.achse[2]; return Math.hypot(d[0]-s*o.achse[0],d[1]-s*o.achse[1],d[2]-s*o.achse[2])<Math.max(o.r,1.5); });
+  if(gleich){ ketteMeldung="Diese Bohrung ist schon ausgewählt."; renderKette(); return; }
+  x.p.bohrungen.push(B); x.h="du"; ketteMeldung=`Bohrung erkannt: Ø ${mmDE(Math.round(B.r*20)/10)} mm.`; nd.ergKey=null; renderAll();
 }

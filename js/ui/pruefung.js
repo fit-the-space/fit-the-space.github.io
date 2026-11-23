@@ -7,7 +7,7 @@
    waagerechten Richtungen höchstens KLEIN mm, z. B. die Oberseite eines Schraublochs) druckt jeder Drucker ohne Stütze –
    sie werden nur gezählt, nicht gemeldet. Liefert die gemeldeten Stellen {flaeche, hoehe, breite, tiefe}, deren Dreiecke
    (für die Vorschau) und die Zahl der kleinen Stellen. */
-const UEBERHANG_KLEIN=10;
+const UEBERHANG_KLEIN=10, UEBERHANG_SCHMAL=2.5;
 function ueberhang(mesh,model,h){
   const dir=model.dir==="Boden unten"?[0,0,-1]:model.dir==="Rückwand unten"?[0,-1,0]:[-1,0,0];
   // Am Druckbett liegt die Unterkante; das Rechenraster rundet sie leicht ab, deshalb erst ab 1,5 Rasterweiten zählen
@@ -18,7 +18,7 @@ function ueberhang(mesh,model,h){
     const nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx, L=Math.hypot(nx,ny,nz); if(L<1e-9) continue;
     const d=(nx*dir[0]+ny*dir[1]+nz*dir[2])/L; if(d<=c) continue;
     const m=Math.min(p[A+ax],p[B+ax],p[C+ax]); if(m<bett) continue;
-    tri.push(q/3); fl.push(L/2); }
+    tri.push(q/3); fl.push(L/2*d); }   // Fläche von unten gesehen
   // Stellen: Dreiecke, die einen Eckpunkt teilen, gehören zusammen (Union-Find über die Eckpunkte)
   const eltern=new Map(), finde=x=>{ let r=x; while(eltern.get(r)!==r) r=eltern.get(r); while(eltern.get(x)!==r){ const n=eltern.get(x); eltern.set(x,r); x=n; } return r; };
   for(const k of tri) for(let j=0;j<3;j++){ const vi=t[3*k+j]; if(!eltern.has(vi)) eltern.set(vi,vi); }
@@ -26,17 +26,24 @@ function ueberhang(mesh,model,h){
   const stellen=new Map();
   tri.forEach((k,i)=>{ const r=finde(t[3*k]); let s=stellen.get(r); if(!s){ s={tri:[],flaeche:0,min:[1e9,1e9,1e9],max:[-1e9,-1e9,-1e9]}; stellen.set(r,s); }
     s.tri.push(k); s.flaeche+=fl[i]; for(let j=0;j<3;j++) for(let a=0;a<3;a++){ const x=p[3*t[3*k+j]+a]; if(x<s.min[a]) s.min[a]=x; if(x>s.max[a]) s.max[a]=x; } });
+  // Schmale Kanten (z. B. der Stapelrand, gut 2 mm): mittlere Breite ≈ 2 × Fläche / Randlänge. So kurze Überstände druckt
+  // jeder Drucker ohne Stütze; eine Fase würde dort nur stören (beim Stapelrand passt die Box sonst nicht mehr in die untere).
+  const randLaenge=s=>{ const n=new Map(); for(const k of s.tri) for(let j=0;j<3;j++){ const a=t[3*k+j], c2=t[3*k+(j+1)%3], key=a<c2?a+","+c2:c2+","+a; n.set(key,(n.get(key)||0)+1); }
+    let L=0; for(const [key,z] of n) if(z===1){ const [a,c2]=key.split(",").map(Number); L+=Math.hypot(p[3*a+u]-p[3*c2+u],p[3*a+w]-p[3*c2+w]); } return L; };
   const gross=[], klein=[];
   for(const s of stellen.values()){ const e={flaeche:s.flaeche, hoehe:s.min[ax]-b[2*ax], breite:s.max[u]-s.min[u], tiefe:s.max[w]-s.min[w], tri:s.tri};
-    (e.breite<=UEBERHANG_KLEIN&&e.tiefe<=UEBERHANG_KLEIN||e.flaeche<2?klein:gross).push(e); }
+    const rl=randLaenge(s), schmal=rl>0&&2*s.flaeche/rl<=UEBERHANG_SCHMAL;
+    (e.breite<=UEBERHANG_KLEIN&&e.tiefe<=UEBERHANG_KLEIN||e.flaeche<2||schmal?klein:gross).push(e); }
   gross.sort((x,y)=>y.flaeche-x.flaeche);
   return {stellen:gross, tri:gross.flatMap(s=>s.tri), klein:klein.length};
 }
-function zeile(ok,text,lang){
+function zeile(ok,text,lang,aktion){
   if(ok){ const li=document.createElement("li"); li.className="ok"; li.textContent=text; return li; }
   const li=document.createElement("li"), d=document.createElement("details"); d.className="alert"; d.dataset.id=text;
   const s=document.createElement("summary"); s.textContent=text; d.appendChild(s);
   if(lang){ const p=document.createElement("p"); p.textContent=lang; d.appendChild(p); }
+  // Aktion direkt an der Warnung, z. B. „Fase einfügen“ beim Überhang
+  if(aktion){ const b=document.createElement("button"); b.type="button"; b.className="btn small"; b.textContent=aktion[0]; b.addEventListener("click",e=>{ e.preventDefault(); aktion[1](); }); d.appendChild(b); }
   li.appendChild(d); return li;
 }
 let letzteWarnungen=0;
@@ -57,16 +64,16 @@ function zeigePruefung(model,mesh,v,extra){
     const bett=(model.alerts||[]).find(a=>a.id==="bett"), d=model.printDims||model.dims;
     zeilen.push(bett?[false,bett.kurz,bett.lang]:[true,`Außenmaß ${d.map(mmT).join(" × ")} mm passt in den Bauraum`]);
     if(mesh){ const u=ueberhang(mesh,model,current&&current.h); model.ueberhang=u;
-      const kleinTxt=u.klein?` Kleine Stellen bis ${UEBERHANG_KLEIN} mm (z. B. die Oberseite von Schraub- oder Steck­löchern) druckt der Drucker ohne Stütze, sie zählen nicht.`:"";
-      if(!u.stellen.length) zeilen.push([true,`Kein Überhang, der Stützen braucht`+(u.klein?` (${u.klein} kleine Stelle${u.klein>1?"n":""} unbedenklich)`:"")]);
+      const kleinTxt=u.klein?` Kleine Stellen bis ${UEBERHANG_KLEIN} mm (z. B. die Oberseite von Schraub- oder Steck­löchern) und schmale Stufen bis ${mmDE(UEBERHANG_SCHMAL)} mm (z. B. am Stapelfuß) druckt der Drucker ohne Stütze, sie zählen nicht.`:"";
+      if(!u.stellen.length) zeilen.push([true,`Kein Überhang, der Stützen braucht`+(u.klein?(u.klein>9?" (nur kleine Stellen, unbedenklich)":` (${u.klein} kleine Stelle${u.klein>1?"n":""} unbedenklich)`):"")]);
       else { const s=u.stellen[0], mehr=u.stellen.length>1?` und ${u.stellen.length-1} weitere Stelle${u.stellen.length>2?"n":""}`:"";
         zeilen.push([false,`Überhang in ${mmT(Math.round(s.hoehe*10)/10)} mm Höhe, Bereich ${mmT(Math.round(s.breite))} × ${mmT(Math.round(s.tiefe))} mm${mehr}`,
-          `Beim Drucken (Lage: ${model.dir}) hängt hier eine Fläche steiler als ${KATALOG.ueberhangWinkel}° über – in der Vorschau orange; von unten ansehen. Schmale Stufen von 2–3 mm wie am Stapelfuß druckt der Drucker meist noch sauber, breite Überhänge brauchen Stützmaterial.${kleinTxt} Die Operation „Fase“, die solche Stellen durch eine 45°-Schräge ersetzt, kommt in einer späteren Etappe.`]); } }
+          `Beim Drucken (Lage: ${model.dir}) hängt hier eine Fläche steiler als ${KATALOG.ueberhangWinkel}° über – in der Vorschau orange; von unten ansehen. Breite Überhänge brauchen Stützmaterial.${kleinTxt} „Fase einfügen“ füllt darunter eine Schräge (gut 50°) auf.`,state.kette.glieder.some(x=>x.op==="fase")?null:["Fase einfügen",()=>opHinzufuegen("fase")]]); } }
     for(const a of (model.alerts||[])) if(a.id!=="bett") zeilen.push([false,a.kurz,a.lang]);
   }
   letzteWarnungen=zeilen.filter(z=>!z[0]).length;
   for(const ul of listen){ ul.innerHTML="";
-    for(const [ok,t,l] of zeilen){ const li=zeile(ok,t,l); const d=li.querySelector("details"); if(d&&offen.has(d.dataset.id)) d.open=true; ul.appendChild(li); }
+    for(const [ok,t,l,a] of zeilen){ const li=zeile(ok,t,l,a); const d=li.querySelector("details"); if(d&&offen.has(d.dataset.id)) d.open=true; ul.appendChild(li); }
     const n=document.createElement("li"); n.className="nicht"; n.textContent=`Nicht geprüft: ${KATALOG.nichtGeprueft}`; ul.appendChild(n); }
   for(const el of document.querySelectorAll(".pruefung-kurz")){ const ok=zeilen.filter(z=>z[0]).length; el.textContent=`✓ ${ok} · ! ${letzteWarnungen}`; el.classList.toggle("warn",letzteWarnungen>0); }
 }
