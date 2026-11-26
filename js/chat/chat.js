@@ -17,7 +17,7 @@ function chatSenden(ort,feld){
   state.chat.push({von:"du",text,ort}); feld.value=""; feldHoehe(feld); chatWartet=true; renderChat(); speichern();
   vermittlerFragen(text,verlauf).then(r=>{
     chatWartet=false;
-    const m=r.ok?antwortVerarbeiten(r.d,ort):{von:"app",ort,ausfall:r.art==="ausfall",text:r.art==="ausfall"?AUSFALL_TEXT:r.text};
+    const m=r.ok?antwortVerarbeiten(r.d,ort):{von:"app",ort,ausfall:r.art==="ausfall",text:r.art==="ausfall"?AUSFALL_TEXT:r.text,versuche:r.versuche};
     state.chat.push(m); if(state.chat.length>CHAT_MAX) state.chat=state.chat.slice(-CHAT_MAX);
     renderAll(); speichern();
   });
@@ -26,7 +26,7 @@ function chatSenden(ort,feld){
 function antwortVerarbeiten(d,ort){
   const erg=vorschlagUebernehmen(d);
   return {von:"app",ort,text:d.antwort,anbieter:d.anbieter,modell:d.modell,grenzen:d.grenzen||[],fehlt:d.fehlt||[],suchbegriff:d.suchbegriff||"",
-    uebernommen:erg.uebernommen,abgelehnt:erg.abgelehnt,abweichungen:erg.abweichungen};
+    uebernommen:erg.uebernommen,abgelehnt:erg.abgelehnt,abweichungen:erg.abweichungen,versuche:d.versuche};   // versuche: nur für Test und Protokoll, nicht angezeigt
 }
 
 /* ---------- Vorschlag übernehmen oder ablehnen ---------- */
@@ -63,7 +63,10 @@ function vorschlagUebernehmen(d){
 function nurNetzFehlt(f){ const e=state.kette.eingaben.find(x=>x.id===f.id); return !!(e&&e.art==="netz"&&!NETZE.get(e.id)&&!e.name); }
 
 function ketteAufbauen(kv,erg,ablehnen){
-  const alt=state.kette, k=ketteLeer(); k.n=alt.n; state.kette=k; ketteMeldung="";
+  const alt=state.kette, k=ketteLeer(); k.n=alt.n; ketteMeldung="";
+  // Bisherige Werte merken: Was der Vorschlag nicht nennt, bleibt wie vorher (z. B. „mach sie 10 cm hoch“ ändert nur H)
+  const altGrund=grundVon(alt), altV={...(state.v[state.type]||{})};
+  state.kette=k;
   if(kv.lage&&kv.lage!=="keine") k.lage=kv.lage;
   // Netze: schon geladene behalten (passende Rolle zuerst), sonst als „noch nicht geladen“ anlegen
   const altNetze=alt.eingaben.filter(e=>e.art==="netz"), frei=()=>altNetze.filter(x=>!k.eingaben.includes(x));
@@ -85,6 +88,10 @@ function ketteAufbauen(kv,erg,ablehnen){
     ketteMeldung="";
     if(KATALOG.operationen[g.id]) opHinzufuegen(g.id,"chat"); else zusatzHinzufuegen(g.id,"chat");
     if(ketteMeldung){ const t=ketteMeldung; ketteMeldung=""; return ablehnen(katalogName(g.id),t.replace(/^[^:]+:\s*/,""),ABLEHNEN_ALT); } }
+  if(grund.length&&altGrund&&altGrund.b===grund[0].id){ const v=state.v[state.type];
+    for(const key in altV) if(key in v&&!key.startsWith("_")&&key!=="lid"&&key!=="stack"&&key!=="txt") v[key]=altV[key];
+    if(hatZusatz(state.kette,"deckel")&&altV.lid) v.lid=altV.lid; }
+  for(const x of state.kette.glieder){ const a=x.op&&alt.glieder.find(y=>y.op===x.op); if(a&&a.p) x.p={...a.p,...(x.p||{})}; }
   for(const g of kv.glieder) werteSetzen(g,erg);
   const kn=state.kette;   // renderAll kann die Kette beim Abgleich neu aufgebaut haben
   for(const x of [...kn.eingaben,...kn.glieder]) if(!altNetze.includes(x)) x.h="chat";

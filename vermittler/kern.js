@@ -27,7 +27,7 @@
 export const STANDARD = {
   reihenfolge: ["workersai", "groq"],   // FRAGE 12a (Prompt 24): nur die beiden kostenlosen Anbieter
   anbieter: {
-    workersai: { name: "Cloudflare Workers AI", art: "workersai", modell: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", maxTokens: 1500 },
+    workersai: { name: "Cloudflare Workers AI", art: "workersai", modell: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", maxTokens: 1500, zeitMs: 12000 },   // braucht oft 4–8 s
     groq:      { name: "Groq", art: "openai", url: "https://api.groq.com/openai/v1/chat/completions", modell: "openai/gpt-oss-120b",
                  schluessel: "GROQ_API_KEY", maxTokens: 3000, extra: { reasoning_effort: "low" } },
     mistral:   { name: "Mistral", art: "openai", url: "https://api.mistral.ai/v1/chat/completions", modell: "mistral-small-latest",
@@ -245,7 +245,7 @@ async function frage(a, env, nachrichten, schema, ms) {
     let r;
     try { r = await mitZeit(env.AI.run(a.modell, { messages: nachrichten, response_format: { type: "json_schema", json_schema: schema }, max_tokens: a.maxTokens || 1500, temperature: 0.2 }), ms); }
     catch (e) { if (e instanceof AnbieterFehler) throw e; const m = String(e && e.message || "");
-      throw new AnbieterFehler(/3036|neuron|limit|quota|429|capacity/i.test(m) ? "limit" : "fehler"); }
+      throw new AnbieterFehler(/3036|neuron|limit|quota|429|capacity/i.test(m) ? "limit" : /json|schema/i.test(m) ? "format" : "fehler"); }
     const t = r && r.response; return typeof t === "string" ? t : t && typeof t === "object" ? JSON.stringify(t) : null;
   }
   if (a.art === "openai") {
@@ -338,7 +338,7 @@ export function erstelleVermittler({ katalogText, waechter }) {
       const t0 = Date.now();
       try {
         if (s.ausfall[id]) throw new AnbieterFehler(s.ausfall[id]);   // vorgetäuschter Ausfall (nur Test)
-        const text = await frage(a, env, nachrichten, K.schema, Math.min(rest, s.zeitAnbieterMs));
+        const text = await frage(a, env, nachrichten, K.schema, Math.min(rest, env.ZEIT_ANBIETER_MS ? s.zeitAnbieterMs : (a.zeitMs || s.zeitAnbieterMs)));
         const pruef = antwortPruefen(text, K.ids);
         if (!pruef) throw new AnbieterFehler("format");
         versuche.push({ anbieter: a.name, ergebnis: "ok", ms: Date.now() - t0 });

@@ -30,7 +30,7 @@ async function vermittlerFragen(wunsch,verlauf){
     const d=await r.json().catch(()=>null);
     if(r.ok&&d&&d.ok&&d.kette) return {ok:true,d};
     if(d&&["limit","zu_lang","leer"].includes(d.fehler)) return {ok:false,art:d.fehler,text:String(d.text||"")};
-    return {ok:false,art:"ausfall"};
+    return {ok:false,art:"ausfall",versuche:d&&Array.isArray(d.versuche)?d.versuche.slice(0,6):undefined};
   }catch(e){ return {ok:false,art:"ausfall"}; }
   finally{ clearTimeout(uhr); }
 }
