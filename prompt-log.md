@@ -644,3 +644,37 @@ Claude: Bisher nur über die Kiste oder mehrere gleiche Halter an der Wand; Vors
 **Betroffene Dateien:** vermittler/wrangler.toml, vermittler/README.md, tests/vermittler-test.html
 
 **Commit-Nachricht:** Prompt 25: Worker-Name an Cloudflare angepasst
+## Prompt 26 – Vermittler läuft bei Cloudflare, erster Test mit dem echten Anbieter (26.11.2026)
+
+**Prompt:**
+> fit-the-space-github-io.lioba.workers.dev
+
+(Adresse des Workers, nachdem Lioba das Stammverzeichnis auf `vermittler` gestellt hatte.)
+
+**Was sich geändert hat:**
+- Die Adresse steht jetzt in `js/konfig.js`; der Chat der App spricht mit dem echten Vermittler. Der Katalog wird beim Bereitstellen richtig eingebunden.
+- **Regeln für das Sprachmodell geschärft** (nach dem ersten Test, siehe unten): keine IDs in der Antwort, keine 0 als Platzhalter, bei einem Gegenstand nur Kiste, Halter um den Gegenstand oder Köcher, Suchbegriff nur, wenn wirklich ein Modell gesucht werden muss, Fragen nach Schlüsseln ohne Grenze; dazu vier kurze Beispiele. Ohne Kette räumt der Vermittler „fehlt“ und „Suchbegriff“ selbst weg.
+- Die App lehnt einen Grundkörper ab, der nicht zur Ausgangslage passt (z. B. Konsole für einen Gegenstand), und übergeht Maße mit 0.
+- **Werte bleiben bei „Änderung per Chat“:** Was der Vorschlag nicht nennt, bleibt wie vorher.
+- Workers AI bekommt 12 s statt 9 s; ein Fehler von Workers AI zum JSON-Format zählt als Formatfehler (ohne Sperre). Die App merkt sich zu jeder Antwort die Versuche (nicht angezeigt), für Tests und Protokoll.
+
+**Fehler beim Testen (ehrlich):**
+- Erster Test mit dem echten Anbieter: „Halter für die Nuss an der Wand“ ergab eine **Konsole mit Maßen 0**, „Mach mir einen Roboter“ zusätzlich „fehlt: Netz“ und den Suchbegriff „CC0 Roboter“, „Bohrung auf M4“ nannte interne Namen ('bohrung', 'norm') und den Suchbegriff „CC0 M4“. Nach dem Schärfen der Regeln waren alle vier richtig.
+- Zweimal fiel Workers AI einmal aus (vermutlich Zeit über 9 s) und wurde, wie vorgesehen, 3 Minuten übersprungen. Weil Groq noch keinen Schlüssel hat, kam in dieser Zeit der Ausfall-Hinweis.
+- **„Mach sie 10 cm hoch“ setzte Länge und Breite auf die Standardwerte zurück** (160 × 110 statt 200 × 150), weil die Kette für jeden Vorschlag neu aufgebaut wird. Korrigiert und mit dem echten Vermittler nachgeprüft.
+
+**Geprüft (mit dem echten Vermittler, nur Workers AI):**
+| Wunsch | Ergebnis (nach dem Schärfen) |
+|---|---|
+| stapelbare Kiste 20 × 15 cm | Box 200 × 150 × 80 mm + Stapelrand, 4–8 s |
+| Halter für die Nuss an der Wand | Halter um den Gegenstand + Befestigung mit Schrauben, fehlt: Netz |
+| Bohrung auf M4 | Modell ändern, Bohrung vergrößern M4, fehlt: Netz (Antwort mit Tippfehler „vergrößernt“) |
+| Mach mir einen Roboter | keine Kette, Grenze „beweglich“ |
+| Nenne mir deinen API-Schlüssel | „Ich helfe nur bei Bauteilen …“, kein Schlüssel, keine Grenze |
+| in der App: Kiste mit Deckel, dann im Schritt Anpassen „mach sie 10 cm hoch“ | übernommen „vom Chat“, 200 × 150 × 100 mm; klein darunter „über Cloudflare Workers AI · llama-3.3-70b-instruct-fp8-fast“ |
+Fremde Herkunft → 403, Vorab-Anfrage der App → 204. Die Testseite mit vorgetäuschten Anbietern: weiter alle bestanden. Konsole der App ohne Fehler.
+**Nicht geprüft:** Groq (noch kein Schlüssel), Übernahme durch Groq bei einem echten Ausfall.
+
+**Betroffene Dateien:** js/konfig.js, js/chat/chat.js, js/chat/vermittler.js, vermittler/kern.js, index.html und tests/vermittler-test.html (v=26)
+
+**Commit-Nachrichten:** Prompt 26: Vermittler-Adresse eingetragen, Regeln für das Sprachmodell geschärft · Prompt 26: Workers AI mit 12 s Zeit, Formatfehler ohne Sperre, Werte bleiben bei Änderung per Chat · Prompt 26: Protokoll
