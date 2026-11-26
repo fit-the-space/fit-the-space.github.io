@@ -76,6 +76,9 @@ function ketteAufbauen(kv,erg,ablehnen){
   // Grundkörper zuerst, dann Zusätze und Operationen in der vorgeschlagenen Reihenfolge
   const grund=kv.glieder.filter(g=>KAT_B[g.id]&&KAT_B[g.id].art==="grundkoerper");
   if(grund.length>1) return ablehnen(KAT_B[grund[1].id].name,"Der Vorschlag hat mehr als einen Grundkörper.","Einen Grundkörper wählen.");
+  // Der Grundkörper muss zur Ausgangslage passen (z. B. keine Konsole für einen geladenen Gegenstand)
+  if(grund.length&&LAGE_GRUND[kv.lage]&&!LAGE_GRUND[kv.lage].includes(grund[0].id)){ const L=AUSGANGSLAGEN.find(x=>x.id===kv.lage);
+    return ablehnen(KAT_B[grund[0].id].name,`${KAT_B[grund[0].id].name} passt nicht zur Ausgangslage „${L?L.name:kv.lage}“.`,`Stattdessen: ${LAGE_GRUND[kv.lage].map(id=>KAT_B[id].name).join(", ")}.`); }
   if(grund.length){ grundWaehlen(grund[0].id,"chat");
     if(!grundVon(state.kette)) return ablehnen(KAT_B[grund[0].id].name,`${KAT_B[grund[0].id].name} ist noch nicht verfügbar.`,ABLEHNEN_ALT); }
   for(const g of kv.glieder){ if(grund.includes(g)) continue;
@@ -112,6 +115,7 @@ function werteSetzen(g,erg){
     else if(f.c==="text"){ if(w.text) v[f.k]=w.text.slice(0,f.max||30); }
     else if(typeof w.zahl==="number"&&typeof v[f.k]==="number"){
       const mn=typeof f.min==="function"?f.min(v):f.min, mx=typeof f.max==="function"?f.max(v):f.max;
+      if(w.zahl===0&&mn>0) continue;   // 0 als Platzhalter des Modells: Standardwert bleiben lassen
       let z=begrenzt(f.l||f.k,w.zahl,mn,mx,f.u||(f.c?"":"mm")); if(f.step) z=Math.round(z/f.step)*f.step; v[f.k]=+z.toFixed(2); } }
 }
 
