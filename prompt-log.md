@@ -631,3 +631,16 @@ Claude: Bisher nur über die Kiste oder mehrere gleiche Halter an der Wand; Vors
 **Betroffene Dateien:** vermittler/kern.js, vermittler/README.md, docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 24: Nur zwei kostenlose Anbieter (FRAGE 12a)
+## Prompt 25 – Worker-Name an Cloudflare angepasst (26.11.2026)
+
+**Prompt:** (zwei Screenshots aus dem Cloudflare-Dashboard nach dem ersten Build, ohne weiteren Text)
+
+**Was passiert war:** Der erste Build bei Cloudflare lief grün durch, aber mit dem Stammverzeichnis `/` statt `vermittler` – Cloudflare hatte also das ganze Repository statt des Vermittlers bereitgestellt. Laut Dashboard waren dabei **keine Adressen aktiviert**, nichts war öffentlich. Der Worker heißt in Cloudflare `fit-the-space-github-io` (aus dem Namen des Repositorys), nicht `fit-the-space-vermittler` wie in der Anleitung angenommen.
+
+**Was sich geändert hat:** Name in `vermittler/wrangler.toml`, `vermittler/README.md` und der Testseite auf `fit-the-space-github-io` geändert, damit der nächste Build nicht am Namen scheitert. Lioba stellt das Stammverzeichnis in Cloudflare auf `vermittler`.
+
+**Fehler (ehrlich):** Die Anleitung aus Prompt 23 hat nicht deutlich genug gesagt, dass das Stammverzeichnis unter „Erweitert“ versteckt sein kann; außerdem hat sie den Projektnamen falsch vorausgesagt.
+
+**Betroffene Dateien:** vermittler/wrangler.toml, vermittler/README.md, tests/vermittler-test.html
+
+**Commit-Nachricht:** Prompt 25: Worker-Name an Cloudflare angepasst

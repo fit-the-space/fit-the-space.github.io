@@ -27,7 +27,7 @@ GitHub Models gibt es seit dem 30.07.2026 nicht mehr. Claude (Anthropic) lässt 
 
 ## Einstellungen ohne Code-Änderung
 
-Cloudflare-Dashboard → **Workers & Pages** → `fit-the-space-vermittler` → **Einstellungen** (Settings) → **Variablen und Geheimnisse**
+Cloudflare-Dashboard → **Workers & Pages** → `fit-the-space-github-io` → **Einstellungen** (Settings) → **Variablen und Geheimnisse**
 (Variables and Secrets) → **Hinzufügen**, Typ **Text** (nicht Secret):
 
 | Variable | Beispiel | Wirkung |
@@ -53,14 +53,14 @@ Sicherheit / Security). Keine Zahlungsdaten hinterlegen, solange nur kostenlose 
    **Repository importieren** (Import a repository) → **GitHub verbinden**. Im GitHub-Fenster nur die Organisation
    `fit-the-space` und nur das Repository `fit-the-space.github.io` freigeben.
 3. Einstellungen beim Import:
-   - Projektname: `fit-the-space-vermittler`
+   - Projektname: `fit-the-space-github-io`
    - **Stammverzeichnis (Root directory): `vermittler`**
    - Build-Befehl: leer lassen · Bereitstellungsbefehl (Deploy command): `npx wrangler deploy` (Vorgabe)
    → **Speichern und bereitstellen**. Nach ein bis zwei Minuten steht oben die Adresse, z. B.
-   `https://fit-the-space-vermittler.<dein-name>.workers.dev`. **Diese Adresse schickst du mir** – sie ist kein Geheimnis.
-4. **Groq-Schlüssel holen:** console.groq.com → anmelden → **API Keys** → **Create API Key**, Name `fit-the-space-vermittler`
+   `https://fit-the-space-github-io.<dein-name>.workers.dev`. **Diese Adresse schickst du mir** – sie ist kein Geheimnis.
+4. **Groq-Schlüssel holen:** console.groq.com → anmelden → **API Keys** → **Create API Key**, Name `fit-the-space-github-io`
    → Schlüssel kopieren (er wird nur einmal gezeigt). Nirgends sonst speichern, nicht an mich schicken.
-5. **Schlüssel bei Cloudflare eintragen:** Worker `fit-the-space-vermittler` → **Einstellungen** → **Variablen und Geheimnisse**
+5. **Schlüssel bei Cloudflare eintragen:** Worker `fit-the-space-github-io` → **Einstellungen** → **Variablen und Geheimnisse**
    → **Hinzufügen** → Typ **Secret** → Name `GROQ_API_KEY` → Wert einfügen → **Bereitstellen** (Deploy).
    Danach die Zwischenablage leeren (z. B. ein Wort kopieren).
 6. Mistral und Gemini brauchst du nicht (Entscheidung: nur kostenlose Anbieter).

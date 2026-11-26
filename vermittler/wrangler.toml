@@ -2,7 +2,7 @@
 # Hier stehen keine Schlüssel. Die Schlüssel der Anbieter sind Cloudflare-Secrets (im Cloudflare-Dashboard eingetragen).
 # Einstellungen wie Reihenfolge und Modelle sind Variablen im Dashboard; keep_vars sorgt dafür, dass sie beim
 # nächsten Bereitstellen nicht überschrieben werden.
-name = "fit-the-space-vermittler"
+name = "fit-the-space-github-io"
 main = "worker.js"
 compatibility_date = "2026-11-01"
 keep_vars = true
