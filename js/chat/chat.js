@@ -1,0 +1,162 @@
+/* ---------- Chat: Schritt Wunsch und „Änderung per Chat“ im Schritt Anpassen ----------
+   Der Chat schlägt vor, die Kette entscheidet (docs/design-und-uebernahme.md 3.4):
+   Antwort des Vermittlers → Kette probeweise aufbauen → pruefeKette → übernehmen (Herkunft „vom Chat“) oder ablehnen mit
+   Nennung des Glieds; dann ist alles wie vorher. Grenzen stehen in der Blase und am Glied der Kette.
+   state.chat = [{von:"du"|"app", text, ort, …}] – bleibt nur im Browser. */
+let chatWartet=false, chatNeu=new Set(), chatNeuUhr=null, chatAnzahl=-1;
+const CHAT_MAX=30;
+const AUSFALL_TEXT="Der Chat ist gerade nicht erreichbar. Du kannst die Kette selbst zusammenstellen.";
+const ABLEHNEN_ALT="Glied weglassen oder im Schritt Anpassen selbst ergänzen.";
+
+/* ---------- Senden ---------- */
+function chatSenden(ort,feld){
+  const text=feld.value.trim(); if(!text||chatWartet) return;
+  if(text.length>KONFIG.wunschMax){ feld.setCustomValidity(`Höchstens ${KONFIG.wunschMax} Zeichen.`); feld.reportValidity(); return; }
+  // Verlauf: die letzten Texte vor diesem Wunsch (ohne Ausfall-Hinweise)
+  const verlauf=state.chat.filter(m=>!m.ausfall&&m.text).slice(-KONFIG.verlaufMax).map(m=>({von:m.von,text:m.text}));
+  state.chat.push({von:"du",text,ort}); feld.value=""; feldHoehe(feld); chatWartet=true; renderChat(); speichern();
+  vermittlerFragen(text,verlauf).then(r=>{
+    chatWartet=false;
+    const m=r.ok?antwortVerarbeiten(r.d,ort):{von:"app",ort,ausfall:r.art==="ausfall",text:r.art==="ausfall"?AUSFALL_TEXT:r.text};
+    state.chat.push(m); if(state.chat.length>CHAT_MAX) state.chat=state.chat.slice(-CHAT_MAX);
+    renderAll(); speichern();
+  });
+}
+
+function antwortVerarbeiten(d,ort){
+  const erg=vorschlagUebernehmen(d);
+  return {von:"app",ort,text:d.antwort,anbieter:d.anbieter,modell:d.modell,grenzen:d.grenzen||[],fehlt:d.fehlt||[],suchbegriff:d.suchbegriff||"",
+    uebernommen:erg.uebernommen,abgelehnt:erg.abgelehnt,abweichungen:erg.abweichungen};
+}
+
+/* ---------- Vorschlag übernehmen oder ablehnen ---------- */
+const grenzeAusChat=g=>{ const G=KATALOG.grenzen[g.grenze]||{}; return {glied:g.glied,text:G.text||g.grenze,alternative:g.alternative||G.alternative||""}; };
+function gliedName(id){
+  const k=state.kette, e=k.eingaben.find(x=>x.id===id); if(e) return (KATALOG.eingaben[e.art]||{}).name||"Eingabe";
+  const x=k.glieder.find(y=>y.id===id); return x&&KG(x)?KG(x).name:"Kette";
+}
+const katalogName=id=>(KAT_B[id]||KATALOG.operationen[id]||{}).name||id;
+
+function vorschlagUebernehmen(d){
+  const kv=d.kette||{lage:"keine",eingaben:[],glieder:[]}, erg={uebernommen:false,abgelehnt:null,abweichungen:[]};
+  const grenzen=(d.grenzen||[]).map(grenzeAusChat);
+  // Nur eine Antwort (z. B. eine Grenze wie beim Roboter): die Kette bleibt, die Grenze steht zusätzlich am Ergebnis
+  if(!kv.glieder.length){ state.kette.chatGrenzen=grenzen; return erg; }
+  verlaufMerken(true);   // Stand vor dem Vorschlag sichern (Rückgängig)
+  const vorher=JSON.stringify({kette:state.kette,type:state.type,v:state.v}), altIds=new Set([...state.kette.eingaben,...state.kette.glieder].map(x=>x.id+"|"+(x.op||x.b||x.art)));
+  const ablehnen=(glied,text,alternative)=>{ if(!erg.abgelehnt) erg.abgelehnt={glied,text,alternative:alternative||""}; };
+  try{ ketteAufbauen(kv,erg,ablehnen); }catch(e){ ablehnen("Kette","Der Vorschlag ließ sich nicht aufbauen.",ABLEHNEN_ALT); }
+  if(!erg.abgelehnt){
+    const pk=pruefeKette(state.kette), f=pk.fehler.find(f=>!f.warnung&&!nurNetzFehlt(f));
+    if(f) ablehnen(gliedName(f.id),f.text,f.alternative); }
+  if(erg.abgelehnt){   // alles wie vorher
+    const o=JSON.parse(vorher); state.kette=o.kette; state.type=o.type; state.v=o.v; state.page=bereichVon(o.type); ketteMeldung="";
+    erg.abweichungen=[]; return erg; }
+  state.kette.chatGrenzen=grenzen; erg.uebernommen=true; ketteMeldung="";
+  // Neu übernommene Glieder kurz grün umrandet (bei reduzierter Bewegung bis zur nächsten Aktion)
+  chatNeu=new Set([...state.kette.eingaben,...state.kette.glieder].filter(x=>!altIds.has(x.id+"|"+(x.op||x.b||x.art))||x.h==="chat").map(x=>x.id));
+  clearTimeout(chatNeuUhr);
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches) chatNeuUhr=setTimeout(()=>{ chatNeu.clear(); renderKette(); },1200);
+  return erg;
+}
+// Ein Netz, das noch geladen werden muss, ist kein Grund zur Ablehnung – es steht unter „fehlt“
+function nurNetzFehlt(f){ const e=state.kette.eingaben.find(x=>x.id===f.id); return !!(e&&e.art==="netz"&&!NETZE.get(e.id)&&!e.name); }
+
+function ketteAufbauen(kv,erg,ablehnen){
+  const alt=state.kette, k=ketteLeer(); k.n=alt.n; state.kette=k; ketteMeldung="";
+  if(kv.lage&&kv.lage!=="keine") k.lage=kv.lage;
+  // Netze: schon geladene behalten (passende Rolle zuerst), sonst als „noch nicht geladen“ anlegen
+  const altNetze=alt.eingaben.filter(e=>e.art==="netz"), frei=()=>altNetze.filter(x=>!k.eingaben.includes(x));
+  const netzRein=rolle=>{ let e=frei().find(x=>x.rolle===rolle)||frei()[0];
+    if(e) e.rolle=rolle; else e={id:"n"+Date.now().toString(36)+(++k.n),art:"netz",h:"chat",rolle,name:"",lizenz:"eigen",urheber:""};
+    k.eingaben.push(e); };
+  for(const pe of kv.eingaben.filter(e=>e.art==="netz")) netzRein(pe.rolle==="modell"?"modell":"gegenstand");
+  if(kv.lage==="modell"&&!netzEingabe(k)) netzRein("modell");
+  if(kv.lage==="gegenstand"&&!netzEingabe(k)) netzRein("gegenstand");
+  // Grundkörper zuerst, dann Zusätze und Operationen in der vorgeschlagenen Reihenfolge
+  const grund=kv.glieder.filter(g=>KAT_B[g.id]&&KAT_B[g.id].art==="grundkoerper");
+  if(grund.length>1) return ablehnen(KAT_B[grund[1].id].name,"Der Vorschlag hat mehr als einen Grundkörper.","Einen Grundkörper wählen.");
+  if(grund.length){ grundWaehlen(grund[0].id,"chat");
+    if(!grundVon(state.kette)) return ablehnen(KAT_B[grund[0].id].name,`${KAT_B[grund[0].id].name} ist noch nicht verfügbar.`,ABLEHNEN_ALT); }
+  for(const g of kv.glieder){ if(grund.includes(g)) continue;
+    ketteMeldung="";
+    if(KATALOG.operationen[g.id]) opHinzufuegen(g.id,"chat"); else zusatzHinzufuegen(g.id,"chat");
+    if(ketteMeldung){ const t=ketteMeldung; ketteMeldung=""; return ablehnen(katalogName(g.id),t.replace(/^[^:]+:\s*/,""),ABLEHNEN_ALT); } }
+  for(const g of kv.glieder) werteSetzen(g,erg);
+  const kn=state.kette;   // renderAll kann die Kette beim Abgleich neu aufgebaut haben
+  for(const x of [...kn.eingaben,...kn.glieder]) if(!altNetze.includes(x)) x.h="chat";
+  kn.wahl=null;
+}
+
+/* Werte aus dem Vorschlag setzen – nur bekannte Felder, Zahlen auf die Grenzen der Regler begrenzt (als Abweichung gemerkt) */
+function werteSetzen(g,erg){
+  const k=state.kette, x=KATALOG.operationen[g.id]?k.glieder.find(y=>y.op===g.id):k.glieder.find(y=>y.b===g.id);
+  if(!x||!g.werte||!g.werte.length) return;
+  const zahlDE=z=>mmDE(Math.round(z*10)/10);
+  const begrenzt=(name,z,mn,mx,u)=>{ let w=z;
+    if(mn!=null&&w<mn) w=mn; if(mx!=null&&w>mx) w=mx;
+    if(w!==z) erg.abweichungen.push(`${name}: ${zahlDE(z)} → ${zahlDE(w)}${u?" "+u:""} (Grenze des Reglers)`); return w; };
+  const P=gliedParams(x);
+  if(P){ x.p=x.p||{};
+    for(const w of g.werte){ const d=P[w.name]; if(!d) continue;
+      if(d.typ==="range"&&typeof w.zahl==="number") x.p[w.name]=begrenzt(d.l,w.zahl,d.min,d.max,d.u);
+      else if(d.typ==="seg"&&d.o.some(o=>o[0]===w.text)) x.p[w.name]=w.text;
+      else if(d.typ==="check"&&typeof w.zahl==="number") x.p[w.name]=!!w.zahl; }
+    return; }
+  const B=KAT_B[x.b], keys=[...(B.art==="grundkoerper"?(B.masse||[]):[]),...(B.felder||[])];
+  const v=state.v[state.type], T=HALTERUNGEN[state.type]; if(!T) return;
+  const felder=T.fields.flatMap(f=>f.row||[f]);
+  for(const w of g.werte){ if(!keys.includes(w.name)) continue; const f=felder.find(f=>f.k===w.name); if(!f) continue;
+    if(f.c==="seg"){ if(w.text&&f.o.some(o=>o[0]===w.text)) v[f.k]=w.text; }
+    else if(f.c==="check"){ if(typeof w.zahl==="number") v[f.k]=!!w.zahl; }
+    else if(f.c==="text"){ if(w.text) v[f.k]=w.text.slice(0,f.max||30); }
+    else if(typeof w.zahl==="number"&&typeof v[f.k]==="number"){
+      const mn=typeof f.min==="function"?f.min(v):f.min, mx=typeof f.max==="function"?f.max(v):f.max;
+      let z=begrenzt(f.l||f.k,w.zahl,mn,mx,f.u||(f.c?"":"mm")); if(f.step) z=Math.round(z/f.step)*f.step; v[f.k]=+z.toFixed(2); } }
+}
+
+/* ---------- Anzeige ---------- */
+function blaseApp(m){
+  const b=document.createElement("div"); b.className="blase app";
+  if(m.ausfall){ b.classList.add("ausfall");
+    const a=document.createElement("div"); a.className="alert chat-ausfall"; const p=document.createElement("p"); p.textContent="! "+m.text; a.appendChild(p);
+    const k=document.createElement("button"); k.type="button"; k.className="btn small"; k.textContent=schrittErreichbar("anpassen")?"Zu Anpassen":"Selbst zusammenstellen";
+    k.addEventListener("click",()=>{ if(schrittErreichbar("anpassen")) schrittWechseln("anpassen"); else { const s=$("startChips"); if(s) s.scrollIntoView({behavior:"smooth",block:"center"}); } });
+    a.appendChild(k); b.appendChild(a); return b; }
+  const p=document.createElement("p"); p.textContent=m.text; b.appendChild(p);
+  if(m.suchbegriff){ const s=document.createElement("p"); s.className="chat-such"; s.innerHTML="<b>Suchbegriff:</b> "; s.appendChild(document.createTextNode(m.suchbegriff)); b.appendChild(s); }
+  if(m.fehlt&&m.fehlt.includes("netz")&&m.uebernommen){ const s=document.createElement("p"); s.className="chat-status";
+    s.textContent="Dafür fehlt noch ein Netz (STL oder Scan). Du lädst es im Schritt Eingaben."; b.appendChild(s); }
+  if(m.uebernommen){ const s=document.createElement("p"); s.className="chat-status"; s.textContent="✓ In die Kette übernommen – du kannst jedes Glied anpassen."; b.appendChild(s);
+    for(const a of m.abweichungen||[]){ const z=document.createElement("p"); z.className="chat-status"; z.textContent="Abweichung: "+a; b.appendChild(z); } }
+  if(m.abgelehnt) b.appendChild(grenzeKasten({kopf:`Nicht übernommen · ${m.abgelehnt.glied}`,text:m.abgelehnt.text,alternative:m.abgelehnt.alternative}));
+  for(const g of m.grenzen||[]) b.appendChild(grenzeKasten(grenzeAusChat(g)));
+  if(m.anbieter){ const s=document.createElement("small"); s.className="chat-anbieter"; s.textContent=`über ${m.anbieter}${m.modell?" · "+m.modell:""}`; b.appendChild(s); }
+  return b;
+}
+function blaseDu(m){ const b=document.createElement("div"); b.className="blase du"; b.textContent=m.text; return b; }
+function blaseWarten(){ const b=document.createElement("div"); b.className="blase app warten";
+  b.innerHTML='<span class="punkte" aria-hidden="true"><span></span><span></span><span></span></span><span class="sr-only">Ich schlage etwas vor …</span>'; return b; }
+
+function renderChat(){
+  const box=$("chatNachrichten"), klein=$("chatAnpassen"); if(!box) return;
+  box.innerHTML="";
+  for(const m of state.chat) box.appendChild(m.von==="du"?blaseDu(m):blaseApp(m));
+  if(chatWartet&&state.chat.length&&state.chat[state.chat.length-1].ort!=="anpassen") box.appendChild(blaseWarten());
+  // Anpassen: nur der letzte Austausch von dort
+  if(klein){ klein.innerHTML=""; const L=state.chat, i=L.map(m=>m.von==="du"&&m.ort==="anpassen").lastIndexOf(true);
+    if(i>=0){ for(const m of L.slice(i,i+2)) klein.appendChild(m.von==="du"?blaseDu(m):blaseApp(m)); if(chatWartet&&i===L.length-1) klein.appendChild(blaseWarten()); } }
+  for(const f of document.querySelectorAll(".chat-eingabe .senden")) f.disabled=chatWartet;
+  // Bei neuer Nachricht ans Ende scrollen
+  const n=state.chat.length+(chatWartet?1:0);
+  if(n!==chatAnzahl){ chatAnzahl=n; const v=$("chatVerlauf"); if(v&&v.scrollHeight>v.clientHeight) v.scrollTop=v.scrollHeight; }
+}
+
+/* ---------- Eingabefelder: Enter sendet, Umschalt+Enter macht eine neue Zeile ---------- */
+function feldHoehe(t){ t.style.height="auto"; t.style.height=Math.min(140,t.scrollHeight)+"px"; }
+for(const [formId,feldId,ort] of [["chatFormWunsch","chatFeldWunsch","wunsch"],["chatFormAnpassen","chatFeldAnpassen","anpassen"]]){
+  const form=$(formId), feld=$(feldId); if(!form||!feld) continue;
+  form.addEventListener("submit",e=>{ e.preventDefault(); chatSenden(ort,feld); });
+  feld.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); chatSenden(ort,feld); } });
+  feld.addEventListener("input",()=>{ feld.setCustomValidity(""); feldHoehe(feld); });
+}

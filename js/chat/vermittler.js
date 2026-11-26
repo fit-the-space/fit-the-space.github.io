@@ -1,0 +1,36 @@
+/* ---------- Anfrage an den Vermittler ----------
+   An den Vermittler gehen nur: der Wunschtext, die letzten 6 Chat-Texte und Eckdaten – Eingabe-Arten und Rollen, gerundete
+   Außenmaße geladener Netze, die Kette (IDs und Werte als Zahlen oder feste Auswahlwerte) und der Bauraum.
+   Keine Netze, keine Dateinamen, kein Druckername, kein Beschriftungstext. */
+const CHAT_TEXT_WERTE=["lid","mount","shape","norm","achse","mit","groesse","relief"];
+
+function eckdatenSammeln(){
+  const k=state.kette, v=state.v[state.type]||{}, rund=x=>Math.round(x);
+  const eingaben=k.eingaben.map(e=>{ const o={art:e.art};
+    if(e.art==="netz"){ o.rolle=e.rolle; const d=NETZE.get(e.id); if(d) o.masse=d.dims.map(rund); if(e.anzahl>1) o.anzahl=e.anzahl; }
+    return o; });
+  const glieder=k.glieder.map(x=>{ const werte={}, P=gliedParams(x);
+    const keys=P?Object.keys(P):[...(KAT_B[x.b].art==="grundkoerper"?(KAT_B[x.b].masse||[]):[]),...(KAT_B[x.b].felder||[])];
+    const quelle=P?opWerte(x):v;
+    for(const key of keys){ const w=quelle[key];
+      if(typeof w==="number"&&isFinite(w)) werte[key]=Math.round(w*10)/10;
+      else if(typeof w==="boolean") werte[key]=w;
+      else if(typeof w==="string"&&CHAT_TEXT_WERTE.includes(key)) werte[key]=w; }
+    return {id:x.op||x.b, werte}; });
+  return {lage:lageVon(k)||null, eingaben, glieder, bauraum:[state.bed.x,state.bed.y,state.bed.z].map(rund)};
+}
+
+/* → {ok:true, d} oder {ok:false, art:"ausfall"|"limit"|"zu_lang"|"leer", text} */
+async function vermittlerFragen(wunsch,verlauf){
+  if(!KONFIG.vermittlerUrl) return {ok:false,art:"ausfall"};
+  const strg=new AbortController(), uhr=setTimeout(()=>strg.abort(),KONFIG.zeitlimitMs);
+  try{
+    const r=await fetch(KONFIG.vermittlerUrl.replace(/\/$/,"")+"/kette",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({wunsch,verlauf,eckdaten:eckdatenSammeln()}),signal:strg.signal,cache:"no-store",credentials:"omit"});
+    const d=await r.json().catch(()=>null);
+    if(r.ok&&d&&d.ok&&d.kette) return {ok:true,d};
+    if(d&&["limit","zu_lang","leer"].includes(d.fehler)) return {ok:false,art:d.fehler,text:String(d.text||"")};
+    return {ok:false,art:"ausfall"};
+  }catch(e){ return {ok:false,art:"ausfall"}; }
+  finally{ clearTimeout(uhr); }
+}

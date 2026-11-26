@@ -1,0 +1,31 @@
+# Vermittler für Fit the Space (Cloudflare Worker) – Anleitung in README.md
+# Hier stehen keine Schlüssel. Die Schlüssel der Anbieter sind Cloudflare-Secrets (im Cloudflare-Dashboard eingetragen).
+# Einstellungen wie Reihenfolge und Modelle sind Variablen im Dashboard; keep_vars sorgt dafür, dass sie beim
+# nächsten Bereitstellen nicht überschrieben werden.
+name = "fit-the-space-vermittler"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+keep_vars = true
+workers_dev = true
+
+# Katalog der App als Text einbinden (dieselbe Datei, die die App lädt)
+[[rules]]
+type = "Text"
+globs = ["**/katalog/katalog.js"]
+fallthrough = false
+
+# Cloudflare Workers AI (kostenlose Stufe: 10.000 Neurons am Tag, kein eigener Schlüssel nötig)
+[ai]
+binding = "AI"
+
+# Wächter: Limits pro Minute und Tag, übersprungene Anbieter
+[[durable_objects.bindings]]
+name = "WAECHTER"
+class_name = "Waechter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Waechter"]
+
+[observability]
+enabled = false

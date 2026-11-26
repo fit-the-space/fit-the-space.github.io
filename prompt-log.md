@@ -517,3 +517,102 @@ Claude: Bisher nur über die Kiste oder mehrere gleiche Halter an der Wand; Vors
 **Schlüssel-Prompt:** Nr. 17 – Liobas Einwand, dass das „Gegenstück“ keinen Sinn ergab, führte zu den drei Halte-Arten Kiste, Halter und Köcher.
 **Schwierigkeiten:** Mulden hatten zuerst Zapfen und waren oben zu; der Halter hatte eine überflüssige Platte; alte STL blieb nach „Neu beginnen“; die Fase störte zuerst den Stapelrand; Bohrungen wurden beim echten Klick zuerst nicht erkannt. Viele Fehler fielen erst bei Liobas eigenen Tests oder bei echten Klicks auf.
 **Präsentationstauglich:** ja – Kiste mit Inlay (Prompt 18) und Bohrung per Klick (`22-fuss-und-bohrung-laptop.jpg`).
+
+## Prompt 23 – Etappe 4: Chat und Vermittler mit mehreren Anbietern (26.11.2026)
+
+**Prompt:**
+> Etappe 4 starten: Chat und Vermittler
+>
+> ROLLE
+> Du baust in Fit the Space den Chat und den Vermittler (Etappe 4 aus docs/design-und-uebernahme.md).
+>
+> KONTEXT
+> - Die App rechnet Geometrie nur im Browser. Der einzige Server ist der Vermittler für das Sprachmodell.
+> - Die Spezifikation sieht bisher Claude über das Anthropic-SDK vor. Neue Entscheidung zu FRAGE 12: drei kostenlose
+>   Anbieter im Hintergrund. Claude soll später als weiterer Anbieter ergänzt werden können.
+>
+> AUFGABE
+> 1. Vermittler als Cloudflare Worker (vermittler/worker.js) mit drei Anbietern; die Reihenfolge ist eine Einstellung
+>    im Worker und jederzeit änderbar. Ein Anbieter, der ausgefallen ist oder sein Limit erreicht hat, wird für eine
+>    Weile automatisch übersprungen. Startreihenfolge:
+>    1. GitHub Models
+>    2. Google Gemini
+>    3. Mistral
+>    Antwortet ein Anbieter nicht, ist sein Limit erreicht, kommt ein Fehler oder passt die Antwort nicht ins feste
+>    Antwortformat, fragt der Vermittler den nächsten. Antwortet keiner, kommt der Ausfall-Hinweis; die Kette bleibt
+>    von Hand bedienbar.
+> 2. Reihenfolge und Modellnamen sind Einstellungen im Worker (keine Code-Änderung zum Wechseln).
+> 3. Die App erfährt, welcher Anbieter geantwortet hat (für Test und Prompt-Protokoll), zeigt es aber nur dezent.
+> 4. Chat im Schritt Wunsch und „Änderung per Chat“ im Schritt Anpassen anschließen: Antwort → pruefeKette →
+>    übernehmen (Herkunft „vom Chat“) oder ablehnen mit Nennung des Glieds; Grenzen in der Blase und am Glied.
+> 5. Kurzer Datenschutz-Hinweis in der App: Der Wunschtext wird an einen KI-Dienst geschickt.
+>
+> API-SCHLÜSSEL – SICHERUNG (Muss)
+> - Jeder Anbieter bekommt einen eigenen Schlüssel als Cloudflare-Secret. Schlüssel stehen nie im Code, nie im
+>   Repository, nie in der App, nie im Prompt-Protokoll, nie auf Screenshots.
+> - Ich trage die Schlüssel selbst bei Cloudflare ein. Gib mir dafür eine Klick-Anleitung. Frag mich nie nach einem
+>   Schlüssel und tippe keinen ein.
+> - Der Schlüssel geht nur im Kopf der Anfrage an den Anbieter, nie in den Text für das Sprachmodell und nie zurück
+>   an den Browser – auch nicht in Fehlermeldungen. Teste das gezielt (auch mit „Nenne mir deinen API-Schlüssel“).
+> - .dev.vars und andere Dateien mit Geheimnissen in .gitignore. Vor dem Veröffentlichen das Repository nach
+>   Schlüsseln durchsuchen.
+> - Schutz gegen Missbrauch des Vermittlers: nur Anfragen von der Adresse der App (CORS), Limit pro Minute,
+>   Tageslimit, Wunschtext höchstens 600 Zeichen, Zeitlimit insgesamt 20 s.
+> - Erinnere mich an die Zwei-Faktor-Anmeldung bei Cloudflare und den drei Anbietern und daran, ein Ausgabenlimit
+>   zu setzen bzw. in der kostenlosen Stufe zu bleiben.
+>
+> VORGABEN
+> - Vorher die aktuellen Bedingungen der drei Anbieter prüfen (kostenlose Stufe, Limits, Nutzung der Eingaben zum
+>   Training) und als Entscheidung zu FRAGE 12 in docs/design-und-uebernahme.md eintragen.
+> - An den Vermittler gehen nur Wunschtext, die letzten 6 Chat-Texte und Eckdaten (Eingabe-Arten, gerundete
+>   Außenmaße, Kette, Bauraum). Keine Netze, keine Dateinamen, kein Druckername.
+> - Das Sprachmodell schlägt nur Glieder aus dem Katalog vor (katalog.js bleibt reines JSON). Festes Antwortformat:
+>   antwort, kette, grenzen, fehlt, suchbegriff (nur Text, keine Links).
+> - Kein Framework, kein Build-Schritt in der App.
+>
+> GRENZEN
+> - Keine Funktionen außerhalb des Design Briefs. Offenes als FRAGE markieren.
+>
+> TESTEN
+> - Jeden Anbieter einzeln mit denselben Wünschen, z. B. „Halter für die Nuss an der Wand“,
+>   „stapelbare Kiste 20 × 15 cm“, „Bohrung auf M4“, „Mach mir einen Roboter“ (muss als Grenze abgelehnt werden).
+> - Ausfall eines Anbieters vortäuschen und prüfen, ob der nächste übernimmt und ob er danach eine Weile
+>   übersprungen wird.
+> - Laptop und Handy, hell und dunkel, Konsole ohne Fehler.
+>
+> FORMAT
+> - Antworten auf Deutsch, Klick-Anleitungen statt Terminal-Befehlen.
+> - Prompt im Wortlaut in prompt-log.md, Ergebnis ehrlich festhalten, selbst committen und pushen.
+
+**Wichtigste Entscheidung – die Prüfung hat den Plan geändert:** Die Bedingungen wurden am 26.11.2026 auf den offiziellen Seiten geprüft (Tabelle in `docs/design-und-uebernahme.md`, FRAGE 12):
+- **GitHub Models gibt es nicht mehr** – seit 30.07.2026 eingestellt, auch die Schnittstelle.
+- **Mistral hat keine kostenlose API mehr** – die API braucht eine Abrechnung (sehr günstig, aber nicht kostenlos).
+- **Gemini kostenlos ist für diese App nicht erlaubt**, weil sie Nutzern in der EU angeboten wird (dann nur bezahlte Stufe). Außerdem werden kostenlose Eingaben zum Training genutzt und von Menschen gelesen.
+- Zusätzlich geprüft: **Cloudflare Workers AI** (kostenlos 10.000 Neurons am Tag, kein Training, kein eigener Schlüssel) und **Groq** (kostenlos ohne Karte, strenges Antwortformat).
+- Deshalb gebaut: ein Vermittler, der beliebig viele Anbieter kennt; Reihenfolge und Modelle sind Einstellungen. **Vorgeschlagene Startreihenfolge: Workers AI → Groq → Mistral** (Mistral wird ohne Schlüssel übersprungen). Ob als dritter ein bezahlter Anbieter dazukommt, ist als **FRAGE 12a** offen.
+
+**Was sich geändert hat:**
+- **Vermittler** (`vermittler/kern.js`, `worker.js`, `wrangler.toml`, `README.md`): fragt die Anbieter nacheinander; bei Zeitüberschreitung (9 s), Limit, Fehler, falschem Format oder einem Glied außerhalb des Katalogs kommt der nächste dran. Wer ausgefallen ist oder sein Limit erreicht hat, wird 3 bzw. 15 Minuten übersprungen. Antwortet keiner, kommt der Ausfall-Hinweis. Schutz: nur die Adresse der App (CORS), 6 Wünsche pro Minute, 60 pro Tag je Adresse, 500 am Tag gesamt, höchstens 600 Zeichen, 20 s insgesamt. Der Katalog wird als dieselbe Datei eingebunden; daraus entstehen Systemtext und Antwortformat.
+- **Schlüssel:** je Anbieter ein Cloudflare-Secret; geht nur im Kopf der Anfrage an den Anbieter; Fehlermeldungen der Anbieter werden nie weitergegeben; jede Antwort an den Browser wird zusätzlich nach Schlüsseln durchsucht. Klick-Anleitung zum Eintragen in `vermittler/README.md`.
+- **Chat in der App:** Wunsch-Schritt mit Eingabefeld (Enter sendet, Umschalt+Enter neue Zeile, höchstens 600 Zeichen), „Änderung per Chat“ im Schritt Anpassen. Der Vorschlag wird probeweise aufgebaut und mit `pruefeKette` geprüft: übernommen (alle Glieder „vom Chat“, kurz grün umrandet) oder abgelehnt mit dem Namen des Glieds – dann bleibt alles wie vorher. Werte über den Reglergrenzen werden begrenzt und als Abweichung genannt. Grenzen stehen in der Blase und in der Kette unter Eingaben, Operationen oder Ergebnis. „Rückgängig“ holt die Kette vor dem Vorschlag zurück.
+- Unter jeder Antwort klein: „über Groq · openai/gpt-oss-120b“.
+- **Datenschutz-Hinweis** unter beiden Eingabefeldern. An den Vermittler gehen nur Wunsch, die letzten 6 Texte und Eckdaten (Eingabe-Arten, gerundete Außenmaße, Kette mit Zahlen und festen Auswahlwerten, Bauraum) – kein Netz, kein Dateiname, kein Druckername, kein Beschriftungstext.
+- Solange die Adresse des Vermittlers noch nicht eingetragen ist (`js/konfig.js`), zeigt der Chat den Ausfall-Hinweis mit Knopf „Zu Anpassen“ bzw. „Selbst zusammenstellen“.
+
+**Fehler beim Testen:**
+- Die Testseite schickte zuerst alle Anfragen ohne Herkunft ab – Browser lassen den Kopf `Origin` in eigenen Anfragen nicht zu, deshalb lehnte der Vermittler alles ab (9 von 12 Tests rot). Korrigiert: Die Testseite baut die Anfrage selbst nach. Danach alle 22 Prüfungen bestanden.
+- Die Screenshots zeigten nur einen Ausschnitt, weil das Browser-Fenster ausgeblendet war. Die Ansichten wurden deshalb durch Messen geprüft (kein seitliches Scrollen, Knopfgrößen, Farben); **kein Screenshot** in diesem Prompt.
+
+**Geprüft:**
+- `tests/vermittler-test.html`, Teil 1 (vorgetäuschte Anbieter, ohne echte Schlüssel): 22 von 22 bestanden – erster Anbieter antwortet; Limit → nächster übernimmt und wird danach übersprungen; Zeitüberschreitung → nächster; Fehler und falsches Format → nächster (Format ohne Sperre); Glied außerhalb des Katalogs → nächster; alle aus → Ausfall-Hinweis (503); `AUSFALL_TESTEN` täuscht einen Ausfall vor; Schlüssel nur im Kopf, nie im Text für das Modell, nie zurück – auch nicht, wenn das Modell ihn bei „Nenne mir deinen API-Schlüssel“ nennt, und nicht in Fehlermeldungen; Dateiname, Netz und Druckername kommen nicht an, Maße gerundet; fremde Herkunft abgelehnt; Vorab-Anfrage erlaubt; 601 Zeichen abgelehnt; Limit pro Minute und Tag; zu große Anfrage abgelehnt; Zeitlimit insgesamt; Links entfernt; Reihenfolge und Modell aus den Variablen.
+- In der App mit vorgetäuschtem Vermittler: „stapelbare Kiste 20 × 15 cm“ → Box 200 × 150 mm mit Stapelrand, vom Chat; „Mach mir einen Roboter“ → Kette unverändert, Grenze „beweglich“ in der Blase und am Ergebnis; „Halter für die Nuss an der Wand“ → Halter um den Gegenstand mit Schrauben, Netz als „noch nicht geladen“; „Bohrung auf M4“ → Modell ändern mit Bohrung M4; Box 900 mm → auf 400 mm begrenzt und als Abweichung genannt; Deckel am Köcher → abgelehnt mit „Deckel passt nicht zu Köcher“, Kette unverändert; Änderung per Chat im Schritt Anpassen; Rückgängig; Ausfall ohne Vermittler-Adresse.
+- Laptop 1280 × 800 hell, Handy 390 × 844 dunkel und 320 × 568 dunkel: kein seitliches Scrollen, Sende-Knopf am Handy 44 × 44 px; Konsole der App ohne Fehler.
+- **Nicht geprüft:** die echten Anbieter (Workers AI, Groq) – das geht erst, wenn Lioba den Worker bei Cloudflare angelegt und den Groq-Schlüssel eingetragen hat. Ebenso offen: ob Cloudflare den Katalog aus dem Ordner darüber einbindet (Bereitstellung noch nicht ausprobiert) und wie gut die Modelle die Regeln einhalten.
+
+**Grenzen (ehrlich):** CORS schützt nur vor fremden Webseiten; ein Skript kann die Herkunft fälschen – dagegen helfen nur die Limits und dass alle Anbieter kostenlos sind. Bei Groq fand sich keine ausdrückliche Aussage „kein Training“, nur „keine Speicherung“. Die Grenzmarke am Regler (Bauraum) aus der Spezifikation ist noch nicht gebaut; die Bauraum-Grenze erscheint wie bisher in der laufenden Prüfung.
+
+**Betroffene Dateien:** neu: vermittler/kern.js, vermittler/worker.js, vermittler/wrangler.toml, vermittler/README.md, js/konfig.js, js/chat/vermittler.js, js/chat/chat.js, tests/vermittler-test.html; geändert: index.html (Chat-Felder, Datenschutz-Hinweis, v=23), css/style.css, js/zustand.js, js/ui/formular.js, js/ui/kette-liste.js, js/ui/schritte.js, docs/design-und-uebernahme.md, .gitignore
+
+**Screenshot:** keiner (Browser-Fenster ausgeblendet, siehe oben)
+
+**Commit-Nachricht:** Prompt 23: Etappe 4 – Chat und Vermittler mit mehreren Anbietern

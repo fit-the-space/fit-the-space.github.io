@@ -117,7 +117,7 @@ function neuBeginnen(){
   verlaufMerken(true);
   state.kette=ketteLeer(); state.v=JSON.parse(JSON.stringify(DEFAULTS)); state.type="sortierkasten"; state.page="box";
   for(const P of Object.values(state.plan)){ P.items=[]; P.sel=null; P.edit=null; P.on=false; }
-  state.schritt="wunsch"; ketteMeldung=""; katalogOffen=false; zeigen="beides";
+  state.schritt="wunsch"; ketteMeldung=""; katalogOffen=false; zeigen="beides"; state.chat=[];
   exportWahl.clear(); exportAngefasst=false; $("status").textContent="";
   planCamera(); renderAll(); verlaufMerken(true); window.scrollTo({top:0,behavior:"smooth"});
 }

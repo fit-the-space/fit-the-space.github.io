@@ -274,6 +274,32 @@ header .netz-bg{position:absolute;right:0;top:0;height:100%;width:min(62%,560px)
 .senden{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid #111;background:var(--accent);color:#111;font:800 16px var(--display);cursor:pointer}
 .senden:disabled{opacity:.45;cursor:not-allowed}
 
+/* Chat (Etappe 4): Nachrichten, Grenzen in der Blase, Warten, Ausfall, Datenschutz-Hinweis */
+.chat-nachrichten{display:flex;flex-direction:column;gap:10px}
+.chat-nachrichten:empty{display:none}
+.chat-eingabe textarea{flex:1;min-width:0;font:500 14px/1.4 var(--body);color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:20px;padding:9px 14px;resize:none;max-height:140px;box-sizing:border-box}
+.blase.du{white-space:pre-wrap;word-break:break-word}
+.blase p{margin:0}
+.blase .grenze{margin-top:8px;background:var(--bg)}
+.blase .chat-status{margin-top:6px;font-size:12px}
+.blase .chat-such{margin-top:6px;font-size:13px}
+.chat-anbieter{display:block;margin-top:6px;font-size:11px;color:var(--muted)}
+.blase.ausfall{border:0;padding:0;background:none;max-width:100%}
+.chat-ausfall{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.chat-ausfall p{margin:0;font-size:13px;color:#111}
+.blase.warten .punkte{display:inline-flex;gap:5px;padding:4px 0}
+.blase.warten .punkte span{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:chatPunkt 1s infinite}
+.blase.warten .punkte span:nth-child(2){animation-delay:.15s}
+.blase.warten .punkte span:nth-child(3){animation-delay:.3s}
+@keyframes chatPunkt{0%,100%{opacity:.25}50%{opacity:1}}
+.chat-verlauf.klein:empty{display:none}
+.datenschutz{margin:-4px 0 0}
+.glied.neu{outline:2px solid var(--accent);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (min-width:821px){ #chatVerlauf{max-height:calc(100vh - 330px);min-height:240px;overflow:auto;padding:2px 6px 6px 2px} }
+@media (max-width:480px){ .senden{width:44px;height:44px} }
+@media (prefers-reduced-motion:reduce){ .blase.warten .punkte span{animation:none;opacity:.7} }
+
 /* Kette */
 .kette{display:flex;flex-direction:column;gap:8px;min-width:0}
 #ketteWunsch{background:var(--panel);border:2px solid var(--line);border-radius:14px;box-shadow:5px 5px 0 var(--shadow);padding:16px}

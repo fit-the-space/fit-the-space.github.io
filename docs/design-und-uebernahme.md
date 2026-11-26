@@ -376,15 +376,18 @@ Standardwerte aus Fill the Space: Spiel 0,3 mm (`BOX_SPIEL`), Stapelfuß 3 mm (`
 - Browser → `POST <VERMITTLER_URL>/kette` mit `{wunsch, verlauf (die letzten 6 Texte), eckdaten}`. `eckdaten` sind nur:
   Eingabe-Arten und Rollen, Außenmaße der geladenen Netze (Begrenzungsbox, gerundet auf 1 mm), die aktuelle Kette
   (IDs und Parameter), Druckraum. **Keine Netzdaten, keine Dateinamen, kein Druckername.**
-- Vermittler (`vermittler/worker.js`, **Cloudflare Worker**, kostenlose Stufe bis 100.000 Anfragen am Tag; Schlüssel als
-  Worker-Secret `ANTHROPIC_API_KEY`): hält den API-Schlüssel, lässt nur den Ursprung der
-  App zu (CORS), begrenzt Textlänge (600 Zeichen) und Anfragen je Minute, lädt `katalog.js` von der veröffentlichten
-  Seite (Text nach `const KATALOG =` als JSON) und baut daraus Systemtext und JSON-Schema (Enums = Katalog-IDs der Stufe
-  `muss`). Aufruf über das offizielle SDK `@anthropic-ai/sdk` (wird von `wrangler deploy` gebündelt – das betrifft nur
-  den Vermittler, nicht die App): Modell als Worker-Variable `MODELL` (Standard `claude-opus-5-5`, FRAGE 12), `output_config: { effort: "low", format: { type: "json_schema", schema } }`,
-  `max_tokens` 16000, serverseitige Ersatzmodelle (`fallbacks: "default"`, Beta `server-side-fallback-2026-07-01`),
-  `stop_reason` prüfen (`refusal` → „Dazu kann ich keinen Vorschlag machen.“).
-- Antwortschema: `{ antwort: string, kette: {eingaben[], glieder[]}, grenzen: [{grenze, glied, wert?, alternative}], fehlt: [eingabeArt], suchbegriff?: string }`.
+- Vermittler (`vermittler/worker.js` + `kern.js`, **Cloudflare Worker**, kostenlose Stufe bis 100.000 Anfragen am Tag;
+  geändert in Prompt 23, siehe FRAGE 12): mehrere Anbieter nacheinander, Reihenfolge und Modelle als Worker-Variablen
+  (`ANBIETER_REIHENFOLGE`, `MODELLE`). Antwortet ein Anbieter nicht (9 s), ist sein Limit erreicht, kommt ein Fehler oder
+  passt die Antwort nicht ins feste Format bzw. nennt ein Glied außerhalb des Katalogs, fragt er den nächsten; wer
+  ausgefallen ist oder sein Limit erreicht hat, wird 3 bzw. 15 Minuten übersprungen (Wächter als Durable Object). Jeder
+  Anbieter hat einen eigenen Schlüssel als Cloudflare-Secret, der nur im Kopf der Anfrage an den Anbieter geht.
+  Schutz: nur der Ursprung der App (CORS), Limit pro Minute und Tag, Wunschtext höchstens 600 Zeichen, Anfrage höchstens
+  8 KB, Zeitlimit insgesamt 20 s. `katalog.js` wird beim Bereitstellen als Text eingebunden (dieselbe Datei wie in der App);
+  daraus entstehen Systemtext und JSON-Schema (Enums = Katalog-IDs der Stufe `muss`, die schon `bereit` sind).
+  Die App erfährt, welcher Anbieter geantwortet hat, und zeigt es klein unter der Antwort.
+- Antwortschema: `{ antwort: string, kette: {lage, eingaben:[{art, rolle}], glieder:[{id, werte:[{name, zahl, text}]}]}, grenzen: [{grenze, glied, alternative}], fehlt: [eingabeArt], suchbegriff: string }`
+  (alle Felder Pflicht, damit es auch mit strengem JSON-Schema der Anbieter geht; `suchbegriff` leer, wenn keiner nötig ist).
   `suchbegriff` nur, wenn ein Modell fehlt; er erscheint als Text in der Blase („Suchbegriff: router wandhalter“) –
   ohne Plattformliste, ohne Links (Rest von F20 bleibt „später“). Der Systemtext verlangt, auf Modelle hinzuweisen,
   deren Lizenz Änderungen erlaubt.
@@ -473,7 +476,8 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
 | `js/bausteine/bausteine.js` | neu, nutzt FtS-Builder | neu: Box/Schale → `buildBox`, Halter → `HALTERUNGEN.*`, Befestigung → `mountParts`, Beschriftung → `schriftModel`; Wandplatte, Fuß, Deckel/Stapelrand aus Randprofil neu |
 | `js/chat/chat.js`, `js/chat/vermittler.js` | neu | neu |
 | `js/ui/kette-liste.js`, `katalog-auswahl.js`, `eingaben.js`, `pruefung.js`, `export.js`, `symbole.js` | neu (Export-Teil aus FtS `main.js`) | neu |
-| `vermittler/worker.js`, `wrangler.toml`, `README.md` | neu | neu |
+| `vermittler/worker.js`, `kern.js`, `wrangler.toml`, `README.md` | neu | neu (Prompt 23): mehrere Anbieter, Klick-Anleitung im README |
+| `tests/vermittler-test.html` | neu | neu (Prompt 23, nur Entwicklung): Vermittler mit vorgetäuschten und mit echten Anbietern testen |
 | `testdaten/` | StS `testdaten/` | Auswahl kopiert: `winkel`, `quader_bohrungen`, `testdaten_praxis/kasten_gehaeuse`, `platte_tasche_nut`, `halter_schraege`, je mit `_rauschen` und `.txt`-Sollmaßen; `Mattes_Nuss.stl` (1,7 MB); Erzeuger-`.py` nicht |
 | `testdaten-gross/` | StS `reale_daten_scan/` | nur lokal, in `.gitignore`: `Merge_03_mesh.stl` (43 MB, ≈ 870.000 Dreiecke – Abnahme F4/F5 „über 500.000“) und `Merge_04_mesh.stl` (16 MB) |
 | `tests/pruefseite.html` | neu | neu (nur Entwicklung): lädt Testdaten im Browser und vergleicht mit den Sollmaßen |
@@ -499,11 +503,23 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
 | 14 | Bauteil für einen Gegenstand (Prompt 17) | Statt eines frei kombinierbaren Glieds „Gegenstück“ drei klare Halte-Arten: **In einer Kiste einlegen** (Inlay, mehrere Gegenstände mit Anzahl, Kiste passend oder eigene Maße), **Halter um den Gegenstand** (Hülle in Gegenstandsform mit Rückwand und Befestigung, neue Bauteilart `formhalter`), **In einem Köcher stehen** (Maße aus dem Gegenstand, Mulde am Boden). „Neues nach Maß“ bleibt ohne Gegenstück. Abziehen eines zweiten eigenen Teils folgt mit „mehrere Netze“ und „Vereinigen“. |
 | 13 | Lizenz (Prompt 15) | Bei selbst geladenen Dateien keine Lizenzabfrage – dafür ist der Nutzer selbst verantwortlich. Lizenz und Urheber werden erst bei Modellen aus der späteren Suche (F20) automatisch mitgeladen und in die Datei geschrieben (Export-Technik dafür ist schon vorhanden). |
 
-- **FRAGE 12 – Modell und Kosten (offen):** Kostenlos ist nur der Cloudflare Worker (bis 100.000 Anfragen am Tag). Das
-  Sprachmodell selbst wird bei Anthropic nach Tokens abgerechnet und braucht ein API-Konto mit Guthaben. Grobe
-  Schätzung je Wunsch (≈ 4.000 Tokens Systemtext mit Katalog + Verlauf, ≈ 800 Tokens Antwort): Opus 5.5 ≈ 3 ct,
-  Sonnet 5.5 ≈ 1,6 ct, Haiku 5.5 ≈ 0,1 ct; mit Zwischenspeicher des Systemtexts (Prompt Caching) weniger. Das Modell ist im
-  Worker eine Variable und lässt sich ohne Code-Änderung wechseln. Entscheidung erst in Etappe 4 nötig.
+- **FRAGE 12 – Modell und Kosten (Prompt 23, 26.11.2026):** Lioba hat entschieden: drei kostenlose Anbieter im
+  Hintergrund, Reihenfolge als Einstellung, Claude später als weiterer Anbieter. Gewünschte Startreihenfolge war
+  GitHub Models → Google Gemini → Mistral. **Prüfung der Bedingungen am 26.11.2026 (offizielle Seiten):**
+
+  | Anbieter | Kostenlos? | Limits | Eingaben zum Training | Ergebnis |
+  |---|---|---|---|---|
+  | GitHub Models | – | – | – | **seit 30.07.2026 eingestellt** (docs.github.com/en/github-models: „fully retired … inference API … no longer available“) |
+  | Google Gemini | ja (u. a. `gemini-3.5-flash-lite`, `gemini-3.6-flash`) | je Projekt in AI Studio, keine festen Zahlen veröffentlicht | unbezahlt: ja, auch Prüfung durch Menschen; für Entwickler in der EU gelten die Datenregeln der bezahlten Stufe | **kostenlose Stufe nicht erlaubt**, wenn die App Nutzern in EWR/Schweiz/UK angeboten wird (Nutzungsbedingungen: „only Paid Services“) |
+  | Mistral | **nein** – „Free mode … doesn’t include API access“; API nur mit Abrechnung (pay-as-you-go) | im Konto einsehbar | Verbraucher-Bedingungen: Widerspruch möglich; API-Bedingungen nicht vollständig gelesen | nur bezahlt (Mistral Small 0,15 $/0,60 $ je 1 Mio. Tokens ≈ 0,1 ct je Wunsch) |
+  | Cloudflare Workers AI (zusätzlich geprüft) | ja, 10.000 Neurons am Tag, danach Fehler statt Kosten | 300 Anfragen/min | **kein Training**, keine Speicherung der Eingaben | geeignet; ≈ 35 Wünsche am Tag mit Llama 3.3 70B, kein eigener Schlüssel |
+  | Groq (zusätzlich geprüft) | ja, ohne Karte | `gpt-oss-120b` u. a. 30/min, 1.000/Tag | keine Speicherung der Eingaben (Zero Data Retention einstellbar); eine ausdrückliche Aussage „kein Training“ nicht gefunden | geeignet; strenges JSON-Schema |
+
+  **Umsetzung:** Vermittler mit beliebig vielen Anbietern (OpenAI-kompatible Schnittstelle + Workers AI), Reihenfolge und
+  Modelle als Worker-Variablen. **Vorgeschlagene Startreihenfolge: Workers AI → Groq → Mistral** (Mistral wird ohne
+  Schlüssel automatisch übersprungen). Gemini steht als Eintrag bereit, aber nicht in der Reihenfolge.
+  **FRAGE 12a (offen, Lioba):** Bleibt es bei zwei kostenlosen Anbietern, oder kommt als dritter ein bezahlter mit
+  Ausgabenlimit dazu (Mistral ≈ 0,1 ct, Gemini bezahlt, später Claude)? Bis dahin gilt die Reihenfolge oben.
 
 ---
 

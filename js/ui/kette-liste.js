@@ -26,20 +26,25 @@ function ketteZeichnen(box,voll){
   const liste=()=>{ const ol=document.createElement("ol"); ol.className="glieder"; box.appendChild(ol); return ol; };
 
   // Eingaben
+  // Grenzen aus der letzten Chat-Antwort stehen unter der passenden Gruppe (Eingaben, Operationen, Ergebnis)
+  const chatGrenzen=wo=>{ for(const f of (k.chatGrenzen||[]).filter(f=>f.glied===wo)) box.appendChild(grenzeKasten({...f,kopf:`Grenze vom Chat · ${({eingabe:"Eingabe",operation:"Operation",ergebnis:"Ergebnis"})[wo]}`})); };
   gruppe("Eingaben"); const le=liste();
   if(!k.eingaben.length){ const li=document.createElement("li"); li.className="glied fehlt"; li.textContent="Maße oder Netz · noch nicht festgelegt"; le.appendChild(li); }
   for(const e of k.eingaben) le.appendChild(gliedZeile(e,null,voll,pk));
+  chatGrenzen("eingabe");
 
   // Operationen und Bausteine
   gruppe("Operationen · Reihenfolge zählt"); const lo=liste();
   if(!k.glieder.length){ const li=document.createElement("li"); li.className="glied fehlt"; li.textContent=voll?"Noch leer – im Schritt Wunsch einen Weg wählen":"Noch leer – wähle links, womit du anfangen möchtest"; lo.appendChild(li); }
   k.glieder.forEach((x,i)=>lo.appendChild(gliedZeile(x,i+1,voll,pk)));
+  chatGrenzen("operation");
 
   // Ergebnis
   gruppe("Ergebnis"); const lr=liste(), li=document.createElement("li"); li.className="glied ergebnis";
   const v=state.v[state.type]||{};
   li.textContent=!g?"–":hatZusatz(k,"deckel")?"1 Datei · Box und Deckel nebeneinander":v.txt&&v.relief!=="vertieft"?"1 Teil, Beschriftung als eigenes Teil (3MF)":"1 Teil";
   lr.appendChild(li);
+  chatGrenzen("ergebnis");
   // Fehler ohne eigenes Glied (z. B. fehlender Grundkörper) stehen am Ergebnis
   if(k.eingaben.length||k.glieder.length) for(const f of pk.fehler.filter(f=>!f.id)) box.appendChild(grenzeKasten(f));   // ganz am Anfang noch keine Grenze zeigen
   if(ketteMeldung){ const p=document.createElement("p"); p.className="selnote"; p.textContent=ketteMeldung; box.appendChild(p); }
@@ -47,7 +52,7 @@ function ketteZeichnen(box,voll){
 
 function grenzeKasten(f){
   const d=document.createElement("div"); d.className="grenze";
-  const h=document.createElement("b"); h.textContent=`! Grenze · ${({eingabe:"Eingabe",operation:"Operation",ergebnis:"Ergebnis"})[f.glied]||"Kette"}`;
+  const h=document.createElement("b"); h.textContent="! "+(f.kopf||`Grenze · ${({eingabe:"Eingabe",operation:"Operation",ergebnis:"Ergebnis"})[f.glied]||"Kette"}`);
   const p=document.createElement("p"); p.textContent=f.text;
   d.append(h,p);
   if(f.alternative){ const a=document.createElement("p"); a.className="alt"; a.textContent="Stattdessen: "+f.alternative; d.appendChild(a); }
@@ -57,7 +62,7 @@ function grenzeKasten(f){
 function gliedZeile(e,nr,voll,pk){
   const li=document.createElement("li"), istEingabe=!!e.art, k=state.kette, gewaehlt=voll&&k.wahl===e.id;
   li.className="glied-wrap"+(gewaehlt?" offen":"");
-  const b=document.createElement("button"); b.type="button"; b.className="glied"+(gewaehlt?" gewaehlt":"");
+  const b=document.createElement("button"); b.type="button"; b.className="glied"+(gewaehlt?" gewaehlt":"")+(typeof chatNeu!=="undefined"&&chatNeu.has(e.id)?" neu":"");
   const fehler=pk.fehler.filter(f=>f.id===e.id); if(fehler.length) b.classList.add("bad");
   b.setAttribute("aria-expanded",String(gewaehlt));
   const sym=istEingabe?e.art:(e.op||e.b);
