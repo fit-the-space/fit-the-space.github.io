@@ -616,3 +616,18 @@ Claude: Bisher nur über die Kiste oder mehrere gleiche Halter an der Wand; Vors
 **Screenshot:** keiner (Browser-Fenster ausgeblendet, siehe oben)
 
 **Commit-Nachricht:** Prompt 23: Etappe 4 – Chat und Vermittler mit mehreren Anbietern
+
+## Prompt 24 – Entscheidung FRAGE 12a: nur zwei kostenlose Anbieter (26.11.2026)
+
+**Prompt:**
+> Zwei kostenlose reichen
+
+(Antwort auf die Frage aus Prompt 23, welcher Anbieter als dritter in die Reihenfolge kommt.)
+
+**Was sich geändert hat:** Die Standard-Reihenfolge im Vermittler ist jetzt **Cloudflare Workers AI → Groq**. Mistral und Gemini bleiben als Einträge vorbereitet, werden aber nie gefragt. Es sind keine Zahlungsdaten nötig. Ein dritter Anbieter lässt sich später ohne Code-Änderung ergänzen (Variable `ANBIETER_REIHENFOLGE` und ein Secret). FRAGE 12a ist in `docs/design-und-uebernahme.md` als entschieden eingetragen, die Klick-Anleitung in `vermittler/README.md` angepasst.
+
+**Geprüft:** `tests/vermittler-test.html` erneut, alle Prüfungen bestanden (sie setzen die Reihenfolge selbst und sind von der Änderung unabhängig).
+
+**Betroffene Dateien:** vermittler/kern.js, vermittler/README.md, docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 24: Nur zwei kostenlose Anbieter (FRAGE 12a)

@@ -15,7 +15,7 @@
    zusätzlich nach allen Schlüsseln durchsucht und diese werden entfernt.
 
    Einstellungen (Cloudflare → Worker → Einstellungen → Variablen, ohne Code-Änderung):
-   ANBIETER_REIHENFOLGE  z. B. "workersai,groq,mistral"
+   ANBIETER_REIHENFOLGE  z. B. "workersai,groq" (Standard)
    MODELLE               z. B. "groq=openai/gpt-oss-120b, mistral=mistral-small-latest"
    ANBIETER_EXTRA        JSON für weitere OpenAI-kompatible Anbieter, z. B. {"openrouter":{"name":"OpenRouter","url":"…","modell":"…","schluessel":"OPENROUTER_API_KEY"}}
    ERLAUBTE_URSPRUENGE   z. B. "https://fit-the-space.github.io,http://localhost:8770"
@@ -25,7 +25,7 @@
    TEST_EINZELN          "an" erlaubt der Testseite, einen einzelnen Anbieter zu wählen (sonst leer lassen) */
 
 export const STANDARD = {
-  reihenfolge: ["workersai", "groq", "mistral"],
+  reihenfolge: ["workersai", "groq"],   // FRAGE 12a (Prompt 24): nur die beiden kostenlosen Anbieter
   anbieter: {
     workersai: { name: "Cloudflare Workers AI", art: "workersai", modell: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", maxTokens: 1500 },
     groq:      { name: "Groq", art: "openai", url: "https://api.groq.com/openai/v1/chat/completions", modell: "openai/gpt-oss-120b",

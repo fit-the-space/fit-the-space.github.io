@@ -516,10 +516,10 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
   | Groq (zusätzlich geprüft) | ja, ohne Karte | `gpt-oss-120b` u. a. 30/min, 1.000/Tag | keine Speicherung der Eingaben (Zero Data Retention einstellbar); eine ausdrückliche Aussage „kein Training“ nicht gefunden | geeignet; strenges JSON-Schema |
 
   **Umsetzung:** Vermittler mit beliebig vielen Anbietern (OpenAI-kompatible Schnittstelle + Workers AI), Reihenfolge und
-  Modelle als Worker-Variablen. **Vorgeschlagene Startreihenfolge: Workers AI → Groq → Mistral** (Mistral wird ohne
-  Schlüssel automatisch übersprungen). Gemini steht als Eintrag bereit, aber nicht in der Reihenfolge.
-  **FRAGE 12a (offen, Lioba):** Bleibt es bei zwei kostenlosen Anbietern, oder kommt als dritter ein bezahlter mit
-  Ausgabenlimit dazu (Mistral ≈ 0,1 ct, Gemini bezahlt, später Claude)? Bis dahin gilt die Reihenfolge oben.
+  Modelle als Worker-Variablen. Mistral und Gemini stehen als Einträge bereit, aber nicht in der Reihenfolge.
+  **FRAGE 12a (entschieden 26.11.2026, Prompt 24, Lioba):** Zwei kostenlose Anbieter reichen. **Startreihenfolge:
+  Cloudflare Workers AI → Groq.** Kein bezahlter Anbieter, keine Zahlungsdaten. Ein dritter (Mistral, Gemini bezahlt oder
+  später Claude) lässt sich jederzeit über `ANBIETER_REIHENFOLGE` und ein Secret ergänzen.
 
 ---
 

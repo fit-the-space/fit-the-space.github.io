@@ -13,11 +13,13 @@ Anbieter – die App kennt keinen. Netze, Dateinamen und der Druckername kommen 
 
 ## Anbieter (Stand 26.11.2026, Begründung in `docs/design-und-uebernahme.md`, FRAGE 12)
 
+**Reihenfolge (Entscheidung FRAGE 12a): Workers AI → Groq.** Nur kostenlose Anbieter, keine Zahlungsdaten.
+
 | ID | Anbieter | Modell (Standard) | Schlüssel (Secret) | Kosten |
 |---|---|---|---|---|
 | `workersai` | Cloudflare Workers AI | `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | keiner (läuft im eigenen Cloudflare-Konto) | kostenlos bis 10.000 Neurons am Tag (≈ 35 Wünsche), danach Fehler statt Kosten |
 | `groq` | Groq | `openai/gpt-oss-120b` | `GROQ_API_KEY` | kostenlose Stufe ohne Karte |
-| `mistral` | Mistral | `mistral-small-latest` | `MISTRAL_API_KEY` | **nur mit Abrechnung** (sehr günstig), ohne Schlüssel wird er übersprungen |
+| `mistral` | Mistral | `mistral-small-latest` | `MISTRAL_API_KEY` | **nur mit Abrechnung** (sehr günstig) – nicht in der Reihenfolge |
 | `gemini` | Google Gemini | `gemini-3.5-flash-lite` | `GEMINI_API_KEY` | kostenlose Stufe ist für Apps mit Nutzern in der EU **nicht erlaubt** – nur mit bezahlter Stufe in die Reihenfolge nehmen |
 
 GitHub Models gibt es seit dem 30.07.2026 nicht mehr. Claude (Anthropic) lässt sich später als weitere Art `anthropic` in
@@ -30,7 +32,7 @@ Cloudflare-Dashboard → **Workers & Pages** → `fit-the-space-vermittler` → 
 
 | Variable | Beispiel | Wirkung |
 |---|---|---|
-| `ANBIETER_REIHENFOLGE` | `workersai,groq,mistral` | Reihenfolge; wer fehlt, wird nie gefragt |
+| `ANBIETER_REIHENFOLGE` | `workersai,groq` (Standard) | Reihenfolge; wer fehlt, wird nie gefragt |
 | `MODELLE` | `groq=openai/gpt-oss-20b, mistral=mistral-small-latest` | Modell je Anbieter |
 | `ERLAUBTE_URSPRUENGE` | `https://fit-the-space.github.io` | Nur von hier werden Anfragen angenommen (CORS). Standard enthält zusätzlich `http://localhost:8770` zum Testen |
 | `LIMIT_MINUTE` / `LIMIT_TAG_ADRESSE` / `LIMIT_TAG` | `6` / `60` / `500` | Wünsche pro Minute je Adresse, pro Tag je Adresse, pro Tag gesamt |
@@ -61,7 +63,7 @@ Sicherheit / Security). Keine Zahlungsdaten hinterlegen, solange nur kostenlose 
 5. **Schlüssel bei Cloudflare eintragen:** Worker `fit-the-space-vermittler` → **Einstellungen** → **Variablen und Geheimnisse**
    → **Hinzufügen** → Typ **Secret** → Name `GROQ_API_KEY` → Wert einfügen → **Bereitstellen** (Deploy).
    Danach die Zwischenablage leeren (z. B. ein Wort kopieren).
-6. Optional später: `MISTRAL_API_KEY` bzw. `GEMINI_API_KEY` genauso (nur mit bezahlter Stufe und Ausgabenlimit, siehe oben).
+6. Mistral und Gemini brauchst du nicht (Entscheidung: nur kostenlose Anbieter).
 7. Fertig. Ändert sich etwas im Ordner `vermittler/` oder am Katalog, stellt Cloudflare nach jedem Push automatisch neu bereit.
 
 **Schlüssel tauschen oder sperren:** beim Anbieter den alten Schlüssel löschen, neuen anlegen und in Schritt 5 ersetzen.
