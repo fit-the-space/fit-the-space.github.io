@@ -347,7 +347,8 @@ export function erstelleVermittler({ katalogText, waechter }) {
         const art = x instanceof AnbieterFehler ? x.art : "fehler";
         versuche.push({ anbieter: a.name, ergebnis: art, ms: Date.now() - t0 });
         // Wer ausgefallen ist oder sein Limit erreicht hat, wird eine Weile übersprungen; ein Formatfehler nicht
-        const min = art === "limit" ? Math.max(s.sperreLimitMin, (x.warte || 0) / 60) : art === "schluessel" ? s.sperreSchluesselMin
+        // Limit: so lange warten, wie der Anbieter sagt (mind. 1 min, z. B. Groq pro Minute); ohne Angabe 15 min (z. B. Tageslimit)
+        const min = art === "limit" ? (x.warte > 0 ? Math.min(s.sperreLimitMin, Math.max(1, x.warte / 60)) : s.sperreLimitMin) : art === "schluessel" ? s.sperreSchluesselMin
           : ["zeit", "netz", "fehler"].includes(art) ? s.sperreFehlerMin : 0;
         if (min > 0) await w.sperren(id, Date.now() + min * 60000);
       }
