@@ -725,3 +725,4 @@ In keiner Antwort eine Spur des Schlüssels (gesucht nach „gsk_…“, „Bear
 **Betroffene Dateien:** vermittler/kern.js, tests/vermittler-test.html (v=27)
 
 **Commit-Nachrichten:** Prompt 27: Limit-Sperre richtet sich nach der Wartezeit des Anbieters · Prompt 27: Groq-Minutenlimit (413) als Limit, Protokoll
+**Nachtrag (Prompt 27, „Deleted“):** Lioba hat `AUSFALL_TESTEN` gelöscht. Nach Ablauf der Sperre (12:30 UTC) antwortete wieder Workers AI zuerst („stapelbare Kiste 20 × 15 cm“ → Box + Stapelrand, 8,2 s). Normale Reihenfolge Workers AI → Groq bestätigt.
