@@ -208,7 +208,8 @@ export function antwortPruefen(text, ids) {
   for (const f of fe.slice(0, 4)) { if (!ids.eingaben.includes(f)) return null; if (!aus.fehlt.includes(f)) aus.fehlt.push(f); }
   if (typeof o.suchbegriff === "string") aus.suchbegriff = ohneLinks(o.suchbegriff).replace(/[<>"]/g, "").slice(0, 80);
   // Ohne Kette (Grenze oder keine Bauteil-Frage) fehlt nichts und es gibt nichts zu suchen
-  if (!aus.kette.glieder.length) { aus.fehlt = []; aus.suchbegriff = ""; }
+  if (!aus.kette.glieder.length) { aus.fehlt = []; aus.suchbegriff = "";
+    aus.grenzen = aus.grenzen.filter(g => g.grenze !== "keine_eingabe"); }   // „es fehlt eine Eingabe“ ergibt ohne Kette keinen Sinn (z. B. Frage nach Schlüsseln)
   return aus;
 }
 
@@ -260,6 +261,7 @@ async function frage(a, env, nachrichten, schema, ms) {
       if (res.status === 429) throw new AnbieterFehler("limit", parseFloat(res.headers.get("retry-after")) || 0);
       if (res.status === 401 || res.status === 403) throw new AnbieterFehler("schluessel");
       if (res.status === 402) throw new AnbieterFehler("limit");
+      if (res.status === 413) throw new AnbieterFehler("limit", 60);   // Groq: Tokens pro Minute überschritten → 1 min warten
       if (!res.ok) throw new AnbieterFehler("fehler");
       let d; try { d = await res.json(); } catch (e) { throw new AnbieterFehler(e && e.name === "AbortError" ? "zeit" : "format"); }
       const t = d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;

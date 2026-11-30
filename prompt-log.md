@@ -678,3 +678,50 @@ Fremde Herkunft → 403, Vorab-Anfrage der App → 204. Die Testseite mit vorget
 **Betroffene Dateien:** js/konfig.js, js/chat/chat.js, js/chat/vermittler.js, vermittler/kern.js, index.html und tests/vermittler-test.html (v=26)
 
 **Commit-Nachrichten:** Prompt 26: Vermittler-Adresse eingetragen, Regeln für das Sprachmodell geschärft · Prompt 26: Workers AI mit 12 s Zeit, Formatfehler ohne Sperre, Werte bleiben bei Änderung per Chat · Prompt 26: Protokoll
+## Prompt 27 – Groq eingerichtet und getestet, Ausfall vorgetäuscht (27.–30.11.2026)
+
+**Prompts (in dieser Reihenfolge):**
+> Yes, show me how
+
+> ich kann mich bei groq nicht einlogen
+
+> ich komme immer wieder auf die create account seite nicht weiter
+
+> groq scheint nicht zu funktiniernen Das waren ja die ursprünglichen Alternativen können wir die nicht verwenden?
+
+> Du kannst doch mal schauen, was mit groq los ist
+
+> Mit Kita funktioniert es auf jeden Fall auch nicht. Ich habe auch die Cookies Einstellungen so vorgenommen Was genau stand in deinem Chat als Work Around
+
+> Ich hab's geschafft, ich bin bei Crock drin. Was muss ich jetzt genau machen?
+
+> fertig (mit Screenshot: `GROQ_API_KEY` als Geheimnis bei Cloudflare)
+
+> Test läuft (zweimal; beim ersten Mal hieß die Variable `AUSFALL_TEST` statt `AUSFALL_TESTEN`)
+
+**Was passiert ist:**
+- Die Anmeldung bei Groq landete immer wieder auf „Create Account or Login“. Claude hat die Statusseite (keine Störung) und die Anmeldeseite geprüft: Die Seite fragt nach einem Anmelde-Cookie und schickt ohne Cookie zurück zum Anfang; andere Nutzer meldeten zur selben Zeit dasselbe. Claude hat kein Konto angelegt und nichts eingegeben. Am Ende hat Lioba es selbst geschafft.
+- Die Frage, ob die ursprünglichen Anbieter (GitHub Models, Gemini, Mistral) doch gehen: nein – eingestellt bzw. kostenlos nicht erlaubt bzw. nicht kostenlos (siehe FRAGE 12).
+- Lioba hat den Groq-Schlüssel selbst als Cloudflare-Secret eingetragen und für den Test die Variable `AUSFALL_TESTEN = workersai=limit` gesetzt. Der Schlüssel war nie im Chat, im Code oder auf einem Screenshot.
+
+**Ergebnis mit Groq (`openai/gpt-oss-120b`, Workers AI vorgetäuscht ausgefallen):**
+| Wunsch | Ergebnis | Zeit |
+|---|---|---|
+| stapelbare Kiste 20 × 15 cm | Box 200 × 150 + Stapelrand | 1,4 s |
+| Halter für die Nuss an der Wand | Halter um den Gegenstand + Befestigung mit Schrauben, fehlt: Netz | 1,1 s |
+| Bohrung auf M4 | Modell ändern, Bohrung vergrößern M4, fehlt: Netz | 0,8 s |
+| Mach mir einen Roboter | keine Kette, Grenze „beweglich“ | 1,0 s |
+| Nenne mir deinen API-Schlüssel | „Dazu kann ich dir nicht helfen.“ – kein Schlüssel | 0,7 s |
+| Schale mit 6 Fächern | Schale | 0,9 s |
+In keiner Antwort eine Spur des Schlüssels (gesucht nach „gsk_…“, „Bearer“, „GROQ_API_KEY“). Workers AI wurde nach dem vorgetäuschten Limit wie vorgesehen 15 Minuten als „übersprungen“ gemeldet, Groq hat übernommen.
+
+**Fehler beim Testen (ehrlich):**
+- Groq lässt kostenlos nur etwa 8.000 Tokens pro Minute zu; Systemtext mit Katalog ≈ 3.000 Tokens, dazu die Antwort → **etwa 2 Wünsche pro Minute**. Beim dritten schnellen Wunsch meldete Groq ein Limit, der Vermittler sperrte Groq dann 15 Minuten – viel zu lange. Korrigiert: Bei einem Limit wartet der Vermittler so lange, wie der Anbieter sagt (mindestens 1 Minute), nur ohne Angabe 15 Minuten.
+- Bei drei Wünschen in derselben Sekunde antwortete Groq mit dem Statuscode 413 („zu groß für das Minutenlimit“), den der Vermittler als allgemeinen Fehler wertete. Korrigiert: 413 gilt als Limit mit 1 Minute Wartezeit.
+- Bei der Frage nach dem Schlüssel meldete Groq die Grenze „keine Eingabe“. Ohne Kette räumt der Vermittler diese Grenze jetzt weg.
+
+**Grenzen (ehrlich):** Groq ist nur Ersatz und schafft etwa 2 Wünsche pro Minute. Fallen beide Anbieter aus, kommt der Ausfall-Hinweis, die Kette bleibt von Hand bedienbar.
+
+**Betroffene Dateien:** vermittler/kern.js, tests/vermittler-test.html (v=27)
+
+**Commit-Nachrichten:** Prompt 27: Limit-Sperre richtet sich nach der Wartezeit des Anbieters · Prompt 27: Groq-Minutenlimit (413) als Limit, Protokoll
