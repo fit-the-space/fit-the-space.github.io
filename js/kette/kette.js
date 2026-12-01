@@ -117,8 +117,10 @@ function gliedText(eintrag){
     if(ks.every(x=>typeof v[x]==="number")&&ks.length===3) return `Maße · ${ks.map(x=>n(v[x])).join(" × ")} mm`;
     const lab=x=>{ for(const f of T.fields) for(const c of (f.row||[])) if(c.k===x) return (c.lab?c.lab(v):c.l); return x; };
     return "Maße · "+ks.map(x=>`${lab(x)} ${n(v[x])}${x==="n"?"":" mm"}`).join(", "); }
-  if(eintrag.art==="querschnitt"){ const s=eintrag.seite, f=v[s+"Form"], M=f==="kreis"?`Ø ${n(v[s+"B"])} mm`:`${n(v[s+"B"])} × ${n(v[s+"H"])} mm`;
-    return `Querschnitt ${s.toUpperCase()} · ${({kreis:"Kreis",rechteck:"Rechteck",langloch:"Langloch"})[f]||""} ${M} · ${v[s+"Art"]==="in"?"innen hinein":"außen drüber"}`; }
+  if(eintrag.art==="querschnitt"){ const s=eintrag.seite, f=v[s+"Form"], q=v[s+"Scan"], art=v[s+"Art"]==="in"?"innen hinein":"außen drüber";
+    if(f==="scan"){ const fit=q&&(v[s+"Art"]==="in"&&q.fitInnen?q.fitInnen:q.fitAussen); return `Querschnitt ${s.toUpperCase()} · aus dem Scan · ${fit?"ca. "+fit.text:"noch nicht geladen"} · ${art}`; }
+    const M=f==="kreis"?`Ø ${n(v[s+"B"])} mm`:`${n(v[s+"B"])} × ${n(v[s+"H"])} mm`;
+    return `Querschnitt ${s.toUpperCase()} · ${({kreis:"Kreis",rechteck:"Rechteck",langloch:"Langloch"})[f]||""} ${M} · ${art}`; }
   if(eintrag.op) return opText(eintrag);
   const B=KAT_B[eintrag.b], art=B.operation?"Operation":B.art==="grundkoerper"?"Grundkörper":"Baustein";
   if(eintrag.b==="uebergang") return `Übergang · ${n(v.ue)} mm lang, Wand ${n(v.t)} mm`;
@@ -167,6 +169,9 @@ function pruefeKette(k){
     if(!d) fehler.push({id:ne.id,glied:"eingabe",text:ne.name?`„${ne.name}“ ist nicht mehr geladen – Netze werden aus Datenschutzgründen nicht gespeichert.`:"Noch kein Netz geladen.",alternative:"STL im Schritt Eingaben laden."});
     if(ne.lizenz==="cc-by-nd"&&modellNetz) fehler.push({id:ne.id,glied:"eingabe",text:KATALOG.grenzen.lizenz_keine_aenderung.text,alternative:"Ein Modell mit CC0 oder CC BY suchen – oder das Netz nur als Gegenstand nutzen."});
     if(d&&d.loch.offen.length) fehler.push({id:ne.id,glied:"eingabe",warnung:true,text:`${d.loch.offen.length} größere offene Stelle${d.loch.offen.length>1?"n":""} im Netz – ${KATALOG.grenzen.unsicher_gescannt.text}`,alternative:KATALOG.grenzen.unsicher_gescannt.alternative}); }
+  // Querschnitt „aus dem Scan“ ohne geladenen Scan: Hinweis am Glied (bis dahin gilt das gemessene Maß)
+  for(const e of k.eingaben.filter(e=>e.art==="querschnitt")){ const v=state.v[state.type]||{};
+    if(v[e.seite+"Form"]==="scan"&&!v[e.seite+"Scan"]) fehler.push({id:e.id,glied:"eingabe",warnung:true,text:`Querschnitt ${e.seite.toUpperCase()}: Noch kein Scan geladen – bis dahin gilt das gemessene Maß.`,alternative:"Im Schritt Eingaben die STL des Anschlusses laden oder eine Form mit Maß wählen."}); }
   if(k.glieder.filter(x=>KAT_B[x.b]&&KAT_B[x.b].art==="grundkoerper").length>1) fehler.push({id:null,glied:"operation",text:"Die Kette hat mehr als einen Grundkörper.",alternative:"Einen Grundkörper entfernen."});
   for(const x of k.glieder){ const B=KG(x);
     if(x.op&&B&&B.bereit){ const f=opPruefen(x,k); if(f) fehler.push({id:x.id,glied:"operation",...f}); continue; }

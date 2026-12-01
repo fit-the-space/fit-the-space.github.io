@@ -152,6 +152,7 @@ function systemText(K, bausteine, operationen) {
     "Wunsch „Halter für meinen Akkuschrauber an der Wand“, kein Netz geladen → lage gegenstand, eingaben [netz gegenstand], glieder [formhalter; befestigung mit mount=schrauben], fehlt [netz], suchbegriff \"\"; antwort: Lade einen Scan oder eine STL des Akkuschraubers, dann entsteht ein Halter in seiner Form mit Schraublöchern.",
     "Wunsch „Bohrung auf M5“ → lage modell, eingaben [netz modell], glieder [bohrung mit norm=M5], fehlt [netz] wenn kein Netz geladen, suchbegriff \"\".",
     "Wunsch „Meine alte Düse (32 mm) passt nicht an den neuen Staubsauger (35 mm)“ → lage mass, eingaben [querschnitt, querschnitt], glieder [uebergang mit aB=35, aArt=ueber, bB=32, bArt=in], fehlt [], suchbegriff \"\"; antwort: nennen, dass beide Anschlüsse nachgemessen werden sollten und ob außen oder innen gemessen wird.",
+    "Wunsch „Adapter zwischen zwei Rohren, ich habe beide Anschlüsse gescannt“ → lage mass, eingaben [querschnitt, querschnitt], glieder [uebergang ohne Maße], fehlt [querschnitt], suchbegriff \"\"; antwort: Scans der Anschlüsse im Schritt Eingaben laden.",
     "Wunsch „Bau mir eine Uhr mit Zahnrädern“ → lage keine, keine Glieder, grenzen [beweglich, glied ergebnis], fehlt [], suchbegriff \"\".");
   return z.join("\n");
 }

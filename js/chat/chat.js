@@ -53,6 +53,8 @@ function vorschlagUebernehmen(d){
     const o=JSON.parse(vorher); state.kette=o.kette; state.type=o.type; state.v=o.v; state.page=bereichVon(o.type); ketteMeldung="";
     erg.abweichungen=[]; return erg; }
   state.kette.chatGrenzen=grenzen; erg.uebernommen=true; ketteMeldung="";
+  // Adapter mit Scans: Fehlt der Querschnitt, kommen die Anschlüsse aus dem Scan (Laden im Schritt Eingaben)
+  if((d.fehlt||[]).includes("querschnitt")&&state.type==="adapter"){ const v=state.v.adapter; for(const s of ["a","b"]) if(!v[s+"Scan"]) v[s+"Form"]="scan"; }
   // Neu übernommene Glieder kurz grün umrandet (bei reduzierter Bewegung bis zur nächsten Aktion)
   chatNeu=new Set([...state.kette.eingaben,...state.kette.glieder].filter(x=>!altIds.has(x.id+"|"+(x.op||x.b||x.art))||x.h==="chat").map(x=>x.id));
   clearTimeout(chatNeuUhr);
@@ -138,6 +140,8 @@ function blaseApp(m){
   if(m.suchbegriff){ const s=document.createElement("p"); s.className="chat-such"; s.innerHTML="<b>Suchbegriff:</b> "; s.appendChild(document.createTextNode(m.suchbegriff)); b.appendChild(s); }
   if(m.fehlt&&m.fehlt.includes("netz")&&m.uebernommen){ const s=document.createElement("p"); s.className="chat-status";
     s.textContent="Dafür fehlt noch ein Netz (STL oder Scan). Du lädst es im Schritt Eingaben."; b.appendChild(s); }
+  if(m.fehlt&&m.fehlt.includes("querschnitt")&&m.uebernommen){ const s=document.createElement("p"); s.className="chat-status";
+    s.textContent="Lade im Schritt Eingaben die Scans der beiden Anschlüsse (STL) – oder trag die gemessenen Maße ein."; b.appendChild(s); }
   if(m.uebernommen){ const s=document.createElement("p"); s.className="chat-status"; s.textContent="✓ In die Kette übernommen – du kannst jedes Glied anpassen."; b.appendChild(s);
     for(const a of m.abweichungen||[]){ const z=document.createElement("p"); z.className="chat-status"; z.textContent="Abweichung: "+a; b.appendChild(z); } }
   if(m.abgelehnt) b.appendChild(grenzeKasten({kopf:`Nicht übernommen · ${m.abgelehnt.glied}`,text:m.abgelehnt.text,alternative:m.abgelehnt.alternative}));

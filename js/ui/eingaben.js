@@ -17,6 +17,7 @@ function renderEingaben(){
     c.appendChild(p);
     const auto=masseAutomatisch(c,g); 
     if(!auto){ const f=document.createElement("div"); f.className="felder"; felderZeichnen(f,felderVon(e)); c.appendChild(f); }
+    if(qs&&state.v[state.type][e.seite+"Form"]==="scan") c.appendChild(scanBlock(e.seite));   // Querschnitt aus dem Scan
     // Zusätze wie „Stapelbar“ schon hier festlegen (nicht erst in der Anordnung)
     c.appendChild(zusatzSchalter());
     box.appendChild(c);

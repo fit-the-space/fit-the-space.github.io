@@ -7,7 +7,7 @@ Fill the Space (Stand Prompt 103, `fill-the-space.github.io`), Shape the Scan (S
 Umfang: die **Muss-Anforderungen F1–F19** und die Muss-Punkte aus Lastenheft Abschnitt 5, dazu auf Wunsch vorgezogen:
 **F24** (Überhang anzeigen und durch Fase ersetzen) und **F25** (Drucker wählen, mit Vorlagen, für spätere Projekte
 gespeichert), dazu vor der Abnahme **F23** (zwei Anschlüsse über einen Übergang verbinden, Beispiel 3 „Staubsauger“,
-Prompt 28; Querschnitt aus dem Scan noch nicht, FRAGE 15). Aus F20 nur: Der Chat darf einen Suchbegriff im Text nennen. Alle übrigen Soll- und Kann-Fähigkeiten
+Prompt 28; Querschnitt aus dem Scan seit Prompt 29, FRAGE 15). Aus F20 nur: Der Chat darf einen Suchbegriff im Text nennen. Alle übrigen Soll- und Kann-Fähigkeiten
 stehen im Katalog, sind aber als „später“ markiert und nicht wählbar.
 
 ---
@@ -509,9 +509,13 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
   vor der Abnahme. Umgesetzt: Eingabe Querschnitt (Kreis, Rechteck, Langloch; gemessenes Maß; Adapter steckt außen drüber
   oder innen hinein) und Operation Übergang (Länge, Wandstärke, Spiel, Länge der Steckenden; Übergang wird automatisch so
   lang, dass die Schräge höchstens 45° hat).
-- **FRAGE 15 (offen):** Querschnitt **aus dem Scan** (Lastenheft: „gemessen oder gescannt“). Technisch möglich über
-  `schnitt.js` (Kontur an einer Ebene), aber eigener Aufwand: Ebene am Anschluss wählen, Kontur glätten, Form erkennen.
-  Vorschlag: nach der Abnahme.
+- **FRAGE 15 – Querschnitt aus dem Scan (entschieden 01.12.2026, Prompt 29, Lioba: jetzt einbauen):** Form „Aus dem
+  Scan“ je Anschluss. Die STL wird gelesen, ausgedünnt, Löcher geschlossen, ausgerichtet; die Achse ist die mit dem längsten
+  gleichbleibenden Querschnitt (`konstanterBereich`), geschnitten wird darin an mehreren leicht versetzten Lagen, genommen
+  der größte geschlossene Umriss. Außenumriss für „außen drüber“, größter Umriss darin (Öffnung) für „innen hinein“. Der
+  Umriss (höchstens 160 Punkte, auf die Mitte geschoben) ist das Profil; für die Vorschau als Abstandsfeld auf einem
+  0,25-mm-Raster. Das Netz wird nicht behalten, nur der Umriss (bleibt im Browser, geht nicht an den Vermittler).
+  Testdaten: `testdaten/adapter/` (erzeugte Scans mit Rauschen, Erzeuger `scans_bauen.py`, Sollmaße je `.txt`).
 - **FRAGE 12 – Modell und Kosten (Prompt 23, 26.11.2026):** Lioba hat entschieden: drei kostenlose Anbieter im
   Hintergrund, Reihenfolge als Einstellung, Claude später als weiterer Anbieter. Gewünschte Startreihenfolge war
   GitHub Models → Google Gemini → Mistral. **Prüfung der Bedingungen am 26.11.2026 (offizielle Seiten):**

@@ -1,0 +1,5 @@
+﻿Test-Scan Saugrohr (erzeugt, Prompt 29)
+Rohr außen Ø 35 mm, innen Ø 31 mm, 60 mm lang, steht auf dem Ende (Achse z).
+Unten ein Kragen außen Ø 40 mm, 8 mm hoch (Querschnitt dort nicht gleichbleibend).
+Rauschen 0,08 mm wie bei einem Scan.
+Soll beim Querschnitt aus dem Scan: Achse z, Außenkontur Kreis Ø 35 mm (Adapter „außen drüber“).

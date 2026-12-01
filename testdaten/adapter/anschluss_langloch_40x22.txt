@@ -1,0 +1,4 @@
+﻿Test-Scan ovaler Anschluss (erzeugt, Prompt 29)
+Langloch außen 40 × 22 mm, innen 36 × 18 mm (Wand 2 mm), 50 mm lang, liegt (Achse y).
+Rauschen 0,08 mm.
+Soll beim Querschnitt aus dem Scan: Achse y, Außenkontur Langloch 40 × 22 mm.

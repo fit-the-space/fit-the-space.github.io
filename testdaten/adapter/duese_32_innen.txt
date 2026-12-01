@@ -1,0 +1,4 @@
+﻿Test-Scan alte Düse (erzeugt, Prompt 29)
+Rohr außen Ø 36 mm, innen Ø 32 mm, 40 mm lang, liegt (Achse x).
+Rauschen 0,08 mm.
+Soll beim Querschnitt aus dem Scan: Achse x, Innenkontur Kreis Ø 32 mm (Adapter „innen hinein“).
