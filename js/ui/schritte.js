@@ -35,8 +35,8 @@ function renderSchritte(){
   for(const el of document.querySelectorAll("[data-schritt]")) if(el!==document.body) el.classList.toggle("aus",!el.dataset.schritt.split(" ").includes(state.schritt));
   // Fußleiste
   const z=$("fussZurueck"), w=$("fussWeiter"), naechster=SCHRITTE[idx+1];
-  z.hidden=idx===0; if(idx>0) z.textContent="Zurück";
-  w.hidden=!naechster; if(naechster){ w.textContent=`Weiter zu ${naechster.name}`; w.disabled=!schrittErreichbar(naechster.id); w.title=w.disabled?"Erst einen Grundkörper wählen":""; }
+  z.hidden=idx===0; if(idx>0){ z.innerHTML=`<span aria-hidden="true" class="kurz-txt">←</span><span class="lang-txt">Zurück</span>`; z.setAttribute("aria-label","Zurück"); }
+  w.hidden=!naechster; if(naechster){ w.innerHTML=`Weiter<span class="lang-txt"> zu ${naechster.name}</span>`; w.setAttribute("aria-label",`Weiter zu ${naechster.name}`); w.disabled=!schrittErreichbar(naechster.id); w.title=w.disabled?"Erst einen Grundkörper wählen":""; }
 }
 $("fussZurueck").addEventListener("click",()=>{ const i=SCHRITTE.findIndex(s=>s.id===state.schritt); if(i>0) schrittWechseln(SCHRITTE[i-1].id); });
 $("fussWeiter").addEventListener("click",()=>{ const i=SCHRITTE.findIndex(s=>s.id===state.schritt); if(i<SCHRITTE.length-1) schrittWechseln(SCHRITTE[i+1].id); });

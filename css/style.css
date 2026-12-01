@@ -490,6 +490,23 @@ body.ohne-grund #viewMode, body.ohne-grund #toPlan{display:none!important}
 .verlauf-knoepfe .neu-beginnen{background:var(--alert-bg);color:#111;border-color:#111;margin-left:6px}
 .verlauf-knoepfe .neu-beginnen span[aria-hidden]{font-size:13px}
 @media (max-width:820px){ .verlauf-knoepfe .neu-beginnen .lang-txt{display:inline} .verlauf-knoepfe .neu-beginnen{padding:8px 12px} }   /* am Handy mit Text, ein rotes ✕ allein wäre unklar */
+/* Prompt 35: Verlauf in der unteren Leiste – Zurück · ↶ ↷ Neu beginnen · Weiter */
+.kurz-txt{display:none}
+.fuss{align-items:center}
+.fuss .verlauf-knoepfe{padding-left:0;border-left:0;flex-wrap:nowrap}
+.fuss .undo{margin-left:0}
+.fuss #fussZurueck[hidden]+.verlauf-knoepfe{margin-left:0}
+@media (max-width:820px){ .fuss .verlauf-knoepfe button{min-height:44px} }
+@media (max-width:480px){
+  .fuss{gap:4px}
+  .fuss #fussWeiter{padding:11px 10px}
+  .fuss .lang-txt,.fuss .verlauf-knoepfe .neu-beginnen .lang-txt{display:none}
+  .fuss .verlauf-knoepfe .neu-beginnen .kurz-txt,.fuss #fussZurueck .kurz-txt{display:inline}
+  .fuss .verlauf-knoepfe{gap:4px}
+  .fuss .verlauf-knoepfe button{padding:8px 9px}
+  .fuss .btn{padding:11px 12px}
+  .fuss #fussZurueck{padding:11px 14px;font-size:15px}
+}
 /* Netz-Karte: kurze Zeile oben, Einzelheiten zugeklappt */
 .netz-kurz{margin:0;font:600 13px var(--body)}
 .netz-details .erkannt{margin-top:6px}

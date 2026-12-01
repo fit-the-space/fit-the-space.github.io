@@ -940,3 +940,21 @@ Abweichung höchstens 0,2 mm (Rauschen des Scans). Adapter aus zwei Scans in 0,1
 **Screenshots:** prompt-log-bilder/34-wunsch-laptop.jpg, 34-wunsch-handy-dunkel.jpg
 
 **Commit-Nachricht:** Prompt 34: Schritt Wunsch – Chat und Aufgaben nebeneinander, Kette als kurze Zeile
+## Prompt 35 – Rückgängig, Wiederholen und Neu beginnen in der unteren Leiste (01.12.2026)
+
+**Prompt:**
+> Der Button rückgängig und vorwärts sollte unten in der Zeile beim Button weiter sein. Genauso wie der Button Neustart.
+
+**Was sich geändert hat:**
+- „↶ Rückgängig“, „↷“ (Wiederholen) und „✕ Neu beginnen“ stehen nicht mehr im Kopf neben der Schrittleiste, sondern in der **unteren Leiste**: Zurück · ↶ Rückgängig · ↷ · ✕ Neu beginnen · Weiter zu … – am Laptop und am Handy immer sichtbar.
+- Am schmalen Handy (bis 480 px) gekürzt, damit alles in eine Zeile passt: ← · ↶ · ↷ · ✕ Neu · Weiter (die vollen Namen stehen weiter als Beschriftung für Screenreader und Tooltip).
+
+**Fehler beim Testen (ehrlich):** Bei 320 px ragte „Weiter“ zuerst 46 px über den Rand; „Zurück“ jetzt als Pfeil und engere Abstände.
+
+**Geprüft:** Laptop 1280 × 800 hell: alle fünf Knöpfe in einer Zeile unten (Zurück 45–180 px, Rückgängig 192–351, ↷ 357–398, Neu beginnen 410–578, Weiter 955–1221), Rückgängig aus der Leiste funktioniert, im Kopf keine Verlaufsknöpfe mehr. Handy 390 × 844 dunkel und 320 × 568 dunkel: eine Zeile, kein seitliches Scrollen, Knöpfe 44 px hoch. Konsole ohne Fehler.
+
+**Betroffene Dateien:** index.html (v=35), js/ui/schritte.js, css/style.css, tests/vermittler-test.html
+
+**Screenshots:** prompt-log-bilder/35-leiste-laptop.jpg, 35-leiste-handy-dunkel.jpg
+
+**Commit-Nachricht:** Prompt 35: Rückgängig, Wiederholen und Neu beginnen in der unteren Leiste
