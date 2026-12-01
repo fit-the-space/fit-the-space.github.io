@@ -4,7 +4,7 @@
    Am Handy steht statt der Leiste „Schritt n von 4“, ein Antippen klappt die vier Schritte auf. */
 let werkzeug="masse";   // wird von anordnung.js („Teil bearbeiten“) gesetzt; hier ohne Bedeutung
 const SCHRITTE=[
-  {id:"wunsch",   name:"Wunsch",   hint:"Beschreibe, was du brauchst – oder wähle selbst, womit du anfängst. Die Kette zeigt, was dabei entsteht."},
+  {id:"wunsch",   name:"Wunsch",   hint:"Wähle, womit du anfängst – oder beschreib deinen Wunsch."},
   {id:"eingaben", name:"Eingaben", hint:"Lege die Maße fest (beim Halter die des Gegenstands, bei Box und Schale die Außenmaße) oder lade ein Netz als STL."},
   {id:"anpassen", name:"Anpassen", hint:"Tippe ein Glied der Kette an und stelle es mit den Reglern ein. „+ Ergänzen“ zeigt, was zu deinem Teil passt, die Prüfung läuft mit."},
   {id:"export",   name:"Export",   hint:"Speichere die Druckdatei als STL oder 3MF oder gib sie an die App deines Druckers weiter."}
@@ -47,10 +47,11 @@ $("fussWeiter").addEventListener("click",()=>{ const i=SCHRITTE.findIndex(s=>s.i
    2 Bauteil für einen Gegenstand: STL/Scan des Gegenstands (grau) und ein Grundkörper, der ihn aufnimmt (Köcher, Box, Schale).
    3 Modell ändern: die STL selbst ist das Bauteil (grün), ohne Grundkörper.
    Die Wahl steht in der Kette (state.kette.lage) und bestimmt, was in den Eingaben und in der Vorschau zu sehen ist. */
+// Kurze Texte (Prompt 33): eine Zeile je Karte; was genau geht, zeigen die Knöpfe, die sich darunter öffnen
 const AUSGANGSLAGEN=[
-  {id:"mass", name:"Neues nach Maß", text:"Box, Schale, Halter, Platte, Fuß oder Adapter (Übergang) aus Maßen, ohne Scan.", sym:"masse"},
-  {id:"gegenstand", name:"Bauteil für einen Gegenstand", text:"Du hast einen Scan oder eine STL deines Gegenstands und brauchst eine Kiste, einen Halter oder einen Köcher dafür. Bauteil grün, Gegenstand grau.", sym:"koecher"},
-  {id:"modell", name:"Modell ändern", text:"Eine STL aus dem Internet oder dein Scan passt fast. Die STL selbst wird zum Bauteil.", sym:"netz"}
+  {id:"mass", name:"Neues nach Maß", text:"Box, Halter, Platte, Adapter …", sym:"masse"},
+  {id:"gegenstand", name:"Für einen Gegenstand", text:"Scan oder STL – Kiste, Halter, Ständer dafür", sym:"koecher"},
+  {id:"modell", name:"Modell ändern", text:"STL anpassen: strecken, Stapelrand, Bohrung …", sym:"netz"}
 ];
 const LAGE_GRUND={mass:["box","schale","koecher","konsole","leiste","wandplatte","fuss","uebergang"], gegenstand:["box","formhalter","koecher","fuss"]};
 /* Wie soll der Gegenstand gehalten werden? Jede Art ist ein eigener Weg; das Gegenstück steckt darin und ist kein Extra-Glied. */
@@ -81,27 +82,28 @@ function lageWaehlen(id){
 }
 function grundAusStart(b){ grundWaehlen(b); const k=state.kette; if(k.lage==="gegenstand"){ const e=netzHinzufuegen("gegenstand"); e.rolle="gegenstand"; k.wahl=e.id; }
   state.schritt="eingaben"; renderAll(); window.scrollTo({top:0,behavior:"smooth"}); }
+/* Start (Prompt 33): Die Möglichkeiten einer Karte öffnen sich direkt unter ihr, innerhalb derselben Umrandung – man sieht
+   sofort, wie es weitergeht. Kurze Namen auf den Knöpfen; Erklärungen als Tooltip (title). */
+const HALTE_KURZ={kiste:"In einer Kiste",halter:"Halter darum",koecher:"Im Köcher",fuss:"Auf einem Fuß"};
+const GRUND_KURZ={uebergang:"Adapter"};
 function renderStart(){
   const box=$("startChips"); if(!box) return; box.innerHTML="";
   const k=state.kette, lage=lageVon(k), g=grundVon(k);
-  const karten=document.createElement("div"); karten.className="lagen";
-  for(const L of AUSGANGSLAGEN){ const b=document.createElement("button"); b.type="button"; b.className="lage"; b.setAttribute("aria-pressed",String(lage===L.id));
+  const knopf=(sym,text,an,titel,klick)=>{ const c=document.createElement("button"); c.type="button"; c.className="chip"; c.setAttribute("aria-pressed",String(an));
+    c.innerHTML=symbol(sym); const t=document.createElement("span"); t.textContent=text; c.appendChild(t); if(titel) c.title=titel; c.addEventListener("click",klick); return c; };
+  for(const L of AUSGANGSLAGEN){ const offen=lage===L.id;
+    const w=document.createElement("div"); w.className="lage-karte"+(offen?" offen":"");
+    const b=document.createElement("button"); b.type="button"; b.className="lage"; b.setAttribute("aria-pressed",String(offen)); b.setAttribute("aria-expanded",String(offen));
     b.innerHTML=symbol(L.sym); const s=document.createElement("span"); const h=document.createElement("b"); h.textContent=L.name; const p=document.createElement("small"); p.textContent=L.text; s.append(h,p); b.appendChild(s);
-    b.addEventListener("click",()=>lageWaehlen(L.id)); karten.appendChild(b); }
-  box.appendChild(karten);
-  if(lage==="gegenstand"){
-    const f=document.createElement("p"); f.className="start-frage"; f.textContent="Wie soll der Gegenstand gehalten werden?"; box.appendChild(f);
-    const karten2=document.createElement("div"); karten2.className="lagen"; const H0=halteartVon(k);
-    for(const H of HALTEARTEN){ const b=document.createElement("button"); b.type="button"; b.className="lage"; b.setAttribute("aria-pressed",String(!!H0&&H0.id===H.id));
-      b.innerHTML=symbol(H.sym); const s=document.createElement("span"); const h=document.createElement("b"); h.textContent=H.name; const p=document.createElement("small"); p.textContent=H.text; s.append(h,p); b.appendChild(s);
-      b.addEventListener("click",()=>halteartWaehlen(H.id)); karten2.appendChild(b); }
-    box.appendChild(karten2); }
-  if(lage==="mass"){
-    const f=document.createElement("p"); f.className="start-frage"; f.textContent="Welcher Grundkörper?"; box.appendChild(f);
-    const chips=document.createElement("div"); chips.className="chips";
-    for(const id of LAGE_GRUND[lage]){ const B=KAT_B[id], c=document.createElement("button"); c.type="button"; c.className="chip"; c.setAttribute("aria-pressed",String(!!g&&g.b===id));
-      c.innerHTML=symbol(id); const t=document.createElement("span"); t.textContent=B.name; c.appendChild(t); c.title=B.hint; c.addEventListener("click",()=>grundAusStart(id)); chips.appendChild(c); }
-    box.appendChild(chips); }
+    const pfeil=document.createElement("i"); pfeil.className="pfeil"; pfeil.setAttribute("aria-hidden","true"); pfeil.textContent=L.id==="modell"?"→":offen?"▾":"▸"; b.appendChild(pfeil);
+    b.addEventListener("click",()=>lageWaehlen(L.id)); w.appendChild(b);
+    if(offen&&L.id==="mass"){ const chips=document.createElement("div"); chips.className="chips";
+      for(const id of LAGE_GRUND.mass){ const B=KAT_B[id]; chips.appendChild(knopf(id,GRUND_KURZ[id]||B.name,!!g&&g.b===id,B.hint,()=>grundAusStart(id))); }
+      w.appendChild(chips); }
+    if(offen&&L.id==="gegenstand"){ const chips=document.createElement("div"); chips.className="chips"; const H0=halteartVon(k);
+      for(const H of HALTEARTEN) chips.appendChild(knopf(H.sym,HALTE_KURZ[H.id]||H.name,!!H0&&H0.id===H.id,`${H.name}: ${H.text}`,()=>halteartWaehlen(H.id)));
+      w.appendChild(chips); }
+    box.appendChild(w); }
 }
 // Kurzliste „Was kann Fit the Space?“ aus dem Katalog
 { const kann=Object.values(KAT_B).filter(B=>B.bereit).map(B=>B.name).join(", "), spaeter=[...Object.values(KATALOG.operationen),...Object.values(KAT_B)].filter(B=>!B.bereit).map(B=>B.name).join(", ");

@@ -898,3 +898,26 @@ Abweichung höchstens 0,2 mm (Rauschen des Scans). Adapter aus zwei Scans in 0,1
 **Betroffene Dateien:** neu: docs/abnahme.md; geändert: js/operationen/operationen.js, js/operationen/sdfops.js, js/netz/ausduennen.js, js/netz/netze.js, js/ui/eingaben.js, js/chat/chat.js, js/chat/vermittler.js, vermittler/kern.js, index.html und tests/vermittler-test.html (v=32), docs/design-und-uebernahme.md
 
 **Commit-Nachrichten:** Prompt 32: Abnahme – Fehler behoben (Inlay beim Unterteilen, Ausdünnen ohne Netzfehler, Randabstand, Chat-Regeln) · Prompt 32: Beispiel Stapeln, Bauraum-Regel, Schachtel über Bauraum wird unterteilt · Prompt 32: Chat unterscheidet neuen Wunsch und Änderung · Prompt 32: Neuer Wunsch ohne alte Kette, Zahlen aus dem Wunsch sind Pflicht in werte · Prompt 32: Abnahmebericht und Protokoll
+## Prompt 33 – Startseite neu: Auswahl und ihre Möglichkeiten zusammen, „Weiter“ immer sichtbar (01.12.2026)
+
+**Prompt:**
+> Mir gefällt das erste Eingabefeld Wunsch. Oder die erste Seite nicht so richtig. Von der Interaktion her sollte alles, was zusammengehört, auch zusammengelegt werden und im Sichtfenster sein. Ein Beispiel: Wenn ich Neues nach Maß anklicke, sollten Die zugehörigen Button auch in der Nähe sein, damit ich sie sofort sehe. Also welche Bauteile ich nach Maß produzieren möchte. Im Moment ist das so, dass sie versteckt sind und ich erstmal gar nicht weiß, wie ich weiterkomme. Genauso der Button unten rechts, der mich weiter zum nächsten Kettenglied führt. Er ist für mich nicht sichtbar. Deshalb sollte die Startseite irgendwie intuitiver aufgebaut sein. Und auch nicht überladen sein mit Text.
+
+**Befund vorher (Laptop 1280 × 800):** Nach „Neues nach Maß“ begannen die Grundkörper-Knöpfe erst bei 810 px – unterhalb des sichtbaren Bereichs und in einem eigenen Scrollbereich des Chats. „Weiter“ lag bei 1.062 px. Die Startkarten hatten zwei bis drei Zeilen Text, darüber stand eine lange Einleitung.
+
+**Was sich geändert hat:**
+- Oben **„Womit fängst du an?“** mit drei kompakten Karten (je eine kurze Zeile): Neues nach Maß · Für einen Gegenstand · Modell ändern.
+- **Die Möglichkeiten öffnen sich direkt in der gewählten Karte** (gleiche Umrandung): bei „Neues nach Maß“ Box, Schale, Köcher, Konsole, Leiste, Wandplatte, Fuß, Adapter; bei „Für einen Gegenstand“ In einer Kiste, Halter darum, Im Köcher, Auf einem Fuß. Kurze Namen, die Erklärung steht im Tooltip. ▸/▾ zeigt, dass sich etwas öffnet, → bei „Modell ändern“, dass es direkt weitergeht.
+- Darunter **„oder – Beschreib, was du brauchst“** mit dem Chat-Feld (Beispiel als Platzhalter), Datenschutz in einer Zeile, Antworten darunter.
+- Die lange Einleitungsblase ist weg; „Was kann Fit the Space?“ ist ein kleiner aufklappbarer Hinweis am Ende. Der Hinweis unter der Schrittleiste ist kürzer.
+- **Die Leiste mit „Zurück“ und „Weiter“ klebt jetzt auch am Laptop am unteren Rand** (vorher nur am Handy).
+- Knöpfe in den Karten am Handy 44 px hoch.
+
+**Geprüft:** Laptop 1280 × 800 hell: Karte „Neues nach Maß“ bei 314–567 px, Knöpfe darin bei 371–565 px, „Weiter“ bei 740–788 px – alles ohne Scrollen sichtbar. Handy 390 × 844 dunkel und 320 × 568 hell: kein seitliches Scrollen, Knöpfe 44 px, „Weiter“ sichtbar. Klick auf „Box“ führt wie bisher zu den Eingaben; Chat-Antworten erscheinen unter dem Eingabefeld. Konsole ohne Fehler.
+**Nicht geprüft:** von Lioba selbst ausprobiert – bitte sagen, ob es sich jetzt richtig anfühlt.
+
+**Betroffene Dateien:** index.html (v=33), js/ui/schritte.js, css/style.css, tests/vermittler-test.html
+
+**Screenshots:** prompt-log-bilder/33-start-laptop.jpg, 33-start-handy-dunkel.jpg
+
+**Commit-Nachricht:** Prompt 33: Startseite neu – Auswahl und Möglichkeiten zusammen, Weiter immer sichtbar
