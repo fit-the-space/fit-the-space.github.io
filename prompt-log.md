@@ -799,3 +799,52 @@ Abweichung höchstens 0,2 mm (Rauschen des Scans). Adapter aus zwei Scans in 0,1
 **Betroffene Dateien:** js/operationen/uebergang.js, js/kette/kette.js, js/ui/eingaben.js, js/chat/chat.js, js/katalog/katalog.js, css/style.css, vermittler/kern.js, tests/vermittler-test.html, index.html (v=29), docs/design-und-uebernahme.md; neu: testdaten/adapter/ (3 STL, 3 TXT, scans_bauen.py)
 
 **Commit-Nachrichten:** Prompt 29: Querschnitt aus dem Scan für den Übergang · Prompt 29: Antworten nicht auf Deutsch gelten als falsches Format · Prompt 29: Protokoll
+## Prompt 30 – Muss-Lücken geschlossen, dazu Spiegeln und Anschlag am Adapter (01.12.2026)
+
+**Prompts (in dieser Reihenfolge):**
+> Wenn du dir jetzt die App, wie sie jetzt ist, anschaust und die Programmierung und alles im Hintergrund, was meinst du, könnte man noch einfach mit dieser App umsetzen?
+
+> Ja, fang mit Teil 1 an + Spiegeln und der Anschlag am Adapter
+
+(Claudes Vorschlag in Teil 1: die Muss-Einträge des Katalogs, die noch nicht fertig waren – Versetzen, Wandplatte und Fuß als Grundkörper, Normteil, Abziehen – und die Grenzmarke am Regler.)
+
+**Was sich geändert hat:**
+- **Normteil** (Eingabe): Schraube M3–M8 mit Durchgangsloch nach ISO 273. Steht automatisch in der Kette, sobald eine Bohrung darin ist („Bohrung vergrößern“ oder „Abziehen · Bohrung“), und verschwindet ohne sie. Die Schraube stand vorher am Glied „Bohrung vergrößern“; alte Ketten werden übernommen.
+- **Abziehen** (Operation): Bohrung, Mulde oder Kanal, von oben oder von vorne, Lage in % von der Mitte. Bei der Bohrung prüft die App den Rand: Achse bis Außenseite mindestens 1,5 × Ø (Abnahme F16), sonst Warnung.
+- **Versetzen** (Operation): Oberfläche ± mm verschieben (Wände dicker oder dünner, Öffnungen enger oder weiter). Die Wandstärke in der Prüfung rechnet den Betrag mit.
+- **Wandplatte** (Grundkörper): Platte zum Anschrauben mit Befestigung (Schrauben, Türhaken, SKÅDIS) und Beschriftung, z. B. als Schild oder mit Kanal.
+- **Fuß** (Grundkörper): nach Maß als Standfläche, oder als neue Halte-Art **„Auf einem Fuß stehen“**: Ständer mit Mulde in der Form des Gegenstands; Maße aus dem Gegenstand plus Rand.
+- **Grenzmarke Bauraum**: am Regler ein orangefarbener Strich mit „Bauraum 250 mm“ (rot hinterlegt, wenn überschritten); an Zahlenfeldern ein orangefarbener Rahmen und ein Hinweis unter der Zeile.
+- **Spiegeln** (aus „später“ vorgezogen): links ↔ rechts oder vorne ↔ hinten, für Grundkörper und Netze. Eine Beschriftung wird nicht gespiegelt, sondern nur verschoben – sie bleibt lesbar. Nicht bei einem Teil für einen Gegenstand.
+- **Anschlag am Adapter**: Ring (bei „außen drüber“) bzw. Kragen (bei „innen hinein“), 0–2 mm breit, 2 mm hoch, am Anfang des Übergangs; Standard 1,5 mm.
+- **Chat:** neue Regeln und Beispiele (Kanal, Ständer, Loch in einer Box); bei einer Halte-Art für einen Gegenstand ergänzt die App die zugehörige Operation selbst (wie bei der Wahl von Hand); ein Satzzeichen am Anfang der Antwort wird entfernt.
+- Im Katalog ist damit nur noch **„Grundformen finden“** als eigenes Glied offen.
+
+**Fehler beim Testen (ehrlich):**
+- Nach „Versetzen +0,5 mm“ meldete die Prüfung weiter „Wandstärke 2 mm“ (sie las nur den Regler). Korrigiert: 3 mm.
+- Beim Netz misst die Prüfung die Wandstärke weiterhin am geladenen Netz, nicht am versetzten Ergebnis – noch offen.
+- Mit den neuen Gliedern machte Workers AI zuerst Fehler: Kanal ohne Angabe, was abgezogen wird; Ständer mit Befestigung (passt nicht zum Fuß → die App hätte abgelehnt); Loch in einer neuen Box als „Bohrung vergrößern“ (nur für geladene Netze). Nach den neuen Regeln und Beispielen alle drei richtig. Eine Antwort siezte („Bitte beachten Sie …“), obwohl der Systemtext Du-Form verlangt.
+- Bei einem eigenen Messtest (Anschlag) lag Claudes Suchbereich falsch; mit Stichproben geprüft, der Anschlag ist richtig.
+
+**Geprüft:**
+- Box + Versetzen + Mulde von vorne + Spiegeln: 161 × 111 × 81 mm, Wandstärke 3 mm. Abziehen · Bohrung nahe am Rand → Normteil M4 erscheint, Warnung „Rand nur 0,3 mm“; mit Kanal statt Bohrung verschwindet das Normteil wieder.
+- Wandplatte 120 × 5 × 80 mm mit 2 Schrauben und Beschriftung; Breite 300 mm → Rahmen und Hinweis am Zahlenfeld, Prüfung „Größer als das Druckbett“.
+- Fuß 80 × 60 × 4 mm; mit `Mattes_Nuss.stl` als Ständer: 37 × 36 × 9 mm, Mulde 3 mm tief, 0,3 mm Spiel.
+- Adapter mit Anschlag: Ring innen bei A, Kragen außen bei B (Stichproben im Abstandsfeld), 42,4 × 42,4 × 65 mm.
+- Netz (`winkel.stl`, Modell ändern): Spiegeln (Schwerpunkt x 24,1 → 15,9 mm), Abziehen · Bohrung, Versetzen – berechnet ohne Fehler.
+- Köcher: Grenzmarke bei 250 mm am Regler „Höhe der Schale“, über 250 mm rot.
+- Echter Vermittler, in der App übernommen: „Wandplatte 20 × 10 cm mit einem Kanal für ein Kabel“, „Ständer für meine Figur“, „Box 15 × 10 cm mit einem Loch für eine M5-Schraube im Boden“.
+- Handy 320 × 568 dunkel ohne seitliches Scrollen; Vermittler-Testseite alle bestanden; Konsole ohne Fehler.
+- **Nicht geprüft:** Druck; Bohrung „von vorne“ bei Halterungen mit Rückwand; kein Screenshot (Browser-Fenster ausgeblendet).
+
+**Betroffene Dateien:** neu: js/halterungen/platten.js; geändert: js/katalog/katalog.js, js/operationen/operationen.js, js/operationen/uebergang.js, js/kette/kette.js, js/ui/formular.js, js/ui/eingaben.js, js/ui/kette-liste.js, js/ui/pruefung.js, js/ui/schritte.js, js/halterungen/empfehlung.js, js/chat/chat.js, js/chat/vermittler.js, vermittler/kern.js, css/style.css, index.html (v=30), tests/vermittler-test.html, docs/design-und-uebernahme.md
+
+**Commit-Nachrichten:** Prompt 30: Normteil, Abziehen, Versetzen, Wandplatte, Fuß, Grenzmarke, Spiegeln, Anschlag am Adapter · Prompt 30: Regeln und Beispiele für die neuen Glieder, Halte-Art ergänzt Operation · Prompt 30: Protokoll und Etappen-Zusammenfassung
+
+### Etappe: Etappe 4 – Chat und Vermittler, dazu F23 und die Muss-Lücken (Prompts 23–30, 26.11.–01.12.2026)
+
+**Ziel:** Chat mit Sprachmodell über einen eigenen Vermittler, Grenzen an allen Stellen; danach (auf Wunsch) Staubsauger-Adapter (F23) und die noch offenen Muss-Einträge des Katalogs.
+**Ergebnis:** Vermittler bei Cloudflare mit zwei kostenlosen Anbietern (Workers AI → Groq), Ausfall und Überspringen, Schlüssel nur als Secret; Chat im Schritt Wunsch und „Änderung per Chat“; Adapter aus Maßen oder aus Scans mit Anschlag; Normteil, Abziehen, Versetzen, Wandplatte, Fuß, Spiegeln, Grenzmarke.
+**Schlüssel-Prompt:** Nr. 23 – Die Prüfung der Anbieter zeigte, dass alle drei geplanten (GitHub Models, Gemini, Mistral) nicht kostenlos nutzbar waren; daraus wurde ein Vermittler, bei dem Anbieter nur Einstellung sind.
+**Schwierigkeiten:** Anmeldung bei Groq (Schleife auf der Anmeldeseite); Worker zuerst mit falschem Stammverzeichnis und anderem Namen; Groq-Minutenlimit; Sprachmodell schlug teils unpassende Glieder vor, antwortete einmal auf Englisch; Netze und Operationen gingen beim Neuladen verloren (alter Fehler, gefunden bei F23); Claudes eigener Test-Scan war falsch erzeugt.
+**Präsentationstauglich:** ja – Staubsauger-Adapter aus zwei Scans (Prompt 29) und Chat „Ständer für meine Figur“ → Fuß mit Mulde (Prompt 30).
