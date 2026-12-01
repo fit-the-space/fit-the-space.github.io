@@ -135,7 +135,7 @@ function systemText(K, bausteine, operationen) {
   for (const [id, g] of Object.entries(K.grenzen)) z.push(`- ${id} (${g.glied}): ${g.text} Stattdessen: ${g.alternative}.`);
   z.push("", "REGELN:",
     "1. Nur IDs aus dem Katalog. Höchstens ein Grundkörper. Halter (koecher, konsole, leiste, formhalter) brauchen immer befestigung.",
-    "2. Die Kette ist vollständig und ersetzt die aktuelle Kette. Bei einem Änderungswunsch die aktuelle Kette aus den Eckdaten übernehmen und nur das Verlangte ändern.",
+    "2. Die Kette ist vollständig und ersetzt die aktuelle Kette. Eckdaten modus wunsch: eine neue Kette nur aus dem Wunsch bilden – die Glieder in den Eckdaten sind nur Hintergrund (geladene Netze in eingaben gelten weiter). Modus aenderung: die aktuelle Kette aus den Eckdaten übernehmen und nur das Verlangte ändern.",
     "3. Was nicht geht, wird als Grenze gemeldet (beweglich: Klappen, Scharniere, Mechanik; ueber_bauraum: nur wenn ein Maß wirklich größer ist als bauraum_mm aus den Eckdaten – vorher vergleichen; freies_modellieren; …). Geht ein Teil des Wunsches mit einer Alternative, die Kette MIT der Alternative vorschlagen und die Grenze zusätzlich melden (z. B. aufgesteckter Deckel statt Klappdeckel, Höhe auf den Bauraum begrenzt). Nur wenn gar nichts geht (Roboter, Elektronik, Uhrwerk): lage keine, keine Glieder.",
     "16. Ein geladenes Modell (lage modell) ist zu schmal, zu kurz, zu lang oder zu hoch: strecken mit achse (x = Länge, y = Breite, z = Höhe) und mass = neues Gesamtmaß in mm (aus aussenmasse_mm der Eckdaten plus bzw. minus die Differenz). Versetzen nie für Maßänderungen – es macht nur die Wände dicker.",
     "17. Nennt der Nutzer gemessene Maße für einen Adapter, gehören sie in aB/bB; fehlt [querschnitt] nur, wenn er Scans der Anschlüsse hat und keine Maße nennt.",
@@ -171,8 +171,9 @@ function systemText(K, bausteine, operationen) {
 
 /* ---------- Eingaben der App säubern: nur erlaubte Felder, nur Zahlen oder kurze Auswahlwerte ---------- */
 export function eckdatenSaeubern(e, ids) {
-  const out = { lage: null, eingaben: [], glieder: [], bauraum: null };
+  const out = { modus: "wunsch", lage: null, eingaben: [], glieder: [], bauraum: null };
   if (!e || typeof e !== "object") return out;
+  if (e.modus === "aenderung") out.modus = "aenderung";
   if (["mass", "gegenstand", "modell"].includes(e.lage)) out.lage = e.lage;
   const n = x => Number.isFinite(+x) ? Math.round(+x) : null;
   for (const x of (Array.isArray(e.eingaben) ? e.eingaben : []).slice(0, 6)) {

@@ -15,7 +15,7 @@ function chatSenden(ort,feld){
   // Verlauf: die letzten Texte vor diesem Wunsch (ohne Ausfall-Hinweise)
   const verlauf=state.chat.filter(m=>!m.ausfall&&m.text).slice(-KONFIG.verlaufMax).map(m=>({von:m.von,text:m.text}));
   state.chat.push({von:"du",text,ort}); feld.value=""; feldHoehe(feld); chatWartet=true; renderChat(); speichern();
-  vermittlerFragen(text,verlauf).then(r=>{
+  vermittlerFragen(text,verlauf,ort).then(r=>{
     chatWartet=false;
     const m=r.ok?antwortVerarbeiten(r.d,ort):{von:"app",ort,ausfall:r.art==="ausfall",text:r.art==="ausfall"?AUSFALL_TEXT:r.text,versuche:r.versuche};
     state.chat.push(m); if(state.chat.length>CHAT_MAX) state.chat=state.chat.slice(-CHAT_MAX);

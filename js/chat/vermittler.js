@@ -4,7 +4,7 @@
    Keine Netze, keine Dateinamen, kein Druckername, kein Beschriftungstext. */
 const CHAT_TEXT_WERTE=["lid","mount","shape","norm","achse","mit","groesse","relief","aForm","bForm","aArt","bArt","form","richtung"];
 
-function eckdatenSammeln(){
+function eckdatenSammeln(ort){
   const k=state.kette, v=state.v[state.type]||{}, rund=x=>Math.round(x);
   const eingaben=k.eingaben.map(e=>{ const o={art:e.art};
     if(e.art==="netz"){ o.rolle=e.rolle; const d=NETZE.get(e.id); if(d) o.masse=d.dims.map(rund); if(e.anzahl>1) o.anzahl=e.anzahl; }
@@ -17,16 +17,17 @@ function eckdatenSammeln(){
       else if(typeof w==="boolean") werte[key]=w;
       else if(typeof w==="string"&&CHAT_TEXT_WERTE.includes(key)) werte[key]=w; }
     return {id:x.op||x.b, werte}; });
-  return {lage:lageVon(k)||null, eingaben, glieder, bauraum:[state.bed.x,state.bed.y,state.bed.z].map(rund)};
+  // modus: Im Schritt Wunsch ist der Text ein neuer Wunsch (die Kette ist nur Hintergrund), im Schritt Anpassen eine Änderung
+  return {modus:ort==="anpassen"?"aenderung":"wunsch", lage:lageVon(k)||null, eingaben, glieder, bauraum:[state.bed.x,state.bed.y,state.bed.z].map(rund)};
 }
 
 /* → {ok:true, d} oder {ok:false, art:"ausfall"|"limit"|"zu_lang"|"leer", text} */
-async function vermittlerFragen(wunsch,verlauf){
+async function vermittlerFragen(wunsch,verlauf,ort){
   if(!KONFIG.vermittlerUrl) return {ok:false,art:"ausfall"};
   const strg=new AbortController(), uhr=setTimeout(()=>strg.abort(),KONFIG.zeitlimitMs);
   try{
     const r=await fetch(KONFIG.vermittlerUrl.replace(/\/$/,"")+"/kette",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({wunsch,verlauf,eckdaten:eckdatenSammeln()}),signal:strg.signal,cache:"no-store",credentials:"omit"});
+      body:JSON.stringify({wunsch,verlauf,eckdaten:eckdatenSammeln(ort)}),signal:strg.signal,cache:"no-store",credentials:"omit"});
     const d=await r.json().catch(()=>null);
     if(r.ok&&d&&d.ok&&d.kette) return {ok:true,d};
     if(d&&["limit","zu_lang","leer"].includes(d.fehler)) return {ok:false,art:d.fehler,text:String(d.text||"")};
