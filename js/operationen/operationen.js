@@ -13,6 +13,7 @@ function opMoeglich(id){
   if(O.braucht.includes("netzModell")&&!netzPasst(id).ok) return netzPasst(id).grund;
   if(O.braucht.includes("netzGegenstand")&&!(ne&&ne.rolle==="gegenstand")) return "Braucht einen geladenen Gegenstand (Ausgangslage „Bauteil für einen Gegenstand“)";
   if(O.nurFuer&&!(g&&O.nurFuer.includes(g.b))) return g?`Passt nicht zu ${KAT_B[g.b].name}`:"Braucht einen Grundkörper";
+  if(O.braucht.includes("netz")&&!ne) return "Braucht ein geladenes Netz (Scan oder STL)";
   if(O.braucht.includes("teil")&&!g&&!(ne&&ne.rolle==="modell")) return "Braucht einen Grundkörper oder ein Netz, das verändert wird";
   if(O.braucht.includes("ohneGegenstand")&&lageVon(k)==="gegenstand") return "Ein Teil für einen Gegenstand wird nicht gespiegelt – es muss zum Gegenstand passen";
   return "";
@@ -52,6 +53,7 @@ function opText(x){ const O=KATALOG.operationen[x.op]; if(!O) return x.op; const
   if(x.op==="bohrung"){ const n=((x.p&&x.p.bohrungen)||[]).length; return `Bohrung vergrößern · ${n?n+" × auf "+normVon(state.kette):"noch keine gewählt"}`; }
   if(x.op==="abziehen") return `Abziehen · ${({bohrung:`Bohrung ${normVon(state.kette)}`,mulde:`Mulde ${n(w.laenge)} × ${n(w.breite)} × ${n(w.tiefe)} mm`,kanal:`Kanal ${n(w.breite)} mm breit, ${n(w.tiefe)} mm tief`})[w.form]} von ${w.richtung}`;
   if(x.op==="versetzen") return `Versetzen · ${w.betrag>0?"+":""}${n(w.betrag)} mm`;
+  if(x.op==="grundformen"){ const b=((x.p&&x.p.bohrungen)||[]).length; return `Grundformen finden · Auflage, Rand, Schnittebene${b?`, ${b} Bohrung${b>1?"en":""}`:""}`; }
   if(x.op==="spiegeln") return `Spiegeln · ${w.achse==="y"?"vorne ↔ hinten":"links ↔ rechts"}`;
   if(x.op==="vereinigen") return w.mit==="fuss"?"Fuß darunter":"Wandplatte dahinter";
   if(x.op==="fase") return "Fase unter Überhängen";
@@ -104,8 +106,9 @@ const AXN=["Länge","Breite","Höhe"];
 function netzKopie(m){ return {pos:new Float32Array(m.pos), idx:m.idx}; }
 /* Ergebnis der Kette für ein Netz. Liefert {mesh, teile:[{name,mesh}], bb, dims, info, ebene} und merkt Infos fürs Strecken. */
 function netzErgebnis(nd,glieder){
-  let m=nd.netz, info=[], ebene=null, streck=null; const teile=[];
+  let m=nd.netz, info=[], ebene=null, streck=null, grundEbene=null; const teile=[];
   for(const x of glieder){
+    if(x.op==="grundformen"){ const g=grundformenErkennen(m,nd,x); info.push(...g.info); grundEbene=g.ebene; continue; }
     if(x.op==="strecken"){ const w=opWerte(x), b0=netzBox(m);
       let ax=w.achse==="auto"?(nd.einordnung&&nd.einordnung.strecken.ok?nd.einordnung.strecken.achse:null):ACHSE[w.achse];
       if(ax==null){ const d=[b0[1]-b0[0],b0[3]-b0[2],b0[5]-b0[4]]; ax=d.indexOf(Math.max(...d)); }
@@ -155,7 +158,7 @@ function netzErgebnis(nd,glieder){
   const sdf=glieder.filter(x=>["vereinigen","bohrung","fase","abziehen","versetzen"].includes(x.op));
   if(sdf.length) m=netzSdfOps(nd,m,sdf,info,JSON.stringify(glieder.filter(x=>!sdf.includes(x)).map(x=>[x.op||x.b,x.p])));
   const alle=teile.reduce((a,t)=>netzeVerbinden(a,t.mesh),m), bb=netzBox(alle);
-  return {mesh:m, alle, teile, bb, dims:[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]], info, ebene, streck};
+  return {mesh:m, alle, teile, bb, dims:[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]], info, ebene, streck, grundEbene};
 }
 function verschieben(m,d){ const p=new Float32Array(m.pos); for(let i=0;i<p.length;i+=3){ p[i]+=d[0]; p[i+1]+=d[1]; p[i+2]+=d[2]; } return {pos:p,idx:m.idx}; }
 function netzVerbindenVerschoben(a,b,d){ return netzeVerbinden(verschieben(a,d),verschieben(b,d)); }
@@ -177,6 +180,34 @@ function senkrechtesFeld(F){ if(F.senkrecht) return F.senkrecht;
   const {feld,nx,ny,nz}=F, s=new Float32Array(feld.length), sxy=nx*ny;
   for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ let mn=Infinity; for(let k=0;k<nz;k++){ const c=k*sxy+j*nx+i; mn=Math.min(mn,feld[c]); s[c]=mn; } }
   F.senkrecht={...F,feld:s}; return F.senkrecht; }
+/* ---------- Grundformen finden (Prompt 31) ----------
+   Ändert die Form nicht, zeigt aber, was im Netz erkannt wird – dieselben Erkennungen, die Strecken, Stapelrand, Deckel und
+   Bohrung intern nutzen: Auflage (größte ebene Fläche unten, beim Laden ausgerichtet), oberer Rand mit Öffnung, Schnittebene
+   (längster Bereich mit gleichbleibendem Querschnitt) und angeklickte Bohrungen (Zylinder). Liefert {info, ebene}. */
+const ACHS_NAME=["Länge (x)","Breite (y)","Höhe (z)"];
+function grundformenErkennen(m,nd,x){
+  const info=[], n=v=>mmDE(Math.round(v*10)/10), b=netzBox(m);
+  const af=nd&&nd.lage&&nd.lage.auflage||0;
+  info.push(af>=20?[true,`Auflage: ebene Fläche ${n(af)} mm² unten – so liegt das Teil auf dem Druckbett`]:[false,"Auflage: keine größere ebene Fläche gefunden","Das Teil steht auf seiner größten Fläche; es kann beim Druck kippeln oder Stützen brauchen."]);
+  const r=randOben(m);
+  // Ein Kastenrand hat eine große Öffnung; eine kleine Öffnung in einer Fläche ist eher ein Loch (z. B. eine Bohrung)
+  const anteil=r&&r.innen?Math.abs(flaeche2(r.innen))/Math.abs(flaeche2(r.aussen)):0;
+  if(r&&r.innen&&anteil>=0.3){ const [ia,ib]=polyMasse(r.innen), [aa,ab]=polyMasse(r.aussen);
+    info.push([true,`Rand oben in ${n(r.top-b[4])} mm Höhe: Öffnung ${n(ia)} × ${n(ib)} mm, außen ${n(aa)} × ${n(ab)} mm, Rand etwa ${n(Math.min(aa-ia,ab-ib)/2)} mm`]); }
+  else if(r&&r.innen){ const [ia,ib]=polyMasse(r.innen); info.push([true,`Oben eine Fläche mit Öffnung ${n(ia)} × ${n(ib)} mm (eher ein Loch als ein Kastenrand)`]); }
+  else info.push([true,r?"Oben geschlossen – kein offener Rand (Stapelrand und Steckdeckel brauchen eine Öffnung)":"Kein oberer Rand erkannt"]);
+  // Schnittebene: Richtung wie beim Strecken (aus der Einordnung, sonst die längste Seite)
+  const d=[b[1]-b[0],b[3]-b[2],b[5]-b[4]], ax=nd&&nd.einordnung&&nd.einordnung.strecken&&nd.einordnung.strecken.ok?nd.einordnung.strecken.achse:d.indexOf(Math.max(...d));
+  const kb=konstanterBereich(m,ax); let ebene=null;
+  if(kb){ ebene={ax,pos:kb.mitte}; info.push([true,`Schnittebene: in ${ACHS_NAME[ax]} gleichbleibender Querschnitt über ${n(kb.laenge)} mm (${n(kb.von-b[2*ax])} bis ${n(kb.bis-b[2*ax])} mm), Mitte bei ${n(kb.mitte-b[2*ax])} mm – dort lässt sich strecken, ohne Bohrungen zu verzerren`]); }
+  else info.push([false,`Schnittebene: in ${ACHS_NAME[ax]} kein gleichbleibender Bereich`,"Strecken würde hier Rundungen oder Bohrungen verzerren."]);
+  const L=(x&&x.p&&x.p.bohrungen)||[];
+  if(!L.length) info.push([true,nd&&lageVon(state.kette)==="modell"?"Bohrungen: in der Vorschau auf die Innenwand einer Bohrung klicken":"Bohrungen anklicken geht bei der Ausgangslage „Modell ändern“"]);
+  L.forEach((B,i)=>{ const a=B.achse.map(Math.abs), k=a.indexOf(Math.max(...a)), gerade=a[k]>0.98;
+    info.push([true,`Bohrung ${i+1}: Ø ${n(B.r*2)} mm, Achse ${gerade?ACHS_NAME[k]:"schräg"}`]); });
+  return {info,ebene};
+}
+
 /* ---------- Abziehen, Versetzen, Spiegeln (Prompt 30) ----------
    Abziehen: Schnittkörper relativ zur Begrenzung bb des Teils; „vorne“ ist die Seite mit dem größten y (wie bei der Beschriftung).
    Liefert {f} (negativ = im Schnittkörper), bei der Bohrung zusätzlich Durchmesser, Punkt und Achse für die Randprüfung. */
@@ -218,6 +249,7 @@ function modellOps(model,v,glieder,ne,nd,vor){
   const info=[];
   if(vor) einlegenAnwenden(model,v,vor,info);
   for(const x of glieder){ if(!x.op) continue; const w=opWerte(x);
+    if(x.op==="grundformen"){ if(nd&&nd.netz) info.push(...grundformenErkennen(nd.netz,nd,x).info.map(z=>[z[0],"Gegenstand · "+z[1],z[2]])); else info.push([true,"Grundformen: wartet auf das Netz des Gegenstands …"]); continue; }
     if(x.op==="abziehen"){ const ak=abziehKoerper(w,model.bb), f0=model.f, cut=ak.f;
       if(model.teile){ const t0=model.teile[0].f; model.teile[0]={...model.teile[0],f:(a,b,c)=>Math.max(t0(a,b,c),-cut(a,b,c))}; const T=model.teile; model.f=(a,b,c)=>Math.min(...T.map(t=>t.f(a,b,c))); }
       else model.f=(a,b,c)=>Math.max(f0(a,b,c),-cut(a,b,c));
@@ -364,7 +396,8 @@ function netzSdfOps(nd,m,sdf,info,schluessel){
   return polygonize(f,bb,F.h);
 }
 /* Bohrung auswählen: aktiv, solange im Schritt Anpassen das Glied „Bohrung vergrößern“ aufgeklappt ist */
-function bohrungGlied(){ const k=state.kette; const x=k.glieder.find(g=>g.id===k.wahl); return state.schritt==="anpassen"&&x&&x.op==="bohrung"?x:null; }
+// Bohrungen anklicken: bei „Bohrung vergrößern“ und bei „Grundformen finden“ (nur wenn das Netz das Bauteil ist)
+function bohrungGlied(){ const k=state.kette; const x=k.glieder.find(g=>g.id===k.wahl); return state.schritt==="anpassen"&&x&&(x.op==="bohrung"||(x.op==="grundformen"&&lageVon(k)==="modell"))?x:null; }
 function bohrungWaehlen(){ return !!bohrungGlied(); }
 function vorschauKlick(P){
   const x=bohrungGlied(), nd=netzDaten(netzEingabe(state.kette)); if(!x||!nd) return;

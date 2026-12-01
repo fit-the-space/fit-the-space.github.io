@@ -74,7 +74,10 @@ function netzAnzeigen(ne,nd){
   const schluessel=JSON.stringify([state.kette.glieder.map(x=>[x.op||x.b,x.p]),state.bed]);
   if(!bauteil) nd.erg=null; else if(!nd.erg||nd.ergKey!==schluessel){ if(nd.erg&&nd.erg.d&&nd.erg.d.geo) nd.erg.d.geo.dispose(); nd.erg=netzErgebnis(nd,state.kette.glieder); nd.ergKey=schluessel; nd.ergStats=meshStats(nd.erg.alle); }
   const erg=nd.erg||{mesh:nd.netz,alle:nd.netz,teile:[],bb:nd.bb,dims:nd.dims,info:[]};
-  const model={bb:erg.bb, dims:erg.dims, printDims:erg.dims, dir:"Boden unten", ghost:[], warn:[], alerts:[], istNetz:true, netzWand:nd.wand};
+  // Versetzen am Netz: die am geladenen Netz gemessene dünnste Wand wird um 2 × Betrag dicker bzw. dünner (Prompt 31)
+  const vs=bauteil?state.kette.glieder.filter(x=>x.op==="versetzen").reduce((s,x)=>s+(opWerte(x).betrag||0),0):0;
+  const netzWand=nd.wand&&vs?{...nd.wand,mm:nd.wand.mm+2*vs,grenze:nd.wand.grenze+2*vs,versetzt:vs}:nd.wand;
+  const model={bb:erg.bb, dims:erg.dims, printDims:erg.dims, dir:"Boden unten", ghost:[], warn:[], alerts:[], istNetz:true, netzWand};
   bedAlert(model,model.alerts);
   if(!nd.stats) nd.stats=meshStats(nd.netz);
   if(nd.ergStats&&nd.erg) nd.stats=nd.ergStats;
@@ -88,7 +91,8 @@ function netzAnzeigen(ne,nd){
   zeigePruefung(bauteil?model:null, bauteil?erg.alle:null, {}, erg.info);
   renderFormat();
   // Schnittebene zeigen, solange das Glied „Strecken“ aufgeklappt ist
-  const gew=state.kette.glieder.find(x=>x.id===state.kette.wahl), ebene=gew&&gew.op==="strecken"&&state.schritt==="anpassen"?erg.ebene:null;
+  const gew=state.kette.glieder.find(x=>x.id===state.kette.wahl), offen=gew&&state.schritt==="anpassen";
+  const ebene=offen&&gew.op==="strecken"?erg.ebene:offen&&gew.op==="grundformen"?nd.erg&&nd.erg.grundEbene:null;   // Grundformen: erkannte Schnittebene zeigen
   const anzeige=nd.erg?(nd.erg.d||(nd.erg.d={netz:erg.alle,bb:erg.bb})):nd;
   showNetz(anzeige,bauteil,bauteil&&model.ueberhang&&model.ueberhang.stellen.length?model.ueberhang.tri:null,ebene);
   speichern(); verlaufMerken();

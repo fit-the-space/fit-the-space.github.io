@@ -10,7 +10,7 @@ const KATALOG = {
     "raumscan":   {"name": "Raum-Scan", "glied": "eingabe", "stufe": "spaeter", "bereit": false, "hint": "Scan einer Nische oder eines Fachs."}
   },
   "operationen": {
-    "grundformen": {"name": "Grundformen finden", "stufe": "muss", "bereit": false, "braucht": ["netz"], "hint": "Auflagefläche, oberen Rand, Schnittebene und eine angeklickte Bohrung finden."},
+    "grundformen": {"name": "Grundformen finden", "stufe": "muss", "bereit": true, "braucht": ["netz"], "hint": "Zeigt, was im Netz erkannt wird: Auflagefläche, oberen Rand, Schnittebene (Bereich mit gleichbleibendem Querschnitt) und Bohrungen, die du in der Vorschau anklickst. Ändert die Form nicht."},
     "strecken":    {"name": "Strecken", "stufe": "muss", "bereit": true, "braucht": ["netzModell"], "hint": "An einer Schnittebene verlängern oder verkürzen; nur der Bereich mit gleichbleibendem Querschnitt wird länger, Bohrungen bleiben rund.",
                     "p": {"achse": {"typ": "seg", "l": "Richtung", "o": [["auto", "Automatisch"], ["x", "Länge"], ["y", "Breite"], ["z", "Höhe"]], "std": "auto"},
                           "mass": {"typ": "range", "l": "Neues Maß", "u": "mm", "step": 0.5, "dyn": true, "hilfe": "Gesamtmaß in der gewählten Richtung. Grenzen ergeben sich aus dem Modell und dem Bauraum."},

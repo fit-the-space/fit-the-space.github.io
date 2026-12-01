@@ -91,7 +91,7 @@ function gliedZeile(e,nr,voll,pk){
     if(!istEingabe&&!e.op&&KAT_B[e.b].art==="grundkoerper") body.appendChild(zusatzSchalter());
     if(e.op||(!istEingabe&&gliedParams(e))){ const ob=document.createElement("div"); ob.className="felder"; opFelderZeichnen(ob,e); body.appendChild(ob); }
     // Bohrung vergrößern: Liste der angeklickten Bohrungen, jede mit ✕
-    if(e.op==="bohrung"){ const L=(e.p&&e.p.bohrungen)||[];
+    if(e.op==="bohrung"||e.op==="grundformen"){ const L=(e.p&&e.p.bohrungen)||[]; e.p=e.p||{};
       const ul=document.createElement("ul"); ul.className="bohr-liste"; L.forEach((B,i)=>{ const li=document.createElement("li"); const s=document.createElement("span"); s.textContent=`Bohrung ${i+1} · erkannt mit Ø ${mmDE(Math.round(B.r*20)/10)} mm`;
         const x=document.createElement("button"); x.type="button"; x.className="chip"; x.textContent="✕"; x.setAttribute("aria-label",`Bohrung ${i+1} entfernen`); x.addEventListener("click",()=>{ L.splice(i,1); renderAll(); });
         li.append(s,x); ul.appendChild(li); }); body.appendChild(ul); }

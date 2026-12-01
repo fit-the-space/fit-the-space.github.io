@@ -30,8 +30,8 @@ Teil 2 schickt die Testwünsche an den bereitgestellten Vermittler (nur, wenn do
 <table id="live"><thead><tr><th>Wunsch</th><th>Anbieter</th><th>Antwort</th><th>Kette · Grenzen · fehlt</th></tr></thead><tbody></tbody></table>
 
 <script type="module">
-import { erstelleVermittler, katalogAuswerten, katalogLesen } from "../vermittler/kern.js?v=30";
-const katalogText = await (await fetch("../js/katalog/katalog.js?v=30")).text();
+import { erstelleVermittler, katalogAuswerten, katalogLesen } from "../vermittler/kern.js?v=31";
+const katalogText = await (await fetch("../js/katalog/katalog.js?v=31")).text();
 const ids = katalogAuswerten(katalogLesen(katalogText)).ids;
 const SCHLUESSEL = { GROQ_API_KEY: "TEST-nur-vorgetaeuscht-groq-1234567890", MISTRAL_API_KEY: "TEST-nur-vorgetaeuscht-mistral-0987654321" };   // keine echten Schlüssel
 const zeile = (name, ok, details) => { const tr = document.createElement("tr");
@@ -174,6 +174,15 @@ const ursprung = { ERLAUBTE_URSPRUENGE: location.origin };
   const vorher = window.fetch; window.fetch = async (u, o) => { if (String(u).includes("mistral")) gut.antwort = "Lade die Scans der beiden Anschlüsse."; n++; return vorher(u, o); };
   const d = JSON.parse((await lesen(await v.fetch(anfrage(wunsch()), e))).text); window.fetch = vorher; gut.antwort = alt;
   zeile("Antwort auf Englisch → nächster Anbieter", d.anbieter === "Mistral" && d.versuche[0].ergebnis === "format", JSON.stringify(d.versuche) + " · " + d.antwort); }
+
+// 11c Sie-Form → Du-Form; „sie“ als Pronomen bleibt
+{ const m = await import("../vermittler/kern.js?v=31"); const proben = [
+    ["Bitte beachten Sie, dass die Schraube nicht gedruckt wird.", "Beachte, dass die Schraube nicht gedruckt wird."],
+    ["Laden Sie einen Scan. Sie können die Maße danach ändern.", "Lade einen Scan. Du kannst die Maße danach ändern."],
+    ["Die Box ist stapelbar, sie hat einen Stapelrand.", "Die Box ist stapelbar, sie hat einen Stapelrand."],
+    ["Ich passe Ihre Kiste an, wenn Sie möchten.", "Ich passe deine Kiste an, wenn du möchtest."] ];
+  const ok = proben.every(([a, b]) => m.duForm(a) === b);
+  zeile("Sie-Form wird zur Du-Form (feste Wendungen)", ok, proben.map(([a]) => m.duForm(a)).join("\n")); }
 
 // 12 Reihenfolge und Modell als Einstellung
 { const v = neu(); mitschnitt = []; verhalten = {};

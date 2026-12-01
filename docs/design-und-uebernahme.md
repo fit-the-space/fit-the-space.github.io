@@ -516,9 +516,9 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
   Beschriftung) und **Fuß** (nach Maß oder mit Gegenstand als Ständer mit Mulde, neue Halte-Art „Auf einem Fuß stehen“),
   **Grenzmarke Bauraum** an Reglern und Zahlenfeldern (Abschnitt 2, „regler.grenzmarke“). Dazu aus „später“ vorgezogen:
   **Spiegeln** (links ↔ rechts, vorne ↔ hinten; Beschriftung bleibt lesbar; nicht bei einem Teil für einen Gegenstand)
-  und am Adapter ein **Anschlag** (Ring bzw. Kragen, höchstens 2 mm breit). Offen bleibt nur **Grundformen finden** als
-  eigenes Glied (Auflage, Rand, Schnittebene und Bohrung werden bisher innerhalb von Strecken, Stapelrand, Deckel und
-  Bohrung erkannt).
+  und am Adapter ein **Anschlag** (Ring bzw. Kragen, höchstens 2 mm breit). **Grundformen finden** ist seit Prompt 31 ein
+  eigenes Glied: zeigt Auflage, oberen Rand (Kastenrand oder nur ein Loch), Schnittebene (auch in der Vorschau) und
+  angeklickte Bohrungen; ändert die Form nicht. Damit sind alle Muss-Einträge des Katalogs bereit.
 - **FRAGE 15 – Querschnitt aus dem Scan (entschieden 01.12.2026, Prompt 29, Lioba: jetzt einbauen):** Form „Aus dem
   Scan“ je Anschluss. Die STL wird gelesen, ausgedünnt, Löcher geschlossen, ausgerichtet; die Achse ist die mit dem längsten
   gleichbleibenden Querschnitt (`konstanterBereich`), geschnitten wird darin an mehreren leicht versetzten Lagen, genommen
