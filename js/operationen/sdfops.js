@@ -106,7 +106,10 @@ function randAbstand(f,punkt,achse,r){
   const e2=[ax[1]*e1[2]-ax[2]*e1[1],ax[2]*e1[0]-ax[0]*e1[2],ax[0]*e1[1]-ax[1]*e1[0]];
   // Auf halber Tiefe der Bohrung messen: Wand (knapp außerhalb der Lochwand) entlang der Achse nach oben und unten abtasten
   const wandPunkt=t=>[0,1,2].map(i=>punkt[i]+ax[i]*t+e1[i]*(r+0.6));
-  let lo=0, hi=0; while(lo>-60&&f(...wandPunkt(lo-0.25))<0) lo-=0.25; while(hi<60&&f(...wandPunkt(hi+0.25))<0) hi+=0.25;
+  // Liegt der Startpunkt nicht im Material (z. B. Mitte einer hohlen Box, die Bohrung geht nur durch den Boden), erst entlang
+  // der Achse die nächste Stelle mit Wand suchen (Prompt 36: sonst „Rand nur 0,3 mm“ für ein Loch mitten im Boden)
+  let t0=0; if(!(f(...wandPunkt(0))<0)){ t0=null; for(let s=0.25;s<=120&&t0===null;s+=0.25){ if(f(...wandPunkt(-s))<0) t0=-s; else if(f(...wandPunkt(s))<0) t0=s; } if(t0===null) return Infinity; }
+  let lo=t0, hi=t0; while(lo>t0-60&&f(...wandPunkt(lo-0.25))<0) lo-=0.25; while(hi<t0+60&&f(...wandPunkt(hi+0.25))<0) hi+=0.25;
   const mitte=[0,1,2].map(i=>punkt[i]+ax[i]*(lo+hi)/2);
   // Ausgang durch Deck- oder Bodenfläche (Normale fast parallel zur Achse) zählt nicht als Rand – nur seitliche Außenflächen
   const grad=q=>{ const h=0.2; return [0,1,2].map(i=>{ const a=q.slice(), b=q.slice(); a[i]+=h; b[i]-=h; return f(...a)-f(...b); }); };

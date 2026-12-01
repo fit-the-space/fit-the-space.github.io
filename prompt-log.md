@@ -958,3 +958,25 @@ Abweichung höchstens 0,2 mm (Rauschen des Scans). Adapter aus zwei Scans in 0,1
 **Screenshots:** prompt-log-bilder/35-leiste-laptop.jpg, 35-leiste-handy-dunkel.jpg
 
 **Commit-Nachricht:** Prompt 35: Rückgängig, Wiederholen und Neu beginnen in der unteren Leiste
+## Prompt 36 – Chat: unpassendes Glied weglassen statt alles abzulehnen (01.12.2026)
+
+**Prompt:**
+> Nach diesem Prompt komme ich nicht weiter, habe aber auch keine Ahnung, was das Programm jetzt von mir will.
+
+(mit Screenshot: Wunsch „War mir eine Box 50 * 80 Millimeter mit einem Schraublauch in der Mitte.“ → Antwort von Workers AI, darunter „! Nicht übernommen · Befestigung – Befestigung passt nicht zu Box“; Kette leer, „Weiter“ grau)
+
+**Ursache:** Das Sprachmodell schlug Box + Befestigung + Bohrung vor. Eine Befestigung gibt es nur für Halter und Wandplatte; deshalb hat die App den **ganzen** Vorschlag verworfen. Danach stand nur ein Grenz-Kasten da – ohne Hinweis, wie es weitergeht.
+
+**Was sich geändert hat:**
+- **Passt ein einzelner Zusatz oder eine Operation nicht, wird nur dieses Glied weggelassen**, der Rest übernommen. In der Blase steht z. B. „Weggelassen: Befestigung – Befestigung passt nicht zu Box.“ Abgelehnt wird nur noch, wenn der Grundkörper selbst nicht geht (oder eine Eingabe bzw. die ganze Kette).
+- Bei einer Ablehnung bietet die Blase einen Weg an: „Beschreib es anders – oder: **Selbst wählen**“ (springt zu den Karten).
+- Nach einer Übernahme sagt die Blase, wie es weitergeht: „Weiter geht es unten mit ‚Weiter‘ – oder ändere die Kette mit ‚Bearbeiten‘.“
+- **Fehler beim Randabstand behoben:** Für eine Bohrung mitten im Boden einer Box meldete die Prüfung „Rand nur 0,3 mm“, weil die Messung in halber Höhe der Box begann – dort ist bei einer hohlen Box Luft. Jetzt sucht sie entlang der Bohrung erst die Stelle mit Material.
+
+**Geprüft:** Vorschlag wie im Screenshot (vorgetäuscht) → Box 80 × 50 mm mit Bohrung M4 übernommen, Befestigung weggelassen und genannt, „Weiter“ aktiv. Derselbe Wunsch am echten Vermittler (Workers AI zu langsam, **Groq** hat geantwortet) → Box 50 × 80 mit Bohrung, übernommen. Randabstand: Bohrung in der Mitte „Rand 22,8 mm“ (Soll 22,75), am Rand Warnung bei 5,1 mm Achsabstand, von vorne in Ordnung. Konsole ohne Fehler.
+
+**Betroffene Dateien:** js/chat/chat.js, js/operationen/sdfops.js, css/style.css, index.html und tests/vermittler-test.html (v=36)
+
+**Screenshot:** prompt-log-bilder/36-vorher-abgelehnt.webp (Liobas Screenshot, vorher)
+
+**Commit-Nachricht:** Prompt 36: Chat lässt unpassende Glieder weg statt alles abzulehnen, Randabstand in hohlen Teilen

@@ -328,6 +328,9 @@ body[data-schritt="wunsch"] .view{display:none}
 .chat-eingabe.gross{align-items:flex-end}
 .chat-eingabe.gross textarea{font-size:16px;min-height:64px;border-radius:16px;padding:12px 16px}
 .chat-eingabe.gross .senden{width:48px;height:48px;font-size:18px}
+.blase .chat-status.weg{border-left:4px solid var(--alert-bg);padding-left:8px}
+.chat-weiter{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.chat-weiter .hint{margin:0}
 .beispiele:empty{display:none}
 .beispiele .chip{font-weight:500;border-style:dashed}
 @media (max-width:820px){ .beispiele .chip{min-height:44px} }

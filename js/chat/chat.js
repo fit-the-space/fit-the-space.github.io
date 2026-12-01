@@ -26,7 +26,7 @@ function chatSenden(ort,feld){
 function antwortVerarbeiten(d,ort){
   const erg=vorschlagUebernehmen(d);
   return {von:"app",ort,text:d.antwort,anbieter:d.anbieter,modell:d.modell,grenzen:d.grenzen||[],fehlt:d.fehlt||[],suchbegriff:d.suchbegriff||"",
-    uebernommen:erg.uebernommen,abgelehnt:erg.abgelehnt,abweichungen:erg.abweichungen,versuche:d.versuche};   // versuche: nur für Test und Protokoll, nicht angezeigt
+    uebernommen:erg.uebernommen,abgelehnt:erg.abgelehnt,abweichungen:erg.abweichungen,weggelassen:erg.weggelassen||[],versuche:d.versuche};   // versuche: nur für Test und Protokoll, nicht angezeigt
 }
 
 /* ---------- Vorschlag übernehmen oder ablehnen ---------- */
@@ -47,8 +47,12 @@ function vorschlagUebernehmen(d){
   const ablehnen=(glied,text,alternative)=>{ if(!erg.abgelehnt) erg.abgelehnt={glied,text,alternative:alternative||""}; };
   try{ ketteAufbauen(kv,erg,ablehnen); }catch(e){ ablehnen("Kette","Der Vorschlag ließ sich nicht aufbauen.",ABLEHNEN_ALT); }
   if(!erg.abgelehnt){
-    const pk=pruefeKette(state.kette), f=pk.fehler.find(f=>!f.warnung&&!nurNetzFehlt(f));
-    if(f) ablehnen(gliedName(f.id),f.text,f.alternative); }
+    // Fehler an einem einzelnen Zusatz oder einer Operation: dieses Glied weglassen und neu prüfen; nur Fehler am Grundkörper,
+    // an Eingaben oder an der ganzen Kette führen zur Ablehnung
+    for(let runde=0;runde<6;runde++){ const pk=pruefeKette(state.kette), f=pk.fehler.find(f=>!f.warnung&&!nurNetzFehlt(f)); if(!f) break;
+      const x=state.kette.glieder.find(y=>y.id===f.id), B=x&&KG(x);
+      if(x&&B&&B.art!=="grundkoerper"&&!(B.pflicht&&grundVon(state.kette))){ weglassen(erg,B.name,f.text); state.kette.glieder=state.kette.glieder.filter(y=>y!==x); continue; }
+      ablehnen(gliedName(f.id),f.text,f.alternative); break; } }
   if(erg.abgelehnt){   // alles wie vorher
     const o=JSON.parse(vorher); state.kette=o.kette; state.type=o.type; state.v=o.v; state.page=bereichVon(o.type); ketteMeldung="";
     erg.abweichungen=[]; return erg; }
@@ -61,6 +65,7 @@ function vorschlagUebernehmen(d){
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches) chatNeuUhr=setTimeout(()=>{ chatNeu.clear(); renderKette(); },1200);
   return erg;
 }
+function weglassen(erg,glied,grund){ erg.weggelassen=erg.weggelassen||[]; if(!erg.weggelassen.some(w=>w.glied===glied)) erg.weggelassen.push({glied,grund}); }
 // Ein Netz, das noch geladen werden muss, ist kein Grund zur Ablehnung – es steht unter „fehlt“
 function nurNetzFehlt(f){ const e=state.kette.eingaben.find(x=>x.id===f.id); return !!(e&&e.art==="netz"&&!NETZE.get(e.id)&&!e.name); }
 
@@ -92,7 +97,9 @@ function ketteAufbauen(kv,erg,ablehnen){
   for(const g of kv.glieder){ if(grund.includes(g)) continue;
     ketteMeldung="";
     if(KAT_B[g.id]) zusatzHinzufuegen(g.id,"chat"); else opHinzufuegen(g.id,"chat");
-    if(ketteMeldung){ const t=ketteMeldung; ketteMeldung=""; return ablehnen(katalogName(g.id),t.replace(/^[^:]+:\s*/,""),ABLEHNEN_ALT); } }
+    // Passt ein Zusatz oder eine Operation nicht (z. B. Befestigung an einer Box): weglassen und den Rest übernehmen,
+    // statt den ganzen Vorschlag zu verwerfen (Prompt 36) – die Blase sagt, was weggelassen wurde und warum
+    if(ketteMeldung){ const t=ketteMeldung; ketteMeldung=""; weglassen(erg,katalogName(g.id),t.replace(/^[^:]+:\s*/,"")); kv.glieder=kv.glieder.filter(y=>y!==g); } }
   if(grund.length&&altGrund&&altGrund.b===grund[0].id){ const v=state.v[state.type];
     for(const key in altV) if(key in v&&!key.startsWith("_")&&key!=="lid"&&key!=="stack"&&key!=="txt") v[key]=altV[key];
     if(hatZusatz(state.kette,"deckel")&&altV.lid) v.lid=altV.lid; }
@@ -155,9 +162,15 @@ function blaseApp(m){
     s.textContent="Dafür fehlt noch ein Netz (STL oder Scan). Du lädst es im Schritt Eingaben."; b.appendChild(s); }
   if(m.fehlt&&m.fehlt.includes("querschnitt")&&m.uebernommen){ const s=document.createElement("p"); s.className="chat-status";
     s.textContent="Lade im Schritt Eingaben die Scans der beiden Anschlüsse (STL) – oder trag die gemessenen Maße ein."; b.appendChild(s); }
-  if(m.uebernommen){ const s=document.createElement("p"); s.className="chat-status"; s.textContent="✓ In die Kette übernommen – du kannst jedes Glied anpassen."; b.appendChild(s);
+  if(m.uebernommen){ const s=document.createElement("p"); s.className="chat-status"; s.textContent="✓ In die Kette übernommen. Weiter geht es unten mit „Weiter“ – oder ändere die Kette mit „Bearbeiten“."; b.appendChild(s);
     for(const a of m.abweichungen||[]){ const z=document.createElement("p"); z.className="chat-status"; z.textContent="Abweichung: "+a; b.appendChild(z); } }
-  if(m.abgelehnt) b.appendChild(grenzeKasten({kopf:`Nicht übernommen · ${m.abgelehnt.glied}`,text:m.abgelehnt.text,alternative:m.abgelehnt.alternative}));
+  for(const w of m.weggelassen||[]){ const p=document.createElement("p"); p.className="chat-status weg"; p.textContent=`Weggelassen: ${w.glied} – ${w.grund}`; b.appendChild(p); }
+  if(m.abgelehnt){ b.appendChild(grenzeKasten({kopf:`Nicht übernommen · ${m.abgelehnt.glied}`,text:m.abgelehnt.text,alternative:m.abgelehnt.alternative}));
+    // Weg nach vorn: anders formulieren oder selbst wählen (Prompt 36)
+    const z=document.createElement("div"); z.className="chat-weiter"; const t=document.createElement("span"); t.className="hint"; t.textContent="Beschreib es anders – oder:"; z.appendChild(t);
+    const k=document.createElement("button"); k.type="button"; k.className="btn small"; k.textContent="Selbst wählen";
+    k.addEventListener("click",()=>{ if(state.schritt!=="wunsch") schrittWechseln("wunsch"); const s=$("startChips"); if(s){ s.scrollIntoView({behavior:"smooth",block:"center"}); const c=s.querySelector(".lage"); if(c) c.focus(); } });
+    z.appendChild(k); b.appendChild(z); }
   for(const g of m.grenzen||[]) b.appendChild(grenzeKasten(grenzeAusChat(g)));
   if(m.anbieter){ const s=document.createElement("small"); s.className="chat-anbieter"; s.textContent=`über ${m.anbieter}${m.modell?" · "+m.modell:""}`; b.appendChild(s); }
   return b;
