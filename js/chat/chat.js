@@ -86,6 +86,9 @@ function ketteAufbauen(kv,erg,ablehnen){
     return ablehnen(KAT_B[grund[0].id].name,`${KAT_B[grund[0].id].name} passt nicht zur Ausgangslage „${L?L.name:kv.lage}“.`,`Stattdessen: ${LAGE_GRUND[kv.lage].map(id=>KAT_B[id].name).join(", ")}.`); }
   if(grund.length){ grundWaehlen(grund[0].id,"chat");
     if(!grundVon(state.kette)) return ablehnen(KAT_B[grund[0].id].name,`${KAT_B[grund[0].id].name} ist noch nicht verfügbar.`,ABLEHNEN_ALT); }
+  // Halte-Art für einen Gegenstand: Die zugehörige Operation (z. B. Mulde am Boden beim Fuß) gehört immer dazu – wie bei der Wahl von Hand
+  const H=kv.lage==="gegenstand"&&grund.length?HALTEARTEN.find(h=>h.grund===grund[0].id):null;
+  if(H&&H.op&&!kv.glieder.some(g=>g.id===H.op)) kv.glieder=[...kv.glieder,{id:H.op,werte:[]}];
   for(const g of kv.glieder){ if(grund.includes(g)) continue;
     ketteMeldung="";
     if(KAT_B[g.id]) zusatzHinzufuegen(g.id,"chat"); else opHinzufuegen(g.id,"chat");

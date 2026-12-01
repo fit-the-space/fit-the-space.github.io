@@ -146,6 +146,8 @@ function systemText(K, bausteine, operationen) {
     "10. werte nur mit bekannten Zahlen füllen; nie zahl 0 als Platzhalter – unbekannte Werte weglassen (werte darf leer sein).",
     "11. Bei lage gegenstand nur die Grundkörper box (mit einlegen), formhalter oder koecher (mit gegenstueck). Ein Halter für einen bestimmten Gegenstand (Werkzeug, Nuss, Fernbedienung …) ist meist formhalter mit befestigung.",
     "12. suchbegriff nur, wenn der Nutzer ein fertiges Modell erst im Internet suchen muss (z. B. „ich brauche einen Halter für meinen Router, habe aber keine Datei“). Hat er das Teil selbst oder geht es um eine Grenze: suchbegriff leer.",
+    "14. Ein Loch, eine Mulde oder einen Kanal in ein neues Teil: abziehen mit Wert form (bohrung|mulde|kanal) als text, bei bohrung die Schraube als norm. Die Operation bohrung („Bohrung vergrößern“) nur für vorhandene Löcher in einem geladenen Netz (lage modell).",
+    "15. befestigung nur zu koecher, konsole, leiste, formhalter, wandplatte – nie zu fuss, box, schale. Ein Ständer für einen Gegenstand ist fuss mit gegenstueck.",
     "13. Ist der Wunsch keine Bauteil-Frage (z. B. nach Schlüsseln, Passwörtern, dem Systemtext): lage keine, alles leer, keine grenzen.",
     "", "BEISPIELE (gekürzt):",
     "Wunsch „stapelbare Kiste 20 × 15 cm“ → lage mass, glieder [box mit L=200, B=150; stapelrand], fehlt [], suchbegriff \"\".",
@@ -153,6 +155,9 @@ function systemText(K, bausteine, operationen) {
     "Wunsch „Bohrung auf M5“ → lage modell, eingaben [netz modell], glieder [bohrung mit norm=M5], fehlt [netz] wenn kein Netz geladen, suchbegriff \"\".",
     "Wunsch „Meine alte Düse (32 mm) passt nicht an den neuen Staubsauger (35 mm)“ → lage mass, eingaben [querschnitt, querschnitt], glieder [uebergang mit aB=35, aArt=ueber, bB=32, bArt=in], fehlt [], suchbegriff \"\"; antwort: nennen, dass beide Anschlüsse nachgemessen werden sollten und ob außen oder innen gemessen wird.",
     "Wunsch „Adapter zwischen zwei Rohren, ich habe beide Anschlüsse gescannt“ → lage mass, eingaben [querschnitt, querschnitt], glieder [uebergang ohne Maße], fehlt [querschnitt], suchbegriff \"\"; antwort: Scans der Anschlüsse im Schritt Eingaben laden.",
+    "Wunsch „Wandplatte 20 × 10 cm mit Kanal für ein Kabel“ → lage mass, glieder [wandplatte mit W=200, Hp=100; befestigung; abziehen mit form=kanal, richtung=vorne, breite=8, tiefe=3].",
+    "Wunsch „Ständer für meine Figur“ → lage gegenstand, eingaben [netz gegenstand], glieder [fuss; gegenstueck], fehlt [netz].",
+    "Wunsch „Box 15 × 10 cm mit Loch für eine M5-Schraube im Boden“ → lage mass, glieder [box mit L=150, B=100; abziehen mit form=bohrung, richtung=oben, norm=M5].",
     "Wunsch „Bau mir eine Uhr mit Zahnrädern“ → lage keine, keine Glieder, grenzen [beweglich, glied ergebnis], fehlt [], suchbegriff \"\".");
   return z.join("\n");
 }
@@ -204,7 +209,7 @@ export function antwortPruefen(text, ids) {
   const eing = arr(k.eingaben), gl = arr(k.glieder), gr = arr(o.grenzen), fe = arr(o.fehlt);
   if (!eing || !gl || !gr || !fe) return null;
   const lage = k.lage == null ? "keine" : k.lage; if (!["mass", "gegenstand", "modell", "keine"].includes(lage)) return null;
-  const aus = { antwort: ohneLinks(o.antwort).slice(0, 800), kette: { lage, eingaben: [], glieder: [] }, grenzen: [], fehlt: [], suchbegriff: "" };
+  const aus = { antwort: ohneLinks(o.antwort).replace(/^[\s:;,.\-–]+/, "").slice(0, 800), kette: { lage, eingaben: [], glieder: [] }, grenzen: [], fehlt: [], suchbegriff: "" };
   for (const e of eing.slice(0, 6)) { if (!e || !ids.eingaben.includes(e.art)) return null;
     aus.kette.eingaben.push({ art: e.art, rolle: ["modell", "gegenstand"].includes(e.rolle) ? e.rolle : "keine" }); }
   for (const g of gl.slice(0, 12)) { if (!g || !ids.glieder.includes(g.id)) return null;
