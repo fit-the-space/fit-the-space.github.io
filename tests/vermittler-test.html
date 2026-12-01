@@ -168,6 +168,13 @@ const ursprung = { ERLAUBTE_URSPRUENGE: location.origin };
   const d = JSON.parse((await lesen(await v.fetch(anfrage(wunsch()), env(ursprung)))).text);
   zeile("Keine Links in Antwort und Suchbegriff", !/https?:|www\./.test(d.antwort + d.suchbegriff), d.antwort + " | " + d.suchbegriff); gut.antwort = alt; gut.suchbegriff = altS; }
 
+// 11b Antwort auf Englisch → gilt als falsches Format, nächster Anbieter
+{ const v = neu(); const alt = gut.antwort; gut.antwort = "You need to load the scans of the two connections."; verhalten = { mistral: "gut" };
+  const e = env({ ...ursprung, ANBIETER_REIHENFOLGE: "groq,mistral" }); let n = 0;
+  const vorher = window.fetch; window.fetch = async (u, o) => { if (String(u).includes("mistral")) gut.antwort = "Lade die Scans der beiden Anschlüsse."; n++; return vorher(u, o); };
+  const d = JSON.parse((await lesen(await v.fetch(anfrage(wunsch()), e))).text); window.fetch = vorher; gut.antwort = alt;
+  zeile("Antwort auf Englisch → nächster Anbieter", d.anbieter === "Mistral" && d.versuche[0].ergebnis === "format", JSON.stringify(d.versuche) + " · " + d.antwort); }
+
 // 12 Reihenfolge und Modell als Einstellung
 { const v = neu(); mitschnitt = []; verhalten = {};
   const d = JSON.parse((await lesen(await v.fetch(anfrage(wunsch()), env({ ...ursprung, ANBIETER_REIHENFOLGE: "mistral,groq", MODELLE: "mistral=mistral-medium-latest" })))).text);
