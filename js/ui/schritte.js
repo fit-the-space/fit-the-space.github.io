@@ -47,12 +47,17 @@ $("fussWeiter").addEventListener("click",()=>{ const i=SCHRITTE.findIndex(s=>s.i
    2 Bauteil für einen Gegenstand: STL/Scan des Gegenstands (grau) und ein Grundkörper, der ihn aufnimmt (Köcher, Box, Schale).
    3 Modell ändern: die STL selbst ist das Bauteil (grün), ohne Grundkörper.
    Die Wahl steht in der Kette (state.kette.lage) und bestimmt, was in den Eingaben und in der Vorschau zu sehen ist. */
-// Kurze Texte (Prompt 33): eine Zeile je Karte; was genau geht, zeigen die Knöpfe, die sich darunter öffnen
+// Kurze Texte (Prompt 33): eine Zeile je Karte; was genau geht, zeigen die Knöpfe, die sich darunter öffnen.
+// Prompt 38: „Neues nach Maß“ und „Für einen Gegenstand“ sind auf der Startseite eine Karte „Neu bauen“. Die Lage
+// „gegenstand“ bleibt intern (Kette, Chat, Prüfung); sie entsteht, wenn man bei Box, Köcher oder Fuß einen Gegenstand
+// hineinlegt oder den Formhalter wählt. start:false = keine eigene Karte.
 const AUSGANGSLAGEN=[
-  {id:"mass", name:"Neues nach Maß", text:"Box, Halter, Platte, Adapter …", sym:"masse"},
-  {id:"gegenstand", name:"Für einen Gegenstand", text:"Scan oder STL – Kiste, Halter, Ständer dafür", sym:"koecher"},
+  {id:"mass", name:"Neu bauen", text:"Box, Köcher, Halter, Platte, Adapter … – auch für einen Gegenstand", sym:"masse"},
+  {id:"gegenstand", name:"Neu bauen für einen Gegenstand", text:"", sym:"koecher", start:false},
   {id:"modell", name:"Modell ändern", text:"STL anpassen: strecken, Stapelrand, Bohrung …", sym:"netz"}
 ];
+// Reihenfolge der Knöpfe unter „Neu bauen“ (der Formhalter braucht immer einen Gegenstand)
+const START_GRUND=["box","schale","koecher","formhalter","konsole","leiste","wandplatte","fuss","uebergang"];
 const LAGE_GRUND={mass:["box","schale","koecher","konsole","leiste","wandplatte","fuss","uebergang"], gegenstand:["box","formhalter","koecher","fuss"]};
 /* Wie soll der Gegenstand gehalten werden? Jede Art ist ein eigener Weg; das Gegenstück steckt darin und ist kein Extra-Glied. */
 const HALTEARTEN=[
@@ -74,35 +79,42 @@ function lageVon(k){ if(k.lage) return k.lage; const ne=netzEingabe(k); return n
 function lageWaehlen(id){
   const k=state.kette; k.lage=id; ketteMeldung="";
   if(id==="modell"){ netzAlsBauteil(); state.schritt="eingaben"; renderAll(); window.scrollTo({top:0,behavior:"smooth"}); return; }
-  const ne=netzEingabe(k);
-  if(id==="mass"&&ne) k.eingaben=k.eingaben.filter(e=>e!==ne);           // ohne Scan
+  if(id==="mass") ohneGegenstand(k);                                   // ohne Scan
   if(id==="gegenstand"){ const e=netzHinzufuegen("gegenstand"); e.rolle="gegenstand"; }
   const g=grundVon(k); if(g&&!LAGE_GRUND[id].includes(g.b)) k.glieder=[];   // z. B. Leiste passt nicht zu einem Gegenstand
   renderAll();
 }
-function grundAusStart(b){ grundWaehlen(b); const k=state.kette; if(k.lage==="gegenstand"){ const e=netzHinzufuegen("gegenstand"); e.rolle="gegenstand"; k.wahl=e.id; }
+// Zurück zu „nach Maß“: Netze und die Glieder, die nur mit Gegenstand Sinn haben, aus der Kette nehmen
+function ohneGegenstand(k){ k.lage="mass"; k.eingaben=k.eingaben.filter(e=>e.art!=="netz"); k.glieder=k.glieder.filter(x=>!["einlegen","gegenstueck"].includes(x.op)); }
+/* Knopf unter „Neu bauen“. Ist schon ein Gegenstand geladen und passt er zum neuen Grundkörper (Box, Köcher, Fuß),
+   bleibt er drin; sonst geht es ohne Gegenstand weiter. Der Formhalter bringt immer einen Gegenstand mit. */
+function grundAusStart(b){ const k=state.kette, H=HALTEARTEN.find(h=>h.grund===b);
+  if(H&&(b==="formhalter"||lageVon(k)==="gegenstand")) return halteartWaehlen(H.id);
+  if(lageVon(k)!=="mass") ohneGegenstand(k);
+  k.lage="mass"; grundWaehlen(b);
   state.schritt="eingaben"; renderAll(); window.scrollTo({top:0,behavior:"smooth"}); }
+// Schritt Eingaben: „+ Gegenstand hineinlegen“ bei Box, Köcher und Fuß – danach gleich die Datei auswählen
+function gegenstandHineinlegen(H){ halteartWaehlen(H.id); setTimeout(()=>{ const i=document.querySelector(".netz-datei"); if(i) i.click(); },50); }
 /* Start (Prompt 33): Die Möglichkeiten einer Karte öffnen sich direkt unter ihr, innerhalb derselben Umrandung – man sieht
    sofort, wie es weitergeht. Kurze Namen auf den Knöpfen; Erklärungen als Tooltip (title). */
 const HALTE_KURZ={kiste:"In einer Kiste",halter:"Halter darum",koecher:"Im Köcher",fuss:"Auf einem Fuß"};
-const GRUND_KURZ={uebergang:"Adapter"};
+const GRUND_KURZ={uebergang:"Adapter",formhalter:"Formhalter"};
 function renderStart(){
   const box=$("startChips"); if(!box) return; box.innerHTML="";
   const k=state.kette, lage=lageVon(k), g=grundVon(k);
   const knopf=(sym,text,an,titel,klick)=>{ const c=document.createElement("button"); c.type="button"; c.className="chip"; c.setAttribute("aria-pressed",String(an));
     c.innerHTML=symbol(sym); const t=document.createElement("span"); t.textContent=text; c.appendChild(t); if(titel) c.title=titel; c.addEventListener("click",klick); return c; };
-  for(const L of AUSGANGSLAGEN){ const offen=lage===L.id;
+  for(const L of AUSGANGSLAGEN){ if(L.start===false) continue; const offen=lage===L.id||(L.id==="mass"&&lage==="gegenstand");
     const w=document.createElement("div"); w.className="lage-karte"+(offen?" offen":"");
     const b=document.createElement("button"); b.type="button"; b.className="lage"; b.setAttribute("aria-pressed",String(offen)); b.setAttribute("aria-expanded",String(offen));
     b.innerHTML=symbol(L.sym); const s=document.createElement("span"); const h=document.createElement("b"); h.textContent=L.name; const p=document.createElement("small"); p.textContent=L.text; s.append(h,p); b.appendChild(s);
     const pfeil=document.createElement("i"); pfeil.className="pfeil"; pfeil.setAttribute("aria-hidden","true"); pfeil.textContent=L.id==="modell"?"→":offen?"▾":"▸"; b.appendChild(pfeil);
     b.addEventListener("click",()=>lageWaehlen(L.id)); w.appendChild(b);
     if(offen&&L.id==="mass"){ const chips=document.createElement("div"); chips.className="chips";
-      for(const id of LAGE_GRUND.mass){ const B=KAT_B[id]; chips.appendChild(knopf(id,GRUND_KURZ[id]||B.name,!!g&&g.b===id,B.hint,()=>grundAusStart(id))); }
-      w.appendChild(chips); }
-    if(offen&&L.id==="gegenstand"){ const chips=document.createElement("div"); chips.className="chips"; const H0=halteartVon(k);
-      for(const H of HALTEARTEN) chips.appendChild(knopf(H.sym,HALTE_KURZ[H.id]||H.name,!!H0&&H0.id===H.id,`${H.name}: ${H.text}`,()=>halteartWaehlen(H.id)));
-      w.appendChild(chips); }
+      for(const id of START_GRUND){ const B=KAT_B[id], H=HALTEARTEN.find(h=>h.grund===id);
+        chips.appendChild(knopf(id,GRUND_KURZ[id]||B.name,!!g&&g.b===id,H?`${B.hint} Mit Gegenstand: ${H.text}`:B.hint,()=>grundAusStart(id))); }
+      w.appendChild(chips);
+      const p=document.createElement("p"); p.className="hint lage-hinweis"; p.textContent="Box, Köcher und Fuß auch für einen Gegenstand (Scan oder STL) – im nächsten Schritt."; w.appendChild(p); }
     box.appendChild(w); }
 }
 // Kurzliste „Was kann Fit the Space?“ aus dem Katalog

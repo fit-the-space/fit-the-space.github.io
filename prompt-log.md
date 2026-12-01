@@ -998,3 +998,29 @@ Abweichung höchstens 0,2 mm (Rauschen des Scans). Adapter aus zwei Scans in 0,1
 **Betroffene Dateien:** js/chat/chat.js, index.html und tests/vermittler-test.html (v=37)
 
 **Commit-Nachricht:** Prompt 37: Knopf „Ohne Chat weiter“ statt „Selbst wählen“
+
+## Prompt 38 – Startseite: „Neues nach Maß“ und „Für einen Gegenstand“ zu „Neu bauen“ zusammengelegt (01.12.2026)
+
+**Prompt:**
+> Ich frage mich, ob man Neues nach Maß und für einen Gegenstand zusammenlegen könnte. Weil ich finde, die Funktionen sind unheimlich ähnlich. Und ich denke, wenn ich zum Beispiel in eine Kiste etwas reinlegen möchte, dass das gut wäre, wenn es bei Box das auch als Auswahl gäbe. Meinst du, man kann die Funktionen in irgendeiner Form besser zusammenlegen?
+
+(Antwort: Vorschlag einer Karte „Neu bauen“; der Gegenstand wird beim Grundkörper wahlweise hineingelegt. Lastenheft 1.3 nennt drei Ausgangslagen – intern bleiben alle drei, nur die Startseite zeigt zwei Karten.)
+
+> Ja, zusammenlegen
+
+**Entscheidung (für den Bericht):** Die Ausgangslagen „Neues nach Maß“ und „Bauteil für einen Gegenstand“ waren für Nutzer kaum zu unterscheiden (Box, Köcher und Fuß gab es in beiden). Deshalb gibt es einen gemeinsamen Einstieg; der Gegenstand ist eine Möglichkeit beim Grundkörper. In der Kette, im Chat und in der Prüfung bleibt die Lage „gegenstand“ bestehen.
+
+**Was sich geändert hat:**
+- Startseite: nur noch zwei Karten, **„Neu bauen“** (Box, Schale, Köcher, Formhalter, Konsole, Leiste, Wandplatte, Fuß, Adapter) und **„Modell ändern“**. Darunter ein kurzer Hinweis: „Box, Köcher und Fuß auch für einen Gegenstand (Scan oder STL) – im nächsten Schritt.“
+- Schritt Eingaben: Bei Box, Köcher und Fuß gibt es die Karte **„+ Gegenstand hineinlegen (Scan oder STL)“** mit einem Satz, was passiert (Kiste mit Mulde, Köcher in seiner Größe, Ständer). Ein Klick öffnet gleich die Dateiauswahl.
+- Formhalter braucht immer einen Gegenstand und bringt ihn direkt mit.
+- **„Netz entfernen“** beim letzten Gegenstand macht aus der Kiste/dem Köcher/dem Fuß wieder ein Teil nach Maß (Mulde bzw. Gegenstück fallen weg).
+- Wechselt man den Grundkörper, bleibt ein geladener Gegenstand bei Box, Köcher und Fuß erhalten, bei den anderen geht es ohne Gegenstand weiter.
+
+**Fehler gefunden (ehrlich):** In eingaben.js stand bei der Karte „+ Gegenstand als STL laden“ der Code `c.type="button"; c.className="eingabe-karte neu";` versehentlich hinter einem Kommentar und wurde nie ausgeführt – die Karte hatte deshalb nicht ihr gestricheltes Aussehen. Behoben.
+
+**Geprüft:** Startseite zeigt „Neu bauen“ und „Modell ändern“, Knöpfe in der richtigen Reihenfolge. Box → „+ Gegenstand hineinlegen“ → Dateiauswahl öffnet sich, Kette Box + Einlegen; mit Testscan Mattes_Nuss.stl: Netz 24,3 × 24 × 14,8 mm, „Anzahl in der Kiste“, „+ Weiteren Gegenstand laden“. Netz entfernen → wieder Box nach Maß. Konsole: weiter die alte Karte „+ Gegenstand als STL laden“. Formhalter → Gegenstand dabei; danach Fuß → Gegenstand bleibt; Leiste → ohne Gegenstand. Laptop 1280 × 800 hell, Handy 320 × 568 dunkel: kein seitliches Scrollen, nichts ragt über den Rand. Konsole ohne Fehler. Screenshots konnten diesmal nicht sauber aufgenommen werden (das Vorschaufenster schnitt sie ab), deshalb keine Bilder.
+
+**Betroffene Dateien:** js/ui/schritte.js, js/ui/eingaben.js, css/style.css, index.html und tests/vermittler-test.html (v=38)
+
+**Commit-Nachricht:** Prompt 38: „Neu bauen“ statt zwei Startkarten, Gegenstand bei Box, Köcher und Fuß hineinlegen

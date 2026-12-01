@@ -28,7 +28,15 @@ function renderEingaben(){
     c.innerHTML=symbol("netz"); const s=document.createElement("span"); s.textContent="+ Weiteren Gegenstand laden"; c.appendChild(s);
     c.addEventListener("click",()=>{ const e=netzHinzufuegen("gegenstand","du",true); e.rolle="gegenstand"; renderAll(); setTimeout(()=>{ const ii=[...document.querySelectorAll(".netz-datei")].pop(); if(ii) ii.click(); },50); });
     box.appendChild(c); }
-  if(!netzEingabe(k)&&!(g&&KAT_B[g.b].querschnitte)){ const c=document.createElement("button");   // Adapter: kein Netz nötig c.type="button"; c.className="eingabe-karte neu";
+  // Prompt 38: Box, Köcher und Fuß „nach Maß“ – hier lässt sich ein Gegenstand hineinlegen (wird zur Kiste mit Mulde,
+  // zum Köcher in seiner Größe, zum Ständer). Ersetzt die frühere eigene Startkarte „Für einen Gegenstand“.
+  const H=g&&!netzEingabe(k)&&lageVon(k)!=="gegenstand"?HALTEARTEN.find(h=>h.grund===g.b&&h.grund!=="formhalter"):null;
+  if(H){ const c=document.createElement("button"); c.type="button"; c.className="eingabe-karte neu";
+    c.innerHTML=symbol("netz"); const s=document.createElement("span"); const b=document.createElement("b"); b.textContent="+ Gegenstand hineinlegen (Scan oder STL)";
+    const sm=document.createElement("small"); sm.textContent={box:"Die Kiste bekommt eine Mulde in seiner Form, auch für mehrere Gegenstände.",koecher:"Der Köcher bekommt seine Größe und unten eine Mulde in seiner Form.",fuss:"Der Fuß wird zum Ständer mit einer Mulde in seiner Form."}[g.b];
+    s.append(b,sm); c.appendChild(s); c.addEventListener("click",()=>gegenstandHineinlegen(H)); box.appendChild(c); }
+  else if(!netzEingabe(k)&&!(g&&KAT_B[g.b].querschnitte)){ const c=document.createElement("button");   // Adapter: kein Netz nötig
+    c.type="button"; c.className="eingabe-karte neu";
     c.innerHTML=symbol("netz"); const s=document.createElement("span"); s.textContent=g?"+ Gegenstand als STL laden (Scan oder Online-Modell)":"+ Netz (STL) laden"; c.appendChild(s);
     c.addEventListener("click",()=>{ netzHinzufuegen(g?"gegenstand":"modell"); renderAll(); setTimeout(()=>{ const i=document.querySelector(".netz-datei"); if(i) i.click(); },50); });
     box.appendChild(c); }
@@ -124,7 +132,10 @@ function netzKarte(e){
   }  const akt=document.createElement("div"); akt.className="field-btn";
   if(d){ const r=document.createElement("button"); r.type="button"; r.className="btn small"; r.textContent="Ersetzen"; r.addEventListener("click",()=>inp.click()); akt.appendChild(r); }
   const x=document.createElement("button"); x.type="button"; x.className="btn small"; x.textContent="Netz entfernen";
-  x.addEventListener("click",()=>{ const k=state.kette; k.eingaben=k.eingaben.filter(y=>y!==e); if(!grundVon(k)&&!k.eingaben.length) state.schritt="wunsch"; renderAll(); });
+  x.addEventListener("click",()=>{ const k=state.kette, g=grundVon(k); k.eingaben=k.eingaben.filter(y=>y!==e);
+    // Letzter Gegenstand weg: Box, Köcher, Fuß wieder „nach Maß“ (Mulde und Gegenstück fallen weg)
+    if(g&&g.b!=="formhalter"&&lageVon(k)==="gegenstand"&&!gegenstaende(k).length) ohneGegenstand(k);
+    if(!grundVon(k)&&!k.eingaben.length) state.schritt="wunsch"; renderAll(); });
   akt.appendChild(x); c.appendChild(akt);
   return c;
 }
