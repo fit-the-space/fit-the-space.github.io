@@ -767,3 +767,35 @@ In keiner Antwort eine Spur des Schlüssels (gesucht nach „gsk_…“, „Bear
 **Betroffene Dateien:** neu: js/operationen/uebergang.js; geändert: js/katalog/katalog.js, js/kette/kette.js, js/zustand.js, js/ui/eingaben.js, js/ui/kette-liste.js, js/ui/schritte.js, js/halterungen/empfehlung.js, js/chat/chat.js, js/chat/vermittler.js, vermittler/kern.js, index.html (v=28), tests/vermittler-test.html, docs/design-und-uebernahme.md
 
 **Commit-Nachrichten:** Prompt 28: F23 vorgezogen – Querschnitt und Übergang (Staubsauger-Adapter) · Prompt 28: 0 vom Chat als „nicht genannt“, Protokoll
+## Prompt 29 – Querschnitt aus dem Scan (FRAGE 15) (01.12.2026)
+
+**Prompt:**
+> Ich würde Querschnitt aus Scan jetzt schon einbauen.. Du kannst dir selber Scans bauen, die du miteinander verbindest. Oder sie aus dem Netz runterladen.
+
+**Was sich geändert hat:**
+- Beim Querschnitt gibt es die Form **„Aus dem Scan“**. Im Schritt Eingaben lädt man die STL des Anschlusses („Scan des Anschlusses laden“).
+- Die App liest den Scan, dünnt ihn aus, schließt kleine Löcher, richtet ihn aus und **sucht die Achse, entlang der der Querschnitt gleich bleibt** (beim Rohr die Rohrachse – auch wenn der Scan liegt). Dort wird geschnitten; der größte Umriss ist **außen**, der größte darin die **Öffnung**. „Außen drüber“ nimmt den Außenumriss, „Innen hinein“ die Öffnung.
+- Der **Umriss selbst** ist das Profil des Adapters (nicht nur ein Kreis oder Rechteck, der so ähnlich ist) – auch ovale oder unregelmäßige Anschlüsse passen. In der Karte stehen Achse, gleichbleibende Länge, geschätzte Form („ca. Ø 35 mm“, „40 × 22,2 mm (Langloch)“) und eine kleine Zeichnung (genutzter Umriss grün, anderer gestrichelt).
+- **Datenschutz:** Das Netz des Scans wird nicht behalten, nur der Umriss (bleibt im Browser, geht nicht an den Vermittler).
+- Hinweise: Scan noch nicht geladen; keine Öffnung bei „Innen hinein“; kein gleichbleibender Bereich („ein gerades Stück scannen, etwa 1,5-mal so lang wie breit“).
+- **Chat:** „… ich habe beide Anschlüsse gescannt“ → Übergang mit beiden Querschnitten „aus dem Scan“, Hinweis in der Blase, die Scans im Schritt Eingaben zu laden.
+- **Testdaten:** Claude hat drei Scans selbst erzeugt (`testdaten/adapter/`, mit Rauschen 0,08 mm, Erzeuger `scans_bauen.py`, Sollmaße je `.txt`): Saugrohr Ø 35 außen mit Kragen (steht), alte Düse innen Ø 32 (liegt), ovaler Anschluss 40 × 22 (liegt). Aus dem Netz heruntergeladen wurde nichts – dafür wären ein Konto auf einer Modellplattform und eine Lizenzprüfung nötig gewesen; die erzeugten Scans haben bekannte Sollmaße und eignen sich deshalb besser zum Prüfen.
+
+**Fehler beim Testen (ehrlich):**
+- Der ovale Test-Scan wurde zuerst falsch erkannt (36 × 18 statt 40 × 22). Ursache war **Claudes eigener Erzeuger**: Die Formel für das Langloch baute die Außenfläche falsch, die Datei enthielt nur den Innenumriss. Die App hatte richtig gemessen. Erzeuger korrigiert, Scans neu erzeugt.
+- Dabei aufgefallen: Ein Schnitt genau durch eine Reihe von Eckpunkten kann einen Umriss offen lassen. Jetzt wird an fünf leicht versetzten Lagen geschnitten und der größte geschlossene Umriss genommen.
+- Workers AI antwortete einmal **auf Englisch**. Eine Antwort, die nicht auf Deutsch ist, zählt jetzt als falsches Format → der nächste Anbieter antwortet (neuer Test auf der Testseite); im Systemtext steht „immer auf Deutsch“.
+- In einem Test sah die Vorschau leer aus, weil das ausgeblendete Browser-Fenster das Neuzeichnen anhält (kein Fehler der App; mit direktem Aufruf geprüft).
+
+**Geprüft:**
+| Scan | erkannt | Adapter (Soll) |
+|---|---|---|
+| Saugrohr, steht | Achse z, gleich über 50 von 60 mm, außen Ø 35, innen Ø 31 | außen drüber: innen Ø 35,6 (35,4) |
+| Alte Düse, liegt | Achse x, 39 von 40 mm, außen Ø 36, innen Ø 32 | innen hinein: außen Ø 31,55 (31,6) |
+| Oval, liegt | Achse x, 49 von 50 mm, außen 40 × 22,2 Langloch, innen 36,1 × 18,3 | außen drüber: innen 40,4 × 22,5 (40,4 × 22,4) |
+Abweichung höchstens 0,2 mm (Rauschen des Scans). Adapter aus zwei Scans in 0,15 s berechnet, Wand 2 mm, kein Überhang. Nicht-Rohre (Winkel, Quader) liefern einen Umriss mit Hinweis statt eines Fehlers. Nach dem Neuladen sind die Umrisse noch da. Echter Vermittler: Scan-Wunsch richtig, Antwort auf Deutsch. Handy 320 × 568 hell und 390 × 844 dunkel ohne seitliches Scrollen; Vermittler-Testseite 23 von 23; Konsole ohne Fehler.
+**Nicht geprüft:** echte Handy-Scans eines Staubsaugerrohrs; Druck und Passung. Kein Screenshot (Browser-Fenster ausgeblendet).
+
+**Betroffene Dateien:** js/operationen/uebergang.js, js/kette/kette.js, js/ui/eingaben.js, js/chat/chat.js, js/katalog/katalog.js, css/style.css, vermittler/kern.js, tests/vermittler-test.html, index.html (v=29), docs/design-und-uebernahme.md; neu: testdaten/adapter/ (3 STL, 3 TXT, scans_bauen.py)
+
+**Commit-Nachrichten:** Prompt 29: Querschnitt aus dem Scan für den Übergang · Prompt 29: Antworten nicht auf Deutsch gelten als falsches Format · Prompt 29: Protokoll
