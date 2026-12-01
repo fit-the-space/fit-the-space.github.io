@@ -552,7 +552,8 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
 2. Netz laden, ausdünnen, ausrichten, Abstandsfeld, Gegenstand in der Vorschau
 3. Grundformen, Strecken, Gegenstück (ganz und Rand), Stapelrand, Deckel, Bohrung vergrößern, Unterteilen in Schalen, Fase
 4. Chat und Vermittler, Grenzen an allen Stellen
-5. Abnahme mit den Szenarien aus Lastenheft Abschnitt 3 auf Laptop und Smartphone
+5. Abnahme mit den Szenarien aus Lastenheft Abschnitt 3 auf Laptop und Smartphone – **Prompt 32: Ergebnis in
+   `docs/abnahme.md`** (Laptop und Chat erfüllt; Druck, Slicer, Smartphone und Testperson prüft Lioba)
 
 ### Umsetzungs-Prompt für Etappe 1
 

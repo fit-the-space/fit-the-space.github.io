@@ -875,3 +875,26 @@ Abweichung höchstens 0,2 mm (Rauschen des Scans). Adapter aus zwei Scans in 0,1
 **Betroffene Dateien:** js/katalog/katalog.js, js/operationen/operationen.js, js/main.js, js/ui/kette-liste.js, js/ui/pruefung.js, vermittler/kern.js, tests/vermittler-test.html, index.html (v=31), docs/design-und-uebernahme.md
 
 **Commit-Nachrichten:** Prompt 31: Grundformen finden als Glied, Wandstärke am Netz nach Versetzen, Du-Form im Chat · Prompt 31: Protokoll
+## Prompt 32 – Etappe 5: Abnahme (01.12.2026)
+
+**Prompt:**
+> Yes, acceptance test
+
+(Antwort auf die Frage „Sollen wir mit Etappe 5, der Abnahme, anfangen?“)
+
+**Vorgehen:** Claude hat Lastenheft Abschnitt 3 (fünf Szenarien) und Abschnitt 7 (Abnahmekriterien) gelesen, daraus einen Testplan gemacht und alles, was ohne Drucker, Slicer, Smartphone und Testperson geht, im Browser und am echten Vermittler geprüft. Ergebnis und Liste für Lioba: **`docs/abnahme.md`**.
+
+**Gefundene und behobene Fehler:**
+1. **Unterteilen verlor das Inlay** (Brettspiel-Szenario): Zwischen den Mulden war Luft statt Material, weil die Schalen neu als leere Boxen gebaut wurden. Jetzt: fertiges Teil in Kacheln schneiden, jede Kachel mit eigener Wand, Gegenstände je Kachel anordnen (keine Mulde über einem Schnitt).
+2. **Ausdünnen erzeugte Netzfehler:** Beim Export eines ausgedünnten Scans hatten 120 Kanten falsch orientierte Flächen; beim großen Scan (870.000 Dreiecke) über 3.700 Kanten mit mehr als zwei Flächen. Erst die gegenläufigen Doppel-Dreiecke korrigiert, dann ganz umgestellt: Ausdünnen jetzt mit dem Vereinfachen aus dem Export (Abweichung 0,02–0,2 mm) – keine neuen Netzfehler mehr; dafür lädt der große Scan am Laptop 10,8 s statt 0,8 s.
+3. **Randabstand bei „Bohrung vergrößern“:** lockerere Regel als die Spezifikation und bei verrauschten Scans um 14° gekippte Achse → beide Bohrungen meldeten „Rand nur 0,3 mm“. Jetzt Regel 1,5 × Ø, Achse bis 16° auf die Hauptachse, Messung auf halber Lochtiefe ohne Deck- und Bodenfläche: Bohrung 1 Rand 10,3 mm (Soll 10,25), Bohrung 2 Warnung bei 1,3 mm (Soll 1,25).
+4. **Chat (Workers AI):** Zu Beginn kamen 3 von 5 Szenarien falsch (Router: Versetzen statt Strecken; Brettspiel: ohne eigene Maße und ohne Unterteilen; Mülltonne: nur „Freiform“). Nach neuen Regeln und Beispielen verschlechterte sich zwischendurch „Kasten stapelbar“ (behauptete „zu hoch für den Bauraum“), und bei einer schon vorhandenen Kette kopierte das Modell diese oft; bei Änderungen fehlten die Zahlen in den Werten. Behoben durch: Beispiel „stapelbar“, Bauraum-Regel, „neuer Wunsch“ ohne die bisherige Kette (die Änderung gibt es im Schritt Anpassen), Pflicht-Regel für Zahlen aus dem Wunsch mit JSON-Beispiel; in der App: Kiste mit Maßen aus dem Chat → „eigene Maße“, über dem Bauraum → Unterteilen. Letzter Durchlauf: alle 5 Szenarien und „Roboter“ richtig, „Kasten stapelbar“ 6 von 6, Änderungen 3 von 3.
+
+**Fehler in Claudes eigenen Tests (ehrlich):** Ein automatischer „Klick“ auf Bohrungen traf zuerst Stellen, die nur zufällig wie ein Zylinder aussahen (Ø 4,2 statt 3,4) – Test verschärft. Ein Prüfpunkt „Mulde frei“ war nicht aussagekräftig (auch eine leere Box ist dort frei) – durch einen Punkt zwischen zwei Mulden ersetzt. Einmal wurde die Anordnung vor dem Neuzeichnen gelesen.
+
+**Geprüft (Auszug, alles in `docs/abnahme.md`):** S1 Bohrungen Ø 8,0 vor und nach dem Strecken; S2 Stapelrand 3 mm / 0,3 mm; S4 vier Schalen 147 × 147 mm mit Mulden; S5 Box 250 mm, Steckdeckel, zwei Grenzen in Blase und Kette; F6 schräger Winkel liegt flach; F13/F14 Neuberechnung 0,01–0,25 s; F15 STL geschlossen, 3MF gültige ZIP-Datei; F18 4 Schalen im Kasten 290 × 290; F19 Rückgängig über vier Schritte. Vermittler-Testseite alle bestanden; Konsole ohne Fehler.
+**Nicht geprüft (für Lioba):** Smartphone (Ladezeit, Drehen, Regler), Slicer, Teilen, Drucke, Testperson. Kein Screenshot (Browser-Fenster ausgeblendet).
+
+**Betroffene Dateien:** neu: docs/abnahme.md; geändert: js/operationen/operationen.js, js/operationen/sdfops.js, js/netz/ausduennen.js, js/netz/netze.js, js/ui/eingaben.js, js/chat/chat.js, js/chat/vermittler.js, vermittler/kern.js, index.html und tests/vermittler-test.html (v=32), docs/design-und-uebernahme.md
+
+**Commit-Nachrichten:** Prompt 32: Abnahme – Fehler behoben (Inlay beim Unterteilen, Ausdünnen ohne Netzfehler, Randabstand, Chat-Regeln) · Prompt 32: Beispiel Stapeln, Bauraum-Regel, Schachtel über Bauraum wird unterteilt · Prompt 32: Chat unterscheidet neuen Wunsch und Änderung · Prompt 32: Neuer Wunsch ohne alte Kette, Zahlen aus dem Wunsch sind Pflicht in werte · Prompt 32: Abnahmebericht und Protokoll
