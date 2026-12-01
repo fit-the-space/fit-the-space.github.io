@@ -166,7 +166,15 @@ function blaseDu(m){ const b=document.createElement("div"); b.className="blase d
 function blaseWarten(){ const b=document.createElement("div"); b.className="blase app warten";
   b.innerHTML='<span class="punkte" aria-hidden="true"><span></span><span></span><span></span></span><span class="sr-only">Ich schlage etwas vor …</span>'; return b; }
 
+/* Beispiel-Wünsche zum Antippen (Prompt 34): nur solange der Chat leer ist; ein Tippen schickt den Wunsch ab */
+const CHAT_BEISPIELE=["Stapelbare Kiste 20 × 15 cm","Halter für meine Fernbedienung an der Wand","Adapter von 32 auf 35 mm"];
+function renderBeispiele(){
+  const b=$("chatBeispiele"); if(!b) return; b.innerHTML=""; if(state.chat.length) return;
+  for(const t of CHAT_BEISPIELE){ const c=document.createElement("button"); c.type="button"; c.className="chip"; c.textContent=t;
+    c.addEventListener("click",()=>{ const f=$("chatFeldWunsch"); f.value=t; chatSenden("wunsch",f); }); b.appendChild(c); }
+}
 function renderChat(){
+  renderBeispiele();
   const box=$("chatNachrichten"), klein=$("chatAnpassen"); if(!box) return;
   box.innerHTML="";
   for(const m of state.chat) box.appendChild(m.von==="du"?blaseDu(m):blaseApp(m));

@@ -921,3 +921,22 @@ Abweichung höchstens 0,2 mm (Rauschen des Scans). Adapter aus zwei Scans in 0,1
 **Screenshots:** prompt-log-bilder/33-start-laptop.jpg, 33-start-handy-dunkel.jpg
 
 **Commit-Nachricht:** Prompt 33: Startseite neu – Auswahl und Möglichkeiten zusammen, Weiter immer sichtbar
+## Prompt 34 – Schritt Wunsch: Chat und Aufgaben im Vordergrund, Kette nur als kurze Zeile (01.12.2026)
+
+**Prompt:**
+> Für mich macht auf dem Startbildschirm die Box Kett Nicht wirklich Sinn Sie ist sehr groß, aber gibt wenig Informationen, die ich tatsächlich brauche. Mir wäre wichtiger, dass der Chatbot und die möglichen Aufgaben dominanter sind und schneller zu erreichen.
+
+**Was sich geändert hat:**
+- Im Schritt Wunsch gibt es **keine eigene Spalte für die Kette** mehr. Chat und Aufgaben nutzen die ganze Breite: am Laptop **links „Was brauchst du?“** (größeres Eingabefeld) und **rechts „Oder wähle selbst“** (die Karten aus Prompt 33); am Handy der Chat zuerst, darunter die Karten.
+- **Beispiel-Wünsche zum Antippen** unter dem Chat-Feld („Stapelbare Kiste 20 × 15 cm“, „Halter für meine Fernbedienung an der Wand“, „Adapter von 32 auf 35 mm“) – ein Tippen schickt den Wunsch ab; sie verschwinden, sobald der Chat begonnen hat.
+- Die **Kette** steht im Schritt Wunsch nur noch als **kurze Zeile** darunter: „Deine Kette: Maße → Box → Stapelrand“ mit „Bearbeiten“ (öffnet den Schritt Anpassen); Grenzen aus dem Chat und aus der Prüfung stehen direkt darunter. Ohne Glieder ist die Zeile unsichtbar.
+- Der Hinweis unter der Schrittleiste ist im Schritt Wunsch ausgeblendet (die Überschriften sagen dasselbe).
+
+**Geprüft:** Laptop 1280 × 800 hell: Chat-Feld bei 291–363 px links, Karten bei 293–591 px rechts, Knöpfe in der Karte bei 349–455 px, „Weiter“ bei 697–744 px – alles ohne Scrollen. Kette-Zeile mit Box und Stapelrand plus Grenze vom Chat. Handy 390 × 844 dunkel: Chat-Feld bei 259 px, Karten ab 588 px, Beispiel-Knöpfe und Senden 44 bzw. 48 px; 320 × 568 hell auch mit fünf Gliedern in der Zeile ohne seitliches Scrollen. Konsole ohne Fehler.
+**Nicht geprüft:** Lioba selbst.
+
+**Betroffene Dateien:** index.html (v=34), js/ui/kette-liste.js, js/chat/chat.js, css/style.css, tests/vermittler-test.html
+
+**Screenshots:** prompt-log-bilder/34-wunsch-laptop.jpg, 34-wunsch-handy-dunkel.jpg
+
+**Commit-Nachricht:** Prompt 34: Schritt Wunsch – Chat und Aufgaben nebeneinander, Kette als kurze Zeile

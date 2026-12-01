@@ -319,7 +319,27 @@ label.num.ueber-bauraum .inp{outline:2px solid var(--alert-bg);outline-offset:1p
 
 /* Kette */
 .kette{display:flex;flex-direction:column;gap:8px;min-width:0}
-#ketteWunsch{background:var(--panel);border:2px solid var(--line);border-radius:14px;box-shadow:5px 5px 0 var(--shadow);padding:16px}
+/* Schritt Wunsch (Prompt 34): ganze Breite für Chat und Aufgaben, keine Spalte für die Kette */
+body[data-schritt="wunsch"] .grid{grid-template-columns:minmax(0,1fr)}
+body[data-schritt="wunsch"] .view{display:none}
+.wunsch-raster{display:grid;gap:22px}
+@media (min-width:821px){ .wunsch-raster{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start} }
+.start-block{display:flex;flex-direction:column;gap:10px}
+.chat-eingabe.gross{align-items:flex-end}
+.chat-eingabe.gross textarea{font-size:16px;min-height:64px;border-radius:16px;padding:12px 16px}
+.chat-eingabe.gross .senden{width:48px;height:48px;font-size:18px}
+.beispiele:empty{display:none}
+.beispiele .chip{font-weight:500;border-style:dashed}
+@media (max-width:820px){ .beispiele .chip{min-height:44px} }
+body[data-schritt="wunsch"] .schritt-hint{display:none}   /* die Überschriften „Was brauchst du?“ und „Oder wähle selbst“ sagen es schon */
+.kette-kurz:empty{display:none}
+.kette-kurz{display:flex;flex-direction:column;gap:8px;border-top:2px solid var(--line);padding-top:14px;margin-top:4px}
+.kette-kurz-zeile{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.kette-kurz-zeile .group-label{margin:0 6px 0 0}
+.kette-kurz-zeile .btn{margin-left:auto}
+.kurz-glied{border:1.5px solid var(--line);border-radius:999px;padding:3px 10px;font:600 12px var(--body);background:var(--bg)}
+.kurz-glied.neu{outline:2px solid var(--accent);outline-offset:1px}
+.kurz-pfeil{color:var(--muted);font-weight:700}
 .kette-kopf{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .kette .group-label{margin:6px 0 0}
 .glieder{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}

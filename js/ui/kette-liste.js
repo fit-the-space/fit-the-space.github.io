@@ -4,8 +4,25 @@
 let katalogOffen=false, katalogBereich="bausteine";
 const HERKUNFT={chat:"vom Chat",du:"von dir"};
 
+/* Schritt Wunsch (Prompt 34): Kette nur als kurze Zeile unter Chat und Aufgaben – was gewählt ist, in der Reihenfolge der
+   Kette, dazu Grenzen und ein Weg zum Bearbeiten. Ohne Glieder bleibt die Zeile leer (und unsichtbar). */
+function ketteKurzZeichnen(box){
+  const k=state.kette, pk=pruefeKette(k), teile=[];
+  for(const e of k.eingaben) teile.push({id:e.id,text:e.art==="querschnitt"?`Querschnitt ${e.seite.toUpperCase()}`:(KATALOG.eingaben[e.art]||{}).name||e.art});
+  for(const x of k.glieder) teile.push({id:x.id,text:KG(x)?KG(x).name:(x.op||x.b)});
+  const grenzen=[...(k.chatGrenzen||[]).map(f=>({...f,kopf:"Grenze vom Chat"})),...pk.fehler.filter(f=>!f.warnung&&(k.eingaben.length||k.glieder.length))];
+  if(!teile.length&&!grenzen.length) return;
+  const z=document.createElement("div"); z.className="kette-kurz-zeile";
+  const t=document.createElement("span"); t.className="group-label"; t.textContent="Deine Kette"; z.appendChild(t);
+  teile.forEach((p,i)=>{ if(i){ const a=document.createElement("span"); a.className="kurz-pfeil"; a.setAttribute("aria-hidden","true"); a.textContent="→"; z.appendChild(a); }
+    const s=document.createElement("span"); s.className="kurz-glied"+(typeof chatNeu!=="undefined"&&chatNeu.has(p.id)?" neu":""); s.textContent=p.text; z.appendChild(s); });
+  if(teile.length&&schrittErreichbar("anpassen")){ const b=document.createElement("button"); b.type="button"; b.className="btn small"; b.textContent="Bearbeiten"; b.addEventListener("click",()=>schrittWechseln("anpassen")); z.appendChild(b); }
+  box.appendChild(z);
+  for(const f of grenzen) box.appendChild(grenzeKasten(f));
+}
 function renderKette(){
   normteilAbgleichen();   // Normteil kommt mit einer Bohrung in die Kette und geht ohne sie wieder
+  { const kurz=$("ketteKurz"); if(kurz){ kurz.innerHTML=""; if(state.schritt==="wunsch") ketteKurzZeichnen(kurz); } }
   for(const [id,voll] of [["ketteWunsch",false],["ketteAnpassen",true]]){
     const box=$(id); if(!box) continue;
     const sichtbar=voll?state.schritt==="anpassen":state.schritt==="wunsch";
