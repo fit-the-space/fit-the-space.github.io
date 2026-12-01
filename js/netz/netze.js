@@ -39,11 +39,11 @@ async function netzLaden(e,datei,melde){
   let netz, zelle=0;
   if(n0>AUSDUENNEN_ZIEL){ melde(`${n0.toLocaleString("de-DE")} Dreiecke – wird ausgedünnt …`); await zeit();
     const idx=new Uint32Array(roh.length/3); for(let i=0;i<idx.length;i++) idx[i]=i;
-    const a=ausduennen({pos:roh,idx}); netz=a.netz; zelle=a.zelle; }
+    const a=ausduennen({pos:roh,idx}); netz=a.netz; zelle=a.zelle; var abweichung=a.abweichung||0; }
   else netz=netzSchweissen(roh);
   melde("Löcher werden geschlossen und das Teil ausgerichtet …"); await zeit();
   const loch=loecherSchliessen(netz), lage=ausrichten(netz), bb=netzBox(netz);
-  const d={name:datei.name, netz, n0, n:netz.idx.length/3, zelle, loch, lage, bb, dims:[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]], feld:null, wand:null, feldFehler:""};
+  const d={name:datei.name, netz, n0, n:netz.idx.length/3, zelle, abweichung:typeof abweichung==="number"?abweichung:0, loch, lage, bb, dims:[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]], feld:null, wand:null, feldFehler:""};
   melde("Teil wird eingeordnet …"); await zeit();
   try{ d.einordnung=netzEinordnen(netz); }catch(err){ d.einordnung=null; }
   NETZE.set(e.id,d); e.name=datei.name; renderAll();

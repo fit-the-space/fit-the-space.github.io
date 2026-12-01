@@ -284,7 +284,17 @@ function modellOps(model,v,glieder,ne,nd,vor){
     }
     if(x.op==="unterteilen"){ const nx=Math.max(1,Math.round(w.nx)), ny=Math.max(1,Math.round(w.ny));
       if(nx*ny>1){ const T=HALTERUNGEN[state.type], fuge=w.fuge, teile=[], L=v.L, B=v.B, lx=(L-(nx-1)*fuge)/nx, ly=(B-(ny-1)*fuge)/ny;
-        for(let i=0;i<nx;i++) for(let j=0;j<ny;j++){ const m=T.build({...v,L:lx,B:ly,holes:false}), dx=i*(lx+fuge+8), dy=j*(ly+fuge+8);
+        if(model.gegenstueck){
+          // Mit Inlay (Abnahme, Beispiel 4 Brettspiel): das fertige Teil mit Mulden in Kacheln schneiden; jede Kachel bekommt
+          // ringsum eine eigene Wand und wird so eine einzelne Schale. Die Gegenstände sind schon je Kachel angeordnet (kisteLayout).
+          const f0=model.teile?model.teile[0].f:model.f, t=v.t, H=model.bb[5];
+          for(let i=0;i<nx;i++) for(let j=0;j<ny;j++){ const x0=i*(lx+fuge), y0=j*(ly+fuge), dx=i*8, dy=j*8;
+            const zelle=(px,py,pz)=>box3(px,py,pz,x0,x0+lx,y0,y0+ly,-1,H+1), rahmen=(px,py,pz)=>Math.max(box3(px,py,pz,x0,x0+lx,y0,y0+ly,0,H),-box3(px,py,pz,x0+t,x0+lx-t,y0+t,y0+ly-t,-1,H+1));
+            const fz=(px,py,pz)=>Math.min(Math.max(f0(px,py,pz),zelle(px,py,pz)),rahmen(px,py,pz));
+            teile.push({f:(px,py,pz)=>fz(px-dx,py-dy,pz), bb:[x0+dx,x0+lx+dx,y0+dy,y0+ly+dy,0,H]}); }
+          model.ghost=(model.ghost||[]).map(g=>{ const i=Math.min(nx-1,Math.floor(g.x/(lx+fuge))), j=Math.min(ny-1,Math.floor(g.y/(ly+fuge))); return {...g,x:g.x+i*8,y:g.y+j*8}; });
+        }
+        else for(let i=0;i<nx;i++) for(let j=0;j<ny;j++){ const m=T.build({...v,L:lx,B:ly,holes:false}), dx=i*(lx+fuge+8), dy=j*(ly+fuge+8);
           const ts=(m.teile||[{f:m.f,bb:m.bb}]).map(t=>({f:(px,py,pz)=>t.f(px-dx,py-dy,pz), bb:[t.bb[0]+dx,t.bb[1]+dx,t.bb[2]+dy,t.bb[3]+dy,t.bb[4],t.bb[5]]})); teile.push(...ts); }
         const bb=[Math.min(...teile.map(t=>t.bb[0])),Math.max(...teile.map(t=>t.bb[1])),Math.min(...teile.map(t=>t.bb[2])),Math.max(...teile.map(t=>t.bb[3])),Math.min(...teile.map(t=>t.bb[4])),Math.max(...teile.map(t=>t.bb[5]))];
         model.teile=teile; model.f=(px,py,pz)=>Math.min(...teile.map(t=>t.f(px,py,pz))); model.bb=bb;
@@ -300,7 +310,7 @@ const gegenstaende=k=>k.eingaben.filter(e=>e.art==="netz"&&e.rolle==="gegenstand
 /* Anordnung der Gegenstände in der Kiste (von oben gesehen, Maße in mm, ohne Wand):
    „Passend“: Raster mit möglichst quadratischem Seitenverhältnis, Kiste wächst mit.
    „Eigene Maße“: Reihen von links nach rechts in den Innenraum; was nicht passt, wird gemeldet. */
-function kisteLayout(w,v){
+function kisteLayout(w,v,zellen){
   const items=[];
   for(const e of gegenstaende(state.kette)){ const d=NETZE.get(e.id); if(!d||!d.feld) continue; for(let i=0;i<Math.max(1,Math.round(e.anzahl||1));i++) items.push({d,e}); }
   const sp=w.spiel, a=w.rand, fx=it=>it.d.dims[0]+2*sp, fy=it=>it.d.dims[1]+2*sp, pos=[]; let nicht=0, innenL, innenB;
@@ -310,6 +320,16 @@ function kisteLayout(w,v){
     const cx=[a], ry=[a]; for(let c=1;c<cols;c++) cx[c]=cx[c-1]+cw[c-1]+a; for(let r=1;r<rows;r++) ry[r]=ry[r-1]+rh[r-1]+a;
     items.forEach((it,i)=>{ const c=i%cols, r=Math.floor(i/cols); pos.push({...it,x:cx[c]+(cw[c]-fx(it))/2+sp,y:ry[r]+(rh[r]-fy(it))/2+sp}); });
     innenL=cx[cols-1]+cw[cols-1]+a; innenB=ry[rows-1]+rh[rows-1]+a; }
+  else if(zellen){
+    // Unterteilt (Brettspiel): Gegenstände Kachel für Kachel anordnen, damit keine Mulde über einen Schnitt läuft
+    const {nx,ny,fuge}=zellen, t=v.t, lx=(v.L-(nx-1)*fuge)/nx, ly=(v.B-(ny-1)*fuge)/ny; innenL=v.L-2*t; innenB=v.B-2*t;
+    const cells=[]; for(let j=0;j<ny;j++) for(let i=0;i<nx;i++) cells.push({X0:i*(lx+fuge),Y0:j*(ly+fuge),W:lx-2*t,H:ly-2*t});
+    let c=0, x=a, y=a, zeile=0;
+    for(const it of items){
+      while(c<cells.length){ const C=cells[c]; if(x+fx(it)>C.W-a+1e-6){ x=a; y+=zeile+a; zeile=0; }
+        if(x+fx(it)<=C.W-a+1e-6&&y+fy(it)<=C.H-a+1e-6) break; c++; x=a; y=a; zeile=0; }
+      if(c>=cells.length){ nicht++; continue; }
+      const C=cells[c]; pos.push({...it,x:C.X0+x+sp,y:C.Y0+y+sp}); x+=fx(it)+a; zeile=Math.max(zeile,fy(it)); } }
   else { innenL=v.L-2*v.t; innenB=v.B-2*v.t; let x=a, y=a, zeile=0;
     for(const it of items){ if(x+fx(it)>innenL-a+1e-6){ x=a; y+=zeile+a; zeile=0; }
       if(x+fx(it)>innenL-a+1e-6||y+fy(it)>innenB-a+1e-6){ nicht++; continue; }
@@ -326,7 +346,9 @@ function gegenstandVorbereiten(v){
   if(g.b==="koecher"&&d){ const [x,y,z]=d.dims; v.B=Math.ceil(x); v.T=Math.ceil(y); v.H=Math.ceil(z); v.hs=v.H; v._H=v.H; return null; }
   if(g.b==="fuss"){ if(d){ const [x,y,z]=d.dims; v._gw=x; v._gd=y; v._gh=z; v.L=Math.ceil(x+2*v.rand); v.B=Math.ceil(y+2*v.rand); } else v._gw=0; return null; }
   const x=k.glieder.find(x=>x.op==="einlegen"); if(g.b!=="box"||!x) return null;
-  const w=opWerte(x), L=kisteLayout(w,v);
+  const w=opWerte(x), u=k.glieder.find(y=>y.op==="unterteilen"), wu=u&&opWerte(u);
+  const zellen=wu&&w.groesse==="eigen"&&Math.round(wu.nx)*Math.round(wu.ny)>1?{nx:Math.round(wu.nx),ny:Math.round(wu.ny),fuge:wu.fuge}:null;
+  const L=kisteLayout(w,v,zellen);
   const basis=(v.stack?BOX_FUSS:0)+v.tb, gz=basis+w.boden, fuellOben=gz+L.maxH*w.tiefe/100;
   if(w.groesse!=="eigen"&&L.n){ v.L=Math.ceil(L.innenL+2*v.t); v.B=Math.ceil(L.innenB+2*v.t); v.H=Math.max(10,Math.ceil(fuellOben)); v.r=Math.min(v.r,6); }
   return {L,w,gz,fuellOben};
@@ -385,10 +407,10 @@ function netzSdfOps(nd,m,sdf,info,schluessel){
       if(!lst.length) info.push([true,"Bohrung vergrößern: In der Vorschau auf eine Bohrung klicken"]);
       for(const [i,B] of lst.entries()){ const rn=Math.max(dn/2,B.r), rand=randAbstand(f0,B.punkt,B.achse,rn), g=f, P=B.punkt, A=B.achse;
         f=(X,Y,Z)=>{ const dx=X-P[0],dy=Y-P[1],dz=Z-P[2], s=dx*A[0]+dy*A[1]+dz*A[2]; return Math.max(g(X,Y,Z),-(Math.hypot(dx-s*A[0],dy-s*A[1],dz-s*A[2])-rn)); };
-        const ok=rand>=Math.max(1.2,dn*0.4);
+        const ok=!isFinite(rand)||rand+rn>=1.5*dn;   // Spezifikation 3.3 / F16: Achse ↔ Außenfläche mindestens 1,5 × Ø (wie beim Abziehen)
         const alt=mmDE(Math.round(B.r*20)/10), was=B.r*2>=dn?`Ø ${alt} mm bleibt (schon größer als ${w.norm} mit ${mmDE(dn)} mm)`:`Ø ${alt} → ${mmDE(dn)} mm (${w.norm})`;
         info.push(ok?[true,`Bohrung ${i+1}: ${was}, Rand ${isFinite(rand)?mmDE(Math.round(rand*10)/10)+" mm":"ausreichend"}`]
-          :[false,`Bohrung ${i+1}: Rand nur ${mmDE(Math.round(rand*10)/10)} mm`,`Nach dem Vergrößern auf ${w.norm} (${mmDE(dn)} mm) bleibt bis zur Außenseite zu wenig Material – das Teil kann dort ausbrechen. Kleinere Schraube wählen.`]); } }
+          :[false,`Bohrung ${i+1}: Rand nur ${mmDE(Math.round(rand*10)/10)} mm`,`Nach dem Vergrößern auf ${w.norm} (${mmDE(dn)} mm) sind es von der Mitte der Bohrung bis zur Außenseite ${mmDE(Math.round((rand+rn)*10)/10)} mm, empfohlen sind mindestens ${mmDE(1.5*dn)} mm (1,5 × Ø) – das Teil kann dort ausbrechen. Kleinere Schraube wählen.`]); } }
     if(x.op==="fase"){ const mm0=polygonize(f,bb,F.h), r=faseAnwenden(f,mm0,{dir:"Boden unten",bb},F.h);
       f=r.f; info.push(r.stellen?[true,`Fase unter ${r.stellen} Überhang-Stelle${r.stellen>1?"n":""}${r.bruecken?` (${r.bruecken} Brücke${r.bruecken>1?"n":""} ohne Fase)`:""}`]:[true,r.bruecken?"Nur Brücken über Spalte – dort keine Fase":"Keine Überhänge, die eine Fase brauchen"]); }
   }

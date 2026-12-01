@@ -27,7 +27,7 @@
 export const STANDARD = {
   reihenfolge: ["workersai", "groq"],   // FRAGE 12a (Prompt 24): nur die beiden kostenlosen Anbieter
   anbieter: {
-    workersai: { name: "Cloudflare Workers AI", art: "workersai", modell: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", maxTokens: 1500, zeitMs: 13000 },   // braucht oft 4–11 s
+    workersai: { name: "Cloudflare Workers AI", art: "workersai", modell: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", maxTokens: 1500, zeitMs: 14000 },   // braucht oft 4–13 s (langer Systemtext); Groq als Ersatz antwortet in etwa 1 s
     groq:      { name: "Groq", art: "openai", url: "https://api.groq.com/openai/v1/chat/completions", modell: "openai/gpt-oss-120b",
                  schluessel: "GROQ_API_KEY", maxTokens: 3000, extra: { reasoning_effort: "low" } },
     mistral:   { name: "Mistral", art: "openai", url: "https://api.mistral.ai/v1/chat/completions", modell: "mistral-small-latest",
@@ -46,7 +46,7 @@ export const STANDARD = {
 /* Werte, die als Text vorkommen dürfen (Auswahl aus festen Möglichkeiten) – alle anderen Werte sind Zahlen */
 const TEXT_WERTE = {
   lid: ["steck", "schiebe", "einlege"], mount: ["schrauben", "tuer", "skadis"], shape: ["eckig", "abgerundet"],
-  norm: ["M3", "M4", "M5", "M6", "M8"], achse: ["auto", "x", "y", "z"], form: ["bohrung", "mulde", "kanal"], richtung: ["oben", "vorne"], mit: ["fuss", "wandplatte"], groesse: ["auto", "eigen"],
+  norm: ["M3", "M4", "M5", "M6", "M8"], achse: ["auto", "x", "y", "z"], groesse: ["auto", "eigen"], form: ["bohrung", "mulde", "kanal"], richtung: ["oben", "vorne"], mit: ["fuss", "wandplatte"], groesse: ["auto", "eigen"],
   relief: ["erhaben", "eingelegt", "vertieft"], text: null,   // text = Beschriftung (frei, kurz)
   aForm: ["kreis", "rechteck", "langloch"], bForm: ["kreis", "rechteck", "langloch"], aArt: ["ueber", "in"], bArt: ["ueber", "in"]   // Übergang (Adapter)
 };
@@ -136,7 +136,10 @@ function systemText(K, bausteine, operationen) {
   z.push("", "REGELN:",
     "1. Nur IDs aus dem Katalog. Höchstens ein Grundkörper. Halter (koecher, konsole, leiste, formhalter) brauchen immer befestigung.",
     "2. Die Kette ist vollständig und ersetzt die aktuelle Kette. Bei einem Änderungswunsch die aktuelle Kette aus den Eckdaten übernehmen und nur das Verlangte ändern.",
-    "3. Was nicht geht (bewegliche Teile, Mechanik, Roboter, Elektronik, freies Modellieren, Organik), wird als Grenze gemeldet: kette.lage keine, keine Glieder, in antwort kurz sagen, was stattdessen geht.",
+    "3. Was nicht geht, wird als Grenze gemeldet (beweglich: Klappen, Scharniere, Mechanik; ueber_bauraum: Maß größer als bauraum_mm aus den Eckdaten; freies_modellieren; …). Geht ein Teil des Wunsches mit einer Alternative, die Kette MIT der Alternative vorschlagen und die Grenze zusätzlich melden (z. B. aufgesteckter Deckel statt Klappdeckel, Höhe auf den Bauraum begrenzt). Nur wenn gar nichts geht (Roboter, Elektronik, Uhrwerk): lage keine, keine Glieder.",
+    "16. Ein geladenes Modell (lage modell) ist zu schmal, zu kurz, zu lang oder zu hoch: strecken mit achse (x = Länge, y = Breite, z = Höhe) und mass = neues Gesamtmaß in mm (aus aussenmasse_mm der Eckdaten plus bzw. minus die Differenz). Versetzen nie für Maßänderungen – es macht nur die Wände dicker.",
+    "17. Nennt der Nutzer gemessene Maße für einen Adapter, gehören sie in aB/bB; fehlt [querschnitt] nur, wenn er Scans der Anschlüsse hat und keine Maße nennt.",
+    "18. Gegenstände in eine vorhandene Schachtel mit Innenmaß: box mit L/B = Innenmaß, einlegen mit groesse=eigen; ist das Innenmaß größer als der Bauraum, zusätzlich unterteilen (einzelne Schalen).",
     "4. Braucht der Wunsch ein Netz und in den Eckdaten ist keines geladen, trotzdem die Kette vorschlagen und fehlt: [\"netz\"] setzen. Muss der Nutzer ein Modell erst suchen, einen kurzen Suchbegriff in suchbegriff nennen (sonst leer) und in antwort auf Modelle hinweisen, deren Lizenz Änderungen erlaubt (CC0 oder CC BY).",
     "5. Keine Links, keine Webadressen, keine Plattformnamen-Listen.",
     "6. antwort: immer auf Deutsch (nie Englisch), immer Du-Form (du, dein, dir – nie Sie, Ihr, Ihnen), höchstens drei kurze Sätze, sachlich, Begriffe aus dem 3D-Druck (Wandstärke, Spiel, Überhang, Bauraum), keine CAD-Begriffe.",
@@ -158,6 +161,9 @@ function systemText(K, bausteine, operationen) {
     "Wunsch „Wandplatte 20 × 10 cm mit Kanal für ein Kabel“ → lage mass, glieder [wandplatte mit W=200, Hp=100; befestigung; abziehen mit form=kanal, richtung=vorne, breite=8, tiefe=3].",
     "Wunsch „Ständer für meine Figur“ → lage gegenstand, eingaben [netz gegenstand], glieder [fuss; gegenstueck], fehlt [netz].",
     "Wunsch „Box 15 × 10 cm mit Loch für eine M5-Schraube im Boden“ → lage mass, glieder [box mit L=150, B=100; abziehen mit form=bohrung, richtung=oben, norm=M5].",
+    "Wunsch „Der Router-Halter aus dem Internet ist 18 mm zu schmal“, Eckdaten netz modell aussenmasse_mm [60,40,20] → lage modell, eingaben [netz modell], glieder [strecken mit achse=y, mass=58].",
+    "Wunsch „Spielmaterial in die Schachtel, Innenmaß 29 × 29 cm, eine Figur gescannt“ → lage gegenstand, eingaben [netz gegenstand], glieder [box mit L=290, B=290; einlegen mit groesse=eigen; unterteilen].",
+    "Wunsch „Mülltonne mit Klappdeckel, 300 mm hoch“, bauraum_mm [256,256,256] → lage mass, glieder [box mit H=250; deckel mit lid=steck], grenzen [beweglich (ergebnis, Alternative: aufgesteckter Deckel), ueber_bauraum (ergebnis, Alternative: Höhe 250 mm)]; antwort nennt beide Grenzen.",
     "Wunsch „Bau mir eine Uhr mit Zahnrädern“ → lage keine, keine Glieder, grenzen [beweglich, glied ergebnis], fehlt [], suchbegriff \"\".");
   return z.join("\n");
 }

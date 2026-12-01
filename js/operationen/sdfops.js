@@ -74,8 +74,9 @@ function bohrungFinden(mesh,P){
     let n0=null, dmin=1e9; for(const x of tri){ const d=Math.hypot(x.c[0]-P[0],x.c[1]-P[1],x.c[2]-P[2]); if(d<dmin){ dmin=d; n0=x.n; } }
     const M=[[0,0,0],[0,0,0],[0,0,0]]; for(const x of tri){ if(x.n[0]*n0[0]+x.n[1]*n0[1]+x.n[2]*n0[2]<0.3) continue; for(let a=0;a<3;a++) for(let b=0;b<3;b++) M[a][b]+=x.w*x.n[a]*x.n[b]; }
     let ax=eigenKleinster(M);
-    // fast achsparallel (bis gut 5°)? Dann genau achsparallel – die Teile sind nach dem Laden ausgerichtet
-    const gr=ax.map(Math.abs), ia=gr.indexOf(Math.max(...gr)); if(gr[ia]>0.995) ax=[0,1,2].map(i=>i===ia?1:0);
+    // fast achsparallel (bis 16°)? Dann genau achsparallel – die Teile sind nach dem Laden ausgerichtet, und bei verrauschten
+    // Scans kippt die geschätzte Achse sonst leicht (Abnahme F16: 14° bei einem Scan mit 0,1 mm Rauschen)
+    const gr=ax.map(Math.abs), ia=gr.indexOf(Math.max(...gr)); if(gr[ia]>0.96) ax=[0,1,2].map(i=>i===ia?1:0);
     const seite=tri.filter(x=>Math.abs(x.n[0]*ax[0]+x.n[1]*ax[1]+x.n[2]*ax[2])<0.35);
     if(seite.length<6) continue;
     // Ebene quer zur Achse: Basis e1, e2
@@ -102,8 +103,16 @@ function bohrungFinden(mesh,P){
 // Abstand von der Lochwand bis zur Außenseite des Teils (kleinster Wert rundum), für den Randabstand
 function randAbstand(f,punkt,achse,r){
   const ax=achse, e1=Math.abs(ax[0])<0.9?[0,-ax[2],ax[1]]:[-ax[2],0,ax[0]], l1=Math.hypot(...e1); e1.forEach((v,i)=>e1[i]=v/l1);
-  const e2=[ax[1]*e1[2]-ax[2]*e1[1],ax[2]*e1[0]-ax[0]*e1[2],ax[0]*e1[1]-ax[1]*e1[0]]; let min=Infinity;
+  const e2=[ax[1]*e1[2]-ax[2]*e1[1],ax[2]*e1[0]-ax[0]*e1[2],ax[0]*e1[1]-ax[1]*e1[0]];
+  // Auf halber Tiefe der Bohrung messen: Wand (knapp außerhalb der Lochwand) entlang der Achse nach oben und unten abtasten
+  const wandPunkt=t=>[0,1,2].map(i=>punkt[i]+ax[i]*t+e1[i]*(r+0.6));
+  let lo=0, hi=0; while(lo>-60&&f(...wandPunkt(lo-0.25))<0) lo-=0.25; while(hi<60&&f(...wandPunkt(hi+0.25))<0) hi+=0.25;
+  const mitte=[0,1,2].map(i=>punkt[i]+ax[i]*(lo+hi)/2);
+  // Ausgang durch Deck- oder Bodenfläche (Normale fast parallel zur Achse) zählt nicht als Rand – nur seitliche Außenflächen
+  const grad=q=>{ const h=0.2; return [0,1,2].map(i=>{ const a=q.slice(), b=q.slice(); a[i]+=h; b[i]-=h; return f(...a)-f(...b); }); };
+  let min=Infinity;
   for(let w=0;w<360;w+=10){ const c=Math.cos(w*Math.PI/180), s=Math.sin(w*Math.PI/180), dir=[0,1,2].map(i=>c*e1[i]+s*e2[i]);
-    for(let s2=r+0.3;s2<r+25;s2+=0.25){ const q=[0,1,2].map(i=>punkt[i]+dir[i]*s2); if(f(q[0],q[1],q[2])>0){ min=Math.min(min,s2-r); break; } } }
+    for(let s2=r+0.3;s2<r+25;s2+=0.25){ const q=[0,1,2].map(i=>mitte[i]+dir[i]*s2); if(f(q[0],q[1],q[2])>0){
+      const g=grad(q), gl=Math.hypot(...g)||1; if(Math.abs((g[0]*ax[0]+g[1]*ax[1]+g[2]*ax[2])/gl)<0.7) min=Math.min(min,s2-r); break; } } }
   return min;
 }

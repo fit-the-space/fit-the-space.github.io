@@ -98,6 +98,10 @@ function ketteAufbauen(kv,erg,ablehnen){
     if(hatZusatz(state.kette,"deckel")&&altV.lid) v.lid=altV.lid; }
   for(const x of state.kette.glieder){ const a=x.op&&alt.glieder.find(y=>y.op===x.op); if(a&&a.p) x.p={...a.p,...(x.p||{})}; }
   for(const g of kv.glieder) werteSetzen(g,erg);
+  // Nennt der Chat für eine Kiste mit Inlay Länge und Breite, sind das die Maße einer vorhandenen Schachtel → „Eigene Maße“
+  // (sonst würde „Passend zu den Gegenständen“ die Maße wieder überschreiben; Abnahme, Beispiel 4)
+  { const ein=state.kette.glieder.find(y=>y.op==="einlegen"), gb=kv.glieder.find(y=>y.id==="box");
+    if(ein&&gb&&gb.werte&&gb.werte.some(w=>(w.name==="L"||w.name==="B")&&w.zahl>0)){ ein.p=ein.p||{}; ein.p.groesse="eigen"; } }
   const kn=state.kette;   // renderAll kann die Kette beim Abgleich neu aufgebaut haben
   for(const x of [...kn.eingaben,...kn.glieder]) if(!altNetze.includes(x)) x.h="chat";
   kn.wahl=null;

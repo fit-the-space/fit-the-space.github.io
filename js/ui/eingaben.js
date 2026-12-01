@@ -114,7 +114,7 @@ function netzKarte(e){
     const det=document.createElement("details"); det.className="info netz-details"; const su=document.createElement("summary"); su.textContent="Details zum Netz"; det.appendChild(su);
     const ul=document.createElement("ul"); ul.className="erkannt";
     const zeile=(ok,t)=>{ const li=document.createElement("li"); li.className=ok?"ok":"warn"; li.textContent=t; ul.appendChild(li); };
-    zeile(true,d.n0>d.n?`${d.n0.toLocaleString("de-DE")} → ${d.n.toLocaleString("de-DE")} Dreiecke (ausgedünnt, Details unter ${mmDE(Math.round(d.zelle*10)/10)} mm gehen verloren)`:`${d.n.toLocaleString("de-DE")} Dreiecke`);
+    zeile(true,d.n0>d.n?`${d.n0.toLocaleString("de-DE")} → ${d.n.toLocaleString("de-DE")} Dreiecke (ausgedünnt, ${d.zelle?`Details unter ${mmDE(Math.round(d.zelle*10)/10)} mm gehen verloren`:`höchstens ${mmDE(d.abweichung)} mm Abweichung`})`:`${d.n.toLocaleString("de-DE")} Dreiecke`);
     zeile(true,d.lage.gedreht?"Ausgerichtet: steht auf seiner größten ebenen Fläche":"Lage passt: steht auf seiner größten ebenen Fläche");
     if(d.einordnung) zeile(true,d.einordnung.text);
     if(d.loch.geschlossen) zeile(true,`${d.loch.geschlossen} kleine${d.loch.geschlossen>1?" Löcher":"s Loch"} geschlossen`);
