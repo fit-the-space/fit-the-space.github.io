@@ -1024,3 +1024,20 @@ Abweichung höchstens 0,2 mm (Rauschen des Scans). Adapter aus zwei Scans in 0,1
 **Betroffene Dateien:** js/ui/schritte.js, js/ui/eingaben.js, css/style.css, index.html und tests/vermittler-test.html (v=38)
 
 **Commit-Nachricht:** Prompt 38: „Neu bauen“ statt zwei Startkarten, Gegenstand bei Box, Köcher und Fuß hineinlegen
+
+## Prompt 39 – Umschalter „Beides / Bauteil / Gegenstand“ nicht in der Anordnung (01.12.2026)
+
+**Prompt:**
+> In dieser Ansicht gibt es den Button Beides, Bauteil und Gegenstand. Die funktionieren aber nicht in dieser Ansicht und sollten deshalb nicht da sein.
+
+(mit Screenshot: Kiste mit eingelegtem Gegenstand, Ansicht „Im Kasten“, darunter der Umschalter)
+
+**Was sich geändert hat:** Der Umschalter „Beides · Bauteil · Gegenstand“ erscheint nur noch in der Ansicht „Einzelteil“. In „Im Kasten“ und „An der Wand“ ist er ausgeblendet; zurück im Einzelteil ist er wieder da.
+
+**Geprüft:** Box + Gegenstand (Mattes_Nuss.stl) im Schritt Anpassen: Einzelteil → Umschalter sichtbar, Im Kasten → ausgeblendet, wieder Einzelteil → sichtbar. Konsole ohne Fehler.
+
+**Betroffene Dateien:** js/ui/anordnung.js, js/ui/vorschau3d.js, index.html und tests/vermittler-test.html (v=39)
+
+**Screenshot:** prompt-log-bilder/39-vorher-umschalter-im-kasten.webp (Liobas Screenshot, vorher)
+
+**Commit-Nachricht:** Prompt 39: Umschalter Beides/Bauteil/Gegenstand nur im Einzelteil

@@ -52,7 +52,7 @@ let zeigen="beides";
 function show(model,mesh,textMesh,ueberTri){
   if(!renderer)return;
   clearGroup();
-  const geo=meshGeo(mesh), netzGhost=model.ghost.some(g=>g.k==="netz");
+  const geo=meshGeo(mesh), netzGhost=model.ghost.some(g=>g.k==="netz")&&!(typeof plan==="function"&&plan().on);   // in der Anordnung kein Umschalter
   $("zeigen").hidden=!netzGhost; $("legendGhost").hidden=!model.ghost.length;
   for(const b of document.querySelectorAll("#zeigen button")) b.setAttribute("aria-pressed",String(b.dataset.zeigen===zeigen));
   const nurBauteil=netzGhost&&zeigen==="bauteil", nurGegenstand=netzGhost&&zeigen==="gegenstand", durch=netzGhost&&zeigen==="beides";
