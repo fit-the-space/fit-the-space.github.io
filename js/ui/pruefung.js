@@ -55,7 +55,7 @@ function zeigePruefung(model,mesh,v,extra){
   // Ergebnisse der Operationen (Strecken, Gegenstück, Unterteilen, Rand) – dort, wo sie auftreten
   for(const z of (extra||[])) zeilen.push(z);
   if(model){
-    const wand=Math.min(...[v.t,v.tb,v.P].filter(x=>typeof x==="number"));
+    const wand=Math.min(...[v.t,v.tb,v.P].filter(x=>typeof x==="number"))+2*(model.versetzt||0);   // Versetzen: Wände um 2 × Betrag dicker bzw. dünner
     // Netz: am Abstandsfeld gemessen (5-%-Wert der dünnsten Stellen)
     if(model.istNetz){ const w=model.netzWand;
       zeilen.push(!w?[true,"Wandstärke wird gemessen …"]:!isFinite(w.mm)?[true,`Wände mindestens ${mmT(Math.round(w.grenze*10)/10)} mm dick (gemessen)`]:w.mm>=KATALOG.wandMin?[true,`Dünnste Wand etwa ${mmT(Math.round(w.mm*10)/10)} mm (gemessen)`]:

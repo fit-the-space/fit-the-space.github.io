@@ -13,7 +13,29 @@ function opMoeglich(id){
   if(O.braucht.includes("netzModell")&&!netzPasst(id).ok) return netzPasst(id).grund;
   if(O.braucht.includes("netzGegenstand")&&!(ne&&ne.rolle==="gegenstand")) return "Braucht einen geladenen Gegenstand (Ausgangslage „Bauteil für einen Gegenstand“)";
   if(O.nurFuer&&!(g&&O.nurFuer.includes(g.b))) return g?`Passt nicht zu ${KAT_B[g.b].name}`:"Braucht einen Grundkörper";
+  if(O.braucht.includes("teil")&&!g&&!(ne&&ne.rolle==="modell")) return "Braucht einen Grundkörper oder ein Netz, das verändert wird";
+  if(O.braucht.includes("ohneGegenstand")&&lageVon(k)==="gegenstand") return "Ein Teil für einen Gegenstand wird nicht gespiegelt – es muss zum Gegenstand passen";
   return "";
+}
+/* Normteil (Eingabe): Schraube für „Bohrung vergrößern“ und „Abziehen · Bohrung“. Steht in der Kette, sobald eine dieser
+   Operationen darin ist, und verschwindet wieder ohne sie. Durchgangsloch nach ISO 273 mittel (KATALOG.normteile). */
+const normVon=k=>{ const e=k.eingaben.find(e=>e.art==="normteil"); return e&&KATALOG.normteile[e.norm]?e.norm:"M4"; };
+function brauchtNormteil(k){ return k.glieder.some(x=>x.op==="bohrung"||(x.op==="abziehen"&&((x.p&&x.p.form)||"bohrung")==="bohrung")); }
+function normteilAbgleichen(){
+  const k=state.kette, e=k.eingaben.find(e=>e.art==="normteil"), noetig=brauchtNormteil(k);
+  if(noetig&&!e){ const alt=k.glieder.find(x=>x.p&&x.p.norm);   // ältere Ketten: Schraube stand am Glied „Bohrung vergrößern“
+    const op=k.glieder.find(x=>x.op==="bohrung"||x.op==="abziehen");
+    k.eingaben.push({id:"e"+(++k.n),art:"normteil",norm:alt&&KATALOG.normteile[alt.p.norm]?alt.p.norm:"M4",h:op?op.h:"du"}); }
+  if(!noetig&&e) k.eingaben=k.eingaben.filter(x=>x!==e);
+}
+function normteilWaehlen(e,norm){ if(!KATALOG.normteile[norm]) return; e.norm=norm; e.h="du"; const nd=netzDaten(netzEingabe(state.kette)); if(nd) nd.ergKey=null; renderAll(); }
+// Auswahl M3 … M8 (Eingaben-Karte und aufgeklapptes Glied)
+function normteilFelder(e){
+  const w=document.createElement("div"); w.style.cssText="display:flex;flex-direction:column;gap:4px";
+  const l=document.createElement("span"); l.className="seg-label"; l.textContent="Schraube"; const s=document.createElement("div"); s.className="seg"; s.setAttribute("role","group"); s.setAttribute("aria-label","Schraube");
+  for(const n of Object.keys(KATALOG.normteile)){ const b=document.createElement("button"); b.type="button"; b.textContent=n; b.setAttribute("aria-pressed",String(normVon(state.kette)===n)); b.addEventListener("click",()=>normteilWaehlen(e,n)); s.appendChild(b); }
+  const p=document.createElement("p"); p.className="hint"; p.textContent=`Durchgangsloch ${mmDE(KATALOG.normteile[normVon(state.kette)])} mm (ISO 273, mittel) – die Schraube geht leicht hindurch.`;
+  w.append(l,s,p); return w;
 }
 function opHinzufuegen(id,h="du"){
   const grund=opMoeglich(id); if(grund){ ketteMeldung=`${KATALOG.operationen[id].name}: ${grund}.`; renderAll(); return; }
@@ -27,7 +49,10 @@ function opText(x){ const O=KATALOG.operationen[x.op]; if(!O) return x.op; const
   if(x.op==="gegenstueck") return `Mulde am Boden · ${Math.round(w.tiefe)} % tief, Spiel ${n(w.spiel)} mm`;
   if(x.op==="einlegen"){ const anz=gegenstaende(state.kette).reduce((s,e)=>s+(e.anzahl||1),0); return `Einlegen · ${anz} Gegenst${anz>1?"ände":"and"}, Kiste ${w.groesse==="eigen"?"eigene Maße":"passend"}`; }
   if(x.op==="unterteilen") return `Unterteilen · ${w.nx} × ${w.ny} Teile`;
-  if(x.op==="bohrung"){ const n=((x.p&&x.p.bohrungen)||[]).length; return `Bohrung vergrößern · ${n?n+" × auf "+w.norm:"noch keine gewählt"}`; }
+  if(x.op==="bohrung"){ const n=((x.p&&x.p.bohrungen)||[]).length; return `Bohrung vergrößern · ${n?n+" × auf "+normVon(state.kette):"noch keine gewählt"}`; }
+  if(x.op==="abziehen") return `Abziehen · ${({bohrung:`Bohrung ${normVon(state.kette)}`,mulde:`Mulde ${n(w.laenge)} × ${n(w.breite)} × ${n(w.tiefe)} mm`,kanal:`Kanal ${n(w.breite)} mm breit, ${n(w.tiefe)} mm tief`})[w.form]} von ${w.richtung}`;
+  if(x.op==="versetzen") return `Versetzen · ${w.betrag>0?"+":""}${n(w.betrag)} mm`;
+  if(x.op==="spiegeln") return `Spiegeln · ${w.achse==="y"?"vorne ↔ hinten":"links ↔ rechts"}`;
   if(x.op==="vereinigen") return w.mit==="fuss"?"Fuß darunter":"Wandplatte dahinter";
   if(x.op==="fase") return "Fase unter Überhängen";
   return O.name; }
@@ -54,6 +79,7 @@ function opFelderZeichnen(box,x){
   const P=gliedParams(x); if(!P) return; const G=opGrenzen(x), w=opWerte(x); x.p=x.p||{};
   const setze=(k,v,neu)=>{ x.p[k]=v; x.h="du"; if(neu) renderKette(); schedule(); };
   for(const [k,d] of Object.entries(P)){
+    if(d.nur&&Object.entries(d.nur).some(([nk,werte])=>!werte.includes(w[nk]))) continue;   // z. B. Länge nur bei der Mulde
     if(d.typ==="seg"){ const wr=document.createElement("div"); wr.style.cssText="display:flex;flex-direction:column;gap:4px";
       const l=document.createElement("span"); l.className="seg-label"; l.textContent=d.l; const s=document.createElement("div"); s.className="seg";
       for(const [val,lab] of d.o){ const b=document.createElement("button"); b.type="button"; b.textContent=lab; b.setAttribute("aria-pressed",String(w[k]===val));
@@ -100,6 +126,10 @@ function netzErgebnis(nd,glieder){
       info.push(imBereich?[true,`Gestreckt an einer Ebene mit gleichbleibendem Querschnitt (${AXN[ax]} ${mmDE(Math.round((pos-L0)*10)/10)} mm von der Kante) – Bohrungen bleiben rund`]
         :[false,`Die Schnittebene liegt außerhalb des gleichbleibenden Bereichs`,`Dort ändert sich der Querschnitt; Bohrungen oder Rundungen an dieser Stelle werden verzerrt. Lage der Schnittebene auf ${lageStd} % stellen.`]);
     }
+    else if(x.op==="spiegeln"){ const w=opWerte(x), i=w.achse==="y"?1:0, b=netzBox(m), s=b[2*i]+b[2*i+1], p=new Float32Array(m.pos), idx=new Uint32Array(m.idx);
+      for(let j=i;j<p.length;j+=3) p[j]=s-p[j];
+      for(let j=0;j<idx.length;j+=3){ const t=idx[j+1]; idx[j+1]=idx[j+2]; idx[j+2]=t; }   // Umlaufsinn umdrehen, sonst zeigen die Flächen nach innen
+      m={pos:p,idx}; info.push([true,`Gespiegelt (${w.achse==="y"?"vorne ↔ hinten":"links ↔ rechts"})`]); }
     else if(!x.op&&x.b==="stapelrand"){ const w=opWerte(x), r=randOben(m);
       if(!r||!r.innen){ info.push([false,"Stapelrand: kein oberer Rand mit Öffnung gefunden","Der Fuß wird aus der Öffnung oben abgeleitet. Das geht bei Kästen und Schalen, die oben offen sind."]); continue; }
       const innen=versetzePolygon(r.innen,-w.spiel), H=w.hoehe;
@@ -121,8 +151,8 @@ function netzErgebnis(nd,glieder){
       info.push([true,`Deckel aus dem Umriss oben, Steckrand ${mmDE(R)} mm mit ${mmDE(w.spiel)} mm Spiel – liegt neben dem Teil`]);
     }
   }
-  // Etappe 3, Teil 2: Fuß/Wandplatte, Bohrungen und Fase über das Abstandsfeld des bisherigen Ergebnisses
-  const sdf=glieder.filter(x=>["vereinigen","bohrung","fase"].includes(x.op));
+  // Etappe 3, Teil 2: Fuß/Wandplatte, Bohrungen und Fase über das Abstandsfeld des bisherigen Ergebnisses (dazu Abziehen, Versetzen)
+  const sdf=glieder.filter(x=>["vereinigen","bohrung","fase","abziehen","versetzen"].includes(x.op));
   if(sdf.length) m=netzSdfOps(nd,m,sdf,info,JSON.stringify(glieder.filter(x=>!sdf.includes(x)).map(x=>[x.op||x.b,x.p])));
   const alle=teile.reduce((a,t)=>netzeVerbinden(a,t.mesh),m), bb=netzBox(alle);
   return {mesh:m, alle, teile, bb, dims:[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]], info, ebene, streck};
@@ -147,16 +177,67 @@ function senkrechtesFeld(F){ if(F.senkrecht) return F.senkrecht;
   const {feld,nx,ny,nz}=F, s=new Float32Array(feld.length), sxy=nx*ny;
   for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ let mn=Infinity; for(let k=0;k<nz;k++){ const c=k*sxy+j*nx+i; mn=Math.min(mn,feld[c]); s[c]=mn; } }
   F.senkrecht={...F,feld:s}; return F.senkrecht; }
+/* ---------- Abziehen, Versetzen, Spiegeln (Prompt 30) ----------
+   Abziehen: Schnittkörper relativ zur Begrenzung bb des Teils; „vorne“ ist die Seite mit dem größten y (wie bei der Beschriftung).
+   Liefert {f} (negativ = im Schnittkörper), bei der Bohrung zusätzlich Durchmesser, Punkt und Achse für die Randprüfung. */
+function abziehKoerper(w,bb){
+  const [x0,x1,y0,y1,z0,z1]=bb, L=x1-x0, B=y1-y0, H=z1-z0, oben=w.richtung!=="vorne";
+  const px=(x0+x1)/2+w.x/100*L, q=oben?(y0+y1)/2+w.y/100*B:(z0+z1)/2+w.y/100*H;
+  if(w.form==="bohrung"){ const dn=KATALOG.normteile[normVon(state.kette)]||4.5, r=dn/2;
+    return {dn, punkt:oben?[px,q,(z0+z1)/2]:[px,(y0+y1)/2,q], achse:oben?[0,0,1]:[0,1,0],
+      f:oben?(x,y,z)=>ext(hyp(x-px,y-q)-r,z,z0-1,z1+1):(x,y,z)=>ext(hyp(x-px,z-q)-r,y,y0-1,y1+1)}; }
+  const kanal=w.form==="kanal", lang=kanal?L+2:w.laenge, mx=kanal?(x0+x1)/2:px, br=w.breite, rr=kanal?0:Math.min(2,br/2);
+  return {f:oben?(x,y,z)=>ext(rr2(x,y,mx,q,lang/2,br/2,rr),z,z1-w.tiefe,z1+1):(x,y,z)=>ext(rr2(x,z,mx,q,lang/2,br/2,rr),y,y1-w.tiefe,y1+1)};
+}
+function abziehInfo(w,ak,f0,info){
+  if(w.form!=="bohrung"){ info.push([true,w.form==="kanal"?`Kanal ${mmDE(w.breite)} mm breit, ${mmDE(w.tiefe)} mm tief von ${w.richtung}`:`Mulde ${mmDE(w.laenge)} × ${mmDE(w.breite)} mm, ${mmDE(w.tiefe)} mm tief von ${w.richtung}`]); return; }
+  // Randabstand (Abnahme F16): Achse ↔ Außenfläche mindestens 1,5 × Durchmesser, sonst kann das Teil dort ausbrechen
+  const rand=randAbstand(f0,ak.punkt,ak.achse,ak.dn/2), achsAbstand=rand+ak.dn/2, norm=normVon(state.kette);
+  info.push(achsAbstand>=1.5*ak.dn||!isFinite(rand)?[true,`Bohrung für ${norm} (Ø ${mmDE(ak.dn)} mm), Rand ${isFinite(rand)?mmDE(Math.round(rand*10)/10)+" mm":"ausreichend"}`]
+    :[false,`Bohrung für ${norm}: Rand nur ${mmDE(Math.round(Math.max(0,rand)*10)/10)} mm`,`Von der Mitte der Bohrung bis zur Außenseite sind es ${mmDE(Math.round(achsAbstand*10)/10)} mm, empfohlen sind mindestens ${mmDE(1.5*ak.dn)} mm (1,5 × Ø). Bohrung weiter nach innen legen oder eine kleinere Schraube wählen.`]);
+}
+// Ganzes Modell (alle Teile, Beschriftung, Platzhalter) verschieben bzw. spiegeln
+function modellVerschieben(model,d){
+  const um=f=>(x,y,z)=>f(x-d,y-d,z-d), bbV=b=>b.map(v=>v+d);
+  model.f=um(model.f); model.bb=bbV(model.bb); if(model.teile) model.teile=model.teile.map(t=>({...t,f:um(t.f),bb:bbV(t.bb)}));
+  for(const k of ["text","textPreview"]) if(model[k]) model[k]={...model[k],f:um(model[k].f),bb:bbV(model[k].bb)};
+  model.ghost=(model.ghost||[]).map(g=>{ const o={...g}; for(const s of ["x","y","z","z0","z1","cx","cy","x0","x1","y0","y1"]) if(typeof o[s]==="number") o[s]+=d; return o; });
+}
+function modellSpiegeln(model,achse){
+  const i=achse==="y"?2:0, s=model.bb[i]+model.bb[i+1], sp=f=>achse==="y"?(x,y,z)=>f(x,s-y,z):(x,y,z)=>f(s-x,y,z);
+  model.f=sp(model.f); if(model.teile) model.teile=model.teile.map(t=>({...t,f:sp(t.f),bb:achse==="y"?[t.bb[0],t.bb[1],s-t.bb[3],s-t.bb[2],t.bb[4],t.bb[5]]:[s-t.bb[1],s-t.bb[0],...t.bb.slice(2)]}));
+  // Beschriftung bleibt lesbar: Sie wird nicht gespiegelt, sondern nur an die gespiegelte Stelle verschoben
+  for(const k of ["text","textPreview"]) if(model[k]){ const t=model[k], b=t.bb, lo=achse==="y"?b[2]:b[0], hi=achse==="y"?b[3]:b[1], dv=s-lo-hi;
+    model[k]={...t,f:achse==="y"?(x,y,z)=>t.f(x,y-dv,z):(x,y,z)=>t.f(x-dv,y,z),bb:achse==="y"?[b[0],b[1],b[2]+dv,b[3]+dv,b[4],b[5]]:[b[0]+dv,b[1]+dv,...b.slice(2)]}; }
+  const ks=achse==="y"?["y","cy"]:["x","cx"], paar=achse==="y"?["y0","y1"]:["x0","x1"];
+  model.ghost=(model.ghost||[]).map(g=>{ const o={...g}; for(const k of ks) if(typeof o[k]==="number") o[k]=s-o[k];
+    if(typeof o[paar[0]]==="number"){ const a=o[paar[0]]; o[paar[0]]=s-o[paar[1]]; o[paar[1]]=s-a; } return o; });
+}
+
 function modellOps(model,v,glieder,ne,nd,vor){
   const info=[];
   if(vor) einlegenAnwenden(model,v,vor,info);
   for(const x of glieder){ if(!x.op) continue; const w=opWerte(x);
+    if(x.op==="abziehen"){ const ak=abziehKoerper(w,model.bb), f0=model.f, cut=ak.f;
+      if(model.teile){ const t0=model.teile[0].f; model.teile[0]={...model.teile[0],f:(a,b,c)=>Math.max(t0(a,b,c),-cut(a,b,c))}; const T=model.teile; model.f=(a,b,c)=>Math.min(...T.map(t=>t.f(a,b,c))); }
+      else model.f=(a,b,c)=>Math.max(f0(a,b,c),-cut(a,b,c));
+      abziehInfo(w,ak,f0,info); }
+    if(x.op==="versetzen"){ const d=w.betrag; if(!d) continue;
+      const fa=model.f; model.f=(a,b,c)=>fa(a,b,c)-d; if(model.teile) model.teile=model.teile.map(t=>{ const g=t.f; return {...t,f:(a,b,c)=>g(a,b,c)-d,bb:t.bb.map((v,i)=>v+(i%2?Math.max(d,0):-Math.max(d,0)))}; });
+      model.bb=model.bb.map((v,i)=>v+(i%2?Math.max(d,0):-Math.max(d,0)));
+      if(d>0) modellVerschieben(model,d);   // damit das Teil wieder auf z = 0 steht
+      model.dims=model.dims.map(v=>v+2*d); if(model.printDims) model.printDims=model.printDims.map(v=>v+2*d);
+      if(model.minWand) model.minWand=Math.max(0,model.minWand+2*d); model.versetzt=(model.versetzt||0)+d;
+      info.push(model.minWand!=null&&model.minWand<KATALOG.wandMin?[false,`Versetzen um ${mmDE(d)} mm macht die Wände zu dünn`,`Die dünnste Wand wäre etwa ${mmDE(Math.round(model.minWand*10)/10)} mm. Weniger versetzen oder die Wandstärke erhöhen.`]
+        :[true,`Versetzt um ${d>0?"+":""}${mmDE(d)} mm – ${d>0?"Wände dicker, Öffnungen enger":"Wände dünner, Öffnungen weiter"}`]); }
+    if(x.op==="spiegeln"){ modellSpiegeln(model,w.achse); info.push([true,`Gespiegelt (${w.achse==="y"?"vorne ↔ hinten":"links ↔ rechts"})${model.text?", Beschriftung bleibt lesbar":""}`]); }
     if(x.op==="gegenstueck"){
       if(!nd||!nd.feld){ info.push([true,"Gegenstück wartet auf das Abstandsfeld des Gegenstands …"]); continue; }
       const S2=feldSilhouette(nd.feld), sp=w.spiel;
       const [gx,gy,gz0]=gegenstandLage(model,nd), H=nd.dims[2], tief=H*w.tiefe/100;
       const boden=innenBoden(model,v), gz=boden+w.boden;               // Gegenstand steht auf dem neuen Boden
-      const fuellOben=gz+tief, fuell=innenFuellung(model,v,boden,Math.min(fuellOben,model.bb[5]-(model.box&&model.box.lid?3:0)));
+      const fuellOben=gz+tief, fuell=innenFuellung(model,v,boden,model.fuss?fuellOben:Math.min(fuellOben,model.bb[5]-(model.box&&model.box.lid?3:0)));
+      if(model.fuss){ model.bb[5]=Math.max(model.bb[5],fuellOben); model.dims[2]=model.bb[5]; }   // Fuß wächst zum Block mit Mulde
       if(!fuell){ info.push([false,"Gegenstück: kein Innenraum zum Auffüllen gefunden"]); continue; }
       // Nur das erste Teil (die Box selbst, nicht der danebenliegende Deckel) bekommt die Mulde
       const f0=model.teile?model.teile[0].f:model.f, mulde=(x_,y_,z_)=>Math.max(S2(x_-gx,y_-gy)-sp,gz-z_);   // Umriss von oben, nach oben offen
@@ -165,7 +246,7 @@ function modellOps(model,v,glieder,ne,nd,vor){
       else model.f=fNeu;
       model.ghost=[{k:"netz",d:nd,x:gx,y:gy,z:gz,z0:gz}];
       model.gegenstueck={gz,fuellOben};
-      const zuHoch=fuellOben>model.bb[5]-0.5;
+      const zuHoch=!model.fuss&&fuellOben>model.bb[5]-0.5;
       info.push(zuHoch?[false,`Einlegetiefe ragt über den Rand (${mmDE(Math.round(fuellOben*10)/10)} mm bei ${mmDE(Math.round(model.bb[5]*10)/10)} mm Höhe)`,"Grundkörper höher machen oder die Einlegetiefe verringern."]
         :[true,`Mulde am Boden: ${mmDE(Math.round(tief*10)/10)} mm tief in der Form des Gegenstands, ${mmDE(sp)} mm Spiel`]);
     }
@@ -205,10 +286,13 @@ function kisteLayout(w,v){
 }
 /* Vor dem Bauen: Maße aus den Gegenständen übernehmen (Köcher immer, Kiste bei „Passend“), Halter kennt seinen Gegenstand */
 function gegenstandVorbereiten(v){
-  const k=state.kette, g=grundVon(k); if(!g||lageVon(k)!=="gegenstand") return null;
+  const k=state.kette, g=grundVon(k);
+  if(g&&g.b==="fuss"&&lageVon(k)!=="gegenstand") v._gw=0;   // Fuß ohne Gegenstand: kein Platzhalter
+  if(!g||lageVon(k)!=="gegenstand") return null;
   const e=gegenstaende(k)[0], d=e&&NETZE.get(e.id);
   if(g.b==="formhalter"){ v.teile=gegenstaende(k).map(x=>({id:x.id,n:Math.max(1,Math.round(x.anzahl||1))})); return null; }
   if(g.b==="koecher"&&d){ const [x,y,z]=d.dims; v.B=Math.ceil(x); v.T=Math.ceil(y); v.H=Math.ceil(z); v.hs=v.H; v._H=v.H; return null; }
+  if(g.b==="fuss"){ if(d){ const [x,y,z]=d.dims; v._gw=x; v._gd=y; v._gh=z; v.L=Math.ceil(x+2*v.rand); v.B=Math.ceil(y+2*v.rand); } else v._gw=0; return null; }
   const x=k.glieder.find(x=>x.op==="einlegen"); if(g.b!=="box"||!x) return null;
   const w=opWerte(x), L=kisteLayout(w,v);
   const basis=(v.stack?BOX_FUSS:0)+v.tb, gz=basis+w.boden, fuellOben=gz+L.maxH*w.tiefe/100;
@@ -234,8 +318,10 @@ function einlegenAnwenden(model,v,vor,info){
 }
 
 // Innenboden und Innenraum des Grundkörpers (Box/Schale aus grundform.js, Köcher aus dem Platzhalter des Bauteils)
-function innenBoden(model,v){ if(model.box) return (v.stack?BOX_FUSS:0)+v.tb; const g=model.ghost&&model.ghost.find(g=>g.k==="rr"); return g?g.z0:v.t||2; }
+function innenBoden(model,v){ if(model.fuss) return model.fuss.t; if(model.box) return (v.stack?BOX_FUSS:0)+v.tb; const g=model.ghost&&model.ghost.find(g=>g.k==="rr"); return g?g.z0:v.t||2; }
 function innenFuellung(model,v,z0,z1){
+  // Fuß: die ganze Standfläche wird bis zur Einlegetiefe aufgefüllt (ein Block mit Mulde)
+  if(model.fuss){ const F=model.fuss; return (x,y,z)=>ext(rr2(x,y,F.cx,F.cy,F.L/2,F.B/2,F.r),z,z0-0.2,z1); }
   if(model.box){ const t=v.t, r=Math.max(0,(v.r||0)-t); return (x,y,z)=>ext(rr2(x,y,v.L/2,v.B/2,v.L/2-t+0.2,v.B/2-t+0.2,r),z,z0-0.2,z1); }
   const g=model.ghost&&model.ghost.find(g=>g.k==="rr"); if(!g) return null;
   const s=(v.s||0)+0.2; return (x,y,z)=>ext(rr2(x,y,g.cx,g.cy,g.w/2+s,g.d/2+s,g.r+s),z,z0-0.2,z1);
@@ -260,7 +346,10 @@ function netzSdfOps(nd,m,sdf,info,schluessel){
         f=(X,Y,Z)=>{ let v=Math.min(g(X,Y,Z),box3(X,Y,Z,...pl)); for(const [hx,hz] of loch) v=Math.max(v,-screw(X,Y,Z,hx,hz,pl[2]-1,pl[3]+0.1,pl[3],sc.hole,sc.depth)); return v; };
         bb[2]=Math.min(bb[2],pl[2]); bb[0]=Math.min(bb[0],pl[0]); bb[1]=Math.max(bb[1],pl[1]); bb[5]=Math.max(bb[5],pl[5]);
         info.push(loch.length?[true,`Wandplatte dahinter: ${mmDE(d)} mm stark, 2 Senklöcher für 4-mm-Schrauben links und rechts`]:[false,"Wandplatte ohne Schraublöcher",`Für Schraublöcher den Überstand auf mindestens 12 mm stellen (jetzt ${mmDE(r)} mm).`]); } }
-    if(x.op==="bohrung"){ const lst=(x.p&&x.p.bohrungen)||[], dn=KATALOG.normteile[w.norm]||4.5;
+    if(x.op==="abziehen"){ const ak=abziehKoerper(w,bb), g=f; f=(X,Y,Z)=>Math.max(g(X,Y,Z),-ak.f(X,Y,Z)); abziehInfo(w,ak,g,info); }
+    if(x.op==="versetzen"){ const d=w.betrag, g=f; f=(X,Y,Z)=>g(X,Y,Z)-d; if(d>0) bb=bb.map((v,i)=>v+(i%2?d:-d));
+      info.push([true,`Versetzt um ${d>0?"+":""}${mmDE(d)} mm – ${d>0?"Wände dicker, Öffnungen enger":"Wände dünner, Öffnungen weiter"}`]); }
+    if(x.op==="bohrung"){ const lst=(x.p&&x.p.bohrungen)||[], norm=normVon(state.kette), dn=KATALOG.normteile[norm]||4.5; w.norm=norm;
       if(!lst.length) info.push([true,"Bohrung vergrößern: In der Vorschau auf eine Bohrung klicken"]);
       for(const [i,B] of lst.entries()){ const rn=Math.max(dn/2,B.r), rand=randAbstand(f0,B.punkt,B.achse,rn), g=f, P=B.punkt, A=B.achse;
         f=(X,Y,Z)=>{ const dx=X-P[0],dy=Y-P[1],dz=Z-P[2], s=dx*A[0]+dy*A[1]+dz*A[2]; return Math.max(g(X,Y,Z),-(Math.hypot(dx-s*A[0],dy-s*A[1],dz-s*A[2])-rn)); };

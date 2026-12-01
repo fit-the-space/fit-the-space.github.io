@@ -108,6 +108,8 @@ function werteSetzen(g,erg){
   const begrenzt=(name,z,mn,mx,u)=>{ let w=z;
     if(mn!=null&&w<mn) w=mn; if(mx!=null&&w>mx) w=mx;
     if(w!==z) erg.abweichungen.push(`${name}: ${zahlDE(z)} → ${zahlDE(w)}${u?" "+u:""} (Grenze des Reglers)`); return w; };
+  // Schraubengröße (norm) gehört zur Eingabe Normteil
+  for(const w of g.werte) if(w.name==="norm"&&KATALOG.normteile[w.text]){ normteilAbgleichen(); const e=k.eingaben.find(e=>e.art==="normteil"); if(e){ e.norm=w.text; e.h="chat"; } }
   const P=gliedParams(x);
   if(P){ x.p=x.p||{};
     for(const w of g.werte){ const d=P[w.name]; if(!d||(w.zahl===0&&!w.text&&d.typ!=="check")) continue;

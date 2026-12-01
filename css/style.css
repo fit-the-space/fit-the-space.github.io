@@ -274,6 +274,14 @@ header .netz-bg{position:absolute;right:0;top:0;height:100%;width:min(62%,560px)
 .senden{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid #111;background:var(--accent);color:#111;font:800 16px var(--display);cursor:pointer}
 .senden:disabled{opacity:.45;cursor:not-allowed}
 
+/* Grenzmarke Bauraum am Regler und am Zahlenfeld (Prompt 30) */
+.grenzmarke{grid-column:1/-1;position:relative;height:22px;margin-top:-4px}
+.grenzmarke::before{content:"";position:absolute;left:var(--pos);top:0;width:3px;height:10px;margin-left:-1.5px;background:var(--alert-bg);border-radius:2px}
+.grenzmarke span{position:absolute;top:9px;left:clamp(0px,calc(var(--pos) - 48px),calc(100% - 104px));width:104px;text-align:center;font:600 11px var(--body);color:var(--ink);white-space:nowrap}
+.grenzmarke.drueber span{background:var(--alert-bg);color:#111;border-radius:999px}
+label.num.ueber-bauraum .inp{outline:2px solid var(--alert-bg);outline-offset:1px;border-radius:10px}
+.grenzmarke-text{margin:-6px 0 0;font-size:12px;border-left:4px solid var(--alert-bg);padding-left:8px}
+
 /* Querschnitt aus dem Scan (Prompt 29): Laden, Ergebnis, kleiner Umriss */
 .scan-block{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:4px}
 .scan-block .hint,.scan-block .netz-kurz{margin:0}

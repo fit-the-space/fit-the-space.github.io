@@ -46,7 +46,7 @@ export const STANDARD = {
 /* Werte, die als Text vorkommen dürfen (Auswahl aus festen Möglichkeiten) – alle anderen Werte sind Zahlen */
 const TEXT_WERTE = {
   lid: ["steck", "schiebe", "einlege"], mount: ["schrauben", "tuer", "skadis"], shape: ["eckig", "abgerundet"],
-  norm: ["M3", "M4", "M5", "M6", "M8"], achse: ["auto", "x", "y", "z"], mit: ["fuss", "wandplatte"], groesse: ["auto", "eigen"],
+  norm: ["M3", "M4", "M5", "M6", "M8"], achse: ["auto", "x", "y", "z"], form: ["bohrung", "mulde", "kanal"], richtung: ["oben", "vorne"], mit: ["fuss", "wandplatte"], groesse: ["auto", "eigen"],
   relief: ["erhaben", "eingelegt", "vertieft"], text: null,   // text = Beschriftung (frei, kurz)
   aForm: ["kreis", "rechteck", "langloch"], bForm: ["kreis", "rechteck", "langloch"], aArt: ["ueber", "in"], bArt: ["ueber", "in"]   // Übergang (Adapter)
 };
@@ -129,7 +129,7 @@ function systemText(K, bausteine, operationen) {
     const erzeugt = o.erzeugt ? ` Erzeugt den Körper selbst und zählt als Grundkörper (lage mass, eingaben [querschnitt, querschnitt], kein weiterer Grundkörper). Werte: ${[...Object.values(o.querschnitte || {}).flat(), ...(o.felder || [])].join(", ")} – aB/bB = gemessener Durchmesser bzw. Breite in mm (A unten, B oben), aH/bH = Höhe bei Rechteck/Langloch, aForm/bForm = kreis|rechteck|langloch, aArt/bArt = ueber (Adapter steckt außen über den Anschluss, Außenmaß gemessen) | in (steckt hinein, Innenmaß gemessen), aL/bL = Länge der Steckenden, ue = Länge des Übergangs, t = Wandstärke, s = Spiel.` : "";
     z.push(`- ${id}: Operation „${o.name}“. ${o.hint}${o.nurFuer ? " Nur zu: " + o.nurFuer.join(", ") + "." : ""}${p ? " Werte: " + p + "." : ""}${erzeugt}`); }
   z.push("", "WERTE: werte ist eine Liste aus {name, zahl, text}. name ist der Kurzname aus dem Katalog (z. B. L, B, H in mm). Zahlen in zahl (text leer lassen), Auswahlwerte in text (zahl 0):",
-    "lid = steck|schiebe|einlege (deckel), mount = schrauben|tuer|skadis (befestigung), shape = eckig|abgerundet (koecher), norm = M3|M4|M5|M6|M8 (bohrung), text = Beschriftung (beschriftung). Schalter (z. B. slot, closed) als zahl 1 oder 0.",
+    "lid = steck|schiebe|einlege (deckel), mount = schrauben|tuer|skadis (befestigung), shape = eckig|abgerundet (koecher), norm = M3|M4|M5|M6|M8 (Schraube bei bohrung und abziehen mit form bohrung), text = Beschriftung (beschriftung). Schalter (z. B. slot, closed) als zahl 1 oder 0.",
     "Werte nur nennen, wenn der Nutzer sie nennt oder sie sich klar aus dem Wunsch ergeben; sonst gelten die Standardwerte der App.",
     "", "GRENZEN (grenzen[].grenze) – was die App nicht kann:");
   for (const [id, g] of Object.entries(K.grenzen)) z.push(`- ${id} (${g.glied}): ${g.text} Stattdessen: ${g.alternative}.`);

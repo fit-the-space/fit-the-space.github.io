@@ -5,6 +5,7 @@ let katalogOffen=false, katalogBereich="bausteine";
 const HERKUNFT={chat:"vom Chat",du:"von dir"};
 
 function renderKette(){
+  normteilAbgleichen();   // Normteil kommt mit einer Bohrung in die Kette und geht ohne sie wieder
   for(const [id,voll] of [["ketteWunsch",false],["ketteAnpassen",true]]){
     const box=$(id); if(!box) continue;
     const sichtbar=voll?state.schritt==="anpassen":state.schritt==="wunsch";
@@ -85,6 +86,7 @@ function gliedZeile(e,nr,voll,pk){
       const hint=document.createElement("span"); hint.className="hint"; hint.textContent=KG(e)?KG(e).hint:""; akt.appendChild(hint);
       body.appendChild(akt);
     } else { const hint=document.createElement("p"); hint.className="hint"; hint.textContent=KATALOG.eingaben[e.art].hint; body.appendChild(hint);
+      if(e.art==="normteil") body.appendChild(normteilFelder(e));
       if(e.art==="netz"){ const b=document.createElement("button"); b.type="button"; b.className="btn small"; b.textContent="Netz im Schritt Eingaben bearbeiten"; b.addEventListener("click",()=>schrittWechseln("eingaben")); body.appendChild(b); } }
     if(!istEingabe&&!e.op&&KAT_B[e.b].art==="grundkoerper") body.appendChild(zusatzSchalter());
     if(e.op||(!istEingabe&&gliedParams(e))){ const ob=document.createElement("div"); ob.className="felder"; opFelderZeichnen(ob,e); body.appendChild(ob); }

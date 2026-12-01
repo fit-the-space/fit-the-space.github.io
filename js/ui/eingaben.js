@@ -9,6 +9,8 @@ function renderEingaben(){
   if(ketteMeldung){ const p=document.createElement("p"); p.className="selnote"; p.textContent=ketteMeldung; box.appendChild(p); }
   for(const e of k.eingaben){
     if(e.art==="netz"){ box.appendChild(netzKarte(e)); continue; }
+    if(e.art==="normteil"){ const c=document.createElement("div"); c.className="eingabe-karte"; c.appendChild(karteKopf(e,"Normteil · Schraube"));
+      const p=document.createElement("p"); p.className="hint"; p.textContent="Für die Bohrung in der Kette. Die Löcher bekommen das Durchgangsloch nach ISO 273."; c.append(p,normteilFelder(e)); box.appendChild(c); continue; }
     const c=document.createElement("div"); c.className="eingabe-karte";
     const qs=e.art==="querschnitt";
     c.appendChild(karteKopf(e,qs?`Querschnitt ${e.seite.toUpperCase()} · ${e.seite==="a"?"unten":"oben"}`:KATALOG.eingaben[e.art].name+(g?` · ${KAT_B[g.b].name}`:"")));
@@ -30,13 +32,13 @@ function renderEingaben(){
     c.innerHTML=symbol("netz"); const s=document.createElement("span"); s.textContent=g?"+ Gegenstand als STL laden (Scan oder Online-Modell)":"+ Netz (STL) laden"; c.appendChild(s);
     c.addEventListener("click",()=>{ netzHinzufuegen(g?"gegenstand":"modell"); renderAll(); setTimeout(()=>{ const i=document.querySelector(".netz-datei"); if(i) i.click(); },50); });
     box.appendChild(c); }
-  { const c=document.createElement("div"); c.className="eingabe-karte spaeter"; c.innerHTML=symbol("normteil"); const s=document.createElement("span"); s.textContent="Normteil, z. B. Schraube M4 · kommt in Etappe 3"; c.appendChild(s); box.appendChild(c); }
 }
 /* Bauteil für einen Gegenstand: Köcher-Maße kommen immer aus dem Gegenstand; die Kiste wahlweise passend oder in eigenen
    Maßen (z. B. Innenmaß einer vorhandenen Kiste, in die mehrere Gegenstände sollen). Liefert true, wenn die Felder entfallen. */
 function masseAutomatisch(c,g){
   const k=state.kette, v=state.v[state.type]; if(!g||lageVon(k)!=="gegenstand") return false;
   const n=x=>mmDE(Math.round(x));
+  if(g.b==="fuss"){ const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=gegenstaende(k).some(e=>NETZE.has(e.id))?`Automatisch aus dem Gegenstand plus Rand: ${n(v.L)} × ${n(v.B)} mm`:"Die Maße kommen automatisch aus dem Gegenstand (plus Rand, im Schritt Anpassen einstellbar)."; c.appendChild(p); return true; }
   if(g.b==="koecher"){ const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=gegenstaende(k).some(e=>NETZE.has(e.id))?`Automatisch aus dem Gegenstand: ${n(v.B)} × ${n(v.T)} × ${n(v.H)} mm`:"Die Maße kommen automatisch aus dem Gegenstand."; c.appendChild(p); return true; }
   const x=k.glieder.find(x=>x.op==="einlegen"); if(g.b!=="box"||!x) return false;
   const w=opWerte(x);

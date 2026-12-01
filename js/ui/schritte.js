@@ -48,16 +48,17 @@ $("fussWeiter").addEventListener("click",()=>{ const i=SCHRITTE.findIndex(s=>s.i
    3 Modell ändern: die STL selbst ist das Bauteil (grün), ohne Grundkörper.
    Die Wahl steht in der Kette (state.kette.lage) und bestimmt, was in den Eingaben und in der Vorschau zu sehen ist. */
 const AUSGANGSLAGEN=[
-  {id:"mass", name:"Neues nach Maß", text:"Box, Schale, Halter oder Adapter (Übergang) aus Maßen, ohne Scan.", sym:"masse"},
+  {id:"mass", name:"Neues nach Maß", text:"Box, Schale, Halter, Platte, Fuß oder Adapter (Übergang) aus Maßen, ohne Scan.", sym:"masse"},
   {id:"gegenstand", name:"Bauteil für einen Gegenstand", text:"Du hast einen Scan oder eine STL deines Gegenstands und brauchst eine Kiste, einen Halter oder einen Köcher dafür. Bauteil grün, Gegenstand grau.", sym:"koecher"},
   {id:"modell", name:"Modell ändern", text:"Eine STL aus dem Internet oder dein Scan passt fast. Die STL selbst wird zum Bauteil.", sym:"netz"}
 ];
-const LAGE_GRUND={mass:["box","schale","koecher","konsole","leiste","uebergang"], gegenstand:["box","formhalter","koecher"]};
+const LAGE_GRUND={mass:["box","schale","koecher","konsole","leiste","wandplatte","fuss","uebergang"], gegenstand:["box","formhalter","koecher","fuss"]};
 /* Wie soll der Gegenstand gehalten werden? Jede Art ist ein eigener Weg; das Gegenstück steckt darin und ist kein Extra-Glied. */
 const HALTEARTEN=[
   {id:"kiste", grund:"box", op:"einlegen", name:"In einer Kiste einlegen", text:"Die Kiste wird mit Material gefüllt, jeder Gegenstand liegt in seiner Mulde. Mehrere Gegenstände möglich, Kiste passend oder in eigenen Maßen.", sym:"box"},
   {id:"halter", grund:"formhalter", op:null, name:"Halter um den Gegenstand", text:"Hüllen in der Form deiner Gegenstände auf einer Rückwand für Wand, Schranktür oder SKÅDIS. Auch mehrere verschiedene Gegenstände.", sym:"befestigung"},
-  {id:"koecher", grund:"koecher", op:"gegenstueck", name:"In einem Köcher stehen", text:"Ein Köcher in der Größe des Gegenstands, unten mit einer Mulde in seiner Form.", sym:"koecher"}
+  {id:"koecher", grund:"koecher", op:"gegenstueck", name:"In einem Köcher stehen", text:"Ein Köcher in der Größe des Gegenstands, unten mit einer Mulde in seiner Form.", sym:"koecher"},
+  {id:"fuss", grund:"fuss", op:"gegenstueck", name:"Auf einem Fuß stehen", text:"Ein Ständer: Fuß mit einer Mulde in der Form des Gegenstands, z. B. für eine Figur oder ein Werkzeug.", sym:"fuss"}
 ];
 const halteartVon=k=>{ const g=grundVon(k); return g&&HALTEARTEN.find(h=>h.grund===g.b)||null; };
 function halteartWaehlen(id){

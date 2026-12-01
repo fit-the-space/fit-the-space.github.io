@@ -6,6 +6,10 @@ let effMode="haengen";
 // Grenzen der Regler, die von anderen Maßen abhängen; ändern sie sich, wird neu gezeichnet
 let shownLimits="";
 function rangeLimits(v){ const T=HALTERUNGEN[state.type]; return T?T.fields.filter(f=>f.c==="range"&&typeof f.min==="function").map(f=>f.min(v)+"-"+f.max(v)).join(","):""; }
+/* Grenzmarke Bauraum (Prompt 30): Felder, die direkt ein Außenmaß des gedruckten Teils sind. "xy" = Grundfläche (das Teil darf
+   gedreht werden, also gilt die größere Seite des Druckbetts), "z" = Höhe. Wandplatte und Fuß liegen beim Druck flach. */
+const BAU_ACHSEN={sortierkasten:{L:"xy",B:"xy",H:"z"}, deckelbox:{L:"xy",B:"xy",H:"z"}, wandplatte:{W:"xy",Hp:"xy"}, fuss:{L:"xy",B:"xy"}, koecher:{hs:"z"}};
+function bauGrenze(k){ const a=(BAU_ACHSEN[state.type]||{})[k]; if(!a) return null; const b=state.bed; return a==="z"?b.z:Math.max(b.x,b.y); }
 function felderZeichnen(box,felder){
   const v=state.v[state.type]; shownLimits=rangeLimits(v);
   const T=HALTERUNGEN[state.type], neuZeichnen=()=>{ renderFields(); schedule(); };
@@ -44,9 +48,14 @@ function felderZeichnen(box,felder){
       const i=document.createElement("input"); i.type="range"; i.id=id; i.min=typeof f.min==="function"?f.min(v):f.min; i.max=typeof f.max==="function"?f.max(v):f.max; i.step=f.step; i.value=v[f.k];
       i.setAttribute("aria-label",f.l);
       const upd=()=>{ o.textContent = f.fmt ? f.fmt(+v[f.k],v) : `${(+v[f.k]).toLocaleString("de-DE",{maximumFractionDigits:1})} ${f.u}`; };
-      i.addEventListener("input",()=>{ v[f.k]=parseFloat(i.value); upd(); feldGeaendert(f.k); schedule(); }); upd(); w.append(sp,o,i);
+      i.addEventListener("input",()=>{ v[f.k]=parseFloat(i.value); upd(); feldGeaendert(f.k); schedule();
+        const gm=w.querySelector(".grenzmarke"), bg=bauGrenze(f.k); if(gm){ gm.classList.toggle("drueber",v[f.k]>bg); gm.firstChild.textContent=`${v[f.k]>bg?"! ":""}Bauraum ${mmDE(bg)} mm`; } }); upd(); w.append(sp,o,i);
       // Grenzen aus dem Katalog bzw. der Bauteilart sichtbar unter dem Regler
       const g=document.createElement("small"); g.className="grenzen"; g.textContent=`${(+i.min).toLocaleString("de-DE")} – ${(+i.max).toLocaleString("de-DE")} ${f.u}`; w.appendChild(g);
+      // Grenzmarke: Bauraum liegt innerhalb des Wertebereichs → Strich in Orange an dieser Stelle
+      const bg=bauGrenze(f.k), mn=+i.min, mx=+i.max;
+      if(bg!=null&&bg>mn&&bg<mx){ const m=document.createElement("div"); m.className="grenzmarke"+(v[f.k]>bg?" drueber":""); m.style.setProperty("--pos",`${(bg-mn)/(mx-mn)*100}%`);
+        const s=document.createElement("span"); s.textContent=`${v[f.k]>bg?"! ":""}Bauraum ${mmDE(bg)} mm`; m.appendChild(s); w.appendChild(m); }
       return w; }
   };
   for(const f of felder){
@@ -54,9 +63,16 @@ function felderZeichnen(box,felder){
       const r=document.createElement("div"); r.className="nums"+(f.row.filter(c=>!c.show||c.show(v)).length===2?" two":"");
       f.row.forEach(c=>{ if(c.show&&!c.show(v)) return; const l=document.createElement("label"); l.className="num"; const u=c.u??"mm"; l.textContent=c.lab?c.lab(v):c.l;
         const i=document.createElement("input"); i.type="number"; i.id=`f-${state.type}-${c.k}`; i.min=c.min; i.max=c.max; i.step=c.step||0.5; i.value=v[c.k]; i.inputMode="decimal";
-        i.addEventListener("input",()=>{ const x=parseFloat(i.value); if(isFinite(x)&&x>0){ v[c.k]=Math.min(c.max,Math.max(c.min,x)); feldGeaendert(c.k); schedule(); } });
-        const w=document.createElement("span"); w.className="inp"; if(u) w.dataset.u=u; w.appendChild(i); l.appendChild(w); r.appendChild(l); });
-      box.appendChild(r); continue; }
+        i.addEventListener("input",()=>{ const x=parseFloat(i.value); if(isFinite(x)&&x>0){ const bg=bauGrenze(c.k), vorher=bg!=null&&v[c.k]>bg;
+          v[c.k]=Math.min(c.max,Math.max(c.min,x)); feldGeaendert(c.k); schedule();
+          if(bg!=null&&(v[c.k]>bg)!==vorher) renderFields(); } });   // Grenze am Zahlenfeld sofort zeigen bzw. wegnehmen
+        const w=document.createElement("span"); w.className="inp"; if(u) w.dataset.u=u; w.appendChild(i); l.appendChild(w); r.appendChild(l);
+        const bg=bauGrenze(c.k); if(bg!=null&&v[c.k]>bg) l.classList.add("ueber-bauraum"); });
+      box.appendChild(r);
+      // Grenze am Zahlenfeld: Hinweis unter der Zeile, sobald ein Maß über dem Bauraum liegt
+      const ueber=f.row.filter(c=>(!c.show||c.show(v))&&bauGrenze(c.k)!=null&&v[c.k]>bauGrenze(c.k));
+      if(ueber.length){ const p=document.createElement("p"); p.className="grenzmarke-text"; p.textContent=`! ${ueber.map(c=>c.lab?c.lab(v):c.l).join(" und ")} über dem Bauraum (${ueber.map(c=>mmDE(bauGrenze(c.k))).join(" / ")} mm). Kleiner machen oder unter „Drucker“ einen größeren wählen.`; box.appendChild(p); }
+      continue; }
     const el=mk(f); if(el) box.appendChild(el);
   }
 }

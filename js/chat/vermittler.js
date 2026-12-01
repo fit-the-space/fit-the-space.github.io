@@ -2,7 +2,7 @@
    An den Vermittler gehen nur: der Wunschtext, die letzten 6 Chat-Texte und Eckdaten – Eingabe-Arten und Rollen, gerundete
    Außenmaße geladener Netze, die Kette (IDs und Werte als Zahlen oder feste Auswahlwerte) und der Bauraum.
    Keine Netze, keine Dateinamen, kein Druckername, kein Beschriftungstext. */
-const CHAT_TEXT_WERTE=["lid","mount","shape","norm","achse","mit","groesse","relief","aForm","bForm","aArt","bArt"];
+const CHAT_TEXT_WERTE=["lid","mount","shape","norm","achse","mit","groesse","relief","aForm","bForm","aArt","bArt","form","richtung"];
 
 function eckdatenSammeln(){
   const k=state.kette, v=state.v[state.type]||{}, rund=x=>Math.round(x);

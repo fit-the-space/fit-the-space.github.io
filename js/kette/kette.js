@@ -117,6 +117,7 @@ function gliedText(eintrag){
     if(ks.every(x=>typeof v[x]==="number")&&ks.length===3) return `Maße · ${ks.map(x=>n(v[x])).join(" × ")} mm`;
     const lab=x=>{ for(const f of T.fields) for(const c of (f.row||[])) if(c.k===x) return (c.lab?c.lab(v):c.l); return x; };
     return "Maße · "+ks.map(x=>`${lab(x)} ${n(v[x])}${x==="n"?"":" mm"}`).join(", "); }
+  if(eintrag.art==="normteil"){ const nm=normVon(state.kette); return `Normteil · Schraube ${nm} · Durchgangsloch ${n(KATALOG.normteile[nm])} mm`; }
   if(eintrag.art==="querschnitt"){ const s=eintrag.seite, f=v[s+"Form"], q=v[s+"Scan"], art=v[s+"Art"]==="in"?"innen hinein":"außen drüber";
     if(f==="scan"){ const fit=q&&(v[s+"Art"]==="in"&&q.fitInnen?q.fitInnen:q.fitAussen); return `Querschnitt ${s.toUpperCase()} · aus dem Scan · ${fit?"ca. "+fit.text:"noch nicht geladen"} · ${art}`; }
     const M=f==="kreis"?`Ø ${n(v[s+"B"])} mm`:`${n(v[s+"B"])} × ${n(v[s+"H"])} mm`;

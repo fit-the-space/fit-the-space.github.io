@@ -20,13 +20,14 @@ const querschnittFelder=(s,titel)=>[
 HALTERUNGEN.adapter = {
   name:"Adapter", bereich:"box",
   hint:"Rohrstück zwischen zwei Anschlüssen mit verschiedenem Querschnitt.",
-  defaults:{aForm:"kreis",aB:35,aH:20,aArt:"ueber",aL:25,aScan:null, bForm:"kreis",bB:32,bH:20,bArt:"in",bL:25,bScan:null, ue:15,t:2,s:0.2, txt:false},
+  defaults:{aForm:"kreis",aB:35,aH:20,aArt:"ueber",aL:25,aScan:null, bForm:"kreis",bB:32,bH:20,bArt:"in",bL:25,bScan:null, ue:15,t:2,s:0.2,anschlag:1.5, txt:false},
   fields:[
     ...querschnittFelder("a","Anschluss A (unten)"),
     ...querschnittFelder("b","Anschluss B (oben)"),
     {k:"ue",c:"range",l:"Länge des Übergangs",u:"mm",min:0,max:150,step:1,fmt:x=>`${mmDE(x)} mm`},
     {k:"t",c:"range",l:"Wandstärke",u:"mm",min:1.2,max:5,step:0.2},
-    {k:"s",c:"range",l:"Spiel pro Seite",u:"mm",min:0,max:1,step:0.05,fmt:x=>`${mmDE(x)} mm`}
+    {k:"s",c:"range",l:"Spiel pro Seite",u:"mm",min:0,max:1,step:0.05,fmt:x=>`${mmDE(x)} mm`},
+    {k:"anschlag",c:"range",l:"Anschlag (Ring, an dem die Rohre stoppen)",u:"mm",min:0,max:2,step:0.5,fmt:x=>x?`${mmDE(x)} mm breit`:"ohne"}
   ],
   build:p=>buildAdapter(p)
 };
@@ -80,16 +81,25 @@ function buildAdapter(p){
   const ueMin=Math.ceil(delta*1.05*2)/2;
   let ue=p.ue;
   if(ue<ueMin){ ue=ueMin; warn.push(`Übergang auf ${mmDE(ueMin)} mm verlängert, damit die Schräge höchstens 45° hat und ohne Stützmaterial druckbar bleibt.`); }
+  // Anschlag (Prompt 30): je Steckende ein schmaler Ring, 2 mm hoch, am Anfang des Übergangs. „Außen drüber“: Ring innen,
+  // das Rohr stößt von unten bzw. oben dagegen; „innen hinein“: Kragen außen, das Rohrende stößt dagegen.
+  // Höchstens 2 mm breit – so schmal braucht die waagerechte Kante beim Druck keine Stütze.
+  const ws=Math.min(2,Math.max(0,p.anschlag||0)), hr=2;
+  if(ws>0&&ue<2*hr){ ue=2*hr; }
   const LA=p.aL, LB=p.bL, H=LA+ue+LB;
-  const W=2*Math.max(A.aussen.hw,B.aussen.hw), D=2*Math.max(A.aussen.hh,B.aussen.hh), cx=W/2, cy=D/2;
+  const kr=ws>0&&(!A.ueber||!B.ueber)?ws:0;   // Kragen außen macht das Teil etwas breiter
+  const W=2*Math.max(A.aussen.hw,B.aussen.hw)+2*kr, D=2*Math.max(A.aussen.hh,B.aussen.hh)+2*kr, cx=W/2, cy=D/2;
   const anteil=z=>z<=LA?0:z>=LA+ue?1:ue>0?(z-LA)/ue:0;
   const f=(x,y,z)=>{
     const a=anteil(z), u=x-cx, w=y-cy;
     const aussen=a===0?A.aussen.d(u,w):a===1?B.aussen.d(u,w):(1-a)*A.aussen.d(u,w)+a*B.aussen.d(u,w);
-    const innen=a===0?A.innen.d(u,w):a===1?B.innen.d(u,w):(1-a)*A.innen.d(u,w)+a*B.innen.d(u,w);
-    return ext(Math.max(aussen,-innen),z,0,H); };
+    let innen=a===0?A.innen.d(u,w):a===1?B.innen.d(u,w):(1-a)*A.innen.d(u,w)+a*B.innen.d(u,w), au=aussen;
+    if(ws>0){ const ringA=z>=LA&&z<=LA+hr, ringB=z>=LA+ue-hr&&z<=LA+ue;
+      if(ringA){ if(A.ueber) innen+=ws; else au-=ws; }
+      if(ringB){ if(B.ueber) innen+=ws; else au-=ws; } }
+    return ext(Math.max(au,-innen),z,0,H); };
   return {f,bb:[0,W,0,D,0,H],dims:[W,D,H],dir:"Boden unten",warn,ghost:[],minWand:p.t,
-    adapter:{a:A.text,b:B.text,ue,aUeber:A.ueber,bUeber:B.ueber}};
+    adapter:{a:A.text,b:B.text,ue,aUeber:A.ueber,bUeber:B.ueber,anschlag:ws}};
 }
 
 /* ---------- Querschnitt aus dem Scan ----------
