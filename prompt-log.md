@@ -848,3 +848,30 @@ Abweichung höchstens 0,2 mm (Rauschen des Scans). Adapter aus zwei Scans in 0,1
 **Schlüssel-Prompt:** Nr. 23 – Die Prüfung der Anbieter zeigte, dass alle drei geplanten (GitHub Models, Gemini, Mistral) nicht kostenlos nutzbar waren; daraus wurde ein Vermittler, bei dem Anbieter nur Einstellung sind.
 **Schwierigkeiten:** Anmeldung bei Groq (Schleife auf der Anmeldeseite); Worker zuerst mit falschem Stammverzeichnis und anderem Namen; Groq-Minutenlimit; Sprachmodell schlug teils unpassende Glieder vor, antwortete einmal auf Englisch; Netze und Operationen gingen beim Neuladen verloren (alter Fehler, gefunden bei F23); Claudes eigener Test-Scan war falsch erzeugt.
 **Präsentationstauglich:** ja – Staubsauger-Adapter aus zwei Scans (Prompt 29) und Chat „Ständer für meine Figur“ → Fuß mit Mulde (Prompt 30).
+## Prompt 31 – Die drei offenen Punkte behoben (01.12.2026)
+
+**Prompt:**
+> Kannst du die gerade noch offenen Punkte beheben?
+
+(Offen aus Prompt 30: „Grundformen finden“ als eigenes Glied, Wandstärke am Netz nach dem Versetzen, Du-Form in den Chat-Antworten.)
+
+**Was sich geändert hat:**
+- **Grundformen finden** ist ein eigenes Glied (letzter Muss-Eintrag im Katalog). Es ändert die Form nicht, sondern zeigt in der laufenden Prüfung, was im Netz erkannt wird: **Auflage** (ebene Fläche unten), **oberer Rand** (Kastenrand mit Öffnung – oder nur ein Loch in einer Fläche), **Schnittebene** (Bereich mit gleichbleibendem Querschnitt; erscheint in der Vorschau, solange das Glied aufgeklappt ist) und **Bohrungen**, die man in der Vorschau anklickt (Ø und Achse, jede mit ✕). Beim Gegenstand (Ausgangslage „Bauteil für einen Gegenstand“) erscheinen die Erkennungen mit „Gegenstand ·“ davor; Anklicken geht dort nicht.
+- **Wandstärke am Netz nach dem Versetzen:** Die am Netz gemessene dünnste Wand wird um 2 × Betrag dicker bzw. dünner angezeigt, mit dem Zusatz „gemessen, mit Versetzen +0,5 mm“.
+- **Du-Form:** Der Vermittler bringt feste Sie-Wendungen der Sprachmodelle in die Du-Form („Bitte beachten Sie, dass“ → „Beachte, dass“, „Sie können“ → „du kannst“, „Ihre“ → „deine“ …); „sie“ als Pronomen bleibt. Der Systemtext verlangt die Du-Form jetzt ausdrücklich (du, dein, dir – nie Sie, Ihr, Ihnen).
+
+**Fehler beim Testen (ehrlich):**
+- Beim Quader mit zwei Durchgangsbohrungen meldete „Grundformen finden“ zuerst einen „Rand oben mit Öffnung 8 × 8 mm“ – das ist eine Bohrung, kein Kastenrand. Korrigiert: Ist die Öffnung kleiner als 30 % der Fläche, heißt es „Oben eine Fläche mit Öffnung (eher ein Loch als ein Kastenrand)“.
+- Zwei eigene Testabfragen suchten mit einem falschen Suchmuster nach der Wandzeile („Wand“ statt „Wände“) – wiederholt, das Ergebnis stimmt.
+- Die Du-Form ist eine Liste fester Wendungen: Seltene Sie-Sätze können durchrutschen.
+
+**Geprüft:**
+- `quader_bohrungen.stl` (Modell ändern): Auflage 2.299,6 mm², „Oben eine Fläche mit Öffnung 8 × 8 mm (eher ein Loch …)“, Schnittebene in x über 21 mm (Mitte 30 mm, in der Vorschau), angeklickte Bohrung „Ø 8 mm, Achse Höhe (z)“.
+- `kasten_gehaeuse.stl`: Rand oben in 25,1 mm Höhe, Öffnung 55 × 35 mm, Rand 2,5 mm; Wand „mindestens 1,5 mm (gemessen)“ → nach Versetzen +0,5 mm „mindestens 2,5 mm (gemessen, mit Versetzen +0,5 mm)“.
+- Vermittler-Testseite 24 von 24 (neu: Sie-Form → Du-Form).
+- Echter Vermittler: „Box 15 × 10 cm mit Loch für M5“ und „Wandplatte mit Kanal“ richtig, Du-Form; **Workers AI brauchte bei der Wandplatte über 13 s, Groq hat automatisch übernommen** (erster echter Ausfall im Betrieb – der Ersatz funktioniert). „Ich habe einen Scan von meinem Kasten, was wird darin erkannt?“ → Modell ändern mit Grundformen finden, fehlt: Netz.
+- Konsole ohne Fehler. **Nicht geprüft:** Handy-Ansicht des neuen Glieds (nur Text in der Prüfung, keine neue Oberfläche); kein Screenshot (Browser-Fenster ausgeblendet).
+
+**Betroffene Dateien:** js/katalog/katalog.js, js/operationen/operationen.js, js/main.js, js/ui/kette-liste.js, js/ui/pruefung.js, vermittler/kern.js, tests/vermittler-test.html, index.html (v=31), docs/design-und-uebernahme.md
+
+**Commit-Nachrichten:** Prompt 31: Grundformen finden als Glied, Wandstärke am Netz nach Versetzen, Du-Form im Chat · Prompt 31: Protokoll
