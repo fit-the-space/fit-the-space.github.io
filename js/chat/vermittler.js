@@ -18,7 +18,10 @@ function eckdatenSammeln(ort){
       else if(typeof w==="string"&&CHAT_TEXT_WERTE.includes(key)) werte[key]=w; }
     return {id:x.op||x.b, werte}; });
   // modus: Im Schritt Wunsch ist der Text ein neuer Wunsch (die Kette ist nur Hintergrund), im Schritt Anpassen eine Änderung
-  return {modus:ort==="anpassen"?"aenderung":"wunsch", lage:lageVon(k)||null, eingaben, glieder, bauraum:[state.bed.x,state.bed.y,state.bed.z].map(rund)};
+  // Bei einem neuen Wunsch geht die bisherige Kette nicht mit – sonst übernimmt das Sprachmodell sie oft unverändert
+  // (Abnahme Beispiel 4); geladene Netze (eingaben) und die letzten Chat-Texte bleiben als Hintergrund.
+  const neu=ort!=="anpassen";
+  return {modus:neu?"wunsch":"aenderung", lage:neu?null:lageVon(k)||null, eingaben:eingaben.filter(e=>!neu||e.art==="netz"), glieder:neu?[]:glieder, bauraum:[state.bed.x,state.bed.y,state.bed.z].map(rund)};
 }
 
 /* → {ok:true, d} oder {ok:false, art:"ausfall"|"limit"|"zu_lang"|"leer", text} */
