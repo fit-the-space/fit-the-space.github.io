@@ -1,12 +1,13 @@
-/* ---------- Schrittleiste: Wunsch, Eingaben, Anpassen, Export ----------
+/* ---------- Schrittleiste: Wunsch, Anpassen, Export ----------
    Ersetzt die Werkzeugleiste von Fill the Space. Teile der Seite tragen data-schritt und sind nur im passenden Schritt zu
    sehen (am Computer und am Handy). Jeder Schritt lässt sich jederzeit wieder öffnen; ohne Grundkörper nur „Wunsch“.
-   Am Handy steht statt der Leiste „Schritt n von 4“, ein Antippen klappt die vier Schritte auf. */
+   Am Handy steht statt der Leiste „Schritt n von 3“, ein Antippen klappt die Schritte auf.
+   Prompt 40: Abweichung vom Lastenheft (dort vier Schritte) – „Eingaben“ und „Anpassen“ waren beim Testen kaum zu
+   unterscheiden. Die Eingaben stehen jetzt oben in der Kette im Schritt Anpassen; die Kette selbst bleibt unverändert. */
 let werkzeug="masse";   // wird von anordnung.js („Teil bearbeiten“) gesetzt; hier ohne Bedeutung
 const SCHRITTE=[
   {id:"wunsch",   name:"Wunsch",   hint:"Wähle, womit du anfängst – oder beschreib deinen Wunsch."},
-  {id:"eingaben", name:"Eingaben", hint:"Lege die Maße fest (beim Halter die des Gegenstands, bei Box und Schale die Außenmaße) oder lade ein Netz als STL."},
-  {id:"anpassen", name:"Anpassen", hint:"Tippe ein Glied der Kette an und stelle es mit den Reglern ein. „+ Ergänzen“ zeigt, was zu deinem Teil passt, die Prüfung läuft mit."},
+  {id:"anpassen", name:"Anpassen", hint:"Oben die Maße oder die STL, darunter die Glieder der Kette mit ihren Reglern. „+ Ergänzen“ zeigt, was zu deinem Teil passt, die Prüfung läuft mit."},
   {id:"export",   name:"Export",   hint:"Speichere die Druckdatei als STL oder 3MF oder gib sie an die App deines Druckers weiter."}
 ];
 const schrittErreichbar=id=>id==="wunsch"||!!grundVon(state.kette)||!!netzEingabe(state.kette);
@@ -28,7 +29,7 @@ function renderSchritte(){
       if(i===idx) b.setAttribute("aria-current","step");
       if(!schrittErreichbar(s.id)){ b.setAttribute("aria-disabled","true"); b.title="Erst einen Grundkörper wählen"; }
       b.addEventListener("click",()=>schrittWechseln(s.id)); nav.appendChild(b); }); }
-  $("schrittMobilText").textContent=`Schritt ${idx+1} von 4 · ${SCHRITTE[idx].name}`;
+  $("schrittMobilText").textContent=`Schritt ${idx+1} von ${SCHRITTE.length} · ${SCHRITTE[idx].name}`;
   $("schrittHint").textContent=SCHRITTE[idx].hint;
   renderStart();
   // Sichtbarkeit der Bereiche
@@ -72,13 +73,14 @@ function halteartWaehlen(id){
   grundWaehlen(H.grund);
   k.glieder=k.glieder.filter(x=>!x.op||x.op===H.op||!["einlegen","gegenstueck"].includes(x.op));
   if(!gegenstaende(k).length){ const e=netzHinzufuegen("gegenstand"); e.rolle="gegenstand"; }
-  if(H.op&&!k.glieder.some(x=>x.op===H.op)){ const x={id:"g"+(++k.n),op:H.op,h:"du",p:{}}; k.glieder.push(x); k.wahl=x.id; }
-  state.schritt="eingaben"; renderAll(); window.scrollTo({top:0,behavior:"smooth"});
+  if(H.op&&!k.glieder.some(x=>x.op===H.op)){ const x={id:"g"+(++k.n),op:H.op,h:"du",p:{}}; k.glieder.push(x); }
+  k.wahl=(gegenstaende(k)[0]||{}).id||null; eingabeZu.clear();   // Gegenstand-Karte offen
+  state.schritt="anpassen"; renderAll(); window.scrollTo({top:0,behavior:"smooth"});
 }
 function lageVon(k){ if(k.lage) return k.lage; const ne=netzEingabe(k); return ne?(ne.rolle==="modell"?"modell":"gegenstand"):grundVon(k)?"mass":null; }
 function lageWaehlen(id){
   const k=state.kette; k.lage=id; ketteMeldung="";
-  if(id==="modell"){ netzAlsBauteil(); state.schritt="eingaben"; renderAll(); window.scrollTo({top:0,behavior:"smooth"}); return; }
+  if(id==="modell"){ netzAlsBauteil(); eingabeZu.clear(); state.schritt="anpassen"; renderAll(); window.scrollTo({top:0,behavior:"smooth"}); return; }
   if(id==="mass") ohneGegenstand(k);                                   // ohne Scan
   if(id==="gegenstand"){ const e=netzHinzufuegen("gegenstand"); e.rolle="gegenstand"; }
   const g=grundVon(k); if(g&&!LAGE_GRUND[id].includes(g.b)) k.glieder=[];   // z. B. Leiste passt nicht zu einem Gegenstand
@@ -91,9 +93,9 @@ function ohneGegenstand(k){ k.lage="mass"; k.eingaben=k.eingaben.filter(e=>e.art
 function grundAusStart(b){ const k=state.kette, H=HALTEARTEN.find(h=>h.grund===b);
   if(H&&(b==="formhalter"||lageVon(k)==="gegenstand")) return halteartWaehlen(H.id);
   if(lageVon(k)!=="mass") ohneGegenstand(k);
-  k.lage="mass"; grundWaehlen(b);
-  state.schritt="eingaben"; renderAll(); window.scrollTo({top:0,behavior:"smooth"}); }
-// Schritt Eingaben: „+ Gegenstand hineinlegen“ bei Box, Köcher und Fuß – danach gleich die Datei auswählen
+  k.lage="mass"; grundWaehlen(b); k.wahl=(k.eingaben[0]||{}).id||null; eingabeZu.clear();   // Maße-Karte offen
+  state.schritt="anpassen"; renderAll(); window.scrollTo({top:0,behavior:"smooth"}); }
+// Eingaben im Schritt Anpassen: „+ Gegenstand hineinlegen“ bei Box, Köcher und Fuß – danach gleich die Datei auswählen
 function gegenstandHineinlegen(H){ halteartWaehlen(H.id); setTimeout(()=>{ const i=document.querySelector(".netz-datei"); if(i) i.click(); },50); }
 /* Start (Prompt 33): Die Möglichkeiten einer Karte öffnen sich direkt unter ihr, innerhalb derselben Umrandung – man sieht
    sofort, wie es weitergeht. Kurze Namen auf den Knöpfen; Erklärungen als Tooltip (title). */

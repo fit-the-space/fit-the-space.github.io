@@ -1,27 +1,37 @@
-/* ---------- Schritt Eingaben ----------
+/* ---------- Eingaben (seit Prompt 40 im Schritt Anpassen, als Gruppe „Eingaben“ der Kette) ----------
    Eine Karte je Eingabe der Kette: „Maße“ (Felder der Bauteilart) und „Netz“ (STL laden, Ergebnis der Aufbereitung,
-   Rolle, Lizenz). Ohne Netz gibt es eine gestrichelte Karte zum Hinzufügen. Normteile folgen in Etappe 3. */
+   Rolle). Ohne Netz gibt es eine gestrichelte Karte zum Hinzufügen.
+   Jede Karte lässt sich zuklappen und zeigt dann eine Zeile (z. B. „160 × 110 × 80 mm“). Wie bei den Gliedern ist immer
+   nur eins offen: Öffnet man eine Operation, klappen die Karten zu; ein Netz, das noch nicht geladen ist, bleibt offen. */
 let netzMeldung="";
-function renderEingaben(){
-  const box=$("eingabeKarten"); if(!box) return; box.innerHTML="";
-  if(state.schritt!=="eingaben") return;
-  const k=state.kette, g=grundVon(k);
-  if(ketteMeldung){ const p=document.createElement("p"); p.className="selnote"; p.textContent=ketteMeldung; box.appendChild(p); }
+const eingabeZu=new Set();
+function eingabeOffen(e){ const k=state.kette; if(e.art==="netz"&&!NETZE.has(e.id)) return true;
+  const opGewaehlt=k.glieder.some(x=>x.id===k.wahl);
+  return k.wahl===e.id||(!opGewaehlt&&!eingabeZu.has(e.id)); }
+function eingabeUmschalten(e){ const k=state.kette;
+  if(eingabeOffen(e)){ eingabeZu.add(e.id); if(k.wahl===e.id) k.wahl=null; } else { eingabeZu.delete(e.id); k.wahl=e.id; }
+  renderKette(); }
+function eingabeTitel(e,g){ return e.art==="netz"?"Netz":e.art==="normteil"?"Normteil · Schraube":e.art==="querschnitt"?`Querschnitt ${e.seite.toUpperCase()} · ${e.seite==="a"?"unten":"oben"}`:KATALOG.eingaben[e.art].name+(g?` · ${KAT_B[g.b].name}`:""); }
+function eingabenZeichnen(box){
+  const k=state.kette, g=grundVon(k), pk=pruefeKette(k);
   for(const e of k.eingaben){
-    if(e.art==="netz"){ box.appendChild(netzKarte(e)); continue; }
+    const grenzen=pk.fehler.filter(f=>f.id===e.id).map(grenzeKasten);
+    if(!eingabeOffen(e)){ const c=document.createElement("div"); c.className="eingabe-karte zu"; c.appendChild(karteKopf(e,eingabeTitel(e,g)));
+      const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=gliedText(e).replace(/^(Netz|Maße) · /,""); c.append(p,...grenzen); box.appendChild(c); continue; }
+    if(e.art==="netz"){ const c=netzKarte(e); c.append(...grenzen); box.appendChild(c); continue; }
     if(e.art==="normteil"){ const c=document.createElement("div"); c.className="eingabe-karte"; c.appendChild(karteKopf(e,"Normteil · Schraube"));
-      const p=document.createElement("p"); p.className="hint"; p.textContent="Für die Bohrung in der Kette. Die Löcher bekommen das Durchgangsloch nach ISO 273."; c.append(p,normteilFelder(e)); box.appendChild(c); continue; }
+      const p=document.createElement("p"); p.className="hint"; p.textContent="Für die Bohrung in der Kette. Die Löcher bekommen das Durchgangsloch nach ISO 273."; c.append(p,normteilFelder(e),...grenzen); box.appendChild(c); continue; }
     const c=document.createElement("div"); c.className="eingabe-karte";
     const qs=e.art==="querschnitt";
-    c.appendChild(karteKopf(e,qs?`Querschnitt ${e.seite.toUpperCase()} · ${e.seite==="a"?"unten":"oben"}`:KATALOG.eingaben[e.art].name+(g?` · ${KAT_B[g.b].name}`:"")));
+    c.appendChild(karteKopf(e,eingabeTitel(e,g)));
     const p=document.createElement("p"); p.className="hint";
-    p.textContent=qs?"Miss den Anschluss mit dem Messschieber. Steckt der Adapter außen drüber, das Außenmaß; steckt er hinein, das Innenmaß. Spiel und Wand rechnet die Kette dazu.":g&&KAT_B[g.b].halter?"Maße des Gegenstands, der in den Halter soll. Spiel und Wand rechnet die Kette dazu.":"Außenmaße des Grundkörpers. Wand, Boden und Fächer stellst du im Schritt Anpassen ein.";
+    p.textContent=qs?"Miss den Anschluss mit dem Messschieber. Steckt der Adapter außen drüber, das Außenmaß; steckt er hinein, das Innenmaß. Spiel und Wand rechnet die Kette dazu.":g&&KAT_B[g.b].halter?"Maße des Gegenstands, der in den Halter soll. Spiel und Wand rechnet die Kette dazu.":"Außenmaße des Grundkörpers. Wand, Boden und Fächer stellst du unten in der Kette ein.";
     c.appendChild(p);
     const auto=masseAutomatisch(c,g); 
     if(!auto){ const f=document.createElement("div"); f.className="felder"; felderZeichnen(f,felderVon(e)); c.appendChild(f); }
     if(qs&&state.v[state.type][e.seite+"Form"]==="scan") c.appendChild(scanBlock(e.seite));   // Querschnitt aus dem Scan
     // Zusätze wie „Stapelbar“ schon hier festlegen (nicht erst in der Anordnung)
-    c.appendChild(zusatzSchalter());
+    c.appendChild(zusatzSchalter()); c.append(...grenzen);
     box.appendChild(c);
   }
   if(g&&((g.b==="box"&&k.glieder.some(x=>x.op==="einlegen"))||g.b==="formhalter")&&gegenstaende(k).some(e=>NETZE.has(e.id))){ const c=document.createElement("button"); c.type="button"; c.className="eingabe-karte neu";
@@ -56,10 +66,14 @@ function masseAutomatisch(c,g){
   const h=document.createElement("p"); h.className="hint"; h.textContent="Die Gegenstände werden in Reihen in diese Kiste gelegt. Was nicht hineinpasst, meldet die Prüfung."; c.appendChild(h);
   return false;
 }
+// Kopf einer Karte: ein Knopf zum Auf- und Zuklappen (ein Netz, das noch fehlt, bleibt offen)
 function karteKopf(e,titel){
-  const h=document.createElement("div"); h.className="karte-kopf"; h.innerHTML=symbol(e.art);
+  const fest=e.art==="netz"&&!NETZE.has(e.id), offen=eingabeOffen(e);
+  const h=document.createElement(fest?"div":"button"); h.className="karte-kopf"; h.innerHTML=symbol(e.art);
+  if(!fest){ h.type="button"; h.setAttribute("aria-expanded",String(offen)); h.addEventListener("click",()=>eingabeUmschalten(e)); }
   const t=document.createElement("b"); t.textContent=titel; h.appendChild(t);
   const hk=document.createElement("span"); hk.className="herkunft "+e.h; hk.textContent=HERKUNFT[e.h]||""; h.appendChild(hk);
+  if(!fest){ const p=document.createElement("i"); p.className="pfeil"; p.setAttribute("aria-hidden","true"); p.textContent=offen?"▾":"▸"; h.appendChild(p); }
   return h;
 }
 function segment(label,optionen,wert,on){

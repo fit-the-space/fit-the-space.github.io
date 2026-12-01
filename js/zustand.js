@@ -4,12 +4,12 @@
    „fit-the-space-v1“. Der Drucker liegt getrennt davon (js/ui/drucker.js), weil er für alle Projekte gilt. */
 const DEFAULTS={}; for(const k in HALTERUNGEN) DEFAULTS[k]=HALTERUNGEN[k].defaults;
 const STORE="fit-the-space-v1";
-const SCHRITT_IDS=["wunsch","eingaben","anpassen","export"];
+const SCHRITT_IDS=["wunsch","anpassen","export"];   // Prompt 40: „eingaben“ gehört jetzt zu Anpassen
 const state={schritt:"wunsch", kette:ketteLeer(), chat:[], page:"box", type:"sortierkasten", format:"stl", farben:{teil:"#a4d63a",text:"#111111"}, last:{halterung:"koecher", box:"sortierkasten"}, bed:{x:DRUCKBETT,y:DRUCKBETT,z:DRUCKBETT},
   // Anordnung: Wand (Halterungen) und Kasten (Boxen) mit den platzierten Teilen; on = Ansicht eingeschaltet, sel = ausgewähltes Teil
   plan:{halterung:{on:false,dims:{wand:{W:1000,H:600},skadis:{W:560,H:560},tuer:{W:450,H:700}},items:[],sel:null,n:0}, box:{on:false,L:500,B:400,H:200,items:[],sel:null,n:0}}, v:JSON.parse(JSON.stringify(DEFAULTS))};
 try{ const sv=JSON.parse(localStorage.getItem(STORE)||"null"); if(sv&&sv.v){ if(HALTERUNGEN[sv.type]){ state.type=sv.type; state.page=bereichVon(sv.type); }
-  if(SCHRITT_IDS.includes(sv.schritt)) state.schritt=sv.schritt;
+  if(SCHRITT_IDS.includes(sv.schritt)) state.schritt=sv.schritt; else if(sv.schritt==="eingaben") state.schritt="anpassen";
   if(sv.kette&&Array.isArray(sv.kette.glieder)&&Array.isArray(sv.kette.eingaben)){
     // Nur Glieder, die es im Katalog gibt: Bausteine (auch der Übergang, siehe KAT_B) und Operationen
     const k=sv.kette; k.glieder=k.glieder.filter(g=>g.op?KATALOG.operationen[g.op]:KAT_B[g.b]); k.n=+k.n||0; state.kette={...ketteLeer(),...k}; }

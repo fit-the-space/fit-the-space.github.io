@@ -79,7 +79,7 @@ function felderZeichnen(box,felder){
 // Felder neu zeichnen, ohne den Fokus zu verlieren (beim Tippen in Feldern)
 function renderFields(){
   const focus=document.activeElement&&document.activeElement.id&&document.activeElement.closest(".panel")?document.activeElement.id:null;
-  renderKette(); renderEingaben();
+  renderKette();   // zeichnet auch die Eingaben-Karten (Prompt 40)
   if(focus&&$(focus)) $(focus).focus();
 }
 function renderAll(){

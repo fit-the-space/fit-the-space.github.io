@@ -1041,3 +1041,39 @@ Abweichung höchstens 0,2 mm (Rauschen des Scans). Adapter aus zwei Scans in 0,1
 **Screenshot:** prompt-log-bilder/39-vorher-umschalter-im-kasten.webp (Liobas Screenshot, vorher)
 
 **Commit-Nachricht:** Prompt 39: Umschalter Beides/Bauteil/Gegenstand nur im Einzelteil
+
+## Prompt 40 – Drei Schritte: Eingaben gehören jetzt zu Anpassen (01.12.2026)
+
+**Prompt:**
+> Ich frage mich auch, ob man den Schritt Eingabe und Anpassen kombinieren kann, weil im Moment sehe ich da auch wenig Unterschied. Es sei denn, das wird bei anderen Dingen die nichts mit Halterung oder Box zu tun haben, gebraucht.
+
+(Antwort: Vorschlag Wunsch → Anpassen → Export, Eingaben oben im Schritt Anpassen und einklappbar. Vor dem Umbau Lastenheft geprüft.)
+
+> Ja, zusammenlegen
+
+(Prüfung des Lastenhefts: vier Schritte sind im Konzept, im Design Brief und im Zielbild ausdrücklich festgelegt – Rückfrage an Lioba.)
+
+> Ja, drei Schritte
+
+**Entscheidung (für den Bericht):** Bewusste Abweichung vom Lastenheft nach eigenem Testen. Eingaben und Anpassen waren für Nutzer kaum zu unterscheiden; beides heißt „mein Teil einstellen“. Die Kette aus Eingaben, Operationen und Ergebnis bleibt wie im Lastenheft, nur der eigene Bildschirmschritt entfällt. Festgehalten in docs/design-und-uebernahme.md, Abschnitt 5.
+
+**Was sich geändert hat:**
+- Schrittleiste: **1 · Wunsch, 2 · Anpassen, 3 · Export**; am Handy „Schritt n von 3“.
+- Im Schritt Anpassen steht unter „Kette“ zuerst die Gruppe **Eingaben** mit den Karten von früher (Maße, Netz/STL, Querschnitte beim Adapter, Schraube), darunter Operationen und Ergebnis.
+- Jede Karte lässt sich über ihren Kopf auf- und zuklappen (▾/▸). Zugeklappt zeigt sie eine Zeile, z. B. „160 × 110 × 80 mm“. Wie bei den Gliedern ist immer nur eins offen: Öffnet man eine Operation, klappen die Karten zu. Ein Netz, das noch fehlt, bleibt offen.
+- Nach der Wahl auf der Startseite ist die Maße- bzw. Netz-Karte offen.
+- Die Zusätze (Deckel, Stapelbar, Beschriftung) stehen nur noch auf der Maße-Karte, nicht doppelt am Grundkörper.
+- Texte „im Schritt Eingaben“ in Chat, Prüfung und Vermittler-Beispiel angepasst. Ein gespeicherter Stand im Schritt „Eingaben“ öffnet jetzt „Anpassen“.
+
+**Fehler gefunden (ehrlich):** Am Handy war die 3D-Vorschau nach dem Umbau 0 px breit (leer). Ursache: Die Spalten im Handy-Layout wurden nicht auf volle Breite gezogen (`align-items:start`); vorher fiel das nicht auf. Behoben mit `align-items:stretch`. Außerdem fehlte zuerst ein Leerzeichen in „Schritt 2 von 3 · Anpassen“.
+
+**Geprüft:** Box: Maße-Karte offen, Länge auf 180 geändert (Feld behält den Fokus, Kurzzeile „180 × 110 × 80 mm“), Grundkörper-Glied öffnen → Karte zu, Kopf antippen → Karte wieder offen. „+ Gegenstand hineinlegen“ → Netz-Karte offen. Modell ändern → Netz-Karte im Schritt Anpassen. Adapter → zwei Querschnitt-Karten. Keine doppelten Feld-IDs. Laptop hell, Handy 320 × 568 dunkel: kein seitliches Scrollen, Kartenköpfe 44 px hoch; zugeklappt ist die Seite am Handy 450 px kürzer. Konsole ohne Fehler.
+
+**Betroffene Dateien:** js/ui/eingaben.js, js/ui/kette-liste.js, js/ui/schritte.js, js/ui/formular.js, js/zustand.js, js/chat/chat.js, js/kette/kette.js, js/halterungen/formhalter.js, vermittler/kern.js (nur Beispieltext), css/style.css, index.html und tests/vermittler-test.html (v=40), docs/design-und-uebernahme.md
+
+**Screenshot:** prompt-log-bilder/40-anpassen-eingaben-zugeklappt.jpg
+
+**Commit-Nachricht:** Prompt 40: Drei Schritte – Eingaben stehen oben im Schritt Anpassen
+
+### Zusammenfassung Etappe „Feinschliff nach eigenem Testen“ (Prompts 33–40)
+Lioba hat die App selbst durchgeklickt und die Bedienung vereinfacht: Startseite mit Chat und Aufgaben nebeneinander (33–34), Rückgängig/Neu beginnen in der unteren Leiste (35), der Chat lässt unpassende Glieder weg statt alles abzulehnen und der Knopf heißt „Ohne Chat weiter“ (36–37), zwei statt drei Startkarten (38), kein wirkungsloser Umschalter in der Anordnung (39) und drei statt vier Schritte (40). Zwei Abweichungen vom Lastenheft sind begründet und in der Spezifikation festgehalten.

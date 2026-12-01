@@ -46,9 +46,12 @@ function ketteZeichnen(box,voll){
   // Eingaben
   // Grenzen aus der letzten Chat-Antwort stehen unter der passenden Gruppe (Eingaben, Operationen, Ergebnis)
   const chatGrenzen=wo=>{ for(const f of (k.chatGrenzen||[]).filter(f=>f.glied===wo)) box.appendChild(grenzeKasten({...f,kopf:`Grenze vom Chat · ${({eingabe:"Eingabe",operation:"Operation",ergebnis:"Ergebnis"})[wo]}`})); };
-  gruppe("Eingaben"); const le=liste();
-  if(!k.eingaben.length){ const li=document.createElement("li"); li.className="glied fehlt"; li.textContent="Maße oder Netz · noch nicht festgelegt"; le.appendChild(li); }
-  for(const e of k.eingaben) le.appendChild(gliedZeile(e,null,voll,pk));
+  gruppe("Eingaben");
+  // Prompt 40: Im Schritt Anpassen stehen hier die Karten (Maße, Netz, Querschnitt, Normteil) – der frühere Schritt Eingaben
+  if(voll&&k.eingaben.length){ const ek=document.createElement("div"); ek.className="eingabe-karten"; eingabenZeichnen(ek); box.appendChild(ek); }
+  const le=voll&&k.eingaben.length?null:liste();
+  if(le&&!k.eingaben.length){ const li=document.createElement("li"); li.className="glied fehlt"; li.textContent="Maße oder Netz · noch nicht festgelegt"; le.appendChild(li); }
+  if(le) for(const e of k.eingaben) le.appendChild(gliedZeile(e,null,voll,pk));
   chatGrenzen("eingabe");
 
   // Operationen und Bausteine
@@ -87,7 +90,7 @@ function gliedZeile(e,nr,voll,pk){
   b.innerHTML=symbol(sym);
   const txt=document.createElement("span"); txt.className="glied-text"; txt.textContent=(nr?nr+". ":"")+gliedText(e); b.appendChild(txt);
   const h=document.createElement("span"); h.className="herkunft "+e.h; h.textContent=HERKUNFT[e.h]||""; b.appendChild(h);
-  b.addEventListener("click",()=>{ if(!voll){ state.schritt=istEingabe?"eingaben":"anpassen"; k.wahl=e.id; renderAll(); return; }
+  b.addEventListener("click",()=>{ if(!voll){ state.schritt="anpassen"; k.wahl=e.id; renderAll(); return; }
     k.wahl=gewaehlt?null:e.id; renderKette(); });
   li.appendChild(b);
   for(const f of fehler) li.appendChild(grenzeKasten(f));
@@ -103,9 +106,9 @@ function gliedZeile(e,nr,voll,pk){
       const hint=document.createElement("span"); hint.className="hint"; hint.textContent=KG(e)?KG(e).hint:""; akt.appendChild(hint);
       body.appendChild(akt);
     } else { const hint=document.createElement("p"); hint.className="hint"; hint.textContent=KATALOG.eingaben[e.art].hint; body.appendChild(hint);
-      if(e.art==="normteil") body.appendChild(normteilFelder(e));
-      if(e.art==="netz"){ const b=document.createElement("button"); b.type="button"; b.className="btn small"; b.textContent="Netz im Schritt Eingaben bearbeiten"; b.addEventListener("click",()=>schrittWechseln("eingaben")); body.appendChild(b); } }
-    if(!istEingabe&&!e.op&&KAT_B[e.b].art==="grundkoerper") body.appendChild(zusatzSchalter());
+      if(e.art==="normteil") body.appendChild(normteilFelder(e)); }
+    // Zusätze stehen schon auf der Maße-Karte darüber; nur ohne sie (z. B. Halter um den Gegenstand) hier
+    if(!istEingabe&&!e.op&&KAT_B[e.b].art==="grundkoerper"&&!k.eingaben.some(x=>x.art==="masse")) body.appendChild(zusatzSchalter());
     if(e.op||(!istEingabe&&gliedParams(e))){ const ob=document.createElement("div"); ob.className="felder"; opFelderZeichnen(ob,e); body.appendChild(ob); }
     // Bohrung vergrößern: Liste der angeklickten Bohrungen, jede mit ✕
     if(e.op==="bohrung"||e.op==="grundformen"){ const L=(e.p&&e.p.bohrungen)||[]; e.p=e.p||{};

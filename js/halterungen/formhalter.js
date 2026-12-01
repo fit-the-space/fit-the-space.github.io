@@ -24,7 +24,7 @@ function buildFormhalter(p){
   for(const x of (p.teile||[])){ const d=NETZE.get(x.id); if(d&&d.feld) for(let i=0;i<Math.max(1,Math.round(x.n||1));i++) liste.push(d); }
   // Ohne geladenen Gegenstand (z. B. nach dem Neuladen der Seite): nur eine flache Platte als Platzhalter
   if(!liste.length){ const wartet=(p.teile||[]).some(x=>NETZE.has(x.id));
-    warn.push(wartet?"Die Form des Gegenstands wird noch berechnet …":"Der Gegenstand ist nicht geladen. STL im Schritt Eingaben laden.");
+    warn.push(wartet?"Die Form des Gegenstands wird noch berechnet …":"Der Gegenstand ist nicht geladen. STL oben unter „Eingaben“ laden.");
     const f=(x,y,z)=>box3(x,y,z,0,40,0,3,0,40); return {f,bb:[0,40,0,3,0,40],dims:[40,3,40],ghost:[],dir:"Boden unten",warn,schilder:{},minWand:3}; }
   const t=p.t, s=p.s, a=p.abstand, sc=screwSpec(p), tb=Math.max(t+1,p.holes?screwWall(sc):3);
   // Schrauben: Flügel links und rechts an der Rückwand (Schraubloch von vorne erreichbar). Türhaken und SKÅDIS ohne Flügel.

@@ -543,6 +543,14 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
   **FRAGE 12a (entschieden 26.11.2026, Prompt 24, Lioba):** Zwei kostenlose Anbieter reichen. **Startreihenfolge:
   Cloudflare Workers AI → Groq.** Kein bezahlter Anbieter, keine Zahlungsdaten. Ein dritter (Mistral, Gemini bezahlt oder
   später Claude) lässt sich jederzeit über `ANBIETER_REIHENFOLGE` und ein Secret ergänzen.
+- **Abweichungen vom Lastenheft nach eigenem Testen (01.12.2026, Lioba):**
+  - Prompt 38: Startseite mit zwei Karten „Neu bauen“ und „Modell ändern“. Die Ausgangslagen „Neues nach Maß“ und
+    „Bauteil für einen Gegenstand“ (Lastenheft 1.3) waren kaum zu unterscheiden; der Gegenstand wird jetzt bei Box,
+    Köcher und Fuß im Schritt Anpassen „hineingelegt“. Intern gibt es weiter drei Lagen (Kette, Chat, Prüfung).
+  - Prompt 40: **drei Schritte statt vier** – Wunsch, Anpassen, Export. Lastenheft und Design Brief nennen vier Schritte
+    (Wunsch, Eingaben, Anpassen, Export; Handy „Schritt n von 4“). Eingaben und Anpassen waren für Nutzer kaum zu
+    unterscheiden. Die Eingaben (Maße, Netz, Querschnitt, Normteil) stehen jetzt als oberste Gruppe der Kette im Schritt
+    Anpassen, als Karten zum Zuklappen. Die Kette aus Eingaben, Operationen und Ergebnis bleibt vollständig sichtbar.
 
 ---
 
