@@ -101,7 +101,11 @@ function ketteAufbauen(kv,erg,ablehnen){
   // Nennt der Chat für eine Kiste mit Inlay Länge und Breite, sind das die Maße einer vorhandenen Schachtel → „Eigene Maße“
   // (sonst würde „Passend zu den Gegenständen“ die Maße wieder überschreiben; Abnahme, Beispiel 4)
   { const ein=state.kette.glieder.find(y=>y.op==="einlegen"), gb=kv.glieder.find(y=>y.id==="box");
-    if(ein&&gb&&gb.werte&&gb.werte.some(w=>(w.name==="L"||w.name==="B")&&w.zahl>0)){ ein.p=ein.p||{}; ein.p.groesse="eigen"; } }
+    if(ein&&gb&&gb.werte&&gb.werte.some(w=>(w.name==="L"||w.name==="B")&&w.zahl>0)){ ein.p=ein.p||{}; ein.p.groesse="eigen";
+      // Größer als der Bauraum (z. B. Schachtel 29 × 29 cm): in einzelne Schalen unterteilen, wie im Lastenheft (Beispiel 4)
+      const v=state.v[state.type], bx=Math.max(state.bed.x,state.bed.y);
+      if((v.L>bx||v.B>bx)&&!state.kette.glieder.some(y=>y.op==="unterteilen")&&!opMoeglich("unterteilen")){ opHinzufuegen("unterteilen","chat");
+        erg.abweichungen.push(`${mmDE(v.L)} × ${mmDE(v.B)} mm ist größer als der Bauraum – deshalb in einzelne Schalen unterteilt`); } } }
   const kn=state.kette;   // renderAll kann die Kette beim Abgleich neu aufgebaut haben
   for(const x of [...kn.eingaben,...kn.glieder]) if(!altNetze.includes(x)) x.h="chat";
   kn.wahl=null;
