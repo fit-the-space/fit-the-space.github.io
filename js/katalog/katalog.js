@@ -6,7 +6,7 @@ const KATALOG = {
     "masse":      {"name": "Maße", "glied": "eingabe", "stufe": "muss", "bereit": true,  "hint": "Hauptmaße des Gegenstands oder des Grundkörpers in Millimetern."},
     "netz":       {"name": "Netz", "glied": "eingabe", "stufe": "muss", "bereit": true,  "hint": "Eigener Scan oder Online-Modell im STL-Format; wird ausgedünnt und ausgerichtet."},
     "normteil":   {"name": "Normteil", "glied": "eingabe", "stufe": "muss", "bereit": false, "hint": "Maße aus einer Tabelle, z. B. Schraube M4."},
-    "querschnitt":{"name": "Querschnitt", "glied": "eingabe", "stufe": "spaeter", "bereit": false, "hint": "Kreis, Rechteck, Langloch oder aus dem Scan, für Adapter."},
+    "querschnitt":{"name": "Querschnitt", "glied": "eingabe", "stufe": "muss", "bereit": true,  "hint": "Kreis, Rechteck oder Langloch mit dem gemessenen Maß eines Anschlusses, für Adapter. Querschnitt aus dem Scan folgt später."},
     "raumscan":   {"name": "Raum-Scan", "glied": "eingabe", "stufe": "spaeter", "bereit": false, "hint": "Scan einer Nische oder eines Fachs."}
   },
   "operationen": {
@@ -39,7 +39,10 @@ const KATALOG = {
                           "ny": {"typ": "range", "l": "Teile in der Breite", "u": "", "min": 1, "max": 8, "step": 1, "dyn": true},
                           "fuge": {"typ": "range", "l": "Luft zwischen den Teilen", "u": "mm", "min": 0, "max": 3, "step": 0.1, "std": 0.5}}},
     "fase":        {"name": "Fase unter Überhängen", "stufe": "muss", "bereit": true, "braucht": [], "hint": "Füllt unter jedem Überhang eine 45°-Schräge auf, damit ohne Stützmaterial gedruckt werden kann. Waagerechte Löcher werden oben spitz (Tropfenform)."},
-    "uebergang":   {"name": "Übergang", "stufe": "spaeter", "bereit": false, "braucht": [], "hint": "Körper zwischen zwei Querschnitten, für Adapter."},
+    "uebergang":   {"name": "Übergang", "stufe": "muss", "bereit": true, "erzeugt": true, "typ": "adapter", "braucht": [], "masse": [],
+                    "querschnitte": {"a": ["aForm", "aB", "aH", "aArt", "aL"], "b": ["bForm", "bB", "bH", "bArt", "bL"]}, "felder": ["ue", "t", "s"],
+                    "std": {"aForm": "kreis", "aB": 35, "aH": 20, "aArt": "ueber", "aL": 25, "bForm": "kreis", "bB": 32, "bH": 20, "bArt": "in", "bL": 25, "ue": 15, "t": 2, "s": 0.2},
+                    "hint": "Adapter: Rohrstück zwischen zwei Anschlüssen mit verschiedenem Querschnitt, z. B. alte Düse Ø 32 mm an neuen Sauger Ø 35 mm. Länge, Wandstärke und Spiel einstellbar; die Schräge bleibt höchstens 45°."},
     "glaetten":    {"name": "Glätten", "stufe": "spaeter", "bereit": false, "braucht": ["netz"], "hint": "Kleine Unebenheiten entfernen."},
     "spiegeln":    {"name": "Spiegeln", "stufe": "spaeter", "bereit": false, "braucht": [], "hint": "Linke und rechte Variante."}
   },

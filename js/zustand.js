@@ -11,7 +11,8 @@ const state={schritt:"wunsch", kette:ketteLeer(), chat:[], page:"box", type:"sor
 try{ const sv=JSON.parse(localStorage.getItem(STORE)||"null"); if(sv&&sv.v){ if(HALTERUNGEN[sv.type]){ state.type=sv.type; state.page=bereichVon(sv.type); }
   if(SCHRITT_IDS.includes(sv.schritt)) state.schritt=sv.schritt;
   if(sv.kette&&Array.isArray(sv.kette.glieder)&&Array.isArray(sv.kette.eingaben)){
-    const k=sv.kette; k.glieder=k.glieder.filter(g=>KATALOG.bausteine[g.b]); k.n=+k.n||0; state.kette={...ketteLeer(),...k}; }
+    // Nur Glieder, die es im Katalog gibt: Bausteine (auch der Übergang, siehe KAT_B) und Operationen
+    const k=sv.kette; k.glieder=k.glieder.filter(g=>g.op?KATALOG.operationen[g.op]:KAT_B[g.b]); k.n=+k.n||0; state.kette={...ketteLeer(),...k}; }
   // Chat-Verlauf (Etappe 4): nur Texte und Ergebnisse der Prüfung, bleibt im Browser
   if(Array.isArray(sv.chat)) state.chat=sv.chat.filter(m=>m&&typeof m.text==="string"&&(m.von==="du"||m.von==="app")).slice(-30);
   if(sv.format==="3mf") state.format="3mf";

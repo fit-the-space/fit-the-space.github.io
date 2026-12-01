@@ -48,11 +48,11 @@ $("fussWeiter").addEventListener("click",()=>{ const i=SCHRITTE.findIndex(s=>s.i
    3 Modell ändern: die STL selbst ist das Bauteil (grün), ohne Grundkörper.
    Die Wahl steht in der Kette (state.kette.lage) und bestimmt, was in den Eingaben und in der Vorschau zu sehen ist. */
 const AUSGANGSLAGEN=[
-  {id:"mass", name:"Neues nach Maß", text:"Box, Schale oder Halter aus Maßen, ohne Scan.", sym:"masse"},
+  {id:"mass", name:"Neues nach Maß", text:"Box, Schale, Halter oder Adapter (Übergang) aus Maßen, ohne Scan.", sym:"masse"},
   {id:"gegenstand", name:"Bauteil für einen Gegenstand", text:"Du hast einen Scan oder eine STL deines Gegenstands und brauchst eine Kiste, einen Halter oder einen Köcher dafür. Bauteil grün, Gegenstand grau.", sym:"koecher"},
   {id:"modell", name:"Modell ändern", text:"Eine STL aus dem Internet oder dein Scan passt fast. Die STL selbst wird zum Bauteil.", sym:"netz"}
 ];
-const LAGE_GRUND={mass:["box","schale","koecher","konsole","leiste"], gegenstand:["box","formhalter","koecher"]};
+const LAGE_GRUND={mass:["box","schale","koecher","konsole","leiste","uebergang"], gegenstand:["box","formhalter","koecher"]};
 /* Wie soll der Gegenstand gehalten werden? Jede Art ist ein eigener Weg; das Gegenstück steckt darin und ist kein Extra-Glied. */
 const HALTEARTEN=[
   {id:"kiste", grund:"box", op:"einlegen", name:"In einer Kiste einlegen", text:"Die Kiste wird mit Material gefüllt, jeder Gegenstand liegt in seiner Mulde. Mehrere Gegenstände möglich, Kiste passend oder in eigenen Maßen.", sym:"box"},

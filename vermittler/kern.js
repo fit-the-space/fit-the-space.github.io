@@ -47,7 +47,8 @@ export const STANDARD = {
 const TEXT_WERTE = {
   lid: ["steck", "schiebe", "einlege"], mount: ["schrauben", "tuer", "skadis"], shape: ["eckig", "abgerundet"],
   norm: ["M3", "M4", "M5", "M6", "M8"], achse: ["auto", "x", "y", "z"], mit: ["fuss", "wandplatte"], groesse: ["auto", "eigen"],
-  relief: ["erhaben", "eingelegt", "vertieft"], text: null   // text = Beschriftung (frei, kurz)
+  relief: ["erhaben", "eingelegt", "vertieft"], text: null,   // text = Beschriftung (frei, kurz)
+  aForm: ["kreis", "rechteck", "langloch"], bForm: ["kreis", "rechteck", "langloch"], aArt: ["ueber", "in"], bArt: ["ueber", "in"]   // Übergang (Adapter)
 };
 
 /* ---------- Einstellungen aus den Variablen lesen ---------- */
@@ -110,7 +111,7 @@ function systemText(K, bausteine, operationen) {
   z.push("Du bist der Assistent der Web-App „Fit the Space“. Sie erzeugt druckbare Teile für den 3D-Drucker aus Maßen, einem Scan oder einer STL.",
     "Du schlägst eine Kette vor: Eingaben und danach Glieder (Grundkörper, Zusätze, Operationen). Die App prüft jeden Vorschlag selbst; was nicht passt, lehnt sie ab.",
     "", "AUSGANGSLAGEN (kette.lage):",
-    "- mass: Neues nach Maß. Ein Grundkörper aus Maßen (box, schale, koecher, konsole, leiste), kein Netz.",
+    "- mass: Neues nach Maß. Ein Grundkörper aus Maßen (box, schale, koecher, konsole, leiste) oder ein Adapter (uebergang mit zwei Querschnitten), kein Netz.",
     "- gegenstand: Bauteil für einen Gegenstand. Eingabe netz mit rolle gegenstand (Scan/STL des Gegenstands) und ein Grundkörper, der ihn aufnimmt: box mit Operation einlegen, formhalter (Halter um den Gegenstand) oder koecher mit Operation gegenstueck.",
     "- modell: Modell ändern. Eingabe netz mit rolle modell (die STL wird selbst das Bauteil), KEIN Grundkörper; passende Operationen strecken, vereinigen, bohrung, fase; Zusätze deckel und stapelrand.",
     "- keine: Es lässt sich nichts vorschlagen (dann kette.glieder und kette.eingaben leer).",
@@ -125,7 +126,8 @@ function systemText(K, bausteine, operationen) {
     z.push(teile.join(" ")); }
   for (const id of operationen) { const o = O[id];
     const p = o.p ? Object.entries(o.p).map(([k, d]) => `${k} (${d.l}${d.o ? ": " + d.o.map(x => x[0]).join("|") : d.u ? ", " + d.u : ""}${d.min != null ? `, ${d.min}–${d.max}` : ""})`).join("; ") : "";
-    z.push(`- ${id}: Operation „${o.name}“. ${o.hint}${o.nurFuer ? " Nur zu: " + o.nurFuer.join(", ") + "." : ""}${p ? " Werte: " + p + "." : ""}`); }
+    const erzeugt = o.erzeugt ? ` Erzeugt den Körper selbst und zählt als Grundkörper (lage mass, eingaben [querschnitt, querschnitt], kein weiterer Grundkörper). Werte: ${[...Object.values(o.querschnitte || {}).flat(), ...(o.felder || [])].join(", ")} – aB/bB = gemessener Durchmesser bzw. Breite in mm (A unten, B oben), aH/bH = Höhe bei Rechteck/Langloch, aForm/bForm = kreis|rechteck|langloch, aArt/bArt = ueber (Adapter steckt außen über den Anschluss, Außenmaß gemessen) | in (steckt hinein, Innenmaß gemessen), aL/bL = Länge der Steckenden, ue = Länge des Übergangs, t = Wandstärke, s = Spiel.` : "";
+    z.push(`- ${id}: Operation „${o.name}“. ${o.hint}${o.nurFuer ? " Nur zu: " + o.nurFuer.join(", ") + "." : ""}${p ? " Werte: " + p + "." : ""}${erzeugt}`); }
   z.push("", "WERTE: werte ist eine Liste aus {name, zahl, text}. name ist der Kurzname aus dem Katalog (z. B. L, B, H in mm). Zahlen in zahl (text leer lassen), Auswahlwerte in text (zahl 0):",
     "lid = steck|schiebe|einlege (deckel), mount = schrauben|tuer|skadis (befestigung), shape = eckig|abgerundet (koecher), norm = M3|M4|M5|M6|M8 (bohrung), text = Beschriftung (beschriftung). Schalter (z. B. slot, closed) als zahl 1 oder 0.",
     "Werte nur nennen, wenn der Nutzer sie nennt oder sie sich klar aus dem Wunsch ergeben; sonst gelten die Standardwerte der App.",
@@ -149,6 +151,7 @@ function systemText(K, bausteine, operationen) {
     "Wunsch „stapelbare Kiste 20 × 15 cm“ → lage mass, glieder [box mit L=200, B=150; stapelrand], fehlt [], suchbegriff \"\".",
     "Wunsch „Halter für meinen Akkuschrauber an der Wand“, kein Netz geladen → lage gegenstand, eingaben [netz gegenstand], glieder [formhalter; befestigung mit mount=schrauben], fehlt [netz], suchbegriff \"\"; antwort: Lade einen Scan oder eine STL des Akkuschraubers, dann entsteht ein Halter in seiner Form mit Schraublöchern.",
     "Wunsch „Bohrung auf M5“ → lage modell, eingaben [netz modell], glieder [bohrung mit norm=M5], fehlt [netz] wenn kein Netz geladen, suchbegriff \"\".",
+    "Wunsch „Meine alte Düse (32 mm) passt nicht an den neuen Staubsauger (35 mm)“ → lage mass, eingaben [querschnitt, querschnitt], glieder [uebergang mit aB=35, aArt=ueber, bB=32, bArt=in], fehlt [], suchbegriff \"\"; antwort: nennen, dass beide Anschlüsse nachgemessen werden sollten und ob außen oder innen gemessen wird.",
     "Wunsch „Bau mir eine Uhr mit Zahnrädern“ → lage keine, keine Glieder, grenzen [beweglich, glied ergebnis], fehlt [], suchbegriff \"\".");
   return z.join("\n");
 }

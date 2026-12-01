@@ -6,7 +6,8 @@ Fill the Space (Stand Prompt 103, `fill-the-space.github.io`), Shape the Scan (S
 
 Umfang: die **Muss-Anforderungen F1–F19** und die Muss-Punkte aus Lastenheft Abschnitt 5, dazu auf Wunsch vorgezogen:
 **F24** (Überhang anzeigen und durch Fase ersetzen) und **F25** (Drucker wählen, mit Vorlagen, für spätere Projekte
-gespeichert). Aus F20 nur: Der Chat darf einen Suchbegriff im Text nennen. Alle übrigen Soll- und Kann-Fähigkeiten
+gespeichert), dazu vor der Abnahme **F23** (zwei Anschlüsse über einen Übergang verbinden, Beispiel 3 „Staubsauger“,
+Prompt 28; Querschnitt aus dem Scan noch nicht, FRAGE 15). Aus F20 nur: Der Chat darf einen Suchbegriff im Text nennen. Alle übrigen Soll- und Kann-Fähigkeiten
 stehen im Katalog, sind aber als „später“ markiert und nicht wählbar.
 
 ---
@@ -477,6 +478,7 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
 | `js/chat/chat.js`, `js/chat/vermittler.js` | neu | neu |
 | `js/ui/kette-liste.js`, `katalog-auswahl.js`, `eingaben.js`, `pruefung.js`, `export.js`, `symbole.js` | neu (Export-Teil aus FtS `main.js`) | neu |
 | `vermittler/worker.js`, `kern.js`, `wrangler.toml`, `README.md` | neu | neu (Prompt 23): mehrere Anbieter, Klick-Anleitung im README |
+| `js/operationen/uebergang.js` | neu | neu (Prompt 28, F23): Bauteilart `adapter` – Rohr zwischen zwei Querschnitten (Kreis, Rechteck, Langloch), Schräge höchstens 45°; in der Kette ist der Übergang der Grundkörper (`KAT_B` übernimmt Operationen mit `"erzeugt": true`), die Querschnitte A und B sind Eingaben |
 | `tests/vermittler-test.html` | neu | neu (Prompt 23, nur Entwicklung): Vermittler mit vorgetäuschten und mit echten Anbietern testen |
 | `testdaten/` | StS `testdaten/` | Auswahl kopiert: `winkel`, `quader_bohrungen`, `testdaten_praxis/kasten_gehaeuse`, `platte_tasche_nut`, `halter_schraege`, je mit `_rauschen` und `.txt`-Sollmaßen; `Mattes_Nuss.stl` (1,7 MB); Erzeuger-`.py` nicht |
 | `testdaten-gross/` | StS `reale_daten_scan/` | nur lokal, in `.gitignore`: `Merge_03_mesh.stl` (43 MB, ≈ 870.000 Dreiecke – Abnahme F4/F5 „über 500.000“) und `Merge_04_mesh.stl` (16 MB) |
@@ -503,6 +505,13 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
 | 14 | Bauteil für einen Gegenstand (Prompt 17) | Statt eines frei kombinierbaren Glieds „Gegenstück“ drei klare Halte-Arten: **In einer Kiste einlegen** (Inlay, mehrere Gegenstände mit Anzahl, Kiste passend oder eigene Maße), **Halter um den Gegenstand** (Hülle in Gegenstandsform mit Rückwand und Befestigung, neue Bauteilart `formhalter`), **In einem Köcher stehen** (Maße aus dem Gegenstand, Mulde am Boden). „Neues nach Maß“ bleibt ohne Gegenstück. Abziehen eines zweiten eigenen Teils folgt mit „mehrere Netze“ und „Vereinigen“. |
 | 13 | Lizenz (Prompt 15) | Bei selbst geladenen Dateien keine Lizenzabfrage – dafür ist der Nutzer selbst verantwortlich. Lizenz und Urheber werden erst bei Modellen aus der späteren Suche (F20) automatisch mitgeladen und in die Datei geschrieben (Export-Technik dafür ist schon vorhanden). |
 
+- **F23 vorgezogen (Prompt 28, 01.12.2026, Lioba):** Das Staubsauger-Beispiel (Lastenheft Beispiel 3, F23, Soll) kommt
+  vor der Abnahme. Umgesetzt: Eingabe Querschnitt (Kreis, Rechteck, Langloch; gemessenes Maß; Adapter steckt außen drüber
+  oder innen hinein) und Operation Übergang (Länge, Wandstärke, Spiel, Länge der Steckenden; Übergang wird automatisch so
+  lang, dass die Schräge höchstens 45° hat).
+- **FRAGE 15 (offen):** Querschnitt **aus dem Scan** (Lastenheft: „gemessen oder gescannt“). Technisch möglich über
+  `schnitt.js` (Kontur an einer Ebene), aber eigener Aufwand: Ebene am Anschluss wählen, Kontur glätten, Form erkennen.
+  Vorschlag: nach der Abnahme.
 - **FRAGE 12 – Modell und Kosten (Prompt 23, 26.11.2026):** Lioba hat entschieden: drei kostenlose Anbieter im
   Hintergrund, Reihenfolge als Einstellung, Claude später als weiterer Anbieter. Gewünschte Startreihenfolge war
   GitHub Models → Google Gemini → Mistral. **Prüfung der Bedingungen am 26.11.2026 (offizielle Seiten):**

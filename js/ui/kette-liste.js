@@ -106,6 +106,7 @@ function gliedZeile(e,nr,voll,pk){
 const SCHALTER_NAME={stapelrand:"Stapelbar (Stapelrand)",deckel:"Mit Deckel",beschriftung:"Beschriftung"};
 function zusatzSchalter(){
   const k=state.kette, g=grundVon(k), w=document.createElement("div"); w.className="zusatz-schalter"; if(!g) return w;
+  if(!Object.values(KAT_B).some(Z=>Z.art==="zusatz"&&Z.bereit&&!Z.pflicht&&(Z.nurFuer||[]).includes(g.b))) return w;   // z. B. Übergang: keine Zusätze
   const t=document.createElement("span"); t.className="seg-label"; t.textContent="Zusätze"; w.appendChild(t);
   const chips=document.createElement("div"); chips.className="chips";
   for(const [id,Z] of Object.entries(KAT_B)){ if(Z.art!=="zusatz"||!Z.bereit||Z.pflicht||!Z.nurFuer.includes(g.b)) continue;
@@ -132,7 +133,7 @@ function katalogZeichnen(){
   const zus=Object.entries(KAT_B).filter(([id,Z])=>Z.art==="zusatz"&&Z.bereit&&!Z.pflicht&&!hatZusatz(k,id)&&
     (g?Z.nurFuer&&Z.nurFuer.includes(g.b):netzModell&&Z.auchNetz&&netzPasst(id).ok));
   gruppen.push(["Zusätze",zus.map(([id,Z])=>[id,Z,"zusatz"])]);
-  const ops=Object.entries(KATALOG.operationen).filter(([id,O])=>O.bereit&&!opMoeglich(id)&&!k.glieder.some(x=>x.op===id)&&!["einlegen","gegenstueck"].includes(id));
+  const ops=Object.entries(KATALOG.operationen).filter(([id,O])=>O.bereit&&!O.erzeugt&&!opMoeglich(id)&&!k.glieder.some(x=>x.op===id)&&!["einlegen","gegenstueck"].includes(id));
   gruppen.push(["Operationen",ops.map(([id,O])=>[id,O,"op"])]);
   let leer=true;
   for(const [titel,liste] of gruppen){ if(!liste.length) continue; leer=false;

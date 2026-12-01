@@ -6,7 +6,12 @@
    Die Werte selbst stehen in state.v[type]; jedes Glied „besitzt“ die Felder, die im Katalog bei ihm stehen.
    state.kette = {eingaben:[{id,art,h}], glieder:[{id,b,h}], wahl:id|null, n}
    h = Herkunft: "chat" (vom Chat) oder "du" (von dir) */
-const KAT_B=KATALOG.bausteine;
+/* Bausteine aus dem Katalog; dazu Operationen, die selbst einen Körper erzeugen ("erzeugt": true, z. B. der Übergang aus zwei
+   Querschnitten). Sie stehen in der Kette wie ein Grundkörper ({b:"uebergang"}), damit Vorschau, Prüfung und Export gleich bleiben. */
+const KAT_B={...KATALOG.bausteine};
+for(const [id,O] of Object.entries(KATALOG.operationen)) if(O.erzeugt) KAT_B[id]={...O,art:"grundkoerper",operation:true};
+// Alle Felder, die ein Glied besitzt (Maße, Querschnitte, eigene Felder)
+const eigeneFelder=B=>[...(B.art==="grundkoerper"?(B.masse||[]):[]),...Object.values(B.querschnitte||{}).flat(),...(B.felder||[])];
 // Katalogeintrag eines Glieds: Baustein (b) oder Operation (op, Etappe 3)
 const KG=x=>x.op?(KATALOG.operationen[x.op]?{...KATALOG.operationen[x.op],art:"operation"}:null):KAT_B[x.b];
 const ketteLeer=()=>({eingaben:[],glieder:[],wahl:null,n:0});
@@ -45,6 +50,9 @@ function grundWaehlen(b,h="du"){
   // Maße nur, wenn der Grundkörper welche hat (der Halter um den Gegenstand nimmt sie aus dem Netz)
   if(B.masse&&B.masse.length){ if(!k.eingaben.some(e=>e.art==="masse")) k.eingaben.push({id:"e"+(++k.n),art:"masse",h}); }
   else k.eingaben=k.eingaben.filter(e=>e.art!=="masse");
+  // Übergang: zwei Querschnitte (A unten, B oben) als Eingaben
+  if(B.querschnitte){ for(const s of Object.keys(B.querschnitte)) if(!k.eingaben.some(e=>e.art==="querschnitt"&&e.seite===s)) k.eingaben.push({id:"e"+(++k.n),art:"querschnitt",seite:s,h}); }
+  else k.eingaben=k.eingaben.filter(e=>e.art!=="querschnitt");
   // Standardwerte des Grundkörpers (z. B. Schale flacher als Box); ein anderer Halter startet mit seinen eigenen Werten
   k.wahl=g.id; ketteMeldung="";
   ketteAnwenden(alt&&alt.b===b?null:(B.std||DEFAULTS[B.typ]));
@@ -86,6 +94,7 @@ function felderAus(keys){
 function felderVon(eintrag){
   const g=grundVon(state.kette); if(!g||eintrag.art==="netz") return [];
   if(eintrag.art==="masse") return felderAus(KAT_B[g.b].masse);
+  if(eintrag.art==="querschnitt") return felderAus((KAT_B[g.b].querschnitte||{})[eintrag.seite]);
   if(eintrag.op) return [];
   return felderAus(KAT_B[eintrag.b].felder||[]);
 }
@@ -93,6 +102,7 @@ function felderVon(eintrag){
 function besitzerVon(key){
   const k=state.kette, g=grundVon(k); if(!g) return null;
   if((KAT_B[g.b].masse||[]).includes(key)) return k.eingaben.find(e=>e.art==="masse")||null;
+  for(const [s,keys] of Object.entries(KAT_B[g.b].querschnitte||{})) if(keys.includes(key)) return k.eingaben.find(e=>e.art==="querschnitt"&&e.seite===s)||null;
   return k.glieder.find(x=>!x.op&&(KAT_B[x.b].felder||[]).includes(key))||null;
 }
 function feldGeaendert(key){ const b=besitzerVon(key); if(b&&b.h!=="du"){ b.h="du"; renderKette(); } }
@@ -107,8 +117,11 @@ function gliedText(eintrag){
     if(ks.every(x=>typeof v[x]==="number")&&ks.length===3) return `Maße · ${ks.map(x=>n(v[x])).join(" × ")} mm`;
     const lab=x=>{ for(const f of T.fields) for(const c of (f.row||[])) if(c.k===x) return (c.lab?c.lab(v):c.l); return x; };
     return "Maße · "+ks.map(x=>`${lab(x)} ${n(v[x])}${x==="n"?"":" mm"}`).join(", "); }
+  if(eintrag.art==="querschnitt"){ const s=eintrag.seite, f=v[s+"Form"], M=f==="kreis"?`Ø ${n(v[s+"B"])} mm`:`${n(v[s+"B"])} × ${n(v[s+"H"])} mm`;
+    return `Querschnitt ${s.toUpperCase()} · ${({kreis:"Kreis",rechteck:"Rechteck",langloch:"Langloch"})[f]||""} ${M} · ${v[s+"Art"]==="in"?"innen hinein":"außen drüber"}`; }
   if(eintrag.op) return opText(eintrag);
-  const B=KAT_B[eintrag.b], art=B.art==="grundkoerper"?"Grundkörper":"Baustein";
+  const B=KAT_B[eintrag.b], art=B.operation?"Operation":B.art==="grundkoerper"?"Grundkörper":"Baustein";
+  if(eintrag.b==="uebergang") return `Übergang · ${n(v.ue)} mm lang, Wand ${n(v.t)} mm`;
   let extra="";
   if(eintrag.b==="deckel") extra=({steck:"Steckdeckel",schiebe:"Schiebedeckel",einlege:"Einlegedeckel"})[v.lid]||"";
   if(eintrag.b==="befestigung") extra=({schrauben:"Schrauben",tuer:"Türhaken",skadis:"SKÅDIS"})[v.mount]||"";
@@ -121,7 +134,8 @@ function ketteAusTyp(type,v){
   const k=ketteLeer(), id=()=>"g"+(++k.n);
   const b=v._grund&&KAT_B[v._grund]&&KAT_B[v._grund].bereit?v._grund:Object.keys(KAT_B).find(x=>KAT_B[x].art==="grundkoerper"&&KAT_B[x].bereit&&(KAT_B[x].typ===type||KAT_B[x].typMitDeckel===type));
   if(!b) return k;
-  k.eingaben.push({id:"e"+(++k.n),art:"masse",h:"du"});
+  if(KAT_B[b].querschnitte) for(const s of Object.keys(KAT_B[b].querschnitte)) k.eingaben.push({id:"e"+(++k.n),art:"querschnitt",seite:s,h:"du"});
+  else k.eingaben.push({id:"e"+(++k.n),art:"masse",h:"du"});
   k.glieder.push({id:id(),b,h:"du"});
   if(KAT_B[b].typMitDeckel===type) k.glieder.push({id:id(),b:"deckel",h:"du"});
   if(BOX_GRUND.includes(b)&&v.stack) k.glieder.push({id:id(),b:"stapelrand",h:"du"});

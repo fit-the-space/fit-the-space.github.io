@@ -2,7 +2,7 @@
    An den Vermittler gehen nur: der Wunschtext, die letzten 6 Chat-Texte und Eckdaten – Eingabe-Arten und Rollen, gerundete
    Außenmaße geladener Netze, die Kette (IDs und Werte als Zahlen oder feste Auswahlwerte) und der Bauraum.
    Keine Netze, keine Dateinamen, kein Druckername, kein Beschriftungstext. */
-const CHAT_TEXT_WERTE=["lid","mount","shape","norm","achse","mit","groesse","relief"];
+const CHAT_TEXT_WERTE=["lid","mount","shape","norm","achse","mit","groesse","relief","aForm","bForm","aArt","bArt"];
 
 function eckdatenSammeln(){
   const k=state.kette, v=state.v[state.type]||{}, rund=x=>Math.round(x);
@@ -10,7 +10,7 @@ function eckdatenSammeln(){
     if(e.art==="netz"){ o.rolle=e.rolle; const d=NETZE.get(e.id); if(d) o.masse=d.dims.map(rund); if(e.anzahl>1) o.anzahl=e.anzahl; }
     return o; });
   const glieder=k.glieder.map(x=>{ const werte={}, P=gliedParams(x);
-    const keys=P?Object.keys(P):[...(KAT_B[x.b].art==="grundkoerper"?(KAT_B[x.b].masse||[]):[]),...(KAT_B[x.b].felder||[])];
+    const keys=P?Object.keys(P):eigeneFelder(KAT_B[x.b]);
     const quelle=P?opWerte(x):v;
     for(const key of keys){ const w=quelle[key];
       if(typeof w==="number"&&isFinite(w)) werte[key]=Math.round(w*10)/10;

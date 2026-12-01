@@ -25,6 +25,10 @@ function recommend(type,v,model){
   if(model.box){ bedAlert(model,alerts); const [a,b,h]=model.box.innen;
     return {mat:MATERIALIEN[0], walls:3, infill:0.15, text:"PLA · 3 Wände, 15 % Füllung",
       detail:`Innenmaß ${mmDE(a)} × ${mmDE(b)} × ${mmDE(h)} mm, fasst etwa ${model.box.liter.toLocaleString("de-DE",{maximumFractionDigits:model.box.liter<1?2:1})} l.${model.box.lid?" Box und Deckel liegen nebeneinander in einer Datei.":""}`}; }
+  // Adapter (Fit the Space): keine Last, aber dicht – genug Wände, damit keine Luft durch die Wand zieht
+  if(model.adapter){ bedAlert(model,alerts); const a=model.adapter;
+    return {mat:MATERIALIEN[0], walls:3, infill:0.15, text:"PLA · 3 Wände, 15 % Füllung",
+      detail:`Anschluss A ${a.a} (${a.aUeber?"außen drüber":"innen hinein"}), Anschluss B ${a.b} (${a.bUeber?"außen drüber":"innen hinein"}), Übergang ${mmDE(a.ue)} mm. Stehend drucken. Für Geräte, die warm werden, PETG nehmen. Am besten erst einen Probedruck machen und das Spiel anpassen.`}; }
   const kg=(+v.mass||0)/1000, i=model.mount||{kind:"schrauben"}, haken=i.kind!=="schrauben";
   // Hebel: Je weiter das Bauteil vor der Wand hängt und je tiefer die Befestigung sitzt, desto stärker zieht es an ihr
   const pts=(model.screw&&model.screw.pts)||[], zFix=haken ? i.zFix : pts.length ? pts.reduce((a,q)=>a+q[1],0)/pts.length : 0;

@@ -86,7 +86,7 @@ function ketteAufbauen(kv,erg,ablehnen){
     if(!grundVon(state.kette)) return ablehnen(KAT_B[grund[0].id].name,`${KAT_B[grund[0].id].name} ist noch nicht verfügbar.`,ABLEHNEN_ALT); }
   for(const g of kv.glieder){ if(grund.includes(g)) continue;
     ketteMeldung="";
-    if(KATALOG.operationen[g.id]) opHinzufuegen(g.id,"chat"); else zusatzHinzufuegen(g.id,"chat");
+    if(KAT_B[g.id]) zusatzHinzufuegen(g.id,"chat"); else opHinzufuegen(g.id,"chat");
     if(ketteMeldung){ const t=ketteMeldung; ketteMeldung=""; return ablehnen(katalogName(g.id),t.replace(/^[^:]+:\s*/,""),ABLEHNEN_ALT); } }
   if(grund.length&&altGrund&&altGrund.b===grund[0].id){ const v=state.v[state.type];
     for(const key in altV) if(key in v&&!key.startsWith("_")&&key!=="lid"&&key!=="stack"&&key!=="txt") v[key]=altV[key];
@@ -100,7 +100,7 @@ function ketteAufbauen(kv,erg,ablehnen){
 
 /* Werte aus dem Vorschlag setzen – nur bekannte Felder, Zahlen auf die Grenzen der Regler begrenzt (als Abweichung gemerkt) */
 function werteSetzen(g,erg){
-  const k=state.kette, x=KATALOG.operationen[g.id]?k.glieder.find(y=>y.op===g.id):k.glieder.find(y=>y.b===g.id);
+  const k=state.kette, x=KAT_B[g.id]?k.glieder.find(y=>y.b===g.id):k.glieder.find(y=>y.op===g.id);
   if(!x||!g.werte||!g.werte.length) return;
   const zahlDE=z=>mmDE(Math.round(z*10)/10);
   const begrenzt=(name,z,mn,mx,u)=>{ let w=z;
@@ -113,7 +113,7 @@ function werteSetzen(g,erg){
       else if(d.typ==="seg"&&d.o.some(o=>o[0]===w.text)) x.p[w.name]=w.text;
       else if(d.typ==="check"&&typeof w.zahl==="number") x.p[w.name]=!!w.zahl; }
     return; }
-  const B=KAT_B[x.b], keys=[...(B.art==="grundkoerper"?(B.masse||[]):[]),...(B.felder||[])];
+  const B=KAT_B[x.b], keys=eigeneFelder(B);
   const v=state.v[state.type], T=HALTERUNGEN[state.type]; if(!T) return;
   const felder=T.fields.flatMap(f=>f.row||[f]);
   for(const w of g.werte){ if(!keys.includes(w.name)) continue; const f=felder.find(f=>f.k===w.name); if(!f) continue;

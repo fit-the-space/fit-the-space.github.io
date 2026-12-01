@@ -10,9 +10,10 @@ function renderEingaben(){
   for(const e of k.eingaben){
     if(e.art==="netz"){ box.appendChild(netzKarte(e)); continue; }
     const c=document.createElement("div"); c.className="eingabe-karte";
-    c.appendChild(karteKopf(e,KATALOG.eingaben[e.art].name+(g?` · ${KAT_B[g.b].name}`:"")));
+    const qs=e.art==="querschnitt";
+    c.appendChild(karteKopf(e,qs?`Querschnitt ${e.seite.toUpperCase()} · ${e.seite==="a"?"unten":"oben"}`:KATALOG.eingaben[e.art].name+(g?` · ${KAT_B[g.b].name}`:"")));
     const p=document.createElement("p"); p.className="hint";
-    p.textContent=g&&KAT_B[g.b].halter?"Maße des Gegenstands, der in den Halter soll. Spiel und Wand rechnet die Kette dazu.":"Außenmaße des Grundkörpers. Wand, Boden und Fächer stellst du im Schritt Anpassen ein.";
+    p.textContent=qs?"Miss den Anschluss mit dem Messschieber. Steckt der Adapter außen drüber, das Außenmaß; steckt er hinein, das Innenmaß. Spiel und Wand rechnet die Kette dazu.":g&&KAT_B[g.b].halter?"Maße des Gegenstands, der in den Halter soll. Spiel und Wand rechnet die Kette dazu.":"Außenmaße des Grundkörpers. Wand, Boden und Fächer stellst du im Schritt Anpassen ein.";
     c.appendChild(p);
     const auto=masseAutomatisch(c,g); 
     if(!auto){ const f=document.createElement("div"); f.className="felder"; felderZeichnen(f,felderVon(e)); c.appendChild(f); }
@@ -24,7 +25,7 @@ function renderEingaben(){
     c.innerHTML=symbol("netz"); const s=document.createElement("span"); s.textContent="+ Weiteren Gegenstand laden"; c.appendChild(s);
     c.addEventListener("click",()=>{ const e=netzHinzufuegen("gegenstand","du",true); e.rolle="gegenstand"; renderAll(); setTimeout(()=>{ const ii=[...document.querySelectorAll(".netz-datei")].pop(); if(ii) ii.click(); },50); });
     box.appendChild(c); }
-  if(!netzEingabe(k)){ const c=document.createElement("button"); c.type="button"; c.className="eingabe-karte neu";
+  if(!netzEingabe(k)&&!(g&&KAT_B[g.b].querschnitte)){ const c=document.createElement("button");   // Adapter: kein Netz nötig c.type="button"; c.className="eingabe-karte neu";
     c.innerHTML=symbol("netz"); const s=document.createElement("span"); s.textContent=g?"+ Gegenstand als STL laden (Scan oder Online-Modell)":"+ Netz (STL) laden"; c.appendChild(s);
     c.addEventListener("click",()=>{ netzHinzufuegen(g?"gegenstand":"modell"); renderAll(); setTimeout(()=>{ const i=document.querySelector(".netz-datei"); if(i) i.click(); },50); });
     box.appendChild(c); }
