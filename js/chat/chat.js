@@ -108,7 +108,7 @@ function werteSetzen(g,erg){
     if(w!==z) erg.abweichungen.push(`${name}: ${zahlDE(z)} → ${zahlDE(w)}${u?" "+u:""} (Grenze des Reglers)`); return w; };
   const P=gliedParams(x);
   if(P){ x.p=x.p||{};
-    for(const w of g.werte){ const d=P[w.name]; if(!d) continue;
+    for(const w of g.werte){ const d=P[w.name]; if(!d||(w.zahl===0&&!w.text&&d.typ!=="check")) continue;
       if(d.typ==="range"&&typeof w.zahl==="number") x.p[w.name]=begrenzt(d.l,w.zahl,d.min,d.max,d.u);
       else if(d.typ==="seg"&&d.o.some(o=>o[0]===w.text)) x.p[w.name]=w.text;
       else if(d.typ==="check"&&typeof w.zahl==="number") x.p[w.name]=!!w.zahl; }
@@ -117,12 +117,12 @@ function werteSetzen(g,erg){
   const v=state.v[state.type], T=HALTERUNGEN[state.type]; if(!T) return;
   const felder=T.fields.flatMap(f=>f.row||[f]);
   for(const w of g.werte){ if(!keys.includes(w.name)) continue; const f=felder.find(f=>f.k===w.name); if(!f) continue;
+    if(w.zahl===0&&!w.text&&f.c!=="check") continue;   // 0 kommt vom Sprachmodell als Platzhalter („nicht genannt“) – Standardwert bleibt, z. B. Spiel
     if(f.c==="seg"){ if(w.text&&f.o.some(o=>o[0]===w.text)) v[f.k]=w.text; }
     else if(f.c==="check"){ if(typeof w.zahl==="number") v[f.k]=!!w.zahl; }
     else if(f.c==="text"){ if(w.text) v[f.k]=w.text.slice(0,f.max||30); }
     else if(typeof w.zahl==="number"&&typeof v[f.k]==="number"){
       const mn=typeof f.min==="function"?f.min(v):f.min, mx=typeof f.max==="function"?f.max(v):f.max;
-      if(w.zahl===0&&mn>0) continue;   // 0 als Platzhalter des Modells: Standardwert bleiben lassen
       let z=begrenzt(f.l||f.k,w.zahl,mn,mx,f.u||(f.c?"":"mm")); if(f.step) z=Math.round(z/f.step)*f.step; v[f.k]=+z.toFixed(2); } }
 }
 

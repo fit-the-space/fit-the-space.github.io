@@ -726,3 +726,44 @@ In keiner Antwort eine Spur des Schlüssels (gesucht nach „gsk_…“, „Bear
 
 **Commit-Nachrichten:** Prompt 27: Limit-Sperre richtet sich nach der Wartezeit des Anbieters · Prompt 27: Groq-Minutenlimit (413) als Limit, Protokoll
 **Nachtrag (Prompt 27, „Deleted“):** Lioba hat `AUSFALL_TESTEN` gelöscht. Nach Ablauf der Sperre (12:30 UTC) antwortete wieder Workers AI zuerst („stapelbare Kiste 20 × 15 cm“ → Box + Stapelrand, 8,2 s). Normale Reihenfolge Workers AI → Groq bestätigt.
+## Prompt 28 – F23 vorgezogen: Staubsauger-Adapter mit Querschnitt und Übergang (01.12.2026)
+
+**Prompts (in dieser Reihenfolge):**
+> Hatten wir nach Etappe 5 noch was?
+
+> Was ist mit dem Szenario Verbinden von 2 Teilen? Haben wir das schon eingeplant? Oder eingebaut, besser gesagt?
+
+> Ich denke hierbei an das Staubsaugerbeispiel.
+
+> Nicht das PDF selber.
+
+> Entschuldigung, das war missverständlich. Lies das PDF selber.
+
+> Ja, zieh F23 vor der Abnahme vor
+
+**Klärung:** Claude hat das Lastenheft gelesen (Python-Paket `pypdf` nur im Arbeitsordner, das PDF bleibt außerhalb des Repositorys). Beispiel 3 „Alte Düse an neuen Staubsauger“ ist **Soll** (F23: zwei Anschlüsse mit Querschnitt über einen Übergang verbinden), dazu Abbildung 6 im Design Brief. In der Planung stand es deshalb unter „später“. Lioba hat entschieden, F23 vor der Abnahme vorzuziehen (wie vorher F24 und F25).
+
+**Was sich geändert hat:**
+- **Eingabe Querschnitt** (je Anschluss A unten und B oben): Form Kreis, Rechteck oder Langloch, gemessenes Maß, und ob der Adapter **außen drüber** (Außenmaß gemessen, innen + Spiel) oder **innen hinein** (Innenmaß gemessen, außen − Spiel) steckt, Länge des Steckendes.
+- **Operation Übergang** (neue Bauteilart `adapter`, `js/operationen/uebergang.js`): Rohr von A nach B mit Länge des Übergangs, Wandstärke und Spiel. Ist der Übergang zu kurz, wird er automatisch so lang, dass die Schräge höchstens 45° hat (mit Hinweis) – stehend ohne Stützmaterial druckbar. Druckempfehlung: PLA, 3 Wände, für warme Geräte PETG, erst Probedruck.
+- Im Schritt Wunsch unter „Neues nach Maß“ gibt es den Chip **Übergang**. In der Kette steht der Übergang wie ein Grundkörper (technisch: Operationen mit `"erzeugt": true` im Katalog gelten in der Kette als Grundkörper), die beiden Querschnitte sind die Eingaben.
+- **Chat und Vermittler** kennen den Adapter (Beispiel im Systemtext, erlaubte Werte für Form und Steckart).
+- Querschnitt **aus dem Scan** ist noch nicht dabei (neu: **FRAGE 15**, Vorschlag nach der Abnahme).
+
+**Fehler beim Testen (ehrlich):**
+- **Nach dem Neuladen war die Kette leer**, wenn sie einen Übergang enthielt. Ursache: Beim Laden wurden nur Glieder behalten, die unter „Bausteine“ im Katalog stehen. Dabei zeigte sich ein **älterer Fehler**: Auch alle Operationen (z. B. Unterteilen, Strecken) gingen beim Neuladen verloren. Beides korrigiert und geprüft (Box + Unterteilen und Übergang überstehen das Neuladen).
+- Die Karte „+ Gegenstand als STL laden“ erschien auch beim Adapter – ausgeblendet.
+- Beim echten Vermittler schickte das Sprachmodell für unbekannte Werte 0 (Spiel 0, Übergang 0 mm). Die App nimmt 0 vom Chat jetzt immer als „nicht genannt“ (außer bei Schaltern); der Standardwert bleibt.
+- Workers AI brauchte mit dem längeren Systemtext einmal 11,3 s – Zeit für Workers AI auf 13 s erhöht.
+
+**Geprüft:**
+- Standardwerte (A Ø 35 außen drüber, B Ø 32 innen hinein): 39,4 × 39,4 × 65 mm, Wand 2 mm, kein Überhang, passt in den Bauraum. Punktproben im Abstandsfeld: innen hohl, Wand an der richtigen Stelle, außen frei.
+- Übergang zu kurz (A Ø 60, 5 mm) → automatisch 17,5 mm mit Hinweis; Rechteck 40 × 20 → Langloch 30 × 12: 44,4 × 24,4 × 65 mm; zu kleiner Anschluss „innen hinein“ → Warnung.
+- Regler im Schritt Anpassen (Länge, Wand, Spiel), Herkunft wechselt auf „von dir“, Export „Übergang 41,4 × 41,4 × 70 mm · STL“ (Datei nicht gespeichert).
+- **Echter Vermittler:** „Meine alte Düse mit 32 mm passt nicht an den neuen Staubsauger mit 35 mm“ → Workers AI: Übergang A Ø 35 außen drüber, B Ø 32 innen hinein, in der App übernommen „vom Chat“. „Adapter von 40 mm auf ein Rechteck 30 × 20 mm“ → Kreis 40 → Rechteck 30 × 20, Standardwerte für Spiel und Steckenden.
+- Handy 390 × 844 dunkel: Eingaben-Karten ohne seitliches Scrollen. Vermittler-Testseite alle bestanden, Konsole ohne Fehler.
+- **Nicht geprüft:** Druck und Passung am echten Staubsauger; kein Screenshot (Browser-Fenster ausgeblendet).
+
+**Betroffene Dateien:** neu: js/operationen/uebergang.js; geändert: js/katalog/katalog.js, js/kette/kette.js, js/zustand.js, js/ui/eingaben.js, js/ui/kette-liste.js, js/ui/schritte.js, js/halterungen/empfehlung.js, js/chat/chat.js, js/chat/vermittler.js, vermittler/kern.js, index.html (v=28), tests/vermittler-test.html, docs/design-und-uebernahme.md
+
+**Commit-Nachrichten:** Prompt 28: F23 vorgezogen – Querschnitt und Übergang (Staubsauger-Adapter) · Prompt 28: 0 vom Chat als „nicht genannt“, Protokoll

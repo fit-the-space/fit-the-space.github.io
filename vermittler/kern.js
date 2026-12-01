@@ -27,7 +27,7 @@
 export const STANDARD = {
   reihenfolge: ["workersai", "groq"],   // FRAGE 12a (Prompt 24): nur die beiden kostenlosen Anbieter
   anbieter: {
-    workersai: { name: "Cloudflare Workers AI", art: "workersai", modell: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", maxTokens: 1500, zeitMs: 12000 },   // braucht oft 4–8 s
+    workersai: { name: "Cloudflare Workers AI", art: "workersai", modell: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", maxTokens: 1500, zeitMs: 13000 },   // braucht oft 4–11 s
     groq:      { name: "Groq", art: "openai", url: "https://api.groq.com/openai/v1/chat/completions", modell: "openai/gpt-oss-120b",
                  schluessel: "GROQ_API_KEY", maxTokens: 3000, extra: { reasoning_effort: "low" } },
     mistral:   { name: "Mistral", art: "openai", url: "https://api.mistral.ai/v1/chat/completions", modell: "mistral-small-latest",
