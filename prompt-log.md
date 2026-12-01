@@ -980,3 +980,21 @@ Abweichung höchstens 0,2 mm (Rauschen des Scans). Adapter aus zwei Scans in 0,1
 **Screenshot:** prompt-log-bilder/36-vorher-abgelehnt.webp (Liobas Screenshot, vorher)
 
 **Commit-Nachricht:** Prompt 36: Chat lässt unpassende Glieder weg statt alles abzulehnen, Randabstand in hohlen Teilen
+## Prompt 37 – Knopf „Ohne Chat weiter“ statt „Selbst wählen“ (01.12.2026)
+
+**Prompt:**
+> Selbst wählen ist missverständlich. Was soll das aus deiner Sicht bedeuten?
+
+(Antwort: Gemeint war, den Gegenstand ohne Chat über die Karten auszuwählen; drei Namen zur Wahl vorgeschlagen.)
+
+> ohne chat weiter
+
+**Was sich geändert hat:**
+- Lehnt die App einen Chat-Vorschlag ab, steht in der Blase jetzt: „Der Chat konnte das nicht umsetzen. Beschreib es anders oder:“ mit dem Knopf **„Ohne Chat weiter“** (springt zur Auswahl der Karten).
+- Ist der Chat nicht erreichbar, heißt der Knopf in der Blase ebenfalls „Ohne Chat weiter“ (bzw. „Zu Anpassen“, wenn die Kette schon steht).
+
+**Geprüft:** Abgelehnter Vorschlag vorgetäuscht → Satz und Knopf wie oben, Klick bringt die Karten ins Bild. Ausfall-Blase zeigt „Ohne Chat weiter“. Konsole ohne Fehler.
+
+**Betroffene Dateien:** js/chat/chat.js, index.html und tests/vermittler-test.html (v=37)
+
+**Commit-Nachricht:** Prompt 37: Knopf „Ohne Chat weiter“ statt „Selbst wählen“

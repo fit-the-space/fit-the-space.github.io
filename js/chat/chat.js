@@ -153,7 +153,7 @@ function blaseApp(m){
   const b=document.createElement("div"); b.className="blase app";
   if(m.ausfall){ b.classList.add("ausfall");
     const a=document.createElement("div"); a.className="alert chat-ausfall"; const p=document.createElement("p"); p.textContent="! "+m.text; a.appendChild(p);
-    const k=document.createElement("button"); k.type="button"; k.className="btn small"; k.textContent=schrittErreichbar("anpassen")?"Zu Anpassen":"Selbst zusammenstellen";
+    const k=document.createElement("button"); k.type="button"; k.className="btn small"; k.textContent=schrittErreichbar("anpassen")?"Zu Anpassen":"Ohne Chat weiter";   // gleiche Beschriftung wie bei einer Ablehnung (Prompt 37)
     k.addEventListener("click",()=>{ if(schrittErreichbar("anpassen")) schrittWechseln("anpassen"); else { const s=$("startChips"); if(s) s.scrollIntoView({behavior:"smooth",block:"center"}); } });
     a.appendChild(k); b.appendChild(a); return b; }
   const p=document.createElement("p"); p.textContent=m.text; b.appendChild(p);
@@ -167,8 +167,8 @@ function blaseApp(m){
   for(const w of m.weggelassen||[]){ const p=document.createElement("p"); p.className="chat-status weg"; p.textContent=`Weggelassen: ${w.glied} – ${w.grund}`; b.appendChild(p); }
   if(m.abgelehnt){ b.appendChild(grenzeKasten({kopf:`Nicht übernommen · ${m.abgelehnt.glied}`,text:m.abgelehnt.text,alternative:m.abgelehnt.alternative}));
     // Weg nach vorn: anders formulieren oder selbst wählen (Prompt 36)
-    const z=document.createElement("div"); z.className="chat-weiter"; const t=document.createElement("span"); t.className="hint"; t.textContent="Beschreib es anders – oder:"; z.appendChild(t);
-    const k=document.createElement("button"); k.type="button"; k.className="btn small"; k.textContent="Selbst wählen";
+    const z=document.createElement("div"); z.className="chat-weiter"; const t=document.createElement("span"); t.className="hint"; t.textContent="Der Chat konnte das nicht umsetzen. Beschreib es anders oder:"; z.appendChild(t);
+    const k=document.createElement("button"); k.type="button"; k.className="btn small"; k.textContent="Ohne Chat weiter";
     k.addEventListener("click",()=>{ if(state.schritt!=="wunsch") schrittWechseln("wunsch"); const s=$("startChips"); if(s){ s.scrollIntoView({behavior:"smooth",block:"center"}); const c=s.querySelector(".lage"); if(c) c.focus(); } });
     z.appendChild(k); b.appendChild(z); }
   for(const g of m.grenzen||[]) b.appendChild(grenzeKasten(grenzeAusChat(g)));
