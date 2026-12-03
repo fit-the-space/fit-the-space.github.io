@@ -52,12 +52,12 @@ let zeigen="beides";
 function show(model,mesh,textMesh,ueberTri){
   if(!renderer)return;
   clearGroup();
-  const geo=meshGeo(mesh), netzGhost=model.ghost.some(g=>g.k==="netz")&&!(typeof plan==="function"&&plan().on);   // in der Anordnung kein Umschalter
+  const geo=meshGeo(mesh), netzGhost=model.ghost.some(g=>g.k==="netz")&&!(typeof planAn==="function"&&planAn());   // in der Anordnung kein Umschalter
   $("zeigen").hidden=!netzGhost; $("legendGhost").hidden=!model.ghost.length;
   for(const b of document.querySelectorAll("#zeigen button")) b.setAttribute("aria-pressed",String(b.dataset.zeigen===zeigen));
   const nurBauteil=netzGhost&&zeigen==="bauteil", nurGegenstand=netzGhost&&zeigen==="gegenstand", durch=netzGhost&&zeigen==="beides";
   // Bei 3MF die gewählten Druckfarben zeigen, sonst die Farben der App
-  const zwei=typeof dateiFormat==="function"&&dateiFormat()==="3mf";
+  const zwei=!!model.text&&state.format==="3mf";
   document.querySelector(".legend i").style.background=zwei?state.farben.teil:"var(--model)";
   const hauptteil=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:new THREE.Color(zwei?state.farben.teil:cssColor("--model")),roughness:0.6,metalness:0.02,transparent:durch,opacity:durch?0.4:1,depthWrite:!durch}));
   hauptteil.visible=!nurGegenstand; group.add(hauptteil);
@@ -141,6 +141,21 @@ function showPlan(sp){
     slab(-t,0,-t,sp.B+t,0,sp.H,glas); slab(sp.L,sp.L+t,-t,sp.B+t,0,sp.H,glas); slab(0,sp.L,sp.B,sp.B+t,0,sp.H,glas); slab(0,sp.L,-t,0,0,sp.H,glas);
     center.set(sp.L/2,sp.B/2,sp.H/3); radius=Math.hypot(sp.L,sp.B,sp.H)/2; }
   draw();
+}
+
+/* Druckbetten im Schritt Export (Prompt 50): nebeneinander, mit Raster alle 50 mm. betten: [[{mesh,gross}]] in mm auf dem Bett */
+function showBetten(betten,bett){
+  if(!renderer) return; clearGroup();
+  $("zeigen").hidden=$("legendGhost").hidden=$("legendUeber").hidden=true;
+  const farbe=state.format==="3mf"?state.farben.teil:cssColor("--model"); document.querySelector(".legend i").style.background=farbe; $("legendModel").textContent="Bauteile";
+  const mat=c=>new THREE.MeshStandardMaterial({color:new THREE.Color(c),roughness:0.6,metalness:0.02}), luecke=bett.x*0.12; let h=0;
+  betten.forEach((teile,i)=>{ const dx=i*(bett.x+luecke);
+    const g=new THREE.BoxGeometry(bett.x,bett.y,3); g.translate(dx+bett.x/2,bett.y/2,-1.6); group.add(new THREE.Mesh(g,mat(cssColor("--wall"))));
+    const li=[]; for(let x=0;x<=bett.x;x+=50) li.push(dx+x,0,0.05,dx+x,bett.y,0.05); for(let y=0;y<=bett.y;y+=50) li.push(dx,y,0.05,dx+bett.x,y,0.05);
+    const lg=new THREE.BufferGeometry(); lg.setAttribute("position",new THREE.Float32BufferAttribute(li,3)); group.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:new THREE.Color(cssColor("--grid"))})));
+    const rg=new THREE.BufferGeometry(); rg.setAttribute("position",new THREE.Float32BufferAttribute([dx,0,0.1,dx+bett.x,0,0.1,dx+bett.x,bett.y,0.1,dx,bett.y,0.1],3)); group.add(new THREE.LineLoop(rg,new THREE.LineBasicMaterial({color:new THREE.Color(cssColor("--muted"))})));   // Rand des Betts
+    for(const t of teile){ const o=new THREE.Mesh(meshGeo(t.mesh),mat(t.gross?cssColor("--alert-bg"):farbe)); o.position.x=dx; group.add(o); o.geometry.computeBoundingBox(); h=Math.max(h,o.geometry.boundingBox.max.z); } });
+  const B=betten.length*(bett.x+luecke)-luecke; center.set(B/2,bett.y/2,h/3); radius=Math.hypot(B,bett.y,h)/2*0.85; draw();
 }
 
 // Umschalter Beides / Bauteil / Gegenstand

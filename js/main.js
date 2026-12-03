@@ -4,6 +4,17 @@
 let current=null, pending=false;
 function schedule(){ if(pending) return; pending=true; requestAnimationFrame(()=>{ pending=false; update(); }); }
 function speichern(){ try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){} }
+// Rasterweite der Vorschau: fein genug für die dünnste Wand, aber nicht mehr Punkte als nötig
+function vorschauRaster(model,v){ const b=model.bb, vol=(b[1]-b[0]+4)*(b[3]-b[2]+4)*(b[5]-b[4]+4), wall=model.minWand||v.t||v.P||3;
+  return Math.max(Math.min(0.8,wall*0.6),Math.min(Math.cbrt(vol/260000),wall*0.7)); }
+// Kennzahlen im Schritt Export: Maße, Filament, Druckrichtung, Empfehlung
+function werteZeigen(model,rec,st){
+  $("outRec").textContent=rec.text; $("outRecInfo").textContent=rec.detail;
+  $("outDim").textContent=model.dims.map(x=>x.toLocaleString("de-DE",{maximumFractionDigits:0})).join("×");
+  const use=filamentUse(st.vol,st.area,rec); $("outG").textContent=`≈ ${Math.round(use.g)} g`;
+  $("outGInfo").textContent=`${use.m.toLocaleString("de-DE",{maximumFractionDigits:1})} m ${rec.mat.kurz}`;
+  $("outDir").textContent=model.dir;
+}
 function update(){
   const ne=netzEingabe(state.kette), nd=netzDaten(ne), ohneGrund=!grundVon(state.kette), leer=ohneGrund&&!nd;
   $("leer").hidden=!leer; $("tag").hidden=leer; document.body.classList.toggle("ohne-grund",ohneGrund);
@@ -36,10 +47,8 @@ function update(){
   // Nur Schraubenanzahlen anbieten, die auf die Rückwand passen
   if(model.screw){ const av=model.screw.avail, changed=av.join()!==screwAvail.join();
     screwAvail=av; if(v.holes&&model.screw.n&&v.sn!==model.screw.n){ v.sn=model.screw.n; renderFields(); } else if(changed) renderFields(); }
-  const rec=recommend(state.type,v,model); $("outRec").textContent=rec.text; $("outRecInfo").textContent=rec.detail;
-  const b=model.bb, vol=(b[1]-b[0]+4)*(b[3]-b[2]+4)*(b[5]-b[4]+4);
-  const wall=model.minWand||v.t||v.P||3;
-  const h=Math.max(Math.min(0.8,wall*0.6),Math.min(Math.cbrt(vol/260000),wall*0.7));
+  const rec=recommend(state.type,v,model);
+  const b=model.bb, h=vorschauRaster(model,v);
   // Teile (z. B. Box und Deckel) einzeln rechnen, sonst wird das Raster durch den Platz dazwischen unnötig grob
   const teile=model.teile||[{f:model.f,bb:b}];
   let mesh=teile.map(t=>polygonize(t.f,t.bb,h)).reduce((a,m)=>a?netzeVerbinden(a,m):m,null);
@@ -51,16 +60,13 @@ function update(){
       r.stellen?[true,`Fase unter ${r.stellen} Überhang-Stelle${r.stellen>1?"n":""}${r.bruecken?` (${r.bruecken} Brücke${r.bruecken>1?"n":""} ohne Fase)`:""}`]:[true,r.bruecken?"Nur Brücken über Spalte – dort keine Fase":"Keine Überhänge, die eine Fase brauchen"]); }
   const st=meshStats(mesh);
   const tx=model.text||model.textPreview, textMesh=tx?polygonize(tx.f,tx.bb,Math.max(0.12,Math.min(0.3,tx.th/30))):null;
-  const fmt=x=>x.toLocaleString("de-DE",{maximumFractionDigits:0});
-  $("outDim").textContent=model.dims.map(fmt).join("×");
-  const use=filamentUse(st.vol,st.area,rec); $("outG").textContent=`≈ ${Math.round(use.g)} g`;
-  $("outGInfo").textContent=`${use.m.toLocaleString("de-DE",{maximumFractionDigits:1})} m ${rec.mat.kurz}`;
-  $("outDir").textContent=model.dir;
+  werteZeigen(model,rec,st);
   const w=$("warn"); w.hidden=!model.warn.length; w.textContent=model.warn.join(" ");
-  current={model,area:st.area,h};
+  current={model,area:st.area,h,mesh,textMesh,st,rec};
   zeigePruefung(model,mesh,v,opsInfo);   // nach current, weil die Überhang-Prüfung die Rasterweite braucht
   renderFormat();
-  if(P.on){ if(!model.plan&&!planCache.has(planKey(state.type,v))) planCache.set(planKey(state.type,v),{bb:model.bb,mesh,mount:model.mount,textMesh}); drawPlan(); }
+  if(state.schritt==="export"&&exportAnsicht()){ speichern(); verlaufMerken(); return; }   // anderes Teil der Liste oder Druckbett
+  if(planAn()){ if(!model.plan&&!planCache.has(planKey(state.type,v))) planCache.set(planKey(state.type,v),{bb:model.bb,mesh,mount:model.mount,textMesh}); drawPlan(); }
   else show(model,mesh,textMesh,model.ueberhang&&model.ueberhang.stellen.length?model.ueberhang.tri:null);
   planLabels();
   speichern(); verlaufMerken();
@@ -82,14 +88,12 @@ function netzAnzeigen(ne,nd){
   if(!nd.stats) nd.stats=meshStats(nd.netz);
   if(nd.ergStats&&nd.erg) nd.stats=nd.ergStats;
   const rec={mat:MATERIALIEN[0],walls:3,infill:0.15,text:"PLA · 3 Wände, 15 % Füllung",detail:"Standardwert für ein aufbereitetes Netz; Festigkeit und Belastung werden nicht geprüft."};
-  $("outRec").textContent=rec.text; $("outRecInfo").textContent=rec.detail;
-  const fmt=x=>x.toLocaleString("de-DE",{maximumFractionDigits:0}); $("outDim").textContent=erg.dims.map(fmt).join("×");
-  const use=filamentUse(Math.abs(nd.stats.vol),nd.stats.area,rec); $("outG").textContent=`≈ ${Math.round(use.g)} g`;
-  $("outGInfo").textContent=`${use.m.toLocaleString("de-DE",{maximumFractionDigits:1})} m ${rec.mat.kurz}`; $("outDir").textContent=model.dir;
+  werteZeigen(model,rec,{vol:Math.abs(nd.stats.vol),area:nd.stats.area});
   $("warn").hidden=true;
-  current={model, area:nd.stats.area, h:nd.feld?nd.feld.h:0.5, netz:nd, netzErg:nd.erg, streckInfo:nd.erg&&nd.erg.streck};
+  current={model, area:nd.stats.area, h:nd.feld?nd.feld.h:0.5, netz:nd, netzErg:nd.erg, streckInfo:nd.erg&&nd.erg.streck, mesh:erg.alle, textMesh:null, st:nd.stats, rec};
   zeigePruefung(bauteil?model:null, bauteil?erg.alle:null, {}, erg.info);
   renderFormat();
+  if(state.schritt==="export"&&exportAnsicht()){ speichern(); verlaufMerken(); return; }
   // Schnittebene zeigen, solange das Glied „Strecken“ aufgeklappt ist
   const gew=state.kette.glieder.find(x=>x.id===state.kette.wahl), offen=gew&&state.schritt==="anpassen";
   const ebene=offen&&gew.op==="strecken"?erg.ebene:offen&&gew.op==="grundformen"?nd.erg&&nd.erg.grundEbene:null;   // Grundformen: erkannte Schnittebene zeigen

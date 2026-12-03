@@ -1283,3 +1283,32 @@ Darauf vier Entwürfe im Kopf der App gezeigt, ohne etwas in der App zu ändern:
 **Betroffene Dateien:** js/ui/info.js (neu), js/ui/pruefung.js, js/ui/eingaben.js, js/ui/kette-liste.js, js/ui/formular.js, js/ui/schritte.js, js/operationen/operationen.js, js/operationen/uebergang.js, css/style.css, index.html und tests/vermittler-test.html (v=49), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 49: Prüfung in einer Zeile, Beschreibungen hinter Info-Knöpfen
+
+## Prompt 50 – Export als Teileliste, mehrere Teile auf ein Druckbett (03.12.2026)
+
+**Prompt:**
+> Was ich auch noch gut fände, wäre, wenn man beim letzten Schritt ist und jetzt zum Beispiel mehrere Boxen oder mehrere Wandteile gebaut hat und die auch schon im zweiten Schritt schön organisiert hat, wäre es doch gut, wenn es am dritten Schritt dann einfach eine Liste mit den Bauteilen gibt und nicht mehr diese Einbaumöglichkeiten in der Kiste, das hat man ja schon vorher gemacht, sondern einfach nur eine Liste, die mir zeigt, welche Teile ich runterladen kann und die ich dann ja auch einzeln ausdrucken kann, beziehungsweise je nachdem, wenn ich einen Drucker habe, der mehrere Teile fassen kann, kann ich die auch gleichzeitig ausdrucken.
+
+**Was sich geändert hat:**
+- **Nur noch eine Liste:** Kasten und Wand mit allen Knöpfen erscheinen im Schritt Export nicht mehr. Dort steht „Deine Teile“ mit Name, Maßen und Platz im Kasten oder an der Wand. Gleiche Teile stehen einmal da, z. B. „3 × Box“. Geht man zurück zu Anpassen, ist die Anordnung unverändert da.
+- **Einzeln:** Ein Klick auf den Namen zeigt das Teil in der Vorschau mit seinen Werten. Der Pfeil rechts speichert nur dieses Teil. Mit den Häkchen wählt man, was der große Knopf speichert (eine Datei je Teil, mehrere als ZIP). Werden von einem Teil mehrere gebraucht, steht die Anzahl im Dateinamen, z. B. „-3x“.
+- **Auf ein Druckbett:** Die App dreht alle gewählten Teile in ihre Druckrichtung und legt sie mit 5 mm Abstand nebeneinander, so wie es auf den eingestellten Drucker passt. Reicht ein Druckbett nicht, gibt es mehrere, je eine Datei. Die Vorschau zeigt die Druckbetten. Bei 3MF bleibt jedes Teil einzeln verschiebbar, bei STL ist alles ein Netz.
+- Teile, die zu groß für den Drucker sind, sind in der Liste markiert und im Druckbett orange.
+
+**Beim Testen gefunden und behoben:**
+- Eine Box mit Deckel galt als zu groß fürs Druckbett, weil der Deckel fest neben der Box liegt. Auf dem Druckbett sind Box und Deckel jetzt zwei getrennte Stücke.
+- Seit Prompt 39 stand ein Teil einer Programmzeile versehentlich hinter einem Kommentar. Dadurch blieb in der Anordnung der Knopf „In den Kasten legen“ sichtbar und das Layout für die Anordnung war aus.
+- Handy: Das Symbol lag über dem Satz unter den Schritten, und die Legende der Anordnung war halb vom Umschalter verdeckt.
+
+**Bekannte Grenze:** Operationen wie Mulde oder Unterteilen gehören zu dem Teil, das gerade in der Kette steht. Die Anordnung merkt sie sich nicht für jedes Teil einzeln. Das war schon vorher so.
+
+**Geprüft:** Mehrere Boxen, Konsole und Köcher (auch mit SKÅDIS-Haken), Box mit Deckel und Beschriftung, unterteilte Box, zu große Box, geladene Test-STL. Maße und Volumen der gespeicherten STL-Dateien nachgerechnet, 3MF auf getrennte Objekte geprüft. Ansichten bei 1280 × 800 hell und dunkel, 390 × 844 hell, 320 × 568 dunkel; kein seitliches Schieben, Konsole ohne Fehler. Nicht geprüft: Öffnen der Dateien in einem Slicer und ein echter Druck.
+
+**Screenshots:** prompt-log-bilder/50-liste-laptop.jpg, 50-druckbett-laptop.jpg, 50-druckbett-handy.jpg
+
+**Betroffene Dateien:** js/ui/export.js, js/export/druckbett.js (neu), js/export/dreimf.js, js/main.js, js/ui/anordnung.js, js/ui/schritte.js, js/ui/pruefung.js, js/ui/vorschau3d.js, js/ui/symbole.js, css/style.css, index.html und tests/vermittler-test.html (v=50), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 50: Export als Teileliste, mehrere Teile auf ein Druckbett
+
+### Zusammenfassung Etappe „Startbild, Filme und aufgeräumte Bedienung“ (Prompts 41–50)
+Die App hat ein Startbild im Comic-Stil und fünf kurze Filme bekommen (41–46), dazu ein neues Symbol: Der erste Entwurf von rund nach eckig gefiel nicht, aus mehreren Varianten wurde der Aufkleber gewählt (47–48). Danach ging es um Übersicht: Prüfung in einer Zeile und Beschreibungen hinter Info-Knöpfen (49), im Export eine einfache Teileliste statt der Anordnung und mehrere Teile auf einem Druckbett (50).

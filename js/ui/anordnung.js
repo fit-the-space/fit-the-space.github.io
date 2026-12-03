@@ -28,6 +28,8 @@ function wandArt(){ const P=state.plan.halterung; return mountOf(P.items.length?
 const befestigungFest=()=>{ const P=state.plan.halterung; return P.items.length?(P.items[0].v.mount||"schrauben"):""; };
 const planCache=new Map();
 const plan=()=>state.plan[state.page];
+// Anordnung gerade zu sehen? Im Schritt Export nie (Prompt 50: dort gibt es die Teileliste); beim Zurückgehen ist sie wieder da
+const planAn=()=>plan().on&&state.schritt!=="export";
 const planArt=()=>state.page==="halterung"?{...PLAN_ART.halterung,...WAND_ART[wandArt()],art:wandArt()}:PLAN_ART.box;
 const planSize=()=>state.page==="halterung"?state.plan.halterung.dims[wandArt()]:plan();
 const planDims=()=>{ const S=planSize(); return planArt().kind==="wand"?[S.W,S.H]:[S.L,S.B]; };
@@ -165,7 +167,7 @@ for(const b of document.querySelectorAll("#viewMode button")) b.addEventListener
 
 // Blickwinkel: Einzelteil schräg von vorne, Wand von vorne, Kasten von vorne oben
 function planCamera(){
-  Object.assign(view, !plan().on ? {theta:-0.7,phi:1.05,zoom:1} : planArt().kind==="wand" ? {theta:Math.PI+0.4,phi:1.3,zoom:0.8} : {theta:-0.4,phi:0.8,zoom:0.85});
+  Object.assign(view, !planAn() ? {theta:-0.7,phi:1.05,zoom:1} : planArt().kind==="wand" ? {theta:Math.PI+0.4,phi:1.3,zoom:0.8} : {theta:-0.4,phi:0.8,zoom:0.85});
 }
 
 // Feste Teile des Bereichs (Größe, Position): nur bei Seiten- oder Ansichtswechsel neu aufbauen, damit man beim Tippen im Feld bleibt
@@ -183,15 +185,16 @@ function planLabels(){ const P=plan(), A=planArt();
   $("planBtn").innerHTML=`<span class="lang"></span><span class="kurz"></span>`; $("planBtn").firstChild.textContent=A.knopf+n; $("planBtn").lastChild.textContent=A.kurz+n; $("toPlan").textContent=P.edit!=null?`Fertig – zurück ${A.ort.startsWith("im")?"in den Kasten":"zur "+A.name}`:A.dazu; }
 let shownArt=null;
 function renderPlanPanel(){
-  const P=plan(), A=planArt(), S=planSize(); shownArt=A.art;
+  const P=plan(), A=planArt(), S=planSize(), an=planAn(); shownArt=A.art;
   for(const b of document.querySelectorAll("#viewMode button")) b.setAttribute("aria-pressed",String((b.dataset.mode==="plan")===P.on));
-  planLabels(); $("plan").hidden=!P.on; if(P.on) $("zeigen").hidden=true;   // Beides/Bauteil/Gegenstand gilt nur für das Einzelteil (Prompt 39) $("toPlan").hidden=P.on; document.body.classList.toggle("plan-on",P.on);
+  planLabels(); $("plan").hidden=!an; $("toPlan").hidden=an; document.body.classList.toggle("plan-on",an);
+  if(an) $("zeigen").hidden=true;   // Beides/Bauteil/Gegenstand gilt nur für das Einzelteil (Prompt 39)
   // Legende der 3D-Vorschau: in der Anordnung ausgewähltes Teil und weitere Teile
-  $("legendGhostDot").style.background=P.on?"var(--placed)":"var(--ghost)"; $("legendGhostText").textContent=P.on?"Weitere Teile":"Gegenstand";
-  if(P.on){ $("legendModel").textContent="Ausgewählt"; $("legendGhost").hidden=false; }
+  $("legendGhostDot").style.background=an?"var(--placed)":"var(--ghost)"; $("legendGhostText").textContent=an?"Weitere Teile":"Gegenstand";
+  if(an){ $("legendModel").textContent="Ausgewählt"; $("legendGhost").hidden=false; }
   // Handy: Teil aus der Anordnung in der Einzelteil-Ansicht bearbeiten
   const ed=P.edit!=null&&P.items.find(i=>i.id===P.edit);
-  if(!P.on){ $("formSel").hidden=!ed; if(ed) $("formSel").textContent=`Du bearbeitest Teil ${P.items.indexOf(ed)+1} ${A.ort}. „Fertig“ unter „Speichern“ bringt dich zurück.`; return; }
+  if(!an){ $("formSel").hidden=!ed; if(ed) $("formSel").textContent=`Du bearbeitest Teil ${P.items.indexOf(ed)+1} ${A.ort}. „Fertig“ unter „Speichern“ bringt dich zurück.`; return; }
   $("planTitle").textContent=A.name; $("planHint").textContent=(A.kind==="wand"?WAND_ART[A.art].hint+" ":"")+A.hint; $("planRot").hidden=$("planStack").hidden=A.kind==="wand";
   $("planSvg").setAttribute("aria-label",A.kind==="wand"?"Wand von vorne mit den Halterungen":"Kasten von oben mit den Boxen");
   const sz=$("planSize"); sz.innerHTML=""; sz.className="nums"+(A.size.length===2?" two":"");

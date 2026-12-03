@@ -29,6 +29,7 @@ const SYMBOLE={
   beschriftung:'<path d="M4 18L8 6l4 12M5.5 14h5"/><path d="M15 18v-6a3 3 0 0 1 6 0v6M15 15h6"/>',
   scharnier:'<circle cx="12" cy="12" r="3"/><path d="M3 12h6M15 12l6-5"/>',
   verbinder:'<path d="M3 8h8v8H3zM13 8h8v8h-8z"/><path d="M9 12h6"/>',
+  laden:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
   teilen:'<path d="M5 11v9h14v-9"/><path d="M12 3v12M8 7l4-4 4 4"/>'
 };
 const symbol=id=>SYMBOLE[id]?`<svg class="sym" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${SYMBOLE[id]}</svg>`:"";

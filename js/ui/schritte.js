@@ -8,14 +8,16 @@ let werkzeug="masse";   // wird von anordnung.js („Teil bearbeiten“) gesetzt
 const SCHRITTE=[
   {id:"wunsch",   name:"Wunsch",   hint:"Wähle, womit du anfängst – oder beschreib deinen Wunsch."},
   {id:"anpassen", name:"Anpassen", hint:"Oben die Maße oder die STL, darunter die Glieder der Kette mit ihren Reglern. „+ Ergänzen“ zeigt, was zu deinem Teil passt, die Prüfung läuft mit."},
-  {id:"export",   name:"Export",   hint:"Speichere die Druckdatei als STL oder 3MF oder gib sie an die App deines Druckers weiter."}
+  {id:"export",   name:"Export",   hint:"Alle deine Teile in einer Liste: einzeln speichern oder zusammen auf ein Druckbett legen."}
 ];
 const schrittErreichbar=id=>id==="wunsch"||!!grundVon(state.kette)||!!netzEingabe(state.kette);
 function schrittWechseln(id){
   if(!schrittErreichbar(id)||id===state.schritt) return;
-  state.schritt=id; $("schrittMobil").open=false;
-  // Anordnung gibt es nur in Anpassen und Export
-  if(id!=="anpassen"&&id!=="export"&&plan().on){ plan().on=false; planCamera(); }
+  const vorher=state.schritt; state.schritt=id; $("schrittMobil").open=false;
+  // Anordnung gibt es nur in Anpassen; im Export ist sie ausgeblendet und beim Zurückgehen wieder da (planAn)
+  if(id==="wunsch") plan().on=false;
+  if(id==="export"){ exportZeige=null; exportZusammen=false; $("status").textContent=""; }
+  if(id==="export"||vorher==="export"||id==="wunsch") planCamera();
   renderAll(); window.scrollTo({top:0,behavior:"smooth"});
 }
 function renderSchritte(){
@@ -135,7 +137,7 @@ function neuBeginnen(){
   state.kette=ketteLeer(); state.v=JSON.parse(JSON.stringify(DEFAULTS)); state.type="sortierkasten"; state.page="box";
   for(const P of Object.values(state.plan)){ P.items=[]; P.sel=null; P.edit=null; P.on=false; }
   state.schritt="wunsch"; ketteMeldung=""; katalogOffen=false; zeigen="beides"; state.chat=[];
-  exportWahl.clear(); exportAngefasst=false; infoOffen.clear(); pruefGutOffen=null; $("status").textContent="";
+  exportAb.clear(); exportZusammen=false; exportZeige=null; infoOffen.clear(); pruefGutOffen=null; $("status").textContent="";
   planCamera(); renderAll(); verlaufMerken(true); window.scrollTo({top:0,behavior:"smooth"});
 }
 $("neuBeginnen").addEventListener("click",neuBeginnen);

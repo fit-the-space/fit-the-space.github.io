@@ -20,22 +20,23 @@ function zipOhneKompression(files){
   return new Blob([...parts,...central,new Uint8Array(e.buffer)],{type:"model/3mf"});
 }
 
-/* teile: [{name, mesh, color: "#RRGGBB"}]; meta (Fit the Space): {designer, license} – Urheber und Lizenz eines geänderten Modells */
+/* teile: [{name, mesh, color: "#RRGGBB", gruppe}]; gleiche gruppe = ein Objekt (z. B. Bauteil und Beschriftung), ohne gruppe alles
+   zusammen. Auf dem Druckbett (Prompt 50) hat jedes Teil seine eigene Gruppe und lässt sich im Slicer einzeln verschieben. meta (Fit the Space): {designer, license} – Urheber und Lizenz eines geänderten Modells */
 const xmlText=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 function dreiMF(teile,meta={}){
   const enc=new TextEncoder(), x=[];
   x.push(`<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="de-DE" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n<metadata name="Title">FIT THE SPACE</metadata>\n${meta.designer?`<metadata name="Designer">${xmlText(meta.designer)}</metadata>\n`:""}${meta.license?`<metadata name="License">${xmlText(meta.license)}</metadata>\n`:""}<resources>\n<basematerials id="1">`);
-  for(const t of teile) x.push(`<base name="${t.name}" displaycolor="${t.color}FF"/>`);
+  for(const t of teile) x.push(`<base name="${xmlText(t.name)}" displaycolor="${t.color}FF"/>`);
   x.push(`</basematerials>\n`);
   teile.forEach((t,i)=>{ const p=t.mesh.pos, idx=t.mesh.idx;
-    x.push(`<object id="${i+2}" type="model" name="${t.name}" pid="1" pindex="${i}"><mesh><vertices>`);
+    x.push(`<object id="${i+2}" type="model" name="${xmlText(t.name)}" pid="1" pindex="${i}"><mesh><vertices>`);
     for(let k=0;k<p.length;k+=3) x.push(`<vertex x="${p[k].toFixed(3)}" y="${p[k+1].toFixed(3)}" z="${p[k+2].toFixed(3)}"/>`);
     x.push(`</vertices><triangles>`);
     for(let k=0;k<idx.length;k+=3) x.push(`<triangle v1="${idx[k]}" v2="${idx[k+1]}" v3="${idx[k+2]}"/>`);
     x.push(`</triangles></mesh></object>\n`); });
-  const gruppe=teile.length+2;
-  x.push(`<object id="${gruppe}" type="model" name="FIT THE SPACE"><components>${teile.map((t,i)=>`<component objectid="${i+2}"/>`).join("")}</components></object>\n`);
-  x.push(`</resources>\n<build><item objectid="${gruppe}"/></build>\n</model>\n`);
+  const gruppen=[...new Set(teile.map(t=>t.gruppe||0))], gid=i=>teile.length+2+i;
+  gruppen.forEach((g,j)=>x.push(`<object id="${gid(j)}" type="model" name="${gruppen.length>1?xmlText(teile.find(t=>(t.gruppe||0)===g).name):"FIT THE SPACE"}"><components>${teile.map((t,i)=>(t.gruppe||0)===g?`<component objectid="${i+2}"/>`:"").join("")}</components></object>\n`));
+  x.push(`</resources>\n<build>${gruppen.map((g,j)=>`<item objectid="${gid(j)}"/>`).join("")}</build>\n</model>\n`);
   return zipOhneKompression([
     {name:"[Content_Types].xml",data:enc.encode(`<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>`)},
     {name:"_rels/.rels",data:enc.encode(`<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>`)},
