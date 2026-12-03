@@ -30,8 +30,8 @@ Teil 2 schickt die Testwünsche an den bereitgestellten Vermittler (nur, wenn do
 <table id="live"><thead><tr><th>Wunsch</th><th>Anbieter</th><th>Antwort</th><th>Kette · Grenzen · fehlt</th></tr></thead><tbody></tbody></table>
 
 <script type="module">
-import { erstelleVermittler, katalogAuswerten, katalogLesen } from "../vermittler/kern.js?v=50";
-const katalogText = await (await fetch("../js/katalog/katalog.js?v=50")).text();
+import { erstelleVermittler, katalogAuswerten, katalogLesen } from "../vermittler/kern.js?v=51";
+const katalogText = await (await fetch("../js/katalog/katalog.js?v=51")).text();
 const ids = katalogAuswerten(katalogLesen(katalogText)).ids;
 const SCHLUESSEL = { GROQ_API_KEY: "TEST-nur-vorgetaeuscht-groq-1234567890", MISTRAL_API_KEY: "TEST-nur-vorgetaeuscht-mistral-0987654321" };   // keine echten Schlüssel
 const zeile = (name, ok, details) => { const tr = document.createElement("tr");
@@ -176,7 +176,7 @@ const ursprung = { ERLAUBTE_URSPRUENGE: location.origin };
   zeile("Antwort auf Englisch → nächster Anbieter", d.anbieter === "Mistral" && d.versuche[0].ergebnis === "format", JSON.stringify(d.versuche) + " · " + d.antwort); }
 
 // 11c Sie-Form → Du-Form; „sie“ als Pronomen bleibt
-{ const m = await import("../vermittler/kern.js?v=50"); const proben = [
+{ const m = await import("../vermittler/kern.js?v=51"); const proben = [
     ["Bitte beachten Sie, dass die Schraube nicht gedruckt wird.", "Beachte, dass die Schraube nicht gedruckt wird."],
     ["Laden Sie einen Scan. Sie können die Maße danach ändern.", "Lade einen Scan. Du kannst die Maße danach ändern."],
     ["Die Box ist stapelbar, sie hat einen Stapelrand.", "Die Box ist stapelbar, sie hat einen Stapelrand."],

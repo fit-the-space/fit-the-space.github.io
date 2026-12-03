@@ -11,13 +11,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fit the Space">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=50">
-<link rel="icon" type="image/svg+xml" href="icons/symbol.svg?v=50">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=50">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=51">
+<link rel="icon" type="image/svg+xml" href="icons/symbol.svg?v=51">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=51">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Bebas+Neue&family=Roboto+Slab:wght@400;700&family=Nunito:wght@400;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=50">
-<link rel="stylesheet" href="css/startbild.css?v=50">
+<link rel="stylesheet" href="css/style.css?v=51">
+<link rel="stylesheet" href="css/startbild.css?v=51">
 </head>
 <body data-schritt="wunsch">
 
@@ -88,16 +88,15 @@
       <section class="export" data-schritt="export" aria-label="Export">
         <span class="titel" id="teileTitel">Deine Teile</span><span id="teileInfo"></span>
         <ul class="dateien" id="dateien"></ul>
-        <div class="seg" id="exportArt" role="group" aria-label="Wie speichern" hidden><button type="button" data-art="einzeln">Einzeln</button><button type="button" data-art="zusammen">Auf ein Druckbett</button></div>
         <div class="actions">
-          <div class="seg fmt" id="fmt" role="group" aria-label="Dateiformat" hidden><button type="button" data-fmt="stl">STL</button><button type="button" data-fmt="3mf">3MF</button></div>
+          <div class="seg fmt" id="fmt" role="group" aria-label="Dateiformat"><button type="button" data-fmt="stl">STL</button><button type="button" data-fmt="3mf">3MF</button></div>
           <div class="farben" id="farben" hidden><label>Bauteil <input type="color" id="farbeTeil" aria-label="Farbe des Bauteils"></label><label id="farbeTextFeld">Beschriftung <input type="color" id="farbeText" aria-label="Farbe der Beschriftung"></label></div>
           <button class="btn primary" type="button" id="dl">STL speichern</button>
           <button class="btn" type="button" id="teilen" hidden>Teilen</button>
           <span class="status" id="status" role="status"></span>
         </div>
         <div class="specs">
-          <div class="spec"><span id="dimTitel">Abmessungen B×T×H</span><b id="outDim">–</b></div>
+          <div class="spec"><span>Druckbett</span><b id="outDim">–</b></div>
           <div class="spec"><span>Filamentverbrauch</span><b id="outG">–</b><small id="outGInfo"></small></div>
           <div class="spec"><span>Druckrichtung</span><b id="outDir">–</b></div>
         </div>
@@ -155,68 +154,68 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- Rechnen: Formen, Dreiecksnetz, Beschriftung (aus Fill the Space) -->
-<script src="js/geometrie/formen.js?v=50"></script>
-<script src="js/geometrie/netz.js?v=50"></script>
-<script src="js/geometrie/schrift.js?v=50"></script>
+<script src="js/geometrie/formen.js?v=51"></script>
+<script src="js/geometrie/netz.js?v=51"></script>
+<script src="js/geometrie/schrift.js?v=51"></script>
 <!-- Bauteilarten aus Fill the Space: Grundkörper und Zusätze der Kette -->
-<script src="js/halterungen/register.js?v=50"></script>
-<script src="js/halterungen/befestigung.js?v=50"></script>
-<script src="js/halterungen/schrauben.js?v=50"></script>
-<script src="js/halterungen/empfehlung.js?v=50"></script>
-<script src="js/halterungen/koecher.js?v=50"></script>
-<script src="js/halterungen/konsole.js?v=50"></script>
-<script src="js/halterungen/leiste.js?v=50"></script>
-<script src="js/halterungen/platten.js?v=50"></script>
-<script src="js/halterungen/formhalter.js?v=50"></script>
-<script src="js/boxen/grundform.js?v=50"></script>
-<script src="js/boxen/sortierkasten.js?v=50"></script>
-<script src="js/boxen/deckelbox.js?v=50"></script>
-<script src="js/operationen/uebergang.js?v=50"></script>
+<script src="js/halterungen/register.js?v=51"></script>
+<script src="js/halterungen/befestigung.js?v=51"></script>
+<script src="js/halterungen/schrauben.js?v=51"></script>
+<script src="js/halterungen/empfehlung.js?v=51"></script>
+<script src="js/halterungen/koecher.js?v=51"></script>
+<script src="js/halterungen/konsole.js?v=51"></script>
+<script src="js/halterungen/leiste.js?v=51"></script>
+<script src="js/halterungen/platten.js?v=51"></script>
+<script src="js/halterungen/formhalter.js?v=51"></script>
+<script src="js/boxen/grundform.js?v=51"></script>
+<script src="js/boxen/sortierkasten.js?v=51"></script>
+<script src="js/boxen/deckelbox.js?v=51"></script>
+<script src="js/operationen/uebergang.js?v=51"></script>
 <!-- Export -->
-<script src="js/export/stl.js?v=50"></script>
-<script src="js/export/vereinfachen.js?v=50"></script>
-<script src="js/export/dreimf.js?v=50"></script>
-<script src="js/export/download.js?v=50"></script>
-<script src="js/export/druckbett.js?v=50"></script>
+<script src="js/export/stl.js?v=51"></script>
+<script src="js/export/vereinfachen.js?v=51"></script>
+<script src="js/export/dreimf.js?v=51"></script>
+<script src="js/export/download.js?v=51"></script>
+<script src="js/export/druckbett.js?v=51"></script>
 <!-- Katalog und Kette -->
-<script src="js/katalog/katalog.js?v=50"></script>
-<script src="js/drucker/vorlagen.js?v=50"></script>
-<script src="js/kette/kette.js?v=50"></script>
+<script src="js/katalog/katalog.js?v=51"></script>
+<script src="js/drucker/vorlagen.js?v=51"></script>
+<script src="js/kette/kette.js?v=51"></script>
 <!-- Netze: STL lesen, ausdünnen, ausrichten, Abstandsfeld (Etappe 2) -->
-<script src="js/netz/stl-lesen.js?v=50"></script>
-<script src="js/netz/ausduennen.js?v=50"></script>
-<script src="js/netz/ausrichten.js?v=50"></script>
-<script src="js/netz/abstandsfeld.js?v=50"></script>
-<script src="js/netz/netze.js?v=50"></script>
-<script src="js/netz/schnitt.js?v=50"></script>
+<script src="js/netz/stl-lesen.js?v=51"></script>
+<script src="js/netz/ausduennen.js?v=51"></script>
+<script src="js/netz/ausrichten.js?v=51"></script>
+<script src="js/netz/abstandsfeld.js?v=51"></script>
+<script src="js/netz/netze.js?v=51"></script>
+<script src="js/netz/schnitt.js?v=51"></script>
 <!-- Operationen der Kette (Etappe 3) -->
-<script src="js/operationen/operationen.js?v=50"></script>
-<script src="js/operationen/sdfops.js?v=50"></script>
-<script src="js/netz/einordnen.js?v=50"></script>
+<script src="js/operationen/operationen.js?v=51"></script>
+<script src="js/operationen/sdfops.js?v=51"></script>
+<script src="js/netz/einordnen.js?v=51"></script>
 <!-- Oberfläche -->
-<script src="js/ui/dom.js?v=50"></script>
-<script src="js/ui/info.js?v=50"></script>
-<script src="js/ui/symbole.js?v=50"></script>
+<script src="js/ui/dom.js?v=51"></script>
+<script src="js/ui/info.js?v=51"></script>
+<script src="js/ui/symbole.js?v=51"></script>
 <!-- Chat und Vermittler (Etappe 4) -->
-<script src="js/konfig.js?v=50"></script>
-<script src="js/chat/vermittler.js?v=50"></script>
-<script src="js/chat/chat.js?v=50"></script>
-<script src="js/ui/vorschau3d.js?v=50"></script>
-<script src="js/zustand.js?v=50"></script>
-<script src="js/kette/verlauf.js?v=50"></script>
-<script src="js/ui/drucker.js?v=50"></script>
-<script src="js/ui/pruefung.js?v=50"></script>
-<script src="js/ui/formular.js?v=50"></script>
-<script src="js/ui/kette-liste.js?v=50"></script>
-<script src="js/ui/eingaben.js?v=50"></script>
-<script src="js/ui/anordnung.js?v=50"></script>
-<script src="js/ui/schritte.js?v=50"></script>
-<script src="js/ui/export.js?v=50"></script>
-<script src="js/main.js?v=50"></script>
+<script src="js/konfig.js?v=51"></script>
+<script src="js/chat/vermittler.js?v=51"></script>
+<script src="js/chat/chat.js?v=51"></script>
+<script src="js/ui/vorschau3d.js?v=51"></script>
+<script src="js/zustand.js?v=51"></script>
+<script src="js/kette/verlauf.js?v=51"></script>
+<script src="js/ui/drucker.js?v=51"></script>
+<script src="js/ui/pruefung.js?v=51"></script>
+<script src="js/ui/formular.js?v=51"></script>
+<script src="js/ui/kette-liste.js?v=51"></script>
+<script src="js/ui/eingaben.js?v=51"></script>
+<script src="js/ui/anordnung.js?v=51"></script>
+<script src="js/ui/schritte.js?v=51"></script>
+<script src="js/ui/export.js?v=51"></script>
+<script src="js/main.js?v=51"></script>
 <!-- Startbild und Film (Prompt 41) -->
-<script src="js/start/zeichnen.js?v=50"></script>
-<script src="js/start/film.js?v=50"></script>
-<script src="js/start/filme.js?v=50"></script>
-<script src="js/start/startbild.js?v=50"></script>
+<script src="js/start/zeichnen.js?v=51"></script>
+<script src="js/start/film.js?v=51"></script>
+<script src="js/start/filme.js?v=51"></script>
+<script src="js/start/startbild.js?v=51"></script>
 </body>
 </html>

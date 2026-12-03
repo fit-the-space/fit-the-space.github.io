@@ -165,9 +165,9 @@ $("planEdit").addEventListener("click",()=>{ const P=plan(); if(P.sel==null) ret
 for(const b of document.querySelectorAll("#viewMode button")) b.addEventListener("click",()=>{ const P=plan(), on=b.dataset.mode==="plan"; if(P.on===on) return;
   P.on=on; if(!on){ P.sel=null; } else if(P.edit!=null){ P.sel=P.edit; P.edit=null; } planCamera(); renderAll(); });
 
-// Blickwinkel: Einzelteil schräg von vorne, Wand von vorne, Kasten von vorne oben
+// Blickwinkel: Druckbett im Export von vorne oben, Einzelteil schräg von vorne, Wand von vorne, Kasten von vorne oben
 function planCamera(){
-  Object.assign(view, !planAn() ? {theta:-0.7,phi:1.05,zoom:1} : planArt().kind==="wand" ? {theta:Math.PI+0.4,phi:1.3,zoom:0.8} : {theta:-0.4,phi:0.8,zoom:0.85});
+  Object.assign(view, state.schritt==="export" ? {theta:-0.35,phi:0.75,zoom:1} : !planAn() ? {theta:-0.7,phi:1.05,zoom:1} : planArt().kind==="wand" ? {theta:Math.PI+0.4,phi:1.3,zoom:0.8} : {theta:-0.4,phi:0.8,zoom:0.85});
 }
 
 // Feste Teile des Bereichs (Größe, Position): nur bei Seiten- oder Ansichtswechsel neu aufbauen, damit man beim Tippen im Feld bleibt

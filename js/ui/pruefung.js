@@ -47,12 +47,11 @@ function zeile(ok,text,lang,aktion){
   li.appendChild(d); return li;
 }
 let letzteWarnungen=0, pruefGutOffen=null;   // null: noch nicht von Hand auf- oder zugeklappt
-// nurTeil: Teil aus der Teileliste, das nicht in der Kette steht – dann ohne Prüfung der Kette und ohne Knöpfe, die sie ändern
-function zeigePruefung(model,mesh,v,extra,nurTeil){
+function zeigePruefung(model,mesh,v,extra){
   const listen=document.querySelectorAll(".pruefung"), offen=new Set([...document.querySelectorAll(".pruefung details[open]")].map(d=>d.dataset.id));
   const zeilen=[], mmT=x=>mmDE(x);
   // Kette selbst
-  const pk=nurTeil?{fehler:[]}:pruefeKette(state.kette); for(const f of pk.fehler) zeilen.push([false,f.text,f.alternative]);
+  const pk=pruefeKette(state.kette); for(const f of pk.fehler) zeilen.push([false,f.text,f.alternative]);
   // Ergebnisse der Operationen (Strecken, Gegenstück, Unterteilen, Rand) – dort, wo sie auftreten
   for(const z of (extra||[])) zeilen.push(z);
   if(model){
@@ -64,12 +63,12 @@ function zeigePruefung(model,mesh,v,extra,nurTeil){
     else if(isFinite(wand)) zeilen.push(wand>=KATALOG.wandMin-1e-9?[true,`Wandstärke ${mmT(wand)} mm`,"","Wandstärke"]:[false,`Wandstärke ${mmT(wand)} mm ist sehr dünn`,`Unter ${mmT(KATALOG.wandMin)} mm (drei Bahnen mit 0,4-mm-Düse) wird die Wand leicht brüchig oder bekommt Lücken. Wandstärke erhöhen.`]);
     const bett=(model.alerts||[]).find(a=>a.id==="bett"), d=model.printDims||model.dims;
     zeilen.push(bett?[false,bett.kurz,bett.lang]:[true,`Außenmaß ${d.map(mmT).join(" × ")} mm passt in den Bauraum`,"","Bauraum"]);
-    if(mesh){ const u=ueberhang(mesh,model,model.h||current&&current.h); model.ueberhang=u;
+    if(mesh){ const u=ueberhang(mesh,model,current&&current.h); model.ueberhang=u;
       const kleinTxt=u.klein?` Kleine Stellen bis ${UEBERHANG_KLEIN} mm (z. B. die Oberseite von Schraub- oder Steck­löchern) und schmale Stufen bis ${mmDE(UEBERHANG_SCHMAL)} mm (z. B. am Stapelfuß) druckt der Drucker ohne Stütze, sie zählen nicht.`:"";
       if(!u.stellen.length) zeilen.push([true,`Kein Überhang, der Stützen braucht`+(u.klein?(u.klein>9?" (nur kleine Stellen, unbedenklich)":` (${u.klein} kleine Stelle${u.klein>1?"n":""} unbedenklich)`):""),"","Überhang"]);
       else { const s=u.stellen[0], mehr=u.stellen.length>1?` und ${u.stellen.length-1} weitere Stelle${u.stellen.length>2?"n":""}`:"";
         zeilen.push([false,`Überhang in ${mmT(Math.round(s.hoehe*10)/10)} mm Höhe, Bereich ${mmT(Math.round(s.breite))} × ${mmT(Math.round(s.tiefe))} mm${mehr}`,
-          `Beim Drucken (Lage: ${model.dir}) hängt hier eine Fläche steiler als ${KATALOG.ueberhangWinkel}° über – in der Vorschau orange; von unten ansehen. Breite Überhänge brauchen Stützmaterial.${kleinTxt} ${nurTeil?"":"„Fase einfügen“ füllt darunter eine Schräge (gut 50°) auf."}`,nurTeil||state.kette.glieder.some(x=>x.op==="fase")?null:["Fase einfügen",()=>opHinzufuegen("fase")]]); } }
+          `Beim Drucken (Lage: ${model.dir}) hängt hier eine Fläche steiler als ${KATALOG.ueberhangWinkel}° über – in der Vorschau orange; von unten ansehen. Breite Überhänge brauchen Stützmaterial.${kleinTxt} „Fase einfügen“ füllt darunter eine Schräge (gut 50°) auf.`,state.kette.glieder.some(x=>x.op==="fase")?null:["Fase einfügen",()=>opHinzufuegen("fase")]]); } }
     for(const a of (model.alerts||[])) if(a.id!=="bett") zeilen.push([false,a.kurz,a.lang]);
   }
   letzteWarnungen=zeilen.filter(z=>!z[0]).length;

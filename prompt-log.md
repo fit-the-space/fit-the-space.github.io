@@ -1312,3 +1312,26 @@ Darauf vier Entwürfe im Kopf der App gezeigt, ohne etwas in der App zu ändern:
 
 ### Zusammenfassung Etappe „Startbild, Filme und aufgeräumte Bedienung“ (Prompts 41–50)
 Die App hat ein Startbild im Comic-Stil und fünf kurze Filme bekommen (41–46), dazu ein neues Symbol: Der erste Entwurf von rund nach eckig gefiel nicht, aus mehreren Varianten wurde der Aufkleber gewählt (47–48). Danach ging es um Übersicht: Prüfung in einer Zeile und Beschreibungen hinter Info-Knöpfen (49), im Export eine einfache Teileliste statt der Anordnung und mehrere Teile auf einem Druckbett (50).
+
+## Prompt 51 – Export: Bauteile per Klick herunterladen, immer mit Druckbett (03.12.2026)
+
+**Prompt:**
+> Die Anzeige auf dem Druckbett finde ich super. Punkt. Ich würde die andere Anzeige dann weglassen und stattdessen eine Liste anzeigen an Bauteilen und die Möglichkeit, dass man sie nacheinander einzeln runterladen kann, also durch Anklicken. Kann man nicht eine Liste zeigen der verschiedenen Bauteile?
+
+**Was sich geändert hat:**
+- Der Umschalter „Einzeln | Auf ein Druckbett“, die Häkchen und die Ansicht des einzelnen Teils sind weg. Die Vorschau zeigt im Export immer das Druckbett.
+- Die Liste „Deine Bauteile“ besteht aus Knöpfen: Ein Klick auf ein Bauteil lädt es herunter. Danach steht dort „✓ Gespeichert“, damit man sie nacheinander abarbeiten kann. In jeder Zeile stehen Maße, Gewicht und Platz im Kasten oder an der Wand.
+- Box und Deckel sind jetzt zwei Bauteile mit je einer eigenen Datei.
+- Fährt man mit der Maus über eine Zeile, bleibt dieses Bauteil auf dem Druckbett grün und die anderen werden grau.
+- Einzeln gespeicherte Bauteile liegen jetzt auch schon in Druckrichtung (vorher z. B. die Konsole so, wie sie an der Wand hängt).
+- Der große Knopf speichert das ganze Druckbett, bei mehreren Betten alle als ZIP. STL oder 3MF ist immer wählbar.
+
+**Entfallen:** Nur einen Teil der Liste zusammen auf ein Druckbett legen (ging in Prompt 50 mit den Häkchen). Die Prüfung von Wandstärke und Überhang steht nur noch im Schritt Anpassen; im Export wird geprüft, ob alles aufs Druckbett passt.
+
+**Geprüft:** Mehrere Boxen, Box mit Deckel und Beschriftung, zwei Konsolen, unterteilte Box, geladene Test-STL. Jede Datei einzeln und als Druckbett gespeichert: Maße und Lage stimmen, die Volumen der einzelnen Dateien ergeben zusammen das Druckbett. Ansichten bei 1280 × 800 hell, 390 × 844 hell, 320 × 568 dunkel; kein seitliches Schieben, Konsole ohne Fehler. Nicht geprüft: Öffnen in einem Slicer und ein echter Druck.
+
+**Screenshots:** prompt-log-bilder/51-liste-laptop.jpg, 51-liste-handy.jpg (vorher: 50-liste-laptop.jpg)
+
+**Betroffene Dateien:** js/ui/export.js, js/ui/vorschau3d.js, js/ui/pruefung.js, js/ui/anordnung.js, js/ui/schritte.js, js/main.js, css/style.css, index.html und tests/vermittler-test.html (v=51), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 51: Bauteile per Klick herunterladen, immer mit Druckbett

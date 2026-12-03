@@ -143,20 +143,27 @@ function showPlan(sp){
   draw();
 }
 
-/* Druckbetten im Schritt Export (Prompt 50): nebeneinander, mit Raster alle 50 mm. betten: [[{mesh,gross}]] in mm auf dem Bett */
+/* Druckbetten im Schritt Export (Prompt 50): nebeneinander, mit Raster alle 50 mm. betten: [[{key,mesh,text,gross}]] in mm auf dem Bett */
 function showBetten(betten,bett){
   if(!renderer) return; clearGroup();
   $("zeigen").hidden=$("legendGhost").hidden=$("legendUeber").hidden=true;
-  const farbe=state.format==="3mf"?state.farben.teil:cssColor("--model"); document.querySelector(".legend i").style.background=farbe; $("legendModel").textContent="Bauteile";
+  const farbe=state.format==="3mf"?state.farben.teil:cssColor("--model"); document.querySelector(".legend i").style.background=farbe; $("legendModel").textContent=betten.flat().length>1?"Bauteile":"Bauteil";
   const mat=c=>new THREE.MeshStandardMaterial({color:new THREE.Color(c),roughness:0.6,metalness:0.02}), luecke=bett.x*0.12; let h=0;
   betten.forEach((teile,i)=>{ const dx=i*(bett.x+luecke);
     const g=new THREE.BoxGeometry(bett.x,bett.y,3); g.translate(dx+bett.x/2,bett.y/2,-1.6); group.add(new THREE.Mesh(g,mat(cssColor("--wall"))));
     const li=[]; for(let x=0;x<=bett.x;x+=50) li.push(dx+x,0,0.05,dx+x,bett.y,0.05); for(let y=0;y<=bett.y;y+=50) li.push(dx,y,0.05,dx+bett.x,y,0.05);
     const lg=new THREE.BufferGeometry(); lg.setAttribute("position",new THREE.Float32BufferAttribute(li,3)); group.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:new THREE.Color(cssColor("--grid"))})));
     const rg=new THREE.BufferGeometry(); rg.setAttribute("position",new THREE.Float32BufferAttribute([dx,0,0.1,dx+bett.x,0,0.1,dx+bett.x,bett.y,0.1,dx,bett.y,0.1],3)); group.add(new THREE.LineLoop(rg,new THREE.LineBasicMaterial({color:new THREE.Color(cssColor("--muted"))})));   // Rand des Betts
-    for(const t of teile){ const o=new THREE.Mesh(meshGeo(t.mesh),mat(t.gross?cssColor("--alert-bg"):farbe)); o.position.x=dx; group.add(o); o.geometry.computeBoundingBox(); h=Math.max(h,o.geometry.boundingBox.max.z); } });
+    for(const t of teile){ const o=new THREE.Mesh(meshGeo(t.mesh),mat(t.gross?cssColor("--alert-bg"):farbe)); o.position.x=dx; o.userData.key=t.key; o.userData.farbe=o.material.color.clone(); group.add(o);
+      if(t.text){ const x=new THREE.Mesh(meshGeo(t.text),mat(state.format==="3mf"?state.farben.text:cssColor("--ink"))); x.position.x=dx; group.add(x); }
+      o.geometry.computeBoundingBox(); h=Math.max(h,o.geometry.boundingBox.max.z); } });
   const B=betten.length*(bett.x+luecke)-luecke; center.set(B/2,bett.y/2,h/3); radius=Math.hypot(B,bett.y,h)/2*0.85; draw();
 }
+
+// Bauteil aus der Liste auf dem Druckbett hervorheben: alle anderen werden grau (key = null: alle wieder normal)
+function bettHervorheben(key){ if(!renderer||state.schritt!=="export") return;
+  for(const o of group.children) if(o.userData.key) o.material.color.copy(key&&o.userData.key!==key?new THREE.Color(cssColor("--placed")):o.userData.farbe);
+  draw(); }
 
 // Umschalter Beides / Bauteil / Gegenstand
 for(const b of document.querySelectorAll("#zeigen button")) b.addEventListener("click",()=>{ zeigen=b.dataset.zeigen; schedule(); });
