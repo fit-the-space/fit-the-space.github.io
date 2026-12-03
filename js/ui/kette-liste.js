@@ -103,10 +103,9 @@ function gliedZeile(e,nr,voll,pk){
       knopf("↑","Nach oben",()=>gliedVerschieben(e.id,-1),i<=0);
       knopf("↓","Nach unten",()=>gliedVerschieben(e.id,1),i>=L.length-1);
       knopf("✕","Entfernen",()=>gliedEntfernen(e.id),!!(KG(e)&&KG(e).pflicht)&&!!grundVon(k));
-      const hint=document.createElement("span"); hint.className="hint"; hint.textContent=KG(e)?KG(e).hint:""; akt.appendChild(hint);
       body.appendChild(akt);
-    } else { const hint=document.createElement("p"); hint.className="hint"; hint.textContent=KATALOG.eingaben[e.art].hint; body.appendChild(hint);
-      if(e.art==="normteil") body.appendChild(normteilFelder(e)); }
+      if(KG(e)&&KG(e).hint){ const [ib,ip]=infoKnopf(KG(e).name,KG(e).hint+(e.b==="stapelrand"&&!felderVon(e).length&&!gliedParams(e)?" Beides ist fest eingestellt, damit gleich große Boxen sicher ineinander greifen.":""),"glied-"+(e.op||e.b)); akt.appendChild(ib); body.appendChild(ip); }
+    } else if(e.art==="normteil") body.appendChild(normteilFelder(e));
     // Zusätze stehen schon auf der Maße-Karte darüber; nur ohne sie (z. B. Halter um den Gegenstand) hier
     if(!istEingabe&&!e.op&&KAT_B[e.b].art==="grundkoerper"&&!k.eingaben.some(x=>x.art==="masse")) body.appendChild(zusatzSchalter());
     if(e.op||(!istEingabe&&gliedParams(e))){ const ob=document.createElement("div"); ob.className="felder"; opFelderZeichnen(ob,e); body.appendChild(ob); }
@@ -116,9 +115,8 @@ function gliedZeile(e,nr,voll,pk){
         const x=document.createElement("button"); x.type="button"; x.className="chip"; x.textContent="✕"; x.setAttribute("aria-label",`Bohrung ${i+1} entfernen`); x.addEventListener("click",()=>{ L.splice(i,1); renderAll(); });
         li.append(s,x); ul.appendChild(li); }); body.appendChild(ul); }
     const felder=felderVon(e), fb=document.createElement("div"); fb.className="felder";
-    if(felder.length) felderZeichnen(fb,felder);
-    else if(e.b==="stapelrand"){ const p=document.createElement("p"); p.className="hint"; p.textContent="Fußhöhe 3 mm und Spiel 0,3 mm sind fest eingestellt, damit gleich große Boxen sicher ineinander greifen."; fb.appendChild(p); }
-    body.appendChild(fb); li.appendChild(body);
+    if(felder.length){ felderZeichnen(fb,felder); body.appendChild(fb); }
+    li.appendChild(body);
   }
   return li;
 }
@@ -129,7 +127,7 @@ const SCHALTER_NAME={stapelrand:"Stapelbar (Stapelrand)",deckel:"Mit Deckel",bes
 function zusatzSchalter(){
   const k=state.kette, g=grundVon(k), w=document.createElement("div"); w.className="zusatz-schalter"; if(!g) return w;
   if(!Object.values(KAT_B).some(Z=>Z.art==="zusatz"&&Z.bereit&&!Z.pflicht&&(Z.nurFuer||[]).includes(g.b))) return w;   // z. B. Übergang: keine Zusätze
-  const t=document.createElement("span"); t.className="seg-label"; t.textContent="Zusätze"; w.appendChild(t);
+  const t=document.createElement("span"); t.className="seg-label"; t.textContent="Zusätze"; w.append(...mitInfo(t,"Zusätze",BOX_GRUND.includes(g.b)?"Stapelbar: Ein Fuß unten greift in die Box darunter. Nur so lassen sich Boxen später im Kasten stapeln.":""));
   const chips=document.createElement("div"); chips.className="chips";
   for(const [id,Z] of Object.entries(KAT_B)){ if(Z.art!=="zusatz"||!Z.bereit||Z.pflicht||!Z.nurFuer.includes(g.b)) continue;
     const an=hatZusatz(k,id), b=document.createElement("button"); b.type="button"; b.className="chip"; b.setAttribute("aria-pressed",String(an)); b.title=Z.hint;
@@ -137,7 +135,6 @@ function zusatzSchalter(){
     b.addEventListener("click",()=>{ const wahl=k.wahl; if(an) gliedEntfernen(k.glieder.find(x=>x.b===id).id); else zusatzHinzufuegen(id); k.wahl=wahl; renderAll(); });
     chips.appendChild(b); }
   w.appendChild(chips);
-  if(BOX_GRUND.includes(g.b)){ const p=document.createElement("p"); p.className="hint"; p.textContent="Stapelbar: Ein Fuß unten greift in die Box darunter. Nur so lassen sich Boxen später im Kasten stapeln."; w.appendChild(p); }
   return w;
 }
 
@@ -167,6 +164,6 @@ function katalogZeichnen(){
       w.appendChild(b); }
     box.appendChild(w); }
   if(leer){ const p=document.createElement("p"); p.className="hint"; p.textContent="Für dieses Teil gibt es im Moment keine weiteren Ergänzungen."; box.appendChild(p); }
-  const h=document.createElement("p"); h.className="hint"; h.textContent="Einen anderen Weg (z. B. Halter statt Kiste) wählst du im Schritt Wunsch."; box.appendChild(h);
+  const h=document.createElement("span"); h.className="hint"; h.textContent="Anderes Teil?"; box.append(...mitInfo(h,"Anderes Teil","Einen anderen Weg, z. B. Halter statt Kiste, wählst du im Schritt Wunsch."));
   return box;
 }

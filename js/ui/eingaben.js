@@ -20,13 +20,13 @@ function eingabenZeichnen(box){
       const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=gliedText(e).replace(/^(Netz|Maße) · /,""); c.append(p,...grenzen); box.appendChild(c); continue; }
     if(e.art==="netz"){ const c=netzKarte(e); c.append(...grenzen); box.appendChild(c); continue; }
     if(e.art==="normteil"){ const c=document.createElement("div"); c.className="eingabe-karte"; c.appendChild(karteKopf(e,"Normteil · Schraube"));
-      const p=document.createElement("p"); p.className="hint"; p.textContent="Für die Bohrung in der Kette. Die Löcher bekommen das Durchgangsloch nach ISO 273."; c.append(p,normteilFelder(e),...grenzen); box.appendChild(c); continue; }
+      c.append(normteilFelder(e),...grenzen); box.appendChild(c); continue; }
     const c=document.createElement("div"); c.className="eingabe-karte";
     const qs=e.art==="querschnitt";
-    c.appendChild(karteKopf(e,eingabeTitel(e,g)));
-    const p=document.createElement("p"); p.className="hint";
-    p.textContent=qs?"Miss den Anschluss mit dem Messschieber. Steckt der Adapter außen drüber, das Außenmaß; steckt er hinein, das Innenmaß. Spiel und Wand rechnet die Kette dazu.":g&&KAT_B[g.b].halter?"Maße des Gegenstands, der in den Halter soll. Spiel und Wand rechnet die Kette dazu.":"Außenmaße des Grundkörpers. Wand, Boden und Fächer stellst du unten in der Kette ein.";
-    c.appendChild(p);
+    c.appendChild(karteKopf(e,eingabeTitel(e,g),qs?""   // was zu messen ist, steht am Schalter darunter (über- oder einstecken)
+      :g&&g.b==="wandplatte"?"Breite und Höhe der Platte. Dicke und Schrauben stellst du unten in der Kette ein."
+      :g&&KAT_B[g.b].halter?"Maße des Gegenstands, der in den Halter soll. Spiel und Wand kommen dazu."
+      :"Außenmaße des Teils. Alles Weitere, z. B. die Wandstärke, stellst du unten in der Kette ein."));
     const auto=masseAutomatisch(c,g); 
     if(!auto){ const f=document.createElement("div"); f.className="felder"; felderZeichnen(f,felderVon(e)); c.appendChild(f); }
     if(qs&&state.v[state.type][e.seite+"Form"]==="scan") c.appendChild(scanBlock(e.seite));   // Querschnitt aus dem Scan
@@ -43,8 +43,8 @@ function eingabenZeichnen(box){
   const H=g&&!netzEingabe(k)&&lageVon(k)!=="gegenstand"?HALTEARTEN.find(h=>h.grund===g.b&&h.grund!=="formhalter"):null;
   if(H){ const c=document.createElement("button"); c.type="button"; c.className="eingabe-karte neu";
     c.innerHTML=symbol("netz"); const s=document.createElement("span"); const b=document.createElement("b"); b.textContent="+ Gegenstand hineinlegen (Scan oder STL)";
-    const sm=document.createElement("small"); sm.textContent={box:"Die Kiste bekommt eine Mulde in seiner Form, auch für mehrere Gegenstände.",koecher:"Der Köcher bekommt seine Größe und unten eine Mulde in seiner Form.",fuss:"Der Fuß wird zum Ständer mit einer Mulde in seiner Form."}[g.b];
-    s.append(b,sm); c.appendChild(s); c.addEventListener("click",()=>gegenstandHineinlegen(H)); box.appendChild(c); }
+    s.append(b); c.appendChild(s); c.addEventListener("click",()=>gegenstandHineinlegen(H));
+    box.append(...mitInfo(c,"Gegenstand hineinlegen",{box:"Die Kiste bekommt eine Mulde in seiner Form, auch für mehrere Gegenstände.",koecher:"Der Köcher bekommt seine Größe und unten eine Mulde in seiner Form.",fuss:"Der Fuß wird zum Ständer mit einer Mulde in seiner Form."}[g.b])); }
   else if(!netzEingabe(k)&&!(g&&KAT_B[g.b].querschnitte)){ const c=document.createElement("button");   // Adapter: kein Netz nötig
     c.type="button"; c.className="eingabe-karte neu";
     c.innerHTML=symbol("netz"); const s=document.createElement("span"); s.textContent=g?"+ Gegenstand als STL laden (Scan oder Online-Modell)":"+ Netz (STL) laden"; c.appendChild(s);
@@ -60,25 +60,25 @@ function masseAutomatisch(c,g){
   if(g.b==="koecher"){ const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=gegenstaende(k).some(e=>NETZE.has(e.id))?`Automatisch aus dem Gegenstand: ${n(v.B)} × ${n(v.T)} × ${n(v.H)} mm`:"Die Maße kommen automatisch aus dem Gegenstand."; c.appendChild(p); return true; }
   const x=k.glieder.find(x=>x.op==="einlegen"); if(g.b!=="box"||!x) return false;
   const w=opWerte(x);
-  c.appendChild(segment("Größe der Kiste",[["auto","Passend zu den Gegenständen"],["eigen","Eigene Maße"]],w.groesse,val=>{ x.p.groesse=val; x.h="du"; renderAll(); }));
-  if(w.groesse!=="eigen"){ const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=`Automatisch: ${n(v.L)} × ${n(v.B)} × ${n(v.H)} mm`; c.appendChild(p);
-    const h=document.createElement("p"); h.className="hint"; h.textContent="Die Kiste wächst mit den Gegenständen. Für eine vorhandene Kiste oder Schublade „Eigene Maße“ wählen und die Außenmaße eintragen."; c.appendChild(h); return true; }
-  const h=document.createElement("p"); h.className="hint"; h.textContent="Die Gegenstände werden in Reihen in diese Kiste gelegt. Was nicht hineinpasst, meldet die Prüfung."; c.appendChild(h);
+  c.appendChild(segment("Größe der Kiste",[["auto","Passend zu den Gegenständen"],["eigen","Eigene Maße"]],w.groesse,val=>{ x.p.groesse=val; x.h="du"; renderAll(); },
+    w.groesse!=="eigen"?"Die Kiste wächst mit den Gegenständen. Für eine vorhandene Kiste oder Schublade „Eigene Maße“ wählen.":"Die Gegenstände liegen in Reihen in dieser Kiste. Was nicht hineinpasst, meldet die Prüfung."));
+  if(w.groesse!=="eigen"){ const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=`Automatisch: ${n(v.L)} × ${n(v.B)} × ${n(v.H)} mm`; c.appendChild(p); return true; }
   return false;
 }
 // Kopf einer Karte: ein Knopf zum Auf- und Zuklappen (ein Netz, das noch fehlt, bleibt offen)
-function karteKopf(e,titel){
+function karteKopf(e,titel,info){
   const fest=e.art==="netz"&&!NETZE.has(e.id), offen=eingabeOffen(e);
   const h=document.createElement(fest?"div":"button"); h.className="karte-kopf"; h.innerHTML=symbol(e.art);
   if(!fest){ h.type="button"; h.setAttribute("aria-expanded",String(offen)); h.addEventListener("click",()=>eingabeUmschalten(e)); }
   const t=document.createElement("b"); t.textContent=titel; h.appendChild(t);
   const hk=document.createElement("span"); hk.className="herkunft "+e.h; hk.textContent=HERKUNFT[e.h]||""; h.appendChild(hk);
   if(!fest){ const p=document.createElement("i"); p.className="pfeil"; p.setAttribute("aria-hidden","true"); p.textContent=offen?"▾":"▸"; h.appendChild(p); }
-  return h;
+  if(!info) return h;
+  const w=document.createElement("div"); w.className="karte-kopf-info"; w.append(...mitInfo(h,titel,info,"karte-"+titel)); return w;
 }
-function segment(label,optionen,wert,on){
+function segment(label,optionen,wert,on,info){
   const w=document.createElement("div"); w.style.cssText="display:flex;flex-direction:column;gap:4px";
-  const l=document.createElement("span"); l.className="seg-label"; l.textContent=label; w.appendChild(l);
+  const l=document.createElement("span"); l.className="seg-label"; l.textContent=label; w.append(...mitInfo(l,label,info));
   // Viele Möglichkeiten (Lizenz): als Chips, die umbrechen; sonst Segmentschalter wie in Fill the Space
   const viele=optionen.length>4, s=document.createElement("div"); s.className=viele?"chips":"seg"; s.setAttribute("role","group"); s.setAttribute("aria-label",label);
   for(const [val,lab] of optionen){ const b=document.createElement("button"); b.type="button"; b.textContent=lab; if(viele) b.className="chip"; b.setAttribute("aria-pressed",String(val===wert)); b.addEventListener("click",()=>on(val)); s.appendChild(b); }
@@ -86,7 +86,7 @@ function segment(label,optionen,wert,on){
 }
 function netzKarte(e){
   const d=netzDaten(e), g=grundVon(state.kette), c=document.createElement("div"); c.className="eingabe-karte netz-karte";
-  c.appendChild(karteKopf(e,"Netz"+(d?` · ${d.name}`:"")));
+  c.appendChild(karteKopf(e,"Netz"+(d?` · ${d.name}`:""),d?"":"Die Datei bleibt in deinem Browser und wird nicht hochgeladen. Große Scans werden auf höchstens 100.000 Dreiecke ausgedünnt."));
   const inp=document.createElement("input"); inp.type="file"; inp.accept=".stl,model/stl"; inp.hidden=true; inp.className="netz-datei";
   const laden=async datei=>{ if(!datei) return; netzMeldung="";
     try{ await netzLaden(e,datei,t=>{ netzMeldung=t; const m=c.querySelector(".netz-status"); if(m) m.textContent=t; }); netzMeldung=""; e.h="du"; }
@@ -98,8 +98,7 @@ function netzKarte(e){
   c.addEventListener("dragleave",()=>c.classList.remove("ziel"));
   c.addEventListener("drop",ev=>{ ev.preventDefault(); c.classList.remove("ziel"); laden(ev.dataTransfer.files[0]); });
   c.appendChild(inp);
-  if(!d){ const z=document.createElement("label"); z.className="ablage"; z.textContent=e.name?`„${e.name}“ neu laden: STL hier ablegen oder auswählen`:"STL hier ablegen oder auswählen"; z.addEventListener("click",()=>inp.click()); c.appendChild(z);
-    const hp=document.createElement("p"); hp.className="hint"; hp.textContent="Die Datei wird nur in deinem Browser verarbeitet und nicht hochgeladen. Große Scans werden auf höchstens 100.000 Dreiecke ausgedünnt."; c.appendChild(hp); }
+  if(!d){ const z=document.createElement("label"); z.className="ablage"; z.textContent=e.name?`„${e.name}“ neu laden: STL hier ablegen oder auswählen`:"STL hier ablegen oder auswählen"; z.addEventListener("click",()=>inp.click()); c.appendChild(z); }
   const st=document.createElement("p"); st.className="netz-status"; st.setAttribute("role","status"); st.textContent=netzMeldung; c.appendChild(st);
   if(d){
     // Oben nur das Wichtigste; Einzelheiten der Aufbereitung zugeklappt (unten)
@@ -109,8 +108,9 @@ function netzKarte(e){
     if(d.wand&&isFinite(d.wand.mm)&&d.wand.mm<KATALOG.wandMin) warn.push(`Dünnste Wand nur etwa ${mmDE(Math.round(d.wand.mm*10)/10)} mm`);
     if(warn.length){ const ul=document.createElement("ul"); ul.className="erkannt"; for(const w of warn){ const li=document.createElement("li"); li.className="warn"; li.textContent=w; ul.appendChild(li); } c.appendChild(ul); }
     // Rolle nur zeigen, solange noch keine Halte-Art gewählt ist (Kiste, Halter, Köcher legen sie fest)
-    if(!halteartVon(state.kette)) c.appendChild(segment("Rolle",[["modell","Wird verändert"],["gegenstand","Gegenstand (nur Bezug)"]],e.rolle,v=>{ if(v==="modell") netzAlsBauteil(); else { e.rolle=v; state.kette.lage="gegenstand"; } e.h="du"; renderAll(); }));
-    const rh=document.createElement("p"); rh.className="hint"; if(halteartVon(state.kette)) rh.hidden=true; rh.textContent=e.rolle==="modell"?"Die STL wird selbst zum Bauteil (grün).":`Die STL zeigt den Gegenstand (grau).${g?` „Wird verändert“ nimmt ${KAT_B[g.b].name} aus der Kette.`:""}`; c.appendChild(rh);    // Kiste: wie oft liegt dieser Gegenstand darin?
+    if(!halteartVon(state.kette)) c.appendChild(segment("Rolle",[["modell","Wird verändert"],["gegenstand","Gegenstand (nur Bezug)"]],e.rolle,v=>{ if(v==="modell") netzAlsBauteil(); else { e.rolle=v; state.kette.lage="gegenstand"; } e.h="du"; renderAll(); },
+      e.rolle==="modell"?"Die STL wird selbst zum Bauteil (grün).":`Die STL zeigt den Gegenstand (grau).${g?` „Wird verändert“ nimmt ${KAT_B[g.b].name} aus der Kette.`:""}`));
+    // Kiste: wie oft liegt dieser Gegenstand darin?
     const mehrfach=g&&((g.b==="box"&&state.kette.glieder.some(x=>x.op==="einlegen"))||g.b==="formhalter");
     if(mehrfach){ const wr=document.createElement("div"); wr.className="slider"; const sp=document.createElement("span"); sp.textContent=g.b==="formhalter"?"Anzahl im Halter":"Anzahl in der Kiste"; const o=document.createElement("output");
       const i=document.createElement("input"); i.type="range"; i.min=1; i.max=12; i.step=1; i.value=e.anzahl||1; i.setAttribute("aria-label",sp.textContent); o.textContent=`${e.anzahl||1} ×`;

@@ -46,7 +46,7 @@ function zeile(ok,text,lang,aktion){
   if(aktion){ const b=document.createElement("button"); b.type="button"; b.className="btn small"; b.textContent=aktion[0]; b.addEventListener("click",e=>{ e.preventDefault(); aktion[1](); }); d.appendChild(b); }
   li.appendChild(d); return li;
 }
-let letzteWarnungen=0;
+let letzteWarnungen=0, pruefGutOffen=null;   // null: noch nicht von Hand auf- oder zugeklappt
 function zeigePruefung(model,mesh,v,extra){
   const listen=document.querySelectorAll(".pruefung"), offen=new Set([...document.querySelectorAll(".pruefung details[open]")].map(d=>d.dataset.id));
   const zeilen=[], mmT=x=>mmDE(x);
@@ -58,22 +58,32 @@ function zeigePruefung(model,mesh,v,extra){
     const wand=Math.min(...[v.t,v.tb,v.P].filter(x=>typeof x==="number"))+2*(model.versetzt||0);   // Versetzen: Wände um 2 × Betrag dicker bzw. dünner
     // Netz: am Abstandsfeld gemessen (5-%-Wert der dünnsten Stellen)
     if(model.istNetz){ const w=model.netzWand, quelle=w&&w.versetzt?`gemessen, mit Versetzen ${w.versetzt>0?"+":""}${mmT(w.versetzt)} mm`:"gemessen";
-      zeilen.push(!w?[true,"Wandstärke wird gemessen …"]:!isFinite(w.mm)?[true,`Wände mindestens ${mmT(Math.round(w.grenze*10)/10)} mm dick (${quelle})`]:w.mm>=KATALOG.wandMin?[true,`Dünnste Wand etwa ${mmT(Math.round(w.mm*10)/10)} mm (${quelle})`]:
+      zeilen.push(!w?[true,"Wandstärke wird gemessen …"]:!isFinite(w.mm)?[true,`Wände mindestens ${mmT(Math.round(w.grenze*10)/10)} mm dick (${quelle})`,"","Wandstärke"]:w.mm>=KATALOG.wandMin?[true,`Dünnste Wand etwa ${mmT(Math.round(w.mm*10)/10)} mm (${quelle})`,"","Wandstärke"]:
         [false,`Dünnste Wand etwa ${mmT(Math.round(w.mm*10)/10)} mm`,`Am Netz ${quelle}: Einige Stellen sind dünner als ${mmT(KATALOG.wandMin)} mm und können brüchig werden oder im Slicer verschwinden. Bei Scans können auch Rauschen und dünne Scan-Fehler der Grund sein.`]); }
-    else if(isFinite(wand)) zeilen.push(wand>=KATALOG.wandMin-1e-9?[true,`Wandstärke ${mmT(wand)} mm`]:[false,`Wandstärke ${mmT(wand)} mm ist sehr dünn`,`Unter ${mmT(KATALOG.wandMin)} mm (drei Bahnen mit 0,4-mm-Düse) wird die Wand leicht brüchig oder bekommt Lücken. Wandstärke erhöhen.`]);
+    else if(isFinite(wand)) zeilen.push(wand>=KATALOG.wandMin-1e-9?[true,`Wandstärke ${mmT(wand)} mm`,"","Wandstärke"]:[false,`Wandstärke ${mmT(wand)} mm ist sehr dünn`,`Unter ${mmT(KATALOG.wandMin)} mm (drei Bahnen mit 0,4-mm-Düse) wird die Wand leicht brüchig oder bekommt Lücken. Wandstärke erhöhen.`]);
     const bett=(model.alerts||[]).find(a=>a.id==="bett"), d=model.printDims||model.dims;
-    zeilen.push(bett?[false,bett.kurz,bett.lang]:[true,`Außenmaß ${d.map(mmT).join(" × ")} mm passt in den Bauraum`]);
+    zeilen.push(bett?[false,bett.kurz,bett.lang]:[true,`Außenmaß ${d.map(mmT).join(" × ")} mm passt in den Bauraum`,"","Bauraum"]);
     if(mesh){ const u=ueberhang(mesh,model,current&&current.h); model.ueberhang=u;
       const kleinTxt=u.klein?` Kleine Stellen bis ${UEBERHANG_KLEIN} mm (z. B. die Oberseite von Schraub- oder Steck­löchern) und schmale Stufen bis ${mmDE(UEBERHANG_SCHMAL)} mm (z. B. am Stapelfuß) druckt der Drucker ohne Stütze, sie zählen nicht.`:"";
-      if(!u.stellen.length) zeilen.push([true,`Kein Überhang, der Stützen braucht`+(u.klein?(u.klein>9?" (nur kleine Stellen, unbedenklich)":` (${u.klein} kleine Stelle${u.klein>1?"n":""} unbedenklich)`):"")]);
+      if(!u.stellen.length) zeilen.push([true,`Kein Überhang, der Stützen braucht`+(u.klein?(u.klein>9?" (nur kleine Stellen, unbedenklich)":` (${u.klein} kleine Stelle${u.klein>1?"n":""} unbedenklich)`):""),"","Überhang"]);
       else { const s=u.stellen[0], mehr=u.stellen.length>1?` und ${u.stellen.length-1} weitere Stelle${u.stellen.length>2?"n":""}`:"";
         zeilen.push([false,`Überhang in ${mmT(Math.round(s.hoehe*10)/10)} mm Höhe, Bereich ${mmT(Math.round(s.breite))} × ${mmT(Math.round(s.tiefe))} mm${mehr}`,
           `Beim Drucken (Lage: ${model.dir}) hängt hier eine Fläche steiler als ${KATALOG.ueberhangWinkel}° über – in der Vorschau orange; von unten ansehen. Breite Überhänge brauchen Stützmaterial.${kleinTxt} „Fase einfügen“ füllt darunter eine Schräge (gut 50°) auf.`,state.kette.glieder.some(x=>x.op==="fase")?null:["Fase einfügen",()=>opHinzufuegen("fase")]]); } }
     for(const a of (model.alerts||[])) if(a.id!=="bett") zeilen.push([false,a.kurz,a.lang]);
   }
   letzteWarnungen=zeilen.filter(z=>!z[0]).length;
+  /* Prompt 49: Offen stehen nur Warnungen und was noch läuft oder einen Klick braucht. Alles Bestandene steckt in einer
+     kleinen Zeile („✓ Wandstärke · Bauraum · Überhang“) zum Aufklappen, mit „Nicht geprüft“ am Ende. */
+  const laeuft=t=>/(…|klicken)$/.test(t), gut=zeilen.filter(z=>z[0]&&!laeuft(z[1]));
+  const kurz=gut.map(z=>z[3]).filter(Boolean), rest=gut.length-kurz.length;
   for(const ul of listen){ ul.innerHTML="";
-    for(const [ok,t,l,a] of zeilen){ const li=zeile(ok,t,l,a); const d=li.querySelector("details"); if(d&&offen.has(d.dataset.id)) d.open=true; ul.appendChild(li); }
-    const n=document.createElement("li"); n.className="nicht"; n.textContent=`Nicht geprüft: ${KATALOG.nichtGeprueft}`; ul.appendChild(n); }
-  for(const el of document.querySelectorAll(".pruefung-kurz")){ const ok=zeilen.filter(z=>z[0]).length; el.textContent=`✓ ${ok} · ! ${letzteWarnungen}`; el.classList.toggle("warn",letzteWarnungen>0); }
+    for(const [ok,t,l,a] of zeilen){ if(ok&&!laeuft(t)) continue; const li=zeile(ok,t,l,a); if(ok) li.className="laeuft"; const d=li.querySelector("details"); if(d&&offen.has(d.dataset.id)) d.open=true; ul.appendChild(li); }
+    const li=document.createElement("li"), d=document.createElement("details"), s=document.createElement("summary"), liste=document.createElement("ul"); d.className="pruef-gut";
+    s.textContent=gut.length?"✓ "+[...kurz,rest?`${rest} weitere${rest>1?"":"r Punkt"}`:""].filter(Boolean).join(" · "):"Was wird nicht geprüft?"; d.append(s,liste);
+    for(const z of gut) liste.appendChild(zeile(true,z[1]));
+    const n=document.createElement("li"); n.className="nicht"; n.textContent=`Nicht geprüft: ${KATALOG.nichtGeprueft}`; liste.appendChild(n);
+    // „Grundformen finden“ zeigt sein Ergebnis nur hier – dann von selbst offen, bis jemand zuklappt
+    d.open=pruefGutOffen??state.kette.glieder.some(x=>x.op==="grundformen");
+    s.addEventListener("click",()=>{ pruefGutOffen=!d.open; });
+    li.appendChild(d); ul.appendChild(li); }
 }

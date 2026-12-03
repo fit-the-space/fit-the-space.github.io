@@ -23,9 +23,7 @@ function felderZeichnen(box,felder){
         b.addEventListener("click",f.zurueck.tun); s.appendChild(b); w.append(l,s); return w; }
       (f.oShow?f.o.filter(([val])=>f.oShow(val,v)):f.o).forEach(([val,lab])=>{ const b=document.createElement("button"); b.type="button"; b.id=id+"-"+val; b.textContent=lab; if(f.oStyle) b.style.fontFamily=f.oStyle(val); b.setAttribute("aria-pressed",String(v[f.k]===val));
         b.addEventListener("click",()=>{ v[f.k]=val; feldGeaendert(f.k); neuZeichnen(); }); s.appendChild(b); });
-      w.append(l,s);
-      const nt=f.note&&f.note(v); if(nt){ const p=document.createElement("p"); p.className="hint"; p.textContent=nt; w.appendChild(p); }
-      return w; }
+      w.append(...mitInfo(l,f.l,f.note&&f.note(v),id),s); return w; }
     if(f.c==="image"){ const w=document.createElement("div"); w.className="field-btn"; const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*,.svg"; inp.id=id; inp.hidden=true;
       const lab=document.createElement("label"); lab.className="btn small"; lab.htmlFor=id; lab.textContent=v[f.k]?"Bild ersetzen":"Bild hinzufügen";
       const msg=document.createElement("span"); msg.className="hint";

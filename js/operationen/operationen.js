@@ -35,8 +35,7 @@ function normteilFelder(e){
   const w=document.createElement("div"); w.style.cssText="display:flex;flex-direction:column;gap:4px";
   const l=document.createElement("span"); l.className="seg-label"; l.textContent="Schraube"; const s=document.createElement("div"); s.className="seg"; s.setAttribute("role","group"); s.setAttribute("aria-label","Schraube");
   for(const n of Object.keys(KATALOG.normteile)){ const b=document.createElement("button"); b.type="button"; b.textContent=n; b.setAttribute("aria-pressed",String(normVon(state.kette)===n)); b.addEventListener("click",()=>normteilWaehlen(e,n)); s.appendChild(b); }
-  const p=document.createElement("p"); p.className="hint"; p.textContent=`Durchgangsloch ${mmDE(KATALOG.normteile[normVon(state.kette)])} mm (ISO 273, mittel) – die Schraube geht leicht hindurch.`;
-  w.append(l,s,p); return w;
+  w.append(...mitInfo(l,"Schraube",`Für die Bohrung in der Kette: Das Loch wird ${mmDE(KATALOG.normteile[normVon(state.kette)])} mm groß (ISO 273, mittel), die Schraube geht leicht hindurch.`),s); return w;
 }
 function opHinzufuegen(id,h="du"){
   const grund=opMoeglich(id); if(grund){ ketteMeldung=`${KATALOG.operationen[id].name}: ${grund}.`; renderAll(); return; }
@@ -95,9 +94,9 @@ function opFelderZeichnen(box,x){
     const fmt=v=>`${(+v).toLocaleString("de-DE",{maximumFractionDigits:2})}${d.u?" "+d.u:""}`; o.textContent=fmt(w[k]);
     i.addEventListener("input",()=>{ o.textContent=fmt(i.value); setze(k,parseFloat(i.value),false); });
     i.addEventListener("change",()=>renderKette());
-    wr.append(sp,o,i);
-    const gr=document.createElement("small"); gr.className="grenzen"; gr.textContent=`${fmt(mn)} – ${fmt(mx)}`+(x.op==="strecken"&&k==="mass"&&current&&current.streckInfo?` (kürzer nur im gleichbleibenden Bereich, länger bis zum Bauraum)`:""); wr.appendChild(gr);
-    if(d.hilfe){ const h=document.createElement("small"); h.className="grenzen"; h.textContent=d.hilfe; wr.appendChild(h); }
+    const [kopf,text]=mitInfo(sp,d.l,x.op==="strecken"&&k==="mass"?"Gesamtmaß in der gewählten Richtung. Kürzer geht nur im gleichbleibenden Bereich, länger bis zum Bauraum.":d.hilfe,`op-${x.op||x.b}-${k}`);
+    wr.append(kopf,o); if(text) wr.appendChild(text); wr.appendChild(i);
+    const gr=document.createElement("small"); gr.className="grenzen"; gr.textContent=`${fmt(mn)} – ${fmt(mx)}`; wr.appendChild(gr);
     box.appendChild(wr); }
 }
 

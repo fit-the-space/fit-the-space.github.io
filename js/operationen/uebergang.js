@@ -160,8 +160,8 @@ function scanBlock(s){
   const msg=document.createElement("p"); msg.className="hint"; msg.setAttribute("role","status");
   inp.addEventListener("change",async()=>{ const d=inp.files[0]; if(!d) return;
     try{ await querschnittScanLaden(s,d,t=>{ msg.textContent=t; }); }catch(e){ msg.textContent=e.message; } });
-  w.append(lab,inp,msg);
-  if(!q){ msg.textContent="Scanne ein gerades Stück des Anschlusses (z. B. mit dem Handy). Die Datei bleibt auf deinem Gerät, gespeichert wird nur der Umriss."; return w; }
+  w.append(...mitInfo(lab,"Scan des Anschlusses",q?"":"Scanne ein gerades Stück des Anschlusses, z. B. mit dem Handy. Die Datei bleibt auf deinem Gerät, gespeichert wird nur der Umriss.","scan-"+s),inp,msg);
+  if(!q) return w;
   const ueber=v[s+"Art"]!=="in", genutzt=ueber?"aussen":(q.innen?"innen":"aussen");
   const p=document.createElement("p"); p.className="netz-kurz";
   p.textContent=`${q.datei}: Achse ${q.achse}, Querschnitt gleich über ${mmDE(q.konstant)} von ${mmDE(q.laenge)} mm. Außen ca. ${q.fitAussen.text}${q.fitInnen?`, innen ca. ${q.fitInnen.text}`:", innen keine Öffnung"}. Genutzt: ${genutzt==="aussen"?"Außenumriss":"Innenumriss"}.`;

@@ -1261,3 +1261,25 @@ Darauf vier Entwürfe im Kopf der App gezeigt, ohne etwas in der App zu ändern:
 **Betroffene Dateien:** css/style.css, css/startbild.css, icons/ (alle), sw.js, index.html und tests/vermittler-test.html (v=48), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 48: Symbol als Aufkleber, Kreise füllen das Viereck
+
+## Prompt 49 – Prüfung in einer Zeile, Beschreibungen hinter Info-Knöpfen (03.12.2026)
+
+**Prompt** (mit Screenshot, die Prüfzeilen rot umkreist):
+> Was ich immer noch sehr unübersichtlich finde, sind diese Sachen, die rot markiert sind. Kann man das irgendwie nicht so als vollständigen Text und so dominierend hinschreiben? Außerdem sind alle Beschreibungstexte, die unter irgendwelchen Eingabe- oder Zahlenboxen stehen, hinter einem Info-Button mit kurzer Beschreibung zu verstecken.
+
+**Was sich geändert hat:**
+- **Laufende Prüfung:** Statt drei umrandeter Sätze steht dort eine kleine graue Zeile, z. B. „✓ Wandstärke · Bauraum · Überhang“. Ein Klick klappt die genauen Angaben und „Nicht geprüft“ auf. Der Zähler „✓ 3 · ! 0“ ist entfallen.
+- Warnungen bleiben orange und offen sichtbar, ebenso laufende Berechnungen und Hinweise, dass man in der Vorschau klicken muss. Bei „Grundformen finden“ ist die Liste von selbst offen, weil das Ergebnis nur dort steht.
+- **Info-Knopf:** Beschreibungen stehen hinter einem runden „i“ neben dem Namen des Feldes. Ein Klick zeigt den Text direkt darunter. Das gilt für die Karten unter Eingaben, Zusätze, Schalter, Regler und die Glieder der Kette. Mehrere Texte sind dabei kürzer geworden, doppelte sind entfallen.
+- Unter den Chat-Feldern steht nur noch „Text geht an einen KI-Dienst“ zum Aufklappen. Dieser kurze Hinweis bleibt sichtbar, damit man vor dem Absenden weiß, dass der Text den Browser verlässt.
+- **Fehler behoben:** Bei der Wandplatte stand „Maße des Gegenstands, der in den Halter soll“. Jetzt steht dort, dass Breite und Höhe der Platte gemeint sind.
+
+**Nicht geändert:** Wertebereiche unter den Reglern (z. B. „-3 mm – 5 mm“), der Satz unter der Schrittleiste und die Texte auf den Auswahlkarten im Schritt Wunsch.
+
+**Geprüft:** Alle Bauteile unter „Neu bauen“ außer dem Formhalter, Adapter mit Maß und mit Scan, geladene Test-STL mit Strecken, Bohrung und Grundformen, Box über dem Bauraum (Warnung). Ansichten bei 1280 × 800 hell und dunkel, 390 × 844 hell, 320 × 568 dunkel; kein seitliches Schieben, Konsole ohne Fehler.
+
+**Screenshots:** prompt-log-bilder/49-vorher.webp, 49-nachher-laptop.jpg, 49-warnung-laptop.jpg, 49-info-handy.jpg
+
+**Betroffene Dateien:** js/ui/info.js (neu), js/ui/pruefung.js, js/ui/eingaben.js, js/ui/kette-liste.js, js/ui/formular.js, js/ui/schritte.js, js/operationen/operationen.js, js/operationen/uebergang.js, css/style.css, index.html und tests/vermittler-test.html (v=49), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 49: Prüfung in einer Zeile, Beschreibungen hinter Info-Knöpfen
