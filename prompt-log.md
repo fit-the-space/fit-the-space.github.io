@@ -1196,3 +1196,18 @@ Dazu vier Entwürfe gezeichnet: A Macherin mit Latzhose, B Macher mit Schürze, 
 **Betroffene Dateien:** js/start/filme.js, js/start/film.js (nur Kommentar), index.html und tests/vermittler-test.html (v=45), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 45: Filme – erst drucken, dann aufhängen
+
+## Prompt 46 – Unter allen Filmen derselbe Knopf „Los geht’s“ (03.12.2026)
+
+**Prompt:**
+> Ich würde nach allen Videos unten den Los geht's-Button hinmachen. Und keinen konkreten Button zu einer Box oder ähnlichen.
+
+**Was sich geändert hat:**
+- Der grüne Knopf unter jedem Film heißt jetzt immer „Los geht’s“ und führt in die App, auf die Seite „Wunsch“.
+- „Box bauen“, „Halter bauen“, „Adapter bauen“ und „STL laden“ aus Prompt 42 sind entfallen, auch „Zurück zum Teil“. Wer schon ein Teil angefangen hat, landet mit „Los geht’s“ wieder bei diesem Teil; es wird nichts verändert.
+
+**Geprüft:** Knopf unter allen fünf Filmen ausgelöst, dazu einmal mit angefangener Box. Ansicht bei 320 × 568 und 1280 × 800 hell. Konsole ohne Fehler.
+
+**Betroffene Dateien:** js/start/startbild.js, js/start/filme.js, index.html und tests/vermittler-test.html (v=46), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 46: Unter allen Filmen derselbe Knopf „Los geht’s“

@@ -1,7 +1,6 @@
 /* ---------- Vier kurze Comic-Filme (Prompt 42) ----------
    Zu jedem kleinen Bild des Startbilds einer: Boxen, Wandhalter, Adapter, STL ändern. Aufbau der Szenen wie in film.js.
-   Beschriftungen (Maße · Köcher, Außen drüber, Strecken …) stehen so auch in der App; ändern sie sich dort, hier mitziehen.
-   bauen/knopf: Wohin der Knopf unter dem Film führt, solange noch kein Teil angefangen ist. */
+   Beschriftungen (Maße · Köcher, Außen drüber, Strecken …) stehen so auch in der App; ändern sie sich dort, hier mitziehen. */
 {
   const grund=f=>`<rect width="960" height="540" fill="${f}"/>`;
   const feld=(x,y,b,name)=>cText(x,y,name,28)+`<rect x="${x}" y="${y+14}" width="${b}" height="64" rx="16" fill="${CF.weiss}" ${cStrich(5)}/>`+cText(x+b-20,y+56,"mm",26,{rechts:true,fett:false});
@@ -32,7 +31,7 @@
 
   /* ---------- Boxen ---------- */
   const EXTRA={x:690,L:190,B:140,H:84};
-  FILME.box={name:"Boxen", knopf:"Box bauen", bauen:()=>grundAusStart("box"), szenen:[
+  FILME.box={name:"Boxen", szenen:[
     {name:"Platz ausmessen", dauer:6.5, text:"Miss zuerst den Platz aus, in den die Box passen soll. Zum Beispiel ein Fach in deiner Schublade.",
       bild:()=>grund(CF.rot)+cRaster(90,470,280)
         +cGruppe(100,0,1,cAn("pop",.1,.5,cGruppe(330,262,1.3,cSchubladeRahmen()))
@@ -59,7 +58,7 @@
 
   /* ---------- Wandhalter ---------- */
   const hx=690, hy=330, hs=1.75;
-  FILME.halter={name:"Halter", knopf:"Halter bauen", bauen:()=>grundAusStart("koecher"), szenen:[
+  FILME.halter={name:"Halter", szenen:[
     {name:"Gegenstand messen", dauer:7, text:"Die Fernbedienung braucht einen festen Platz? Miss sie aus: Breite, Tiefe und Höhe.",
       bild:()=>grund(CF.rot)+cRaster(860,60,260)
         +cAn("pop",.1,.5,cGruppe(300,330,2.5,cFernbedienung()))
@@ -90,7 +89,7 @@
   ]};
 
   /* ---------- Adapter ---------- */
-  FILME.adapter={name:"Adapter", knopf:"Adapter bauen", bauen:()=>grundAusStart("uebergang"), szenen:[
+  FILME.adapter={name:"Adapter", szenen:[
     {name:"Passt nicht zusammen", dauer:6, text:"Staubsauger und Düse passen nicht zusammen? Ein Adapter verbindet sie.",
       bild:()=>grund(CF.rot)+cRaster(90,80,280)
         +cVon(.3,.9,-560,60,0,0,cGruppe(556,260,1.9,cRohrL())+cHand(270,296,"halten",{s:1.1,dreh:20,links:true}))+cVon(.3,.9,560,60,0,0,cGruppe(380,260,1.9,cRohrR())+cHand(660,290,"halten",{s:1.1,dreh:-20}))
@@ -119,7 +118,7 @@
   const HELL=[CF.weiss,CF.grau,CF.grau2];
   // Kasten mit zwei runden Löchern vorn; die Löcher bleiben beim Strecken rund
   const lochkasten=(x,y,L,farben,B=120,inhalt="")=>{ const H=86; return cBox({x,y,L,B,H,w:9,farben,inhalt})+[34,L-34].map(a=>`<g transform="matrix(.866 .5 0 -1 ${(x+(a-L/2-B/2)*.866).toFixed(1)} ${(y+(a-L/2+B/2)*.5-H/2).toFixed(1)})"><circle r="15" fill="${CF.schwarz}"/></g>`).join(""); };
-  FILME.stl={name:"STL ändern", knopf:"STL laden", bauen:()=>lageWaehlen("modell"), szenen:[
+  FILME.stl={name:"STL ändern", szenen:[
     {name:"Fast passend", dauer:6.5, text:"Du hast ein fertiges Modell aus dem Internet, aber es ist zu kurz?",
       bild:()=>grund(CF.rot)+cRaster(90,80,280)+cAn("pop",.1,.5,lochkasten(310,400,190,HELL))
         +cVon(.9,.9,620,-60,0,0,cGruppe(330,262,1.5,cWerkzeug(CF.gruen),30)+cHand(482,346,"halten",{s:1.05,dreh:-58}))+cAn("pop",1.9,.4,cKnall(650,110,180,78,"ZU KURZ!",34,CF.weiss))},

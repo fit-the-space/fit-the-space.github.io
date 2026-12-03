@@ -22,8 +22,6 @@ function startOeffnen(filmId){
 function filmZeigen(id){
   const s=$("startbild"), F=FILME[id], warFilm=s.dataset.ansicht==="film"; s.dataset.ansicht="film"; s.setAttribute("aria-label","Film: "+F.name);
   for(const b of $("filmWahl").children) b.setAttribute("aria-pressed",String(b.dataset.film===id));
-  // Nach einem kurzen Film geht es gleich mit diesem Teil los – aber nie über ein angefangenes Teil hinweg
-  $("filmLos").textContent=!nochLeer()?"Zurück zum Teil":F.knopf||"Loslegen";
   film.waehle(id); film.start(0); if(!warFilm){ s.scrollTop=0; $("filmPause").focus({preventScroll:true}); }
 }
 function startSchliessen(){
@@ -38,8 +36,7 @@ function startSchliessen(){
     const gross=bildKnopf(b,"comic-feld"+(b.gross?" gross":""),`<span class="comic-text">${b.text}</span><span class="comic-play" aria-hidden="true">▶</span>`); gross.setAttribute("aria-label",`${b.text} – Film ansehen`);
     $("startComic").appendChild(gross); $("filmWahl").appendChild(bildKnopf(b,"film-bild",`<span>${FILME[b.film].name}</span>`)); }
   $("startFilm").addEventListener("click",()=>filmZeigen("alles"));
-  $("startLos").addEventListener("click",startSchliessen);
-  $("filmLos").addEventListener("click",()=>{ const bauen=nochLeer()&&FILME[film.id].bauen; startSchliessen(); if(bauen) bauen(); });
+  for(const id of ["startLos","filmLos"]) $(id).addEventListener("click",startSchliessen);
   $("filmPause").addEventListener("click",film.umschalten); $("filmBild").addEventListener("click",film.umschalten);
   $("soGehts").addEventListener("click",()=>startOeffnen("alles"));
   // Tasten gelten nur für das Startbild; Strg+Z soll dahinter nichts verändern
