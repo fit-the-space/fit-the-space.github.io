@@ -1177,3 +1177,22 @@ Dazu vier Entwürfe gezeichnet: A Macherin mit Latzhose, B Macher mit Schürze, 
 **Screenshots:** prompt-log-bilder/44-film-an-der-wand.jpg, 44-film-im-kasten-handy-dunkel.jpg, 44-film-drucker-schluss.jpg
 
 **Commit-Nachricht:** Prompt 44: Filme zeigen Kasten und Wand, Drucker als Schluss
+
+## Prompt 45 – Filme: erst drucken, dann aufhängen (03.12.2026)
+
+**Prompt:**
+> Bei dem Video mit dem Halter muss das Drucken natürlich vor dem Hanged kommen, sonst macht es keinen Sinn.
+
+**Was sich geändert hat:**
+- Halter-Film: Die Druck-Szene steht jetzt vor „Aufhängen“.
+- Denselben Fehler hatten der Adapter-Film (erst drucken, dann zusammenstecken) und der STL-Film (erst drucken, dann Werkzeug hineinlegen). Beide ebenfalls umgestellt.
+- Texte angepasst: „Jetzt nur noch aufhängen“, „Jetzt zusammenstecken“.
+- Boxen und „So geht’s“ enden weiter mit dem Drucker.
+
+**Fehler (ehrlich):** In Prompt 44 habe ich „am Ende immer den Drucker“ zu wörtlich genommen und die Reihenfolge mit Texten wie „später“ überspielt, statt sie logisch zu lassen.
+
+**Geprüft:** Reihenfolge der Szenen in allen fünf Filmen, Übergang vom Drucken zum Aufhängen und das Ende des Adapter-Films bei 1280 × 800 hell. Konsole ohne Fehler. Am Handy nicht noch einmal geprüft, weil sich nur Reihenfolge und zwei kürzere Texte geändert haben.
+
+**Betroffene Dateien:** js/start/filme.js, js/start/film.js (nur Kommentar), index.html und tests/vermittler-test.html (v=45), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 45: Filme – erst drucken, dann aufhängen

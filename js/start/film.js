@@ -5,7 +5,7 @@
 const cfStufe=(t,a,b)=>{ const u=Math.max(0,Math.min(1,(t-a)/(b-a))); return u*u*(3-2*u); };
 const cfSetz=(svg,id,html)=>{ const e=svg.querySelector("#"+id); if(e&&e.cfAlt!==html){ e.cfAlt=html; e.innerHTML=html; } };
 const CF_WUNSCH="Stapelbare Kiste, 20 × 15 cm";
-/* Schluss jedes Films (Prompt 44): Datei speichern, der Drucker druckt das Teil dieses Films Schicht für Schicht.
+/* Druck-Szene für jeden Film (Prompt 44), steht immer vor dem Benutzen des Teils: Datei speichern, der Drucker druckt das Teil dieses Films Schicht für Schicht.
    Die Düse bleibt oben, das Bett sinkt mit jeder Schicht. Umrisse: Boden bei y = 0, höchstens 92 hoch. */
 const CF_DRUCK={box:["M-66 0V-78H66V0Z",78],halter:["M-44 -91H-30V-58H30V-91H44V-7Q44 0 37 0H-37Q-44 0 -44 -7Z",91],adapter:["M-34 0V-25L-23 -66V-91H23V-66L34 -25V0Z",91],stl:["M-76 0V-60H76V0Z",60,`<circle cx="-52" cy="-30" r="10" fill="${CF.schwarz}"/><circle cx="52" cy="-30" r="10" fill="${CF.schwarz}"/>`]};
 function cfDruckSzene(teil){ const [form,hoch,mehr=""]=CF_DRUCK[teil];
