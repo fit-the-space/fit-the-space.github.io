@@ -1236,3 +1236,28 @@ Dazu vier Entwürfe gezeichnet: A Macherin mit Latzhose, B Macher mit Schürze, 
 **Betroffene Dateien:** index.html und tests/vermittler-test.html (v=47), css/style.css, css/startbild.css, icons/ (alle), sw.js, docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 47: Startbild mit dem Kopf der App, Symbol von rund nach eckig
+
+## Prompt 48 – Symbol als Aufkleber: Kreise füllen das Viereck (03.12.2026)
+
+**Prompt:**
+> Das gefällt mir nicht so gut. Kann man es mal andersrum probieren mit dem Symbol von rechteckig nach rund? Oder hast du eine bessere Idee, die zwei Sachen vernünftig zu kombinieren, dass sie in das Design reinpassen?
+
+Darauf vier Entwürfe im Kopf der App gezeigt, ohne etwas in der App zu ändern: A außen eckig und innen rund, B Aufkleber mit Kreisen im Viereck, C halb Kreis und halb Quadrat, D beide überlagert. Empfohlen wurde B, weil das Symbol von Shape the Scan schon ein abgerundetes Viereck mit einem Kreis war.
+
+**Auswahl von Lioba:**
+> B, Aufkleber
+
+**Was sich geändert hat:**
+- Das Symbol aus Prompt 47 (außen rund, innen eckig) ist ersetzt. Neu ist ein abgerundetes Viereck (Shape the Scan), gefüllt mit den Kreisen von Fill the Space: grün, mit Rand und Schatten und leicht schräg wie der Titel.
+- Es ist im Kopf der App und im Startbild ganz zu sehen, auf dem Handy kleiner unter dem Titel.
+- Die App-Symbole sind passend neu gezeichnet. Für Android sitzt das Viereck mit Abstand auf hellem Grund, damit es beim Zuschneiden nicht verloren geht.
+
+**Probleme unterwegs:** In der dunklen Ansicht gingen die schwarzen Ringe in den schwarzen Hintergrund über, und das Viereck wirkte ausgefranst. Es hat dort jetzt einen hellen Rand.
+
+**Geprüft:** Startbild und App-Seite „Wunsch“ bei 390 × 844 und 640 × 900 hell und bei 320 × 568 dunkel, Startbild bei 1280 × 800 hell und dunkel, „Wunsch“ bei 1280 × 800 dunkel (vor der Korrektur des Randes). Kein seitliches Schieben bei 320 Pixel Breite, Konsole ohne Fehler. Auf einem echten Handy-Startbildschirm nicht geprüft.
+
+**Screenshots:** prompt-log-bilder/48-varianten.jpg, 48-startbild-laptop.jpg, 48-startbild-dunkel.jpg, 48-startbild-handy.jpg
+
+**Betroffene Dateien:** css/style.css, css/startbild.css, icons/ (alle), sw.js, index.html und tests/vermittler-test.html (v=48), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 48: Symbol als Aufkleber, Kreise füllen das Viereck

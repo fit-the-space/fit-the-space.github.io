@@ -558,6 +558,7 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
 - **Ergänzung (Prompt 43, 03.12.2026, Lioba):** In Startbild und Filmen gibt es keine Figur mehr, sondern nur zwei große Hände mit geringeltem Ärmel (`cHand` in `js/start/zeichnen.js`: offen, halten, zeigen, daumen, griff). Sie ersetzen auch den Mauszeiger. Gedanken stehen in einem eckigen Kasten (`cNotiz`), Antworten der App in einer Sprechblase.
 - **Ergänzung (Prompt 44, 03.12.2026, Lioba):** In jedem Film kommt dieselbe Druck-Szene: STL speichern, der Drucker druckt das Teil des Films. Sie ist der Schluss, außer das Teil wird danach noch benutzt (Halter aufhängen, Adapter zusammenstecken, STL „Passt“; Prompt 45) (`cfDruckSzene` in `js/start/film.js`). Boxen- und Halter-Film zeigen den Umschalter „Einzelteil | Im Kasten / An der Wand“ und „Teil hinzufügen“; der Film „So geht’s“ zeigt beide in einer Szene.
 - **Ergänzung (Prompt 47, 03.12.2026, Lioba):** Das Startbild hat denselben Kopf wie die App (`header`/`h1` aus `style.css`), die Filmansicht nicht. Das Op-Art-Symbol geht von Kreisen außen (Fill the Space) in ein Quadrat in der Mitte über (Shape the Scan); es steht als Maske in `header::after` und in gleicher Form in `icons/`.
+- **Ergänzung (Prompt 48, 03.12.2026, Lioba):** Das Symbol aus Prompt 47 ist ersetzt durch einen Aufkleber: abgerundetes Viereck (Shape the Scan), gefüllt mit den Kreisen von Fill the Space, mit Rand, Schatten und leichter Drehung wie der Titel (`header::after`, gleiche Form in `icons/`).
 
 ---
 

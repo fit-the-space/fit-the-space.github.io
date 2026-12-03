@@ -5,7 +5,7 @@
 .startbild[data-ansicht="bild"] .start-film,.startbild[data-ansicht="film"] .start-seite{display:none}
 /* Kopf wie in der App (Prompt 47): gleiche Regeln (header, h1) aus style.css, gleiche Höhe, gleicher Platz */
 .startbild>.start-seite{padding-top:28px;gap:22px}
-.start-kopf p{position:relative;z-index:1;display:flex;align-items:center;min-height:36px;margin:26px 0 0;font-size:17px;line-height:1.3;font-weight:600;max-width:calc(100% - 270px)}   /* Platz für das Symbol */
+.start-kopf p{position:relative;z-index:1;display:flex;align-items:center;min-height:36px;margin:26px 0 0;font-size:17px;line-height:1.3;font-weight:600;max-width:calc(100% - 180px)}   /* Platz für das Symbol */
 /* Comic-Seite: ein großes Bild, vier kleine. Jedes Bild ist ein Knopf und startet seinen Film. */
 .start-comic{position:relative;flex:1 1 auto;display:grid;grid-template-columns:1.5fr 1fr 1fr;grid-template-rows:minmax(180px,1fr) minmax(180px,1fr);gap:12px}
 .comic-feld{position:relative;display:block;overflow:hidden;min-width:0;min-height:0;margin:0;padding:0;background:#efefea;color:#111;text-align:left;cursor:pointer;border:3px solid var(--line);border-radius:8px;box-shadow:5px 5px 0 var(--shadow)}
@@ -60,7 +60,7 @@
   .gross .comic-play{right:12px;top:12px;width:60px;height:60px;font-size:24px;padding-left:5px;border-width:3px;box-shadow:3px 3px 0 #111}
   .so-gehts{min-height:44px}
 }
-@media (max-width:620px){ .start-kopf p{max-width:calc(100% - 106px);margin-top:20px;text-wrap:balance} }
+@media (max-width:620px){ .start-kopf p{max-width:calc(100% - 92px);margin-top:20px;text-wrap:balance} }
 @media (max-width:480px){ .start-knoepfe .btn{flex:1 1 0;min-width:0;padding:10px 8px;font-size:12px} #filmPause{min-width:0} .film-bild{font-size:10px} .film-bild span{padding:5px 1px;letter-spacing:-.02em} }
 @media (max-width:360px){ .start-kopf p{font-size:14px} .gross .comic-text{font-size:13px;padding:7px 10px} .gross .comic-play{top:44px;width:52px;height:52px;font-size:20px} .film-bild span{white-space:normal} .film-bild{display:flex;flex-direction:column} .film-bild span{flex:1;width:100%;box-sizing:border-box;display:grid;place-items:center} }
 @media (max-height:480px){ .film-wahl{display:none} .film-rahmen{width:min(100%,calc((100dvh - 150px)*16/9))} .film-text{min-height:0} }
