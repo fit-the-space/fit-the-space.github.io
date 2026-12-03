@@ -1211,3 +1211,28 @@ Dazu vier Entwürfe gezeichnet: A Macherin mit Latzhose, B Macher mit Schürze, 
 **Betroffene Dateien:** js/start/startbild.js, js/start/filme.js, index.html und tests/vermittler-test.html (v=46), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 46: Unter allen Filmen derselbe Knopf „Los geht’s“
+
+## Prompt 47 – Startbild mit dem Kopf der App, Symbol von rund nach eckig (03.12.2026)
+
+**Prompt:**
+> Kannst du den Startbildschirm mit den verschiedenen Bildern so aufbauen, dass er in die App-Ansicht passt? Also Fitze Space steht oben drüber, aber rechts zum Beispiel das Symbol ist nicht sichtbar. Und ich hätte noch die Bitte, ob man das Symbol vielleicht wegen dem Zusammenbau Fitze Space und Space the Scan von rund mit mehreren Kreisen langsam nach eckig in der Mitte machen könnte.
+
+(Diktiert; gemeint sind „Fit the Space“ und „Shape the Scan“.)
+
+**Was sich geändert hat:**
+- Das Startbild hat denselben Kopf wie die App: Titel in gleicher Größe und an gleicher Stelle, Symbol rechts, Linie darunter, gleiche Breite. Beim Wechsel in die App bleiben Titel und Symbol auf dem Laptop stehen.
+- Neues Symbol: außen Kreise (Fill the Space), nach innen immer eckiger, in der Mitte ein Quadrat (Shape the Scan). Es steht jetzt ganz im Inhaltsbereich und blendet rechts nicht mehr aus, damit man die Form erkennt.
+- Alle App-Symbole (Browser-Tab, Startbildschirm am Handy) sind mit derselben Form neu gezeichnet.
+- Die Filmansicht hat weiterhin keinen Kopf, damit der Film groß bleibt.
+
+**Probleme unterwegs:**
+- Im ersten Versuch war vom Symbol nur ein kleines Quadrat zu sehen (zwei gleichnamige Variablen im Zeichenskript), danach fehlte eine Ecke. Beides behoben.
+- Auf dem Handy lief der Untertitel über das Symbol, und das Startbild ließ sich seitlich schieben. Der Text bricht jetzt vor dem Symbol um, seitliches Schieben ist weg.
+
+**Geprüft:** Startbild bei 1280 × 800 hell und dunkel, 768 × 1024 hell, 390 × 844 hell und 320 × 568 dunkel; App-Seite „Wunsch“ bei 390 × 844 hell. Lage von Titel und Kopf bei 1280 × 800 in Startbild und App nachgemessen (Titel gleich, Kopfhöhe 1 Pixel Unterschied). Konsole ohne Fehler. Die neuen Symbole auf einem echten Handy-Startbildschirm sind nicht geprüft.
+
+**Screenshots:** prompt-log-bilder/47-startbild-laptop.jpg, 47-startbild-handy.jpg, 47-symbol.png
+
+**Betroffene Dateien:** index.html und tests/vermittler-test.html (v=47), css/style.css, css/startbild.css, icons/ (alle), sw.js, docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 47: Startbild mit dem Kopf der App, Symbol von rund nach eckig
