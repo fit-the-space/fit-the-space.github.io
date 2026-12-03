@@ -1,0 +1,64 @@
+/* Startbild und Comic-Film (Prompt 41). Rahmen, Schatten und Schrift wie in style.css. */
+.start-offen{overflow:hidden}
+.startbild{position:fixed;inset:0;z-index:100;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+.startbild>div{box-sizing:border-box;min-height:100%;max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:16px;padding:20px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.startbild[data-ansicht="bild"] .start-film,.startbild[data-ansicht="film"] .start-seite{display:none}
+.start-kopf{display:flex;align-items:center;gap:12px 28px;flex-wrap:wrap}
+.start-titel{margin:0;font:800 clamp(22px,3.6vw,40px)/1.05 var(--display);padding:.2em .7em .24em;background:var(--accent);color:#111;border:2px solid #111;border-radius:10px;box-shadow:5px 5px 0 var(--ink);transform:rotate(-1.5deg)}
+.start-kopf p{margin:0;font-size:17px;font-weight:600;max-width:44ch;flex:1 1 260px}
+
+/* Comic-Seite: ein großes Bild, vier kleine. Die ganze Seite ist ein Knopf. */
+.start-comic{position:relative;flex:1 1 auto;display:grid;grid-template-columns:1.5fr 1fr 1fr;grid-template-rows:minmax(180px,1fr) minmax(180px,1fr);gap:12px;width:100%;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.comic-feld{position:relative;display:block;overflow:hidden;min-height:0;border:3px solid var(--line);border-radius:8px;box-shadow:5px 5px 0 var(--shadow)}
+.comic-feld.gross{grid-row:1/3}
+.comic-feld svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.comic-text{position:absolute;left:0;top:0;background:#fff;color:#111;border:solid #111;border-width:0 3px 3px 0;border-radius:0 0 8px 0;padding:6px 12px;font:700 15px/1.25 var(--body)}
+.gross .comic-text{font:800 20px/1.2 var(--display);padding:12px 18px}
+.comic-play{position:absolute;right:24px;top:72px;width:92px;height:92px;box-sizing:border-box;display:grid;place-items:center;padding-left:8px;border:4px solid #111;border-radius:50%;background:#fff;color:#111;font-size:38px;line-height:1;box-shadow:5px 5px 0 #111;transition:transform .15s}
+.start-comic:hover .comic-play{transform:scale(1.1)}
+.startbild button:focus-visible{outline:3px solid var(--alert-bg);outline-offset:3px}
+.start-knoepfe{position:sticky;bottom:0;z-index:2;display:flex;justify-content:space-between;gap:12px;background:var(--bg);border-top:2px solid var(--line);padding:12px 4px max(16px,env(safe-area-inset-bottom,0px)) 0}
+.start-knoepfe{box-shadow:8px 0 0 var(--bg)}   /* deckt die Schatten der Bilder neben der Leiste ab */
+.start-knoepfe .btn{min-height:48px}
+.start-knoepfe .btn:not(.primary){border-color:var(--line)}
+
+/* Film */
+.film-rahmen,.start-film .start-knoepfe{margin-top:auto!important}
+.film-rahmen{width:min(100%,calc((100dvh - 250px)*16/9));min-width:min(100%,300px);margin:0 auto;box-sizing:border-box;border:3px solid var(--line);border-radius:12px;box-shadow:6px 6px 0 var(--shadow);overflow:hidden;background:#efefea}
+.film-rahmen svg{display:block;width:100%;height:auto;cursor:pointer}
+.film-text{margin:0 auto;max-width:56ch;min-height:3em;text-align:center;text-wrap:balance;font-size:clamp(16px,1.7vw,20px);font-weight:600;line-height:1.5}
+.film-leiste{display:flex;gap:4px}
+.film-leiste button{flex:1;height:32px;margin:0;padding:0;border:0;background:none;cursor:pointer;position:relative}
+.film-leiste button::before,.film-leiste button::after{content:"";position:absolute;left:0;right:0;top:11px;height:10px;box-sizing:border-box;border-radius:5px}
+.film-leiste button::before{background:var(--soft);border:2px solid var(--line)}
+.film-leiste button::after{background:var(--ink);transform-origin:left;transform:scaleX(var(--voll,0))}
+#filmPause{min-width:150px}
+
+/* Knopf im Kopf der App */
+.so-gehts{font:700 13px var(--body);color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
+.so-gehts:hover{background:var(--soft)}
+
+@media (max-width:820px){
+  .startbild>div{gap:12px;padding-top:14px}
+  .start-kopf p{font-size:15px;flex-basis:100%}
+  .start-comic{grid-template-columns:1fr 1fr;grid-template-rows:minmax(190px,1.5fr) minmax(112px,1fr) minmax(112px,1fr);gap:10px}
+  .comic-feld.gross{grid-row:auto;grid-column:1/3}
+  .comic-feld{box-shadow:3px 3px 0 var(--shadow)}
+  .comic-text{font-size:13px;padding:4px 8px}
+  .gross .comic-text{font-size:15px;padding:8px 12px}
+  .comic-play{right:12px;top:12px;width:60px;height:60px;font-size:24px;padding-left:5px;border-width:3px;box-shadow:3px 3px 0 #111}
+  .so-gehts{min-height:44px}
+}
+@media (max-width:480px){ .start-knoepfe .btn{flex:1 1 0;min-width:0;padding:10px 8px;font-size:12px} #filmPause{min-width:0} }
+@media (max-width:360px){ .gross .comic-text{font-size:13px;padding:7px 10px} .comic-play{top:44px;width:52px;height:52px;font-size:20px} }
+@media (max-height:480px){ .film-rahmen{width:min(100%,calc((100dvh - 150px)*16/9))} .film-text{min-height:0} }
+
+/* Bewegungen der Comic-Teile. Sie stehen still; film.js stellt ihre Zeit. */
+.cf-an{transform-box:fill-box;transform-origin:center}
+@keyframes cf-pop{0%{transform:scale(0)}65%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes cf-rein{0%{transform:translateY(560px)}70%{transform:translateY(-16px)}100%{transform:none}}
+@keyframes cf-weg{0%{transform:translate(var(--x0),var(--y0));animation-timing-function:cubic-bezier(.45,0,.3,1)}100%{transform:translate(var(--x1),var(--y1))}}
+@keyframes cf-druck{0%,100%{transform:scale(1)}45%{transform:scale(.88)}}
+@keyframes cf-da{from{opacity:0}to{opacity:1}}
+@keyframes cf-fort{from{opacity:1}to{opacity:0}}
+@keyframes cf-huepf{0%,100%{transform:none}45%{transform:translateY(-34px)}}

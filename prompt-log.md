@@ -1077,3 +1077,28 @@ Abweichung höchstens 0,2 mm (Rauschen des Scans). Adapter aus zwei Scans in 0,1
 
 ### Zusammenfassung Etappe „Feinschliff nach eigenem Testen“ (Prompts 33–40)
 Lioba hat die App selbst durchgeklickt und die Bedienung vereinfacht: Startseite mit Chat und Aufgaben nebeneinander (33–34), Rückgängig/Neu beginnen in der unteren Leiste (35), der Chat lässt unpassende Glieder weg statt alles abzulehnen und der Knopf heißt „Ohne Chat weiter“ (36–37), zwei statt drei Startkarten (38), kein wirkungsloser Umschalter in der Anordnung (39) und drei statt vier Schritte (40). Zwei Abweichungen vom Lastenheft sind begründet und in der Spezifikation festgehalten.
+
+## Prompt 41 – Startbild als Comic-Seite und Comic-Film „So geht’s“ (03.12.2026)
+
+**Prompt:**
+> Ich würde gerne auf die erste Seite ein Startbild machen, auch im Stil der Webseite, das man entweder anklicken kann, um ein Video zu sehen, wie ein kleines Mini-Tutorial, wie man mit der App umgeht, oder wenn man schon mit der App gearbeitet hat, das einfach auf Weiterklicken kann, ohne das Video zu sehen. Punkt. Wichtig wäre, dass auf diesem ersten Bild zu sehen ist, alles im Stile der Webseite und in so einer Comic-Art, was die App eigentlich kann, und dann halt ein Video in Comic-Art, wie die Web-App anzuwenden ist. Wäre das möglich?
+
+**Was sich geändert hat:**
+- **Startbild:** Comic-Seite mit einer Würfel-Figur am 3D-Drucker und vier Bildern zu dem, was die App kann: Boxen nach Maß, Wandhalter, Adapter für Rohre, STL ändern. Klick auf das Bild oder „Film ansehen“ startet den Film, „Direkt loslegen“ führt in die App.
+- **Film (etwa 1 Minute, 8 Szenen, ohne Ton, mit Untertiteln):** Durcheinander in der Schublade → Wunsch schreiben → oder selbst wählen → Maße anpassen → Gegenstand einlegen → Prüfung → speichern und drucken → Ordnung. Mit Pause, Nochmal, Springen zu jeder Szene (Leiste oder Pfeiltasten) und „Loslegen“ jederzeit.
+- Das Startbild kommt beim Öffnen, solange kein Teil angefangen ist. Wer mitten in der Arbeit neu lädt, landet gleich bei seinem Teil.
+- Neuer Knopf **„▶ So geht’s“** neben den Schritten: Der Film lässt sich jederzeit ansehen.
+
+**Entscheidung (für den Bericht):** Der Film ist keine Videodatei, sondern selbst gezeichnetes SVG, das im Browser nach einer Uhr läuft. Gründe: auf jedem Bildschirm scharf, lädt sofort, keine fremden Bilder, und bei Änderungen an der App passt man Text oder Szene an, statt neu zu filmen. Nachteil: Er lässt sich so nicht als MP4 weitergeben. Wer im System „weniger Bewegung“ eingestellt hat, sieht die Szenen als stehende Bilder.
+
+**Fehler beim Bauen (ehrlich):** Im ersten Entwurf war das große Bild abgeschnitten und der Play-Knopf verdeckte eine Beschriftung. Die Figur fragte „Wo ist denn der Schlüssel?“, obwohl zwei Schlüssel zu sehen waren (jetzt: „So finde ich doch nie was!“). In der Prüfszene stand „Wand dick genug“ neben „Wand zu dünn?“. Alles behoben.
+
+**Geprüft:** Startbild und Film bei 1280 × 800, 390 × 844 und 320 × 568, hell und dunkel im Wechsel (nicht jede Kombination). Alle 8 Szenen einzeln angesehen. Start, Pause, Ende, Nochmal, Pfeiltaste, Esc und „So geht’s“ funktionieren; bei angefangenem Teil kein Startbild. Konsole ohne Fehler. Nicht geprüft: echtes Smartphone, Safari und Firefox, Einstellung „weniger Bewegung“.
+
+**Nachtrag zu Prompt 40:** Dort steht „Laptop hell“ geprüft. Das Vorschaufenster war dabei nur 736 px breit, also in der Handy-Anordnung. Den Schritt Anpassen habe ich jetzt bei 1280 × 800 hell angesehen: in Ordnung.
+
+**Betroffene Dateien:** js/start/zeichnen.js, js/start/film.js, js/start/startbild.js, css/startbild.css (alle neu), index.html und tests/vermittler-test.html (v=41), docs/design-und-uebernahme.md
+
+**Screenshots:** prompt-log-bilder/41-startbild-laptop-dunkel.jpg, 41-startbild-handy-dunkel.jpg, 41-film-gegenstand-laptop.jpg
+
+**Commit-Nachricht:** Prompt 41: Startbild als Comic-Seite und Film „So geht’s“

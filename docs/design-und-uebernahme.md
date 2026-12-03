@@ -551,6 +551,9 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
     (Wunsch, Eingaben, Anpassen, Export; Handy „Schritt n von 4“). Eingaben und Anpassen waren für Nutzer kaum zu
     unterscheiden. Die Eingaben (Maße, Netz, Querschnitt, Normteil) stehen jetzt als oberste Gruppe der Kette im Schritt
     Anpassen, als Karten zum Zuklappen. Die Kette aus Eingaben, Operationen und Ergebnis bleibt vollständig sichtbar.
+- **Ergänzung (Prompt 41, 03.12.2026, Lioba):** Startbild als Comic-Seite und Comic-Film „So geht’s“ vor Schritt 1
+  (`js/start/`, `css/startbild.css`). Der Film ist gezeichnetes SVG mit eigener Uhr, keine Videodatei. **Ändert sich die
+  Bedienung der App, müssen Texte und Szenen in `js/start/film.js` mitgeändert werden.**
 
 ---
 
