@@ -5,7 +5,7 @@
 const START_BILDER=[
   {film:"alles", gross:true, text:"Druck dir, was dir fehlt!", vb:"0 0 500 480", bild:()=>`<rect x="-800" y="-800" width="2100" height="2100" fill="${CF.gruen}"/>${cStrahlen(250,300,1300,"#b6e056",18)}
     ${cGruppe(338,452,1.05,cDrucker(`<rect x="-62" y="-136" width="124" height="60" fill="${CF.gruen}" ${cStrich(5)}/><path d="M-58 -92H58M-58 -108H58M-58 -122H58" stroke="${CF.gruen3}" stroke-width="3"/>`))}
-    ${cGruppe(120,462,.92,cFigur({links:[-96,-172],rechts:[122,-62],blick:[4,0]}))}`},
+    ${cHand(112,306,"daumen",{s:1.02,dreh:-12,links:true})}`},
   {film:"box", text:"Boxen nach Maß", vb:"0 0 400 260", bild:()=>`<rect x="-400" y="-400" width="1200" height="1060" fill="${CF.rot}"/>${cRaster(350,30,170)}${cGruppe(206,152,.68,cSchubladeRahmen()+C_KASTEN.map(cKaestchen).join("")+cDinge(true),-3)}`},
   {film:"halter", text:"Wandhalter", vb:"0 0 400 260", bild:()=>`<rect x="-400" y="-400" width="1200" height="1060" fill="${CF.papier}"/>${Array.from({length:9},(_,i)=>`<path d="M-400 ${i*70-210}H800${Array.from({length:9},(_,j)=>`M${j*140-400+(i%2)*70} ${i*70-210}v70`).join("")}" stroke="${CF.grau}" stroke-width="5"/>`).join("")}${cGruppe(206,146,1.12,cHalter())}`},
   {film:"adapter", text:"Adapter für Rohre", vb:"0 0 400 260", bild:()=>`<rect x="-400" y="-400" width="1200" height="1060" fill="${CF.grau}"/>${cRaster(60,230,190)}${cGruppe(200,150,1,cRohrL()+cRohrR()+cAdapter(),-5)}`},

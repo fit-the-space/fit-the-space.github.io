@@ -27,18 +27,28 @@ function cBlase(x,y,b,h,zeilen,sx,sy,gr=28,farbe=CF.weiss){
   const y0=y+h/2-(zeilen.length-1)*gr*.62+gr*.34;
   return `<path d="${d}" fill="${farbe}" ${cStrich(5)}/>`+zeilen.map((z,i)=>cText(x+b/2,y0+i*gr*1.24,z,gr,{mitte:true})).join("");
 }
-/* Figur: ein Würfel mit Gesicht, Armen und Beinen. Ursprung = Mitte zwischen den Füßen, etwa 170 breit und 230 hoch.
-   links/rechts = Endpunkt der Hand, mund: froh | oh | schief */
-function cFigur({links=[-105,-70],rechts=[105,-70],mund="froh",blick=[0,0]}={}){
-  const arm=(x,[hx,hy])=>`<path d="M${x} -105Q${(x+hx)/2+(x<0?-16:16)} ${(hy-105)/2+22} ${hx} ${hy}" fill="none" ${cStrich(9)}/><circle cx="${hx}" cy="${hy}" r="13" fill="${CF.rot}" ${cStrich(5)}/>`;
-  const auge=x=>`<ellipse cx="${x}" cy="-138" rx="17" ry="21" fill="${CF.weiss}" ${cStrich(5)}/><circle cx="${x+3+blick[0]}" cy="${-134+blick[1]}" r="8" fill="${CF.schwarz}"/>`;
-  const m={froh:`<path d="M-26 -104Q0 -70 26 -104Z" fill="${CF.schwarz}" ${cStrich(5)}/><path d="M-11 -88Q0 -80 11 -88" fill="none" stroke="${CF.rot}" stroke-width="7" stroke-linecap="round"/>`,
-    oh:`<ellipse cx="0" cy="-92" rx="11" ry="14" fill="${CF.schwarz}"/>`, schief:`<path d="M-22 -88Q-6 -102 6 -90T24 -94" fill="none" ${cStrich(6)}/>`}[mund];
-  return `<ellipse cx="4" cy="3" rx="92" ry="13" fill="${CF.schwarz}" opacity=".18"/>
-    <path d="M-30 -52V-12M30 -52V-12" ${cStrich(9)}/><path d="M-58 0Q-56 -22 -28 -18L-18 0Z M18 0L22 -18Q54 -24 58 0Z" fill="${CF.schwarz}" ${cStrich(5)}/>
-    <path d="M-62 -182L-40 -206H84L62 -182Z" fill="#c6ec72" ${cStrich(6)}/><path d="M62 -182L84 -206V-74L62 -50Z" fill="${CF.gruen3}" ${cStrich(6)}/>
-    <rect x="-62" y="-182" width="124" height="132" fill="${CF.gruen}" ${cStrich(6)}/>${auge(-24)}${auge(24)}${m}${arm(-62,links)}${arm(70,rechts)}`;
-}
+// Kasten für Gedanken (die Person ist nicht im Bild, nur ihre Hände)
+const cNotiz=(x,y,b,h,zeilen,gr=30,dreh=-2)=>cGruppe(x+b/2,y+h/2,1,`<rect x="${-b/2+6}" y="${-h/2+7}" width="${b}" height="${h}" fill="${CF.schwarz}"/><rect x="${-b/2}" y="${-h/2}" width="${b}" height="${h}" fill="${CF.weiss}" ${cStrich(5)}/>`+zeilen.map((z,i)=>cText(0,(i-(zeilen.length-1)/2)*gr*1.24+gr*.34,z,gr,{mitte:true})).join(""),dreh);
+/* Hände (Prompt 43): Statt einer Figur spielen zwei große Hände mit. Der Arm ist so lang, dass er immer aus dem Bild läuft.
+   haltung: offen | halten (Finger geschlossen, liegt auf etwas) | zeigen | daumen | griff (Faust um etwas).
+   (x,y) = Stelle, die die Hand berührt, bei „zeigen“ die Fingerspitze. Der Arm kommt von unten, bei daumen und griff von rechts;
+   dreh kippt ihn, links:true spiegelt (linke Hand). teil: nur „hinten“ oder „vorn“, damit etwas in der Faust stecken kann. */
+const C_HAUT="#f0b48c";
+const cAermel=(x,y,w)=>cGruppe(x,y,1,`<path d="M${-w-5} 20L${-w-30} 720H${w+30}L${w+5} 20Z" fill="${CF.weiss}" ${cStrich(6)}/>${Array.from({length:14},(_,i)=>{ const q=62+i*46, h=w+5+q*.035; return `<path d="M${-h} ${q}Q0 ${q+9} ${h} ${q}" fill="none" stroke="${CF.schwarz}" stroke-width="15"/>`; }).join("")}<rect x="${-w-9}" y="-4" width="${2*w+18}" height="28" rx="9" fill="${CF.gruen}" ${cStrich(6)}/>`);
+const C_HAND={
+  offen:{arm:[0,66,42], hinten:`<path d="M-34 78Q-44 30 -46 4Q-74 -16 -84 -40Q-84 -58 -66 -54L-40 -30L-44 -96Q-42 -112 -28 -110Q-17 -108 -16 -96L-12 -50L-8 -112Q-5 -126 8 -124Q20 -121 18 -108L14 -50L28 -98Q34 -110 46 -105Q56 -99 52 -88L38 -38L54 -64Q62 -74 72 -67Q80 -60 74 -48Q58 -10 50 14Q44 40 42 78Z" fill="${C_HAUT}" ${cStrich(6)}/><path d="M-12 -50V-36M14 -50L12 -36M38 -38L33 -28" ${cStrich(5)}/>`},
+  halten:{arm:[2,104,32], hinten:`<path d="M-42 36V-50Q-42 -62 -31 -62Q-21 -62 -21 -52V-64Q-21 -76 -10 -76Q0 -76 0 -66V-62Q0 -72 11 -72Q21 -72 21 -62V-46Q21 -56 32 -56Q42 -56 42 -44V60Q42 90 34 114H-28Q-34 96 -46 84L-74 52Q-88 34 -76 25Q-64 18 -42 36Z" fill="${C_HAUT}" ${cStrich(6)}/><path d="M-21 -52V8M0 -64V12M21 -48V8" fill="none" ${cStrich(5)}/><path d="M-42 36V48" ${cStrich(5)}/>`},
+  zeigen:{arm:[20,160,32], hinten:`<path d="M-14 92V14Q-14 0 0 0Q14 0 14 14V66Q16 54 26 54Q37 54 38 68Q42 58 51 60Q61 62 61 76Q66 70 73 75Q80 80 79 92V118Q78 146 54 170H-14Q-30 146 -44 116Q-52 98 -40 92Q-28 88 -14 104Z" fill="${C_HAUT}" ${cStrich(6)}/><path d="M14 66V98M38 70V100M61 78V102M-14 92V106" ${cStrich(5)}/><path d="M-6 10Q0 5 6 10V20H-6Z" fill="${CF.weiss}" opacity=".6"/>`},
+  daumen:{arm:[62,14,36,-90], hinten:`<path d="M-34 -30Q-40 -60 -34 -90Q-30 -114 -11 -111Q8 -107 5 -82L0 -50Q34 -50 72 -32V60Q24 78 -10 74H-40Z" fill="${C_HAUT}" ${cStrich(6)}/>`, vorn:1},
+  griff:{arm:[62,14,36,-90], hinten:`<path d="M-30 -36Q10 -60 72 -32V60Q24 78 -10 74H-30Z" fill="${C_HAUT}" ${cStrich(6)}/>`, vorn:1}
+};
+const cHand=(x,y,haltung,{s=1,dreh=0,links=false,teil=""}={})=>{ const H=C_HAND[haltung], [ax,ay,aw,ad=0]=H.arm;
+  const hinten=H.hinten+cGruppe(ax,ay,1,cAermel(0,0,aw),ad), vorn=H.vorn?[-34,-7,20,47].map((q,i)=>`<rect x="${[-58,-64,-62,-54][i]}" y="${q}" width="${[70,74,72,62][i]}" height="27" rx="13.5" fill="${C_HAUT}" ${cStrich(6)}/>`).join(""):"";
+  return `<g transform="translate(${x} ${y}) rotate(${dreh}) scale(${links?-s:s} ${s})">${teil==="vorn"?"":hinten}${teil==="hinten"?"":vorn}</g>`; };
+// Finger kommt ins Bild, tippt auf (x,y) und geht bei „bis“ wieder
+const cTipp=(ab,x,y,bis=0,von=[260,360])=>cVon(ab,.8,von[0],von[1],0,0,bis?cVon(bis,.7,0,0,300,420,cHand(x,y,"zeigen",{s:.85,dreh:-32})):cHand(x,y,"zeigen",{s:.85,dreh:-32}));
+// Daumen hoch von rechts
+const cDaumen=(ab,x=780,y=370,s=1.25)=>cVon(ab,.6,480,60,0,0,cHand(x,y,"daumen",{s,dreh:8}));
 /* Offene Box schräg von oben. (x,y) = Mitte des Bodens, L nach rechts unten, B nach links unten, H nach oben (gleiche Einheit),
    w = Wand. inhalt wird in die Box gezeichnet und vorn vom Rand verdeckt. */
 let cNr=0;
@@ -84,8 +94,6 @@ const cAdapter=()=>`<path d="M-76 -56H-34L34 -38H76V38H34L-34 56H-76Z" fill="${C
 const cFernbedienung=()=>`<rect x="-30" y="-112" width="60" height="150" rx="14" fill="${CF.schwarz}" ${cStrich(5)}/><circle cx="0" cy="-88" r="9" fill="${CF.rot}"/>${[-60,-38,-16].map(y=>`<circle cx="-12" cy="${y}" r="6" fill="${CF.papier}"/><circle cx="12" cy="${y}" r="6" fill="${CF.papier}"/>`).join("")}`;
 const cHalterTeil=()=>`<path d="M-64 -46H-44V2H44V-46H64V78Q64 88 54 88H-54Q-64 88 -64 78Z" fill="${CF.gruen}" ${cStrich(6)}/><path d="M-44 2H44" ${cStrich(5)}/><circle cx="-54" cy="-30" r="4" fill="${CF.schwarz}"/><circle cx="54" cy="-30" r="4" fill="${CF.schwarz}"/>`;
 const cHalter=()=>cFernbedienung()+cHalterTeil();
-// Mauszeiger
-const cZeiger=()=>`<path d="M0 0L0 46L12 36L21 56L31 51L22 32L38 31Z" fill="${CF.schwarz}" stroke="${CF.weiss}" stroke-width="4" stroke-linejoin="round"/>`;
 const cHaken=(x,y,s=1)=>cGruppe(x,y,s,`<circle r="20" fill="${CF.gruen}" ${cStrich(5)}/><path d="M-9 0L-2 8L10 -8" fill="none" ${cStrich(6)}/>`);
 // Knopf wie in der App
 const cKnopf=(x,y,b,h,t,gr,farbe=CF.gruen)=>`<rect x="${x+5}" y="${y+6}" width="${b}" height="${h}" rx="${h/2}" fill="${CF.schwarz}"/><rect x="${x}" y="${y}" width="${b}" height="${h}" rx="${h/2}" fill="${farbe}" ${cStrich(5)}/>${cText(x+b/2,y+h/2+gr*.36,t,gr,{titel:true,mitte:true})}`;

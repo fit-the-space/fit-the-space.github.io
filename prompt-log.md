@@ -1123,3 +1123,33 @@ Lioba hat die App selbst durchgeklickt und die Bedienung vereinfacht: Startseite
 **Screenshots:** prompt-log-bilder/42-startbild-fuenf-filme.jpg, 42-film-adapter-laptop.jpg, 42-film-stl-handy-dunkel.jpg
 
 **Commit-Nachricht:** Prompt 42: Zu jedem Bild des Startbilds ein eigener kurzer Film
+
+## Prompt 43 – Filme: nur Hände statt der Würfel-Figur (03.12.2026)
+
+**Prompt 1:**
+> Danke für die Info, ich mache mir da später Gedanken drüber. Punkt. Bei dem Video fände ich super, wenn das Mannequin irgendwie kein Quader mit furchtbaren Armen ist. Gibt es da etwas Angemesseneres?
+
+Dazu vier Entwürfe gezeichnet: A Macherin mit Latzhose, B Macher mit Schürze, C Werkstatt-Roboter, D nur Hände. Claude hat A empfohlen.
+
+**Prompt 2 (Entscheidung):**
+> Ich finde D am besten.
+
+**Was sich geändert hat:**
+- Die Würfel-Figur ist weg. Im Startbild und in allen fünf Filmen spielen jetzt **zwei große Hände** mit geringeltem Ärmel.
+- Die Hände tun, was der Text beschreibt: in der Schublade wühlen, Lineal und Messschieber halten, auf Knöpfe tippen, Regler ziehen, die Lupe über die Prüfung führen, die Fernbedienung einstecken, Rohre und Adapter zusammenstecken, Daumen hoch.
+- Die tippende Hand ersetzt den Mauszeiger. Das passt auch am Handy.
+- Gedanken wie „So finde ich doch nie was!“ stehen in einem eckigen Kasten, weil keine Person mehr im Bild ist.
+
+**Warum die Hände (für den Bericht):** Sie wirken sachlicher und zeigen die Handlung selbst statt einer Figur, die danebensteht. Man sieht den Vorgang so, wie man ihn selbst erlebt.
+
+**Beim Bauen nachgebessert:** Die Lupe lag zuerst neben der Liste statt darüber. Ein Maßschild überdeckte den Rand der Schublade. Nach dem Wegfall der Figur stand eine Szene zu weit links. Alles behoben.
+
+**Geprüft:** Alle Szenen der fünf Filme als Endbild und einmal mitten in der Bewegung angesehen. Startbild bei 1280 × 800 hell und 390 × 844 dunkel, Filmansicht bei 1280 × 800 hell, 390 × 844 und 320 × 568 dunkel. Wechsel zwischen Filmen und Film-Ende. Konsole ohne Fehler. Nicht geprüft: echtes Smartphone, Safari und Firefox, Einstellung „weniger Bewegung“.
+
+**Betroffene Dateien:** js/start/zeichnen.js, js/start/film.js, js/start/filme.js, js/start/startbild.js, index.html und tests/vermittler-test.html (v=43), docs/design-und-uebernahme.md
+
+**Screenshots:** prompt-log-bilder/43-figuren-entwuerfe.jpg, 43-film-adapter-haende.jpg, 43-startbild-handy-dunkel.jpg
+
+**Commit-Nachricht:** Prompt 43: Filme mit zwei Händen statt der Würfel-Figur
+
+**Offene Idee (zurückgestellt):** Lioba hat davor gefragt: „Ich würde gerne, auch wenn es schwierig ist, auf eine Online-Datenbank zugreifen, die STL-Dateien zur Verfügung stellt. Gibt es da die Möglichkeit zu?“ Ergebnis der Recherche: möglich, am besten mit MyMiniFactory (offizielle Schnittstelle, Filter für Modelle, die man verändern darf). Noch nichts gebaut; Lioba überlegt es sich.
