@@ -556,6 +556,7 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
   Bedienung der App, müssen Texte und Szenen in `js/start/film.js` mitgeändert werden.**
 - **Ergänzung (Prompt 42, 03.12.2026, Lioba):** Jedes Bild des Startbilds hat einen eigenen Film (`js/start/filme.js`: Boxen, Halter, Adapter, STL ändern; je 4 Szenen, rund 30 s). Der Knopf unter dem Film beginnt gleich dieses Teil, aber nur, wenn noch kein Teil angefangen ist. Auch hier gilt: Ändern sich Beschriftungen in der App, die Filmtexte mitziehen.
 - **Ergänzung (Prompt 43, 03.12.2026, Lioba):** In Startbild und Filmen gibt es keine Figur mehr, sondern nur zwei große Hände mit geringeltem Ärmel (`cHand` in `js/start/zeichnen.js`: offen, halten, zeigen, daumen, griff). Sie ersetzen auch den Mauszeiger. Gedanken stehen in einem eckigen Kasten (`cNotiz`), Antworten der App in einer Sprechblase.
+- **Ergänzung (Prompt 44, 03.12.2026, Lioba):** Jeder Film endet mit derselben Szene: STL speichern, der Drucker druckt das Teil des Films (`cfDruckSzene` in `js/start/film.js`). Boxen- und Halter-Film zeigen den Umschalter „Einzelteil | Im Kasten / An der Wand“ und „Teil hinzufügen“; der Film „So geht’s“ zeigt beide in einer Szene.
 
 ---
 

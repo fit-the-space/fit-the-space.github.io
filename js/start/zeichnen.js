@@ -46,7 +46,7 @@ const cHand=(x,y,haltung,{s=1,dreh=0,links=false,teil=""}={})=>{ const H=C_HAND[
   const hinten=H.hinten+cGruppe(ax,ay,1,cAermel(0,0,aw),ad), vorn=H.vorn?[-34,-7,20,47].map((q,i)=>`<rect x="${[-58,-64,-62,-54][i]}" y="${q}" width="${[70,74,72,62][i]}" height="27" rx="13.5" fill="${C_HAUT}" ${cStrich(6)}/>`).join(""):"";
   return `<g transform="translate(${x} ${y}) rotate(${dreh}) scale(${links?-s:s} ${s})">${teil==="vorn"?"":hinten}${teil==="hinten"?"":vorn}</g>`; };
 // Finger kommt ins Bild, tippt auf (x,y) und geht bei „bis“ wieder
-const cTipp=(ab,x,y,bis=0,von=[260,360])=>cVon(ab,.8,von[0],von[1],0,0,bis?cVon(bis,.7,0,0,300,420,cHand(x,y,"zeigen",{s:.85,dreh:-32})):cHand(x,y,"zeigen",{s:.85,dreh:-32}));
+const cTipp=(ab,x,y,bis=0,von=[300,520])=>cVon(ab,.8,von[0],von[1],0,0,bis?cVon(bis,.7,0,0,300,520,cHand(x,y,"zeigen",{s:.85,dreh:-32})):cHand(x,y,"zeigen",{s:.85,dreh:-32}));
 // Daumen hoch von rechts
 const cDaumen=(ab,x=780,y=370,s=1.25)=>cVon(ab,.6,480,60,0,0,cHand(x,y,"daumen",{s,dreh:8}));
 /* Offene Box schräg von oben. (x,y) = Mitte des Bodens, L nach rechts unten, B nach links unten, H nach oben (gleiche Einheit),
@@ -63,8 +63,8 @@ function cBox({x,y,L,B,H,w=8,s=1,inhalt="",farben=[CF.gruen,CF.gruen2,CF.gruen3]
     ${inhalt?`<g clip-path="url(#${id}o)">${inhalt}</g>`:""}<polygon points="${T(...ir)}" fill="none" ${cStrich(4)}/>`;
 }
 // 3D-Drucker von vorn, Ursprung = Mitte unten, 260 breit, 270 hoch; druck = was auf dem Bett liegt
-const cDrucker=(druck="",duese="")=>`<rect x="-130" y="-270" width="260" height="270" rx="18" fill="${CF.schwarz}" transform="translate(8 8)"/><rect x="-130" y="-270" width="260" height="270" rx="18" fill="${CF.grau}" ${cStrich(6)}/>
-  <rect x="-102" y="-240" width="204" height="184" rx="8" fill="${CF.papier}" ${cStrich(5)}/><path d="M-102 -206H102" ${cStrich(7)}/>${druck}<rect x="-84" y="-76" width="168" height="10" rx="3" fill="${CF.schwarz}"/>
+const cDrucker=(druck="",duese="",bett=-76)=>`<rect x="-130" y="-270" width="260" height="270" rx="18" fill="${CF.schwarz}" transform="translate(8 8)"/><rect x="-130" y="-270" width="260" height="270" rx="18" fill="${CF.grau}" ${cStrich(6)}/>
+  <rect x="-102" y="-240" width="204" height="184" rx="8" fill="${CF.papier}" ${cStrich(5)}/><path d="M-102 -206H102" ${cStrich(7)}/>${druck}<rect x="-84" y="${bett}" width="168" height="10" rx="3" fill="${CF.schwarz}"/>
   ${duese||cDuese()}<rect x="-100" y="-40" width="76" height="24" rx="5" fill="${CF.gruen}" ${cStrich(4)}/><circle cx="86" cy="-28" r="13" fill="${CF.rot}" ${cStrich(4)}/>`;
 const cDuese=()=>`<path d="M-22 -222H22V-186L8 -172H-8L-22 -186Z" fill="${CF.rot}" ${cStrich(5)}/>`;
 // Dinge aus der Schublade (Ursprung = Mitte, etwa 80 groß)
@@ -98,3 +98,9 @@ const cHaken=(x,y,s=1)=>cGruppe(x,y,s,`<circle r="20" fill="${CF.gruen}" ${cStri
 // Knopf wie in der App
 const cKnopf=(x,y,b,h,t,gr,farbe=CF.gruen)=>`<rect x="${x+5}" y="${y+6}" width="${b}" height="${h}" rx="${h/2}" fill="${CF.schwarz}"/><rect x="${x}" y="${y}" width="${b}" height="${h}" rx="${h/2}" fill="${farbe}" ${cStrich(5)}/>${cText(x+b/2,y+h/2+gr*.36,t,gr,{titel:true,mitte:true})}`;
 const cKarte=(x,y,b,h,farbe=CF.papier)=>`<rect x="${x+8}" y="${y+9}" width="${b}" height="${h}" rx="20" fill="${CF.schwarz}"/><rect x="${x}" y="${y}" width="${b}" height="${h}" rx="20" fill="${farbe}" ${cStrich(6)}/>`;
+// Umschalter über der Vorschau (Einzelteil | Im Kasten / An der Wand); an: welche Hälfte grün ist (0 oder 1)
+const cSchalter=(x,y,b,h,gr,rechts,an)=>`<rect x="${x}" y="${y}" width="${b}" height="${h}" rx="${h/2}" fill="${CF.papier}"/><path d="${an?`M${x+b/2} ${y}H${x+b-h/2}A${h/2} ${h/2} 0 0 1 ${x+b-h/2} ${y+h}H${x+b/2}Z`:`M${x+b/2} ${y}H${x+h/2}A${h/2} ${h/2} 0 0 0 ${x+h/2} ${y+h}H${x+b/2}Z`}" fill="${CF.gruen}"/><rect x="${x}" y="${y}" width="${b}" height="${h}" rx="${h/2}" fill="none" ${cStrich(5)}/><path d="M${x+b/2} ${y}V${y+h}" ${cStrich(5)}/>${cText(x+b*.26,y+h/2+gr*.36,"EINZELTEIL",gr,{titel:true,mitte:true})}${cText(x+b*.74,y+h/2+gr*.36,rechts,gr,{titel:true,mitte:true})}`;
+// Wand mit Ziegeln
+const cMauer=(x,y,b,h,z=64)=>{ const id="cfm"+(++cNr); let d=""; for(let j=0;j*z<h;j++){ d+=`M0 ${j*z}H${b}`; for(let i=0;i*z*2-(j%2)*z<b;i++) d+=`M${i*z*2-(j%2)*z} ${j*z}v${z}`; } return cGruppe(x,y,1,`<clipPath id="${id}"><rect width="${b}" height="${h}" rx="14"/></clipPath><rect width="${b}" height="${h}" rx="14" fill="${CF.papier}"/><path d="${d}" clip-path="url(#${id})" fill="none" stroke="${CF.grau}" stroke-width="5"/><rect width="${b}" height="${h}" rx="14" fill="none" ${cStrich(6)}/>`); };
+// Platz für ein neues Teil, gestrichelt mit Plus wie in der App
+const cPlatz=(x,y,b,h)=>`<rect x="${x}" y="${y}" width="${b}" height="${h}" rx="8" fill="${CF.gruen}" fill-opacity=".35" stroke="${CF.schwarz}" stroke-width="5" stroke-dasharray="14 10"/><path d="M${x+b/2-13} ${y+h/2}h26M${x+b/2} ${y+h/2-13}v26" ${cStrich(6)}/>`;

@@ -5,6 +5,18 @@
 const cfStufe=(t,a,b)=>{ const u=Math.max(0,Math.min(1,(t-a)/(b-a))); return u*u*(3-2*u); };
 const cfSetz=(svg,id,html)=>{ const e=svg.querySelector("#"+id); if(e&&e.cfAlt!==html){ e.cfAlt=html; e.innerHTML=html; } };
 const CF_WUNSCH="Stapelbare Kiste, 20 × 15 cm";
+/* Schluss jedes Films (Prompt 44): Datei speichern, der Drucker druckt das Teil dieses Films Schicht für Schicht.
+   Die Düse bleibt oben, das Bett sinkt mit jeder Schicht. Umrisse: Boden bei y = 0, höchstens 92 hoch. */
+const CF_DRUCK={box:["M-66 0V-78H66V0Z",78],halter:["M-44 -91H-30V-58H30V-91H44V-7Q44 0 37 0H-37Q-44 0 -44 -7Z",91],adapter:["M-34 0V-25L-23 -66V-91H23V-66L34 -25V0Z",91],stl:["M-76 0V-60H76V0Z",60,`<circle cx="-52" cy="-30" r="10" fill="${CF.schwarz}"/><circle cx="52" cy="-30" r="10" fill="${CF.schwarz}"/>`]};
+function cfDruckSzene(teil){ const [form,hoch,mehr=""]=CF_DRUCK[teil];
+  return {name:"Speichern und drucken", dauer:10, text:"Schritt 3 · Export: Speichere die Datei, öffne sie im Programm deines Druckers und drucke los. Fertig!",
+    bild:()=>`<rect width="960" height="540" fill="${CF.rot}"/>${cRaster(90,90,300)}
+      ${cAn("pop",.1,.45,cAn("druck",1.9,.4,cKnopf(60,70,400,92,"STL SPEICHERN",30)))}
+      ${cVon(3.3,.9,0,0,390,-20,cAn("fort",4,.25,cAn("pop",2.4,.4,cGruppe(230,310,1,`<path d="M-56 -74H24L56 -42V74H-56Z" fill="${CF.weiss}" ${cStrich(6)}/><path d="M24 -74V-42H56" fill="none" ${cStrich(5)}/>${cText(0,24,"STL",36,{titel:true,mitte:true})}`))))}
+      ${cAn("rein",.3,.5,cGruppe(720,500,1.6,`<g id="cfDruck"></g>`))}${cTipp(1,330,126,2.4)}
+      ${cVon(8.2,.6,-480,60,0,0,cHand(180,400,"daumen",{s:1.15,dreh:-8,links:true}))}${cAn("pop",8.2,.4,cKnall(372,274,132,66,"FERTIG!",31,CF.weiss))}`,
+    lauf:(t,svg)=>{ const u=Math.max(0,Math.min(1,(t-4.7)/3.2)), h=hoch*u, bett=u>0?-172+h+(96-hoch)*cfStufe(t,7.9,8.3):-76-96*cfStufe(t,4.1,4.7), dx=u>0&&u<1?Math.sin(t*9)*46:0;
+      cfSetz(svg,"cfDruck",cDrucker(h>1?`<g transform="translate(0 ${bett.toFixed(1)})"><clipPath id="cfSchicht"><rect x="-100" y="${(-h-(u<1?0:4)).toFixed(1)}" width="200" height="120"/></clipPath><clipPath id="cfForm"><path d="${form}"/></clipPath><g clip-path="url(#cfSchicht)"><g clip-path="url(#cfForm)"><rect x="-100" y="-100" width="200" height="100" fill="${CF.gruen}"/><path d="${[1,2,3,4,5,6].map(i=>`M-100 ${-i*14}H100`).join("")}" stroke="${CF.gruen3}" stroke-width="3"/></g>${mehr}<path d="${form}" fill="none" ${cStrich(5)}/></g></g>`:"",`<g transform="translate(${dx.toFixed(1)} 0)">${cDuese()}</g>`,bett)); }}; }
 const FILM_ALLES=[
   {name:"Das Problem", dauer:6, text:"Alles durcheinander? Du druckst dir einfach, was dir fehlt. So geht’s in drei Schritten.",
     bild:()=>`<rect width="960" height="540" fill="${CF.rot}"/>${cRaster(860,60,260)}
@@ -51,18 +63,15 @@ const FILM_ALLES=[
       ${cAn("pop",1.1,.35,cHaken(122,172))}${cAn("pop",1.7,.35,cHaken(122,264))}
       ${cAn("pop",2.6,.45,`<rect x="84" y="320" width="500" height="126" rx="16" fill="${CF.rot}" ${cStrich(5)}/>${cText(122,386,"!",50,{titel:true,mitte:true})}${cText(158,370,"Wand zu dünn?",30)}${cText(158,412,"Die App sagt dir Bescheid.",28,{fett:false})}`)}
       ${cVon(.4,.7,420,200,0,0,cVon(1.4,.4,0,0,0,92,cVon(2.6,.5,0,0,0,96,cHand(612,290,"griff",{s:1.1,teil:"hinten"})+cGruppe(612,290,1.1,`<path d="M-27 -62V92" ${cStrich(30)}/><path d="M-27 -58V90" stroke="${CF.rot}" stroke-width="17" stroke-linecap="round"/><circle cx="-27" cy="-124" r="62" fill="${CF.weiss}" fill-opacity=".45" ${cStrich(22)}/><circle cx="-27" cy="-124" r="62" fill="none" stroke="${CF.grau}" stroke-width="9"/><path d="M-62 -136Q-56 -158 -36 -162" fill="none" stroke="${CF.weiss}" stroke-width="8" stroke-linecap="round"/>`)+cHand(612,290,"griff",{s:1.1,teil:"vorn"}))))}`; }},
-  {name:"Speichern und drucken", dauer:8.5, text:"Schritt 3 · Export: Speichere die Datei, öffne sie im Programm deines Druckers und drucke los.",
-    bild:()=>`<rect width="960" height="540" fill="${CF.rot}"/>${cRaster(90,90,300)}
-      ${cAn("pop",.1,.45,cAn("druck",1.9,.4,cKnopf(60,120,400,92,"STL SPEICHERN",30)))}
-      ${cVon(3.3,1,0,0,390,40,cAn("fort",4.1,.25,cAn("pop",2.4,.4,cGruppe(230,330,1,`<path d="M-56 -74H24L56 -42V74H-56Z" fill="${CF.weiss}" ${cStrich(6)}/><path d="M24 -74V-42H56" fill="none" ${cStrich(5)}/>${cText(0,24,"STL",36,{titel:true,mitte:true})}`))))}
-      ${cAn("rein",.3,.5,cGruppe(720,500,1.6,`<g id="cfDruck"></g>`))}${cTipp(1,330,176,2.4)}`,
-    lauf:(t,svg)=>{ const u=Math.max(0,Math.min(1,(t-4.5)/3)), h=76*u, dx=u>0&&u<1?Math.sin(t*9)*50:0;
-      cfSetz(svg,"cfDruck",cDrucker(h>1?`<rect x="-62" y="${-76-h}" width="124" height="${h}" fill="${CF.gruen}" ${cStrich(5)}/>`+[1,2,3,4].filter(i=>i*16<h-4).map(i=>`<path d="M-58 ${-76-i*16}H58" stroke="${CF.gruen3}" stroke-width="3"/>`).join(""):"",`<g transform="translate(${dx.toFixed(1)} ${(20-Math.min(20,h*.3)).toFixed(1)})">${cDuese()}</g>`)); }},
-  {name:"Fertig", dauer:6, text:"Fertig! Jetzt bist du dran.",
-    bild:()=>`<rect width="960" height="540" fill="${CF.gruen}"/>${cStrahlen(480,270,900,"#b6e056",18)}
-      ${cAn("pop",.1,.5,cGruppe(310,290,1.22,cSchubladeRahmen()+C_KASTEN.map(cKaestchen).join("")+cDinge(true),2))}
-      ${cAn("huepf",1.4,.7,cDaumen(.6,740,390,1.4),"animation-iteration-count:5")}
-      ${cAn("pop",1.2,.45,cKnall(730,120,210,88,"ORDNUNG!",40))}`}
+  {name:"Anordnen", dauer:9, text:"Mehrere Teile? Tippe über der Vorschau auf „Im Kasten“ oder „An der Wand“ und ordne sie an.",
+    bild:()=>`<rect width="960" height="540" fill="${CF.gruen}"/>${cRaster(480,540,420)}
+      ${cAn("pop",.1,.45,cKarte(26,36,440,464)+cSchalter(46,58,400,62,17,"IM KASTEN",0))}${cAn("pop",.3,.45,cKarte(494,36,440,464)+cSchalter(514,58,400,62,17,"AN DER WAND",0))}
+      ${cAn("da",.6,.2,cAn("fort",2.1,.2,cBox({x:246,y:370,L:170,B:120,H:90,w:9})))}${cAn("da",2.1,.01,cSchalter(46,58,400,62,17,"IM KASTEN",1))}${cAn("da",2.2,.2,cGruppe(246,304,.9,cSchubladeRahmen()))}
+      ${C_KASTEN.map((k,i)=>cAn("da",2.9+i*.2,.15,cGruppe(246,304,.9,cKaestchen(k)))).join("")}
+      ${cAn("da",.8,.2,cAn("fort",5.3,.2,cGruppe(714,300,1.3,cHalterTeil())))}${cAn("da",5.3,.01,cSchalter(514,58,400,62,17,"AN DER WAND",1))}${cAn("da",5.4,.2,cMauer(516,142,396,336))}
+      ${[606,714,822].map((x,i)=>cAn("da",6.1+i*.35,.15,cGruppe(x,310,.74,cHalterTeil()))).join("")}
+      ${cTipp(1.1,342,100,2.5)}${cTipp(4.3,810,100,5.7)}`},
+  cfDruckSzene("box")
 ];
 /* Alle Filme; filme.js ergänzt die vier kurzen (Prompt 42) */
 const FILME={alles:{name:"So geht’s", szenen:FILM_ALLES}};

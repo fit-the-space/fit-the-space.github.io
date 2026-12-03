@@ -19,6 +19,17 @@
     <path d="M4 ${-h/2-34}V${-h/2}H-84V${-h/2-9}Z" fill="${CF.grau}" ${cStrich(5)}/><path d="M4 ${h/2+34}V${h/2}H-84V${h/2+9}Z" fill="${CF.rot}" ${cStrich(5)}/><rect x="-8" y="${h/2-4}" width="46" height="46" rx="6" fill="${CF.rot}" ${cStrich(5)}/>`;
   const datei=`<path d="M-56 -74H24L56 -42V74H-56Z" fill="${CF.weiss}" ${cStrich(6)}/><path d="M24 -74V-42H56" fill="none" ${cStrich(5)}/>${cText(0,24,"STL",36,{titel:true,mitte:true})}`;
 
+  /* Planen im Kasten und an der Wand (Prompt 44): erst der Umschalter über der Vorschau, dann Teile hinzufügen und verschieben */
+  const umschalten=(knopf,text,einzeln,plan)=>({name:knopf==="IM KASTEN"?"Zum Kasten wechseln":"Zur Wand wechseln", dauer:8, text,
+    bild:()=>grund(CF.grau)+cRaster(480,540,420,.12)+cAn("rein",.1,.5,cKarte(130,146,700,356)+cSchalter(130,40,640,78,27,knopf,0)+cAn("fort",2.5,.2,einzeln))
+      +cAn("da",2.5,.01,cSchalter(130,40,640,78,27,knopf,1))+cAn("da",2.6,.3,plan)+cAn("pop",4.2,.4,cKnall(866,90,88,58,"HIER!",25))+cTipp(1.5,610,92,3.2)});
+  const anordnen=(titel,namen,werte,text,ort,teile,letztes,[fx,fy],danach="")=>({name:titel==="KASTEN"?"Boxen anordnen":"Halter anordnen", dauer:10, text,
+    bild:()=>grund(CF.gruen)+cRaster(900,60,300)+cAn("rein",.1,.5,cKarte(30,34,340,466)+cText(60,88,titel,28,{titel:true})+feld(60,134,280,namen[0])+feld(60,250,280,namen[1]))
+      +wert(.9,60,134,werte[0])+wert(1.5,60,250,werte[1])+cAn("pop",.3,.4,cAn("druck",2.9,.4,cAn("druck",3.7,.4,cKnopf(52,384,294,76,"TEIL HINZUFÜGEN",20))))
+      +cAn("pop",.3,.5,ort)+danach+teile.map((k,i)=>cAn("da",[3.1,3.9,4.5,4.8,5.1][i],.15,k)).join("")+cTipp(2,250,426,4.1)
+      +cVon(5.4,1.5,240,190,0,0,cAn("da",5.4,.1,letztes)+cVon(7.1,.7,0,0,320,420,cHand(fx,fy,"zeigen",{s:.85,dreh:-32})))+cAn("pop",7.3,.4,cKnall(820,84,124,62,"PASST!",32))});
+  const reihe=[520,664,808], halterAn=x=>cGruppe(x,300,.98,cHalterTeil());
+
   /* ---------- Boxen ---------- */
   const EXTRA={x:690,L:190,B:140,H:84};
   FILME.box={name:"Boxen", knopf:"Box bauen", bauen:()=>grundAusStart("box"), szenen:[
@@ -39,12 +50,11 @@
         +cAn("pop",.4,.5,box(430))+cVon(1.8,.7,0,-520,0,0,cAn("da",1.7,.1,box(430-E.H)))
         +cVon(4.1,.7,0,-520,0,0,cAn("da",4,.1,quader({x:E.x,y:430-2*E.H,L:E.L+8,B:E.B+8,H:16})))
         +cAn("pop",5.2,.4,cKnall(840,88,104,60,"ZACK!",30))+cVon(3,.7,0,0,0,80,cTipp(.7,300,212,4.6)); }},
-    {name:"Im Kasten planen", dauer:8.5, text:"Unter „Im Kasten“ siehst du, ob alle Boxen in die Schublade passen. Dann speichern und drucken.",
-      bild:()=>grund(CF.gruen)+cStrahlen(340,270,900,"#b6e056",18)
-        +cAn("pop",.1,.5,cGruppe(330,262,1.3,cSchubladeRahmen()))
-        +C_KASTEN.map((k,i)=>cVon(.9+i*.45,.5,0,-560,0,0,cGruppe(330,262,1.3,cKaestchen(k)))).join("")
-        +cAn("pop",4.2,.5,cGruppe(330,262,1.3,cDinge(true)))
-        +cDaumen(5,770,380)+cAn("pop",5,.4,cKnall(772,116,160,76,"PASST!",40))}
+    umschalten("IM KASTEN","Viele Boxen planen? Tippe über der Vorschau auf „Im Kasten“. Mit „Einzelteil“ kommst du zurück.",cBox({x:480,y:390,L:230,B:160,H:110,w:10}),
+      cGruppe(480,312,.98,cSchubladeRahmen()+cPlatz(-190,5,150,110))),
+    anordnen("KASTEN",["Länge","Breite"],["400","250"],"Trag die Innenmaße deiner Schublade ein. „Teil hinzufügen“ legt eine Box hinein, mit dem Finger schiebst du sie zurecht.",
+      cGruppe(664,262,1.2,cSchubladeRahmen()),C_KASTEN.slice(0,5).map(k=>cGruppe(664,262,1.2,cKaestchen(k))),cGruppe(664,262,1.2,cKaestchen(C_KASTEN[5])),[780,360]),
+    cfDruckSzene("box")
   ]};
 
   /* ---------- Wandhalter ---------- */
@@ -69,9 +79,14 @@
         +karte(352,"Türhaken",cGruppe(480,220,1,`<rect x="-22" y="-84" width="44" height="236" fill="${CF.rot}" ${cStrich(6)}/><path d="M-48 10V-112H60V130H30V-92H-30V10Z" fill="${CF.gruen}" ${cStrich(6)}/>`),.5)
         +karte(658,"SKÅDIS",cGruppe(786,220,1,`<rect x="-98" y="-126" width="196" height="262" rx="12" fill="${CF.weiss}" ${cStrich(5)}/>`+[-60,0,60].map(x=>[-88,-18,52].map(y=>`<rect x="${x-7}" y="${y}" width="14" height="42" rx="7" fill="${CF.schwarz}"/>`).join("")).join("")+`<path d="M-76 2H76V84H-76Z" fill="${CF.gruen}" ${cStrich(6)}/><path d="M-60 2V-18M60 2V-18" ${cStrich(16)}/><path d="M-60 2V-18M60 2V-18" stroke="${CF.gruen}" stroke-width="7"/>`),.8)
         +an(46,1.8,3.6)+an(352,3.7,5.5)+an(658,5.6,20); }},
-    {name:"Aufhängen", dauer:7, text:"Speichern, drucken, aufhängen. Schon hat die Fernbedienung ihren Platz.",
+    umschalten("AN DER WAND","Mehrere Halter planen? Tippe über der Vorschau auf „An der Wand“. Mit „Einzelteil“ kommst du zurück.",cGruppe(480,300,1.6,cHalterTeil()),
+      cMauer(160,174,640,300)+cPlatz(200,220,120,150)),
+    anordnen("WAND",["Breite","Höhe"],["1000","600"],"Trag ein, wie groß deine Wand ist. „Teil hinzufügen“ hängt einen Halter auf, mit dem Finger schiebst du ihn zurecht.",
+      cMauer(404,34,520,466),reihe.slice(0,2).map(halterAn),halterAn(reihe[2]),[830,340],cAn("da",6.6,.2,`<path d="M424 386H904" stroke="${CF.rot}" stroke-width="6" stroke-dasharray="16 12"/>`)),
+    {name:"Fester Platz", dauer:6.5, text:"So hat die Fernbedienung bald ihren festen Platz. Jetzt musst du den Halter nur noch drucken.",
       bild:()=>grund(CF.papier)+wand()+cVon(1.2,1,260,-420,0,0,cVon(2.6,.7,0,0,640,0,cHand(392,150,"griff",{s:1.1,dreh:-6,teil:"hinten"}))+cGruppe(320,300,2,cFernbedienung())+cVon(2.6,.7,0,0,640,0,cHand(392,150,"griff",{s:1.1,dreh:-6,teil:"vorn"})))+cAn("pop",.2,.5,cGruppe(320,300,2,cHalterTeil()))
-        +cAn("pop",3.4,.4,cKnall(720,118,180,78,"HÄNGT!",40))+cDaumen(3.7,740,390)}
+        +cAn("pop",3.4,.4,cKnall(720,118,180,78,"HÄNGT!",40))+cDaumen(3.7,740,390)},
+    cfDruckSzene("halter")
   ]};
 
   /* ---------- Adapter ---------- */
@@ -93,10 +108,11 @@
         +wert(1.2,70,116,"35")+wert(2.4,70,366,"32")
         +cAn("pop",3.4,.35,cText(70,232,"✓ Außen drüber",28))+cAn("pop",4.2,.35,cText(70,482,"✓ Außen drüber",28))
         +cAn("pop",5,.5,cGruppe(740,290,1.75,cAdapter(),-90))+cAn("pop",6.4,.4,cKnall(840,84,104,60,"ZACK!",30))},
-    {name:"Zusammenstecken", dauer:7, text:"Drucken und zusammenstecken. Ist es zu eng oder zu locker, änderst du das Spiel und druckst neu.",
+    {name:"Zusammenstecken", dauer:7, text:"So steckst du später alles zusammen. Ist es zu eng oder zu locker, änderst du das Spiel und druckst neu.",
       bild:()=>grund(CF.gruen)+cStrahlen(480,280,900,"#b6e056",18)
         +cVon(.9,1,-560,40,0,0,cGruppe(480,280,1.9,cRohrL()))+cVon(1.9,1,560,40,0,0,cGruppe(480,280,1.9,cRohrR()))+cAn("pop",.2,.5,cGruppe(480,280,1.9,cAdapter()))
-        +cVon(.9,1,-560,40,0,0,cHand(214,316,"halten",{s:1.1,dreh:20,links:true}))+cVon(1.9,1,560,40,0,0,cHand(744,310,"halten",{s:1.1,dreh:-20}))+cAn("pop",3,.4,cKnall(480,94,160,76,"PASST!",40))}
+        +cVon(.9,1,-560,40,0,0,cHand(214,316,"halten",{s:1.1,dreh:20,links:true}))+cVon(1.9,1,560,40,0,0,cHand(744,310,"halten",{s:1.1,dreh:-20}))+cAn("pop",3,.4,cKnall(480,94,160,76,"PASST!",40))},
+    cfDruckSzene("adapter")
   ]};
 
   /* ---------- STL ändern ---------- */
@@ -119,9 +135,10 @@
         +`<g id="cfWerte"></g><g id="cfWachs"></g>`+cAn("pop",5.9,.4,cKnall(810,94,124,64,"LÄNGER!",28)),
       lauf:(t,svg)=>{ const u=cfStufe(t,1.8,5), x=120+190*u; cfSetz(svg,"cfWerte",t<.5?"":cText(404,226,Math.round(120+80*u)+" mm",32,{rechts:true})+`<rect x="87" y="293" width="${x-87}" height="8" rx="4" fill="${CF.gruen}"/><circle cx="${x}" cy="297" r="22" fill="${CF.gruen}" ${cStrich(5)}/>`+(t>1?cHand(x,304,"zeigen",{s:.75,dreh:-34}):""));
         cfSetz(svg,"cfWachs",t<.5?"":lochkasten(700,340,170+120*u,[CF.gruen,CF.gruen2,CF.gruen3])); }},
-    {name:"Passt", dauer:7, text:"Passt! Je nach Modell gehen auch Stapelrand, Deckel oder größere Bohrungen. Dann speichern und drucken.",
+    {name:"Passt", dauer:7, text:"Passt! Je nach Modell gehen auch Stapelrand, Deckel oder größere Bohrungen.",
       bild:()=>grund(CF.gruen)+cStrahlen(330,300,900,"#b6e056",18)
         +cAn("pop",.1,.5,lochkasten(320,340,350,[CF.gruen,CF.gruen2,CF.gruen3],150,cVon(1.2,.9,0,-460,0,0,`<g transform="matrix(.866 .5 -.866 .5 320 306)">${cGruppe(0,0,1.22,cWerkzeug(CF.rot))}</g>`)))
-        +cDaumen(2.8,790,390)+cAn("pop",2.3,.4,cKnall(650,110,160,76,"PASST!",40))}
+        +cDaumen(2.8,790,390)+cAn("pop",2.3,.4,cKnall(650,110,160,76,"PASST!",40))},
+    cfDruckSzene("stl")
   ]};
 }

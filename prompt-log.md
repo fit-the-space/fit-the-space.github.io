@@ -1153,3 +1153,27 @@ Dazu vier Entwürfe gezeichnet: A Macherin mit Latzhose, B Macher mit Schürze, 
 **Commit-Nachricht:** Prompt 43: Filme mit zwei Händen statt der Würfel-Figur
 
 **Offene Idee (zurückgestellt):** Lioba hat davor gefragt: „Ich würde gerne, auch wenn es schwierig ist, auf eine Online-Datenbank zugreifen, die STL-Dateien zur Verfügung stellt. Gibt es da die Möglichkeit zu?“ Ergebnis der Recherche: möglich, am besten mit MyMiniFactory (offizielle Schnittstelle, Filter für Modelle, die man verändern darf). Noch nichts gebaut; Lioba überlegt es sich.
+
+## Prompt 44 – Filme: Drucker als Schluss, Umschalter „Im Kasten“ und „An der Wand“ (03.12.2026)
+
+**Prompt:**
+> Du kannst gerne als sozusagen Signature am Ende immer den Drucker zeigen, wie das Teil gedruckt wird. Was mir so ein bisschen fehlt, vor allem bei der Organisation, wie man dahin gelangt. Man sieht zwar im Bild, dass organisiert werden kann, aber den Button dafür oder dass man halt die Seite wechseln kann, sieht man nicht. Und für die Wandorganisation gibt es gar keine Info.
+
+**Was sich geändert hat:**
+- **Gleicher Schluss in allen fünf Filmen:** „STL speichern“ antippen, die Datei wandert in den Drucker, das Teil des Films (Box, Halter, Adapter, gestreckter Kasten) wächst Schicht für Schicht. Das Druckbett sinkt dabei, dann „FERTIG!“ und Daumen hoch.
+- **Boxen-Film, zwei neue Szenen:** Der Finger tippt über der Vorschau von „Einzelteil“ auf „Im Kasten“. Danach Innenmaße der Schublade eintragen, „Teil hinzufügen“, Box an ihren Platz schieben.
+- **Halter-Film, zwei neue Szenen:** dasselbe mit „An der Wand“, Wandmaßen und drei Haltern.
+- **Film „So geht’s“:** neue Szene „Anordnen“ mit beiden Umschaltern nebeneinander. Die alte Schluss-Szene mit der aufgeräumten Schublade ist entfallen, weil jetzt der Drucker den Schluss macht.
+- Szenen, die das fertige Teil schon im Einsatz zeigen, stehen nun vor dem Drucken. Ihre Texte heißen deshalb „So steckst du später alles zusammen“ und „So hat die Fernbedienung bald ihren festen Platz“.
+
+**Vorgehen:** Vor dem Zeichnen die beiden Ansichten in der App geöffnet und die Beschriftungen übernommen (Einzelteil, Im Kasten, An der Wand, Teil hinzufügen, Länge/Breite, Breite/Höhe).
+
+**Beim Bauen nachgebessert:** Beim STL-Film fehlte zuerst die Schluss-Szene. Das Schild „HIER!“ verdeckte den Umschalter, „AN DER WAND“ war zu groß für seinen Knopf, und vom abgehenden Finger blieb unten eine Spitze im Bild.
+
+**Geprüft:** Alle neuen Szenen am Ende oder in der Bewegung angesehen. Filmansicht bei 1280 × 800 und 390 × 844 hell, 320 × 568 dunkel; auf dem kleinsten Handy passt jede Szene aller Filme ohne Scrollen. Film-Ende mit „Nochmal“. Konsole ohne Fehler. Längen: So geht’s 66 s, Boxen 52 s, Halter 58 s, Adapter 40 s, STL ändern 40 s. Nicht geprüft: echtes Smartphone, Safari und Firefox, Einstellung „weniger Bewegung“.
+
+**Betroffene Dateien:** js/start/zeichnen.js, js/start/film.js, js/start/filme.js, index.html und tests/vermittler-test.html (v=44), docs/design-und-uebernahme.md
+
+**Screenshots:** prompt-log-bilder/44-film-an-der-wand.jpg, 44-film-im-kasten-handy-dunkel.jpg, 44-film-drucker-schluss.jpg
+
+**Commit-Nachricht:** Prompt 44: Filme zeigen Kasten und Wand, Drucker als Schluss
