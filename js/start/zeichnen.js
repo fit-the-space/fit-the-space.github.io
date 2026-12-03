@@ -80,9 +80,10 @@ const cDinge=geordnet=>C_LAGE.map(([d,x,y,r,x2,y2,r2])=>geordnet?cGruppe(x2,y2,.
 const cRohrL=()=>`<rect x="-190" y="-44" width="130" height="88" fill="${CF.grau2}" ${cStrich(6)}/><path d="M-170 -44V44M-146 -44V44" ${cStrich(4)}/>`;
 const cRohrR=()=>`<rect x="60" y="-26" width="130" height="52" fill="${CF.grau}" ${cStrich(6)}/><path d="M166 -26V26M146 -26V26" ${cStrich(4)}/>`;
 const cAdapter=()=>`<path d="M-76 -56H-34L34 -38H76V38H34L-34 56H-76Z" fill="${CF.gruen}" ${cStrich(6)}/><path d="M-34 -56V56M34 -38V38" ${cStrich(4)}/>`;
-// Halter an der Wand mit Fernbedienung
-const cHalter=()=>`<rect x="-30" y="-112" width="60" height="150" rx="14" fill="${CF.schwarz}" ${cStrich(5)}/><circle cx="0" cy="-88" r="9" fill="${CF.rot}"/>${[-60,-38,-16].map(y=>`<circle cx="-12" cy="${y}" r="6" fill="${CF.papier}"/><circle cx="12" cy="${y}" r="6" fill="${CF.papier}"/>`).join("")}
-  <path d="M-64 -46H-44V2H44V-46H64V78Q64 88 54 88H-54Q-64 88 -64 78Z" fill="${CF.gruen}" ${cStrich(6)}/><path d="M-44 2H44" ${cStrich(5)}/><circle cx="-54" cy="-30" r="4" fill="${CF.schwarz}"/><circle cx="54" cy="-30" r="4" fill="${CF.schwarz}"/>`;
+// Fernbedienung und Halter an der Wand, einzeln und zusammen
+const cFernbedienung=()=>`<rect x="-30" y="-112" width="60" height="150" rx="14" fill="${CF.schwarz}" ${cStrich(5)}/><circle cx="0" cy="-88" r="9" fill="${CF.rot}"/>${[-60,-38,-16].map(y=>`<circle cx="-12" cy="${y}" r="6" fill="${CF.papier}"/><circle cx="12" cy="${y}" r="6" fill="${CF.papier}"/>`).join("")}`;
+const cHalterTeil=()=>`<path d="M-64 -46H-44V2H44V-46H64V78Q64 88 54 88H-54Q-64 88 -64 78Z" fill="${CF.gruen}" ${cStrich(6)}/><path d="M-44 2H44" ${cStrich(5)}/><circle cx="-54" cy="-30" r="4" fill="${CF.schwarz}"/><circle cx="54" cy="-30" r="4" fill="${CF.schwarz}"/>`;
+const cHalter=()=>cFernbedienung()+cHalterTeil();
 // Mauszeiger
 const cZeiger=()=>`<path d="M0 0L0 46L12 36L21 56L31 51L22 32L38 31Z" fill="${CF.schwarz}" stroke="${CF.weiss}" stroke-width="4" stroke-linejoin="round"/>`;
 const cHaken=(x,y,s=1)=>cGruppe(x,y,s,`<circle r="20" fill="${CF.gruen}" ${cStrich(5)}/><path d="M-9 0L-2 8L10 -8" fill="none" ${cStrich(6)}/>`);

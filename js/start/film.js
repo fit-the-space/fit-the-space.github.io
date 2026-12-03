@@ -5,7 +5,7 @@
 const cfStufe=(t,a,b)=>{ const u=Math.max(0,Math.min(1,(t-a)/(b-a))); return u*u*(3-2*u); };
 const cfSetz=(svg,id,html)=>{ const e=svg.querySelector("#"+id); if(e&&e.cfAlt!==html){ e.cfAlt=html; e.innerHTML=html; } };
 const CF_WUNSCH="Stapelbare Kiste, 20 × 15 cm";
-const FILM=[
+const FILM_ALLES=[
   {name:"Das Problem", dauer:6, text:"Alles durcheinander? Du druckst dir einfach, was dir fehlt. So geht’s in drei Schritten.",
     bild:()=>`<rect width="960" height="540" fill="${CF.rot}"/>${cRaster(860,60,260)}
       ${cAn("pop",.1,.5,cGruppe(310,262,1.22,cSchubladeRahmen()+cDinge(false),-3))}
@@ -68,26 +68,29 @@ const FILM=[
       ${cAn("rein",.5,.5,cAn("huepf",1,.7,cGruppe(770,500,1.15,cFigur({links:[-104,-196],rechts:[112,-200]})),"animation-iteration-count:6"))}
       ${cAn("pop",1.2,.45,cKnall(730,120,210,88,"ORDNUNG!",40))}`}
 ];
-const FILM_DAUER=FILM.reduce((s,f)=>s+f.dauer,0);
+/* Alle Filme; filme.js ergänzt die vier kurzen (Prompt 42) */
+const FILME={alles:{name:"So geht’s", szenen:FILM_ALLES}};
 
 /* Abspieler: eine Uhr (t in Sekunden), setze(t) zeichnet genau diesen Zeitpunkt. */
-const film={t:0,szene:-1,laeuft:false,letzte:0,
+const film={id:"alles",szenen:FILM_ALLES,dauer:0,t:0,szene:-1,laeuft:false,letzte:0,
   ruhig:()=>matchMedia("(prefers-reduced-motion:reduce)").matches,
-  beginn:i=>FILM.slice(0,i).reduce((s,f)=>s+f.dauer,0),
+  waehle(id){ film.id=id; film.szenen=FILME[id].szenen; film.dauer=film.szenen.reduce((s,f)=>s+f.dauer,0); film.t=0; film.szene=-1;
+    const l=$("filmLeiste"); l.innerHTML=""; film.szenen.forEach((f,i)=>{ const b=document.createElement("button"); b.type="button"; b.title=f.name; b.setAttribute("aria-label",`Szene ${i+1}: ${f.name}`); b.addEventListener("click",()=>film.springe(i)); l.appendChild(b); }); },
+  beginn:i=>film.szenen.slice(0,i).reduce((s,f)=>s+f.dauer,0),
   setze(t){
-    film.t=Math.max(0,Math.min(FILM_DAUER,t)); let i=0, r=film.t; while(i<FILM.length-1&&r>=FILM[i].dauer){ r-=FILM[i].dauer; i++; }
-    const svg=$("filmBild"), F=FILM[i];
-    if(i!==film.szene){ film.szene=i; svg.innerHTML=F.bild(); $("filmText").textContent=F.text; svg.setAttribute("aria-label",`Szene ${i+1} von ${FILM.length}: ${F.name}`); }
+    film.t=Math.max(0,Math.min(film.dauer,t)); let i=0, r=film.t; while(i<film.szenen.length-1&&r>=film.szenen[i].dauer){ r-=film.szenen[i].dauer; i++; }
+    const svg=$("filmBild"), F=film.szenen[i];
+    if(i!==film.szene){ film.szene=i; svg.innerHTML=F.bild(); $("filmText").textContent=F.text; svg.setAttribute("aria-label",`Szene ${i+1} von ${film.szenen.length}: ${F.name}`); }
     const lokal=film.ruhig()?F.dauer-.05:r;   // weniger Bewegung gewünscht: jede Szene steht als fertiges Bild
     if(F.lauf) F.lauf(lokal,svg);
     for(const a of svg.getAnimations({subtree:true})) a.currentTime=lokal*1000;
     document.querySelectorAll("#filmLeiste button").forEach((b,j)=>{ b.style.setProperty("--voll",j<i?1:j>i?0:r/F.dauer); if(j===i) b.setAttribute("aria-current","true"); else b.removeAttribute("aria-current"); });
-    const ende=film.t>=FILM_DAUER; $("startbild").classList.toggle("film-ende",ende);
+    const ende=film.t>=film.dauer; $("startbild").classList.toggle("film-ende",ende);
     $("filmPause").textContent=ende?"↻ Nochmal":film.laeuft?"❚❚ Pause":"▶ Weiter"; },
   tick(jetzt){ if(!film.laeuft) return; const dt=Math.min(.25,(jetzt-film.letzte)/1000); film.letzte=jetzt;
-    if(film.t+dt>=FILM_DAUER) film.laeuft=false; film.setze(film.t+dt); if(film.laeuft) requestAnimationFrame(film.tick); },
-  start(t=film.t){ const lief=film.laeuft; film.laeuft=true; film.setze(t>=FILM_DAUER?0:t); if(!lief){ film.letzte=performance.now(); requestAnimationFrame(film.tick); } },
+    if(film.t+dt>=film.dauer) film.laeuft=false; film.setze(film.t+dt); if(film.laeuft) requestAnimationFrame(film.tick); },
+  start(t=film.t){ const lief=film.laeuft; film.laeuft=true; film.setze(t>=film.dauer?0:t); if(!lief){ film.letzte=performance.now(); requestAnimationFrame(film.tick); } },
   halt(){ film.laeuft=false; if(film.szene>=0) film.setze(film.t); },
   umschalten(){ film.laeuft?film.halt():film.start(); },
-  springe(i){ const t=film.beginn(Math.max(0,Math.min(FILM.length-1,i))); film.laeuft?film.setze(t):film.start(t); }
+  springe(i){ const t=film.beginn(Math.max(0,Math.min(film.szenen.length-1,i))); film.laeuft?film.setze(t):film.start(t); }
 };

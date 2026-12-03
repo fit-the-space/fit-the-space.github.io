@@ -1102,3 +1102,24 @@ Lioba hat die App selbst durchgeklickt und die Bedienung vereinfacht: Startseite
 **Screenshots:** prompt-log-bilder/41-startbild-laptop-dunkel.jpg, 41-startbild-handy-dunkel.jpg, 41-film-gegenstand-laptop.jpg
 
 **Commit-Nachricht:** Prompt 41: Startbild als Comic-Seite und Film „So geht’s“
+
+## Prompt 42 – Zu jedem Bild des Startbilds ein eigener kurzer Film (03.12.2026)
+
+**Prompt:**
+> Könnte man die Animation für die verschiedenen möglichen Schritte durchspielen? Du hast ja auch verschiedene Schritte als Startbildschirm gezeigt. Vielleicht, also ich meine Bilder, kleine Icons oben mit dem Schlauchadapter zum Beispiel. Vielleicht könnte man zu jedem ein kleines Video machen. das man durch Anwählen erreichen kann.
+
+**Was sich geändert hat:**
+- Jedes der fünf Bilder auf dem Startbild ist ein eigener Knopf mit Play-Zeichen. Das große Bild startet weiter den Film „So geht’s“.
+- **Vier neue Filme**, je 4 Szenen und rund 30 Sekunden: Boxen (ausmessen, Maße, Zusätze, Im Kasten), Halter (Fernbedienung messen, Köcher, Befestigung, aufhängen), Adapter (Anschlüsse messen, Querschnitte A und B, zusammenstecken), STL ändern (Datei laden, strecken, passt).
+- Im Film steht oben eine Reihe kleiner Bilder. Damit wechselt man direkt zu einem anderen Film.
+- Der grüne Knopf unter einem kurzen Film beginnt gleich das gezeigte Teil: „Box bauen“, „Halter bauen“, „Adapter bauen“, „STL laden“. Ist schon ein Teil angefangen, heißt er „Zurück zum Teil“ und ändert nichts.
+
+**Fehler beim Bauen (ehrlich):** Im Halter-Film war der Köcher zuerst mit 170 mm so hoch wie die Fernbedienung, obwohl sie im Bild oben herausschaut; jetzt 80 mm mit Erklärung. Ein Maßschild verdeckte die Pfeile, ein anderes die Fernbedienung. Im STL-Film verlor der Kasten in der letzten Szene seine Löcher. Auf dem kleinsten Handy waren zwei Namen abgeschnitten. Alles behoben.
+
+**Geprüft:** Alle 16 neuen Szenen als Endbild und einmal mitten in der Bewegung angesehen. Startbild hell bei 1280 × 800 und 390 × 844, dunkel bei 320 × 568; Filmansicht hell bei 1280 × 800 und 390 × 844, dunkel bei 1280 × 800 und 320 × 568. Film-Ende mit „Nochmal“, Wechsel zwischen den Filmen, alle vier „… bauen“-Knöpfe mit leerem und mit angefangenem Teil. Konsole ohne Fehler. Nicht geprüft: echtes Smartphone, Safari und Firefox, Einstellung „weniger Bewegung“.
+
+**Betroffene Dateien:** js/start/filme.js (neu), js/start/film.js, js/start/startbild.js, js/start/zeichnen.js, css/startbild.css, index.html und tests/vermittler-test.html (v=42), docs/design-und-uebernahme.md
+
+**Screenshots:** prompt-log-bilder/42-startbild-fuenf-filme.jpg, 42-film-adapter-laptop.jpg, 42-film-stl-handy-dunkel.jpg
+
+**Commit-Nachricht:** Prompt 42: Zu jedem Bild des Startbilds ein eigener kurzer Film

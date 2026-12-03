@@ -7,24 +7,32 @@
 .start-titel{margin:0;font:800 clamp(22px,3.6vw,40px)/1.05 var(--display);padding:.2em .7em .24em;background:var(--accent);color:#111;border:2px solid #111;border-radius:10px;box-shadow:5px 5px 0 var(--ink);transform:rotate(-1.5deg)}
 .start-kopf p{margin:0;font-size:17px;font-weight:600;max-width:44ch;flex:1 1 260px}
 
-/* Comic-Seite: ein großes Bild, vier kleine. Die ganze Seite ist ein Knopf. */
-.start-comic{position:relative;flex:1 1 auto;display:grid;grid-template-columns:1.5fr 1fr 1fr;grid-template-rows:minmax(180px,1fr) minmax(180px,1fr);gap:12px;width:100%;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.comic-feld{position:relative;display:block;overflow:hidden;min-height:0;border:3px solid var(--line);border-radius:8px;box-shadow:5px 5px 0 var(--shadow)}
+/* Comic-Seite: ein großes Bild, vier kleine. Jedes Bild ist ein Knopf und startet seinen Film. */
+.start-comic{position:relative;flex:1 1 auto;display:grid;grid-template-columns:1.5fr 1fr 1fr;grid-template-rows:minmax(180px,1fr) minmax(180px,1fr);gap:12px}
+.comic-feld{position:relative;display:block;overflow:hidden;min-width:0;min-height:0;margin:0;padding:0;background:#efefea;color:#111;text-align:left;cursor:pointer;border:3px solid var(--line);border-radius:8px;box-shadow:5px 5px 0 var(--shadow)}
 .comic-feld.gross{grid-row:1/3}
 .comic-feld svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
 .comic-text{position:absolute;left:0;top:0;background:#fff;color:#111;border:solid #111;border-width:0 3px 3px 0;border-radius:0 0 8px 0;padding:6px 12px;font:700 15px/1.25 var(--body)}
 .gross .comic-text{font:800 20px/1.2 var(--display);padding:12px 18px}
-.comic-play{position:absolute;right:24px;top:72px;width:92px;height:92px;box-sizing:border-box;display:grid;place-items:center;padding-left:8px;border:4px solid #111;border-radius:50%;background:#fff;color:#111;font-size:38px;line-height:1;box-shadow:5px 5px 0 #111;transition:transform .15s}
-.start-comic:hover .comic-play{transform:scale(1.1)}
+.comic-play{position:absolute;right:10px;bottom:10px;width:42px;height:42px;box-sizing:border-box;display:grid;place-items:center;padding-left:4px;border:3px solid #111;border-radius:50%;background:#fff;color:#111;font-size:16px;line-height:1;box-shadow:2px 2px 0 #111;transition:transform .15s}
+.gross .comic-play{right:24px;bottom:auto;top:72px;width:92px;height:92px;padding-left:8px;border-width:4px;font-size:38px;box-shadow:5px 5px 0 #111}
+.comic-feld:hover .comic-play{transform:scale(1.12)}
 .startbild button:focus-visible{outline:3px solid var(--alert-bg);outline-offset:3px}
 .start-knoepfe{position:sticky;bottom:0;z-index:2;display:flex;justify-content:space-between;gap:12px;background:var(--bg);border-top:2px solid var(--line);padding:12px 4px max(16px,env(safe-area-inset-bottom,0px)) 0}
 .start-knoepfe{box-shadow:8px 0 0 var(--bg)}   /* deckt die Schatten der Bilder neben der Leiste ab */
 .start-knoepfe .btn{min-height:48px}
 .start-knoepfe .btn:not(.primary){border-color:var(--line)}
 
-/* Film */
+/* Film; oben kleine Bilder zum Wechseln (Prompt 42) */
+.film-wahl{display:flex;justify-content:center;gap:10px}
+.film-bild{flex:0 1 150px;min-width:0;margin:0;padding:0;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);color:var(--ink);font:700 13px/1.2 var(--body);cursor:pointer}
+.film-bild svg{display:block;width:100%;height:58px;overflow:hidden}
+.film-bild span{display:block;padding:6px 4px;border-top:2px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.film-bild:hover span{background:var(--soft)}
+.film-bild[aria-pressed="true"]{box-shadow:4px 4px 0 var(--shadow)}
+.film-bild[aria-pressed="true"] span{background:var(--accent);color:#111}
 .film-rahmen,.start-film .start-knoepfe{margin-top:auto!important}
-.film-rahmen{width:min(100%,calc((100dvh - 250px)*16/9));min-width:min(100%,300px);margin:0 auto;box-sizing:border-box;border:3px solid var(--line);border-radius:12px;box-shadow:6px 6px 0 var(--shadow);overflow:hidden;background:#efefea}
+.film-rahmen{width:min(100%,calc((100dvh - 350px)*16/9));min-width:min(100%,300px);margin:0 auto;box-sizing:border-box;border:3px solid var(--line);border-radius:12px;box-shadow:6px 6px 0 var(--shadow);overflow:hidden;background:#efefea}
 .film-rahmen svg{display:block;width:100%;height:auto;cursor:pointer}
 .film-text{margin:0 auto;max-width:56ch;min-height:3em;text-align:center;text-wrap:balance;font-size:clamp(16px,1.7vw,20px);font-weight:600;line-height:1.5}
 .film-leiste{display:flex;gap:4px}
@@ -46,12 +54,15 @@
   .comic-feld{box-shadow:3px 3px 0 var(--shadow)}
   .comic-text{font-size:13px;padding:4px 8px}
   .gross .comic-text{font-size:15px;padding:8px 12px}
-  .comic-play{right:12px;top:12px;width:60px;height:60px;font-size:24px;padding-left:5px;border-width:3px;box-shadow:3px 3px 0 #111}
+  .comic-play{right:6px;bottom:6px;width:34px;height:34px;font-size:13px}
+  .film-wahl{gap:6px}
+  .film-bild svg{height:44px}
+  .gross .comic-play{right:12px;top:12px;width:60px;height:60px;font-size:24px;padding-left:5px;border-width:3px;box-shadow:3px 3px 0 #111}
   .so-gehts{min-height:44px}
 }
-@media (max-width:480px){ .start-knoepfe .btn{flex:1 1 0;min-width:0;padding:10px 8px;font-size:12px} #filmPause{min-width:0} }
-@media (max-width:360px){ .gross .comic-text{font-size:13px;padding:7px 10px} .comic-play{top:44px;width:52px;height:52px;font-size:20px} }
-@media (max-height:480px){ .film-rahmen{width:min(100%,calc((100dvh - 150px)*16/9))} .film-text{min-height:0} }
+@media (max-width:480px){ .start-knoepfe .btn{flex:1 1 0;min-width:0;padding:10px 8px;font-size:12px} #filmPause{min-width:0} .film-bild{font-size:10px} .film-bild span{padding:5px 1px;letter-spacing:-.02em} }
+@media (max-width:360px){ .gross .comic-text{font-size:13px;padding:7px 10px} .gross .comic-play{top:44px;width:52px;height:52px;font-size:20px} .film-bild span{white-space:normal} .film-bild{display:flex;flex-direction:column} .film-bild span{flex:1;width:100%;box-sizing:border-box;display:grid;place-items:center} }
+@media (max-height:480px){ .film-wahl{display:none} .film-rahmen{width:min(100%,calc((100dvh - 150px)*16/9))} .film-text{min-height:0} }
 
 /* Bewegungen der Comic-Teile. Sie stehen still; film.js stellt ihre Zeit. */
 .cf-an{transform-box:fill-box;transform-origin:center}
