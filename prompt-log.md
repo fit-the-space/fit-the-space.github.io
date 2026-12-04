@@ -1403,3 +1403,32 @@ Die App hat ein Startbild im Comic-Stil und fünf kurze Filme bekommen (41–46)
 **Betroffene Dateien:** index.html und tests/vermittler-test.html (v=54), css/style.css, js/ui/schritte.js, js/ui/kette-liste.js, docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 54: Obere und untere Leiste nur mit Knöpfen
+
+## Prompt 55 – Logo: Dreiecksnetz geht in die Kreise über (04.12.2026)
+
+**Prompt (mit Bild der Website „Wrapped Party“):**
+> Vielleicht könnte man bei dem Logo-Design doch noch mal was machen wie vorher mit dem Dreiecksdesign auf der Präsentationsfolie. Sieh dir mal das Bild an, das ist von der Webseite, von der wir ursprünglich das Design übernommen haben.
+
+**Grundlage:** Mit der Präsentationsfolie ist nach Claudes Deutung das Titelbild der Präsentation „Aufgabe 5 – Ideen für mein Vibe-Coding-Projekt“ gemeint: Dort geht ein Dreiecksnetz in saubere Formen und Kreise über. Aus der Website stammen die kräftigen schwarzen Linien und die hart abgeschnittenen Kreise.
+
+**Entwürfe:** Claude hat drei Entwürfe verglichen: A Netz geht in die Kreise über, B eine durchgehende Linie mit abgeschnittenen Kreisen, C Kreise in Dreiecken mit vertauschtem Schwarz und Hell. Gewählt wurde A (von Claude): B wirkte leer, C flimmerte zu stark.
+
+**Was sich geändert hat:**
+- **Kopf der App und Startbild:** Links von den Kreisen steht ein Dreiecksnetz mit kräftigen Linien und einem grünen Dreieck. Es schneidet die Kreise ab. Das steht für den Weg vom Scan (Dreiecke) zur sauberen Form (Kreise), also für Shape the Scan und Fill the Space zusammen.
+- **App-Symbol und Browser-Tab:** dasselbe Zeichen in klein, drei Dreiecke vor den ausblendenden Kreisen, weiter auf hellem Grund.
+- Auf schmalen Fenstern fallen die linken Dreiecke weg, auf dem Handy ist das ganze Zeichen kleiner. Bei 360 Pixel Breite und darunter stehen im Kopf nur die Kreise.
+
+**Probleme unterwegs:**
+- Das grüne Dreieck allein sah im App-Symbol und auf dem Handy wie ein Play-Knopf aus. Mit den zwei Dreiecken daneben erkennt man ein Netz.
+- Die hellen Dreiecke verdeckten ein Stück der Linie unter dem Kopf, und auf dem Handy war es neben dem Schritt-Knopf zu eng. Beides behoben.
+
+**Geprüft:** Startbild bei 1280 × 800 und 390 × 844 hell; „Wunsch“ bei 1280 × 800 dunkel und 700 × 800 hell (beides vor der Korrektur der Linie); „Anpassen“ bei 1280 × 800 hell, 390 × 844 hell und dunkel, 320 × 568 dunkel. Kein seitliches Schieben bei 320 Pixel Breite, Konsole ohne Fehler. Auf einem echten iPhone nicht geprüft.
+
+**Screenshots:** prompt-log-bilder/55-vorlage-wrapped-party.webp, 55-entwuerfe.jpg, 55-app-symbol.png, 55-startbild-laptop.jpg, 55-anpassen-laptop.jpg, 55-anpassen-handy.jpg
+
+**Betroffene Dateien:** index.html und tests/vermittler-test.html (v=55), css/style.css, icons/ (alle), sw.js, docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 55: Logo mit Dreiecksnetz, das in die Kreise übergeht
+
+### Zusammenfassung Etappe „Ruhigeres Design und neues Logo“ (Prompts 51–55)
+Im Export lädt man Bauteile per Klick herunter und sieht immer das Druckbett (51). Danach ging es um das Aussehen: Der laute Aufkleber wich den Kreisen von Fill the Space (52), die untere Leiste wurde neu geordnet und das Rot durch Gelb ersetzt (53), obere und untere Leiste enthalten nur noch Knöpfe (54). Zum Schluss kam das Dreiecksnetz ins Logo, das beide Prototypen verbindet (55).
