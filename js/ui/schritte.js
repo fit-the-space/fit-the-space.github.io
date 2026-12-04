@@ -54,14 +54,15 @@ $("fussWeiter").addEventListener("click",()=>{ const i=SCHRITTE.findIndex(s=>s.i
 // „gegenstand“ bleibt intern (Kette, Chat, Prüfung); sie entsteht, wenn man bei Box, Köcher oder Fuß einen Gegenstand
 // hineinlegt oder den Formhalter wählt. start:false = keine eigene Karte.
 const AUSGANGSLAGEN=[
-  {id:"mass", name:"Neu bauen", text:"Box, Köcher, Halter, Platte, Adapter … – auch für einen Gegenstand", sym:"masse"},
+  {id:"mass", name:"Neu bauen", text:"Box, Köcher, Halter, Schild, Adapter … – auch für einen Gegenstand", sym:"masse"},
   {id:"gegenstand", name:"Neu bauen für einen Gegenstand", text:"", sym:"koecher", start:false},
   {id:"modell", name:"Modell ändern", text:"STL anpassen: strecken, Stapelrand, Bohrung …", sym:"netz"}
 ];
 // Knöpfe unter „Neu bauen“, nach Zweck in Zeilen (Prompt 60). Der Formhalter braucht immer einen Gegenstand.
 const START_ZEILEN=[
   {name:"Boxen", grund:["box","schale"]},
-  {name:"Wandhalter", grund:["koecher","konsole","leiste","formhalter","wandplatte"], info:"Köcher: Der Gegenstand steht darin, nach Maß. Konsole: Er steckt in einem Schlitz oder Ring. Leiste: mehrere Löcher nebeneinander. Formhalter: Hülle genau in der Form deines Gegenstands, dafür brauchst du einen Scan oder eine STL. Wandplatte: nur eine flache Platte zum Anschrauben, z. B. als Schild. Legst du dort einen Gegenstand dazu, wird sie zum Formhalter."},
+  {name:"Wandhalter", grund:["koecher","konsole","leiste","formhalter"], info:"Köcher: Der Gegenstand steht darin, nach Maß. Konsole: Er steckt in einem Schlitz oder Ring. Leiste: mehrere Löcher nebeneinander. Formhalter: Hülle genau in der Form deines Gegenstands, dafür brauchst du einen Scan oder eine STL."},
+  {name:"Beschriften", grund:["wandplatte"]},   // Schild mit Platzhaltertext (Prompt 65)
   {name:"Verbinden", grund:["uebergang"]},
   {name:"Hinstellen", grund:["fuss"]}
 ];
@@ -125,7 +126,7 @@ function renderStart(){
           chips.appendChild(knopf(id,GRUND_KURZ[id]||B.name,!!g&&g.b===id,H?`${B.hint} Mit Gegenstand: ${H.text}`:B.hint,()=>grundAusStart(id))); }
         z.append(kopf,chips); if(info) z.appendChild(info); zeilen.appendChild(z); }
       w.appendChild(zeilen);
-      const p=document.createElement("p"); p.className="hint lage-hinweis"; p.textContent="Box, Köcher, Wandplatte und Fuß auch für einen Gegenstand (Scan oder STL) – im nächsten Schritt."; w.appendChild(p); }
+      const p=document.createElement("p"); p.className="hint lage-hinweis"; p.textContent="Box, Köcher und Fuß auch für einen Gegenstand (Scan oder STL) – im nächsten Schritt."; w.appendChild(p); }
     box.appendChild(w); }
 }
 // Kurzliste „Was kann Fit the Space?“ aus dem Katalog

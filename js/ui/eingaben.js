@@ -24,10 +24,11 @@ function eingabenZeichnen(box){
     const c=document.createElement("div"); c.className="eingabe-karte";
     const qs=e.art==="querschnitt";
     c.appendChild(karteKopf(e,eingabeTitel(e,g),qs?""   // was zu messen ist, steht am Schalter darunter (über- oder einstecken)
-      :g&&g.b==="wandplatte"?"Breite und Höhe der Platte. Dicke und Schrauben stellst du unten in der Kette ein."
+      :g&&g.b==="wandplatte"?"Schreib deinen Text auf das Schild und stell Breite und Höhe ein. Schriftart, Schriftgröße, Stärke und Schrauben findest du unten in der Kette."
       :g&&KAT_B[g.b].halter?"Maße des Gegenstands, der in den Halter soll. Spiel und Wand kommen dazu."
       :"Außenmaße des Teils. Alles Weitere, z. B. die Wandstärke, stellst du unten in der Kette ein."));
     const auto=masseAutomatisch(c,g); 
+    if(g&&g.b==="wandplatte"&&hatZusatz(k,"beschriftung")){ const f=document.createElement("div"); f.className="felder"; felderZeichnen(f,felderAus(["text"])); c.appendChild(f); }   // Schild: Text gleich hier ändern (Prompt 65)
     if(!auto){ const f=document.createElement("div"); f.className="felder"; felderZeichnen(f,felderVon(e)); c.appendChild(f); }
     if(qs&&state.v[state.type][e.seite+"Form"]==="scan") c.appendChild(scanBlock(e.seite));   // Querschnitt aus dem Scan
     // Zusätze wie „Stapelbar“ schon hier festlegen (nicht erst in der Anordnung)
@@ -40,12 +41,12 @@ function eingabenZeichnen(box){
     box.appendChild(c); }
   // Prompt 38: Box, Köcher und Fuß „nach Maß“ – hier lässt sich ein Gegenstand hineinlegen (wird zur Kiste mit Mulde,
   // zum Köcher in seiner Größe, zum Ständer). Ersetzt die frühere eigene Startkarte „Für einen Gegenstand“.
-  const H=g&&!netzEingabe(k)&&lageVon(k)!=="gegenstand"?HALTEARTEN.find(h=>h.grund===(g.b==="wandplatte"?"formhalter":g.b)&&g.b!=="formhalter"):null;   // Wandplatte mit Gegenstand = Formhalter (Prompt 60)
+  const H=g&&!netzEingabe(k)&&lageVon(k)!=="gegenstand"?HALTEARTEN.find(h=>h.grund===g.b&&g.b!=="formhalter"):null;
   if(H){ const c=document.createElement("button"); c.type="button"; c.className="eingabe-karte neu";
-    c.innerHTML=symbol("netz"); const s=document.createElement("span"); const b=document.createElement("b"); b.textContent=g.b==="wandplatte"?"+ Gegenstand daran halten (Scan oder STL)":"+ Gegenstand hineinlegen (Scan oder STL)";
+    c.innerHTML=symbol("netz"); const s=document.createElement("span"); const b=document.createElement("b"); b.textContent="+ Gegenstand hineinlegen (Scan oder STL)";
     s.append(b); c.appendChild(s); c.addEventListener("click",()=>gegenstandHineinlegen(H));
-    box.append(...mitInfo(c,g.b==="wandplatte"?"Gegenstand daran halten":"Gegenstand hineinlegen",{wandplatte:"Aus der Platte wird ein Formhalter: eine Rückwand mit einer Hülle in der Form deines Gegenstands.",box:"Die Kiste bekommt eine Mulde in seiner Form, auch für mehrere Gegenstände.",koecher:"Der Köcher bekommt seine Größe und unten eine Mulde in seiner Form.",fuss:"Der Fuß wird zum Ständer mit einer Mulde in seiner Form."}[g.b])); }
-  else if(!netzEingabe(k)&&!(g&&KAT_B[g.b].querschnitte)){ const c=document.createElement("button");   // Adapter: kein Netz nötig
+    box.append(...mitInfo(c,"Gegenstand hineinlegen",{box:"Die Kiste bekommt eine Mulde in seiner Form, auch für mehrere Gegenstände.",koecher:"Der Köcher bekommt seine Größe und unten eine Mulde in seiner Form.",fuss:"Der Fuß wird zum Ständer mit einer Mulde in seiner Form."}[g.b])); }
+  else if(!netzEingabe(k)&&!(g&&(KAT_B[g.b].querschnitte||g.b==="wandplatte"))){ const c=document.createElement("button");   // Adapter und Schild: kein Netz nötig
     c.type="button"; c.className="eingabe-karte neu";
     c.innerHTML=symbol("netz"); const s=document.createElement("span"); s.textContent=g?"+ Gegenstand als STL laden (Scan oder Online-Modell)":"+ Netz (STL) laden"; c.appendChild(s);
     c.addEventListener("click",()=>{ netzHinzufuegen(g?"gegenstand":"modell"); renderAll(); setTimeout(()=>{ const i=document.querySelector(".netz-datei"); if(i) i.click(); },50); });

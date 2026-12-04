@@ -20,14 +20,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font
 .wrap{max-width:1180px;margin:0 auto;padding-block:28px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
 /* Kopfband über die ganze Fensterbreite */
 header{position:relative;margin-top:-28px;padding:28px 0 20px;border-bottom:2px solid var(--line);background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax);overflow:visible}
-/* Symbol rechts im Kopf (Prompt 62): Dreiecksnetz und der Kreis aus Fill the Space, dessen Ringe links grün auslaufen – ein Bild (#kopfNetz, 600 × 190, Kreis 260). Oben und unten schneidet der Kopf es ab */
+/* Symbol rechts im Kopf (Prompt 63): Kreis aus Fill the Space, dahinter eine grüne Platte mit Loch und eine gelbe – ein Bild (#kopfNetz, 600 × 190, Kreis 260, Platten ab x = 178). Oben und unten schneidet der Kopf es ab */
 .kopf-netz{--nb:600px;position:absolute;right:-40px;top:50%;width:var(--nb);height:calc(var(--nb)*.31667);margin-top:calc(var(--nb)*-.15833);overflow:visible;pointer-events:none}
-.netz{opacity:.45;fill:var(--ink);fill-opacity:.07;stroke:var(--ink);stroke-width:1.3;stroke-linejoin:round}
-.netz *{vector-effect:non-scaling-stroke} .netz polyline{fill:none}
-.kv-ink{stop-color:var(--ink)} .kv-gruen{stop-color:var(--accent)}
-@media (max-width:1100px){.kopf-netz{--nb:52vw;right:-3vw;top:auto;bottom:-6px;margin:0} .start-kopf p{position:relative;z-index:0;width:fit-content;background:var(--bg);box-shadow:0 0 10px 10px var(--bg)}}   /* der Satz auf dem Startbild liegt frei vor dem Netz */
-@media (max-width:620px){.kopf-netz{--nb:346px;bottom:-14px;right:-64px} .start-kopf p{box-shadow:0 0 10px 10px var(--bg),0 22px 10px 10px var(--bg)}}
-@media (max-width:480px){.kopf-netz{--nb:231px;bottom:-5px;right:-41px}}
+.kopf-platten{display:var(--platten,inline)}
+@media (max-width:1100px){.kopf-netz{--nb:52vw;right:-5vw;top:auto;bottom:0;margin:0}}
+@media (max-width:620px){.kopf-netz{--nb:231px;right:-41px} .start-kopf p{max-width:calc(100% - 130px)} header:not(.start-kopf) .kopf-netz{right:-64px}}   /* Platten stehen neben dem Satz und neben dem Schritt-Knopf */
+@media (max-width:410px){header:not(.start-kopf) .kopf-netz{--nb:200px;right:-58px}}   /* Schritt 2 hat den längsten Knopf (Prompt 65) */
+@media (max-width:386px){header:not(.start-kopf){--platten:none} header:not(.start-kopf) .kopf-netz{right:-52px}}   /* daneben ist nur Platz für den Kreis */
+@media (max-width:360px){.kopf-netz{--nb:200px;right:-52px} .start-kopf p{max-width:calc(100% - 92px)}}
+@media (max-width:349px){header:not(.start-kopf) .kopf-netz{display:none}}   /* kein Platz neben dem Knopf */
 header::before{content:"";position:absolute;z-index:2;left:0;right:0;bottom:-2px;height:2px;background:var(--line)}
 /* Titel wie ein Aufkleber: grüner Block mit schwarzem Rand, leicht schräg */
 header h1{position:relative;z-index:1;display:inline-block;font-family:var(--display);font-weight:800;font-size:clamp(22px,5.1vw,50px);line-height:1.05;margin:0;padding:.2em .8em .24em;background:var(--accent);color:#111;border:2px solid #111;border-radius:10px;box-shadow:5px 5px 0 var(--ink);transform:rotate(-1.5deg);text-wrap:balance}

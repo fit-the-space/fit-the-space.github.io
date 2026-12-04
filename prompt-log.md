@@ -1646,3 +1646,150 @@ Ein Gespräch über neun Entwurfsrunden. Eingebaut wurde erst nach der Entscheid
 **Betroffene Dateien:** index.html und tests/vermittler-test.html (v=62), css/style.css, icons/ (alle), sw.js, docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 62: Logo mit Dreiecksnetz und grün auslaufendem Kreis
+
+## Prompt 63 – Neues Zeichen: Originalkreis mit grüner und gelber Platte (04.12.2026)
+
+Ein Gespräch über 14 Entwurfsrunden. Eingebaut wurde erst nach der Entscheidung. Die Prompts 63 bis 67 hat Lioba zuerst nur auf dem Rechner angesehen und danach zusammen hochladen lassen.
+
+**Prompt (mit markiertem Bild):**
+> Ich würde mit dem Zeichen gern noch ein bisschen weitermachen. So ganz gefallen tut's mir noch nicht. Könntest du die Linie oben bei dem Dreieck weglassen? Ich habe sie markiert im Bild. Und ich habe unten noch 2 Pfeile hingemacht. Da sind so Punkte in den Hintergrund von den Videos. Könntest du die oben im Logo im Hintergrund auch mit einbauen? Sinnvoll. Und mir alles erstmal zeigen, bevor du es veröffentlichst.
+
+> Und bei der Linie, die du oben weglässt, kannst du die Kreise gerne weiter vorne reinlaufen lassen, so ein bisschen zumindest.
+
+**Rückmeldungen zu den Entwürfen, der Reihe nach:**
+> Also, ich tendiere zum ersten Design, wobei ich die grünen Linien schon früher verschwimmen lassen würde, dass sie nicht so ganz weit reinreichen in diesen Dreiecksbereich. Und was mir auch noch nicht so gut gefällt, ist der Übergang, der harte Übergang oben. Diese Linie, die in den Kreis übergeht, kann man die irgendwie weicher machen, also weniger stark oder so? Und die Punkte können natürlich auch so wie im Film als Badge im Hintergrund sein, also als komplettes Badge. Zeig mir einfach mal ein paar Beispiele.
+
+(mit markiertem Übergang)
+> Das gefällt mir am besten, nur der eingekreiste Bereich irgendwie nicht so richtig von den Übergängen.
+
+> Ne, dann würde ich eher bei dem vorherigen bleiben und anstatt mehr Kreise oder mehr Material reinzubringen, versuchen, diesen Bereich mehr in den Hintergrund kommen zu lassen, so 'n bisschen mehr auszugrauen halt. Oder auszublenden.
+
+> Kannst du mal bei dem ersten die Ringe wieder in der Originalfarbe machen und nicht in grün und die extra Ringe wegmachen?
+
+> Okay, und jetzt den Übergang von dem Dreieck zum Ring auch wegmachen, also das, was du da reingezeichnet hast, und den Originalstrich vom Dreieck wieder reinmachen und die Punktewolke komplett in den Hintergrund, ohne dass sie ausgeblichen ist.
+
+> Mach bitte die eine Linie, die ich gerade gesagt habe, bei den Dreiecken hinzufügen, nochmal weg.
+
+(mit dem ursprünglichen Designbild)
+> Okay, das gefällt mir doch nicht so gut. Der Strich muss wieder dran. Und dann wäre es cool, wenn das ganze Dreiecksgedöns ein bisschen mehr hinter die Ringe kommen könnte und so wie auf dem ursprünglichen Designbild, was ich dir gegeben habe, durchschaut.
+
+> Und jetzt das Ganze bitte einmal ohne die Punkte, damit ich den Vergleich habe. Ich tendiere zu C im Moment.
+
+> Okay, es wird schon besser. Kannst du jetzt mal die Dreiecke ganz groß machen und in den Hintergrund tun?
+
+> Tut mir leid, irgendwie komme ich da nicht klar mit. Könnten wir nochmal was anderes probieren, wieder die Kreise, wie sie ursprünglich waren und auf der linken Seite der Kreise die Rechteckform.
+
+> Lass die Dreiecke bitte weg.
+
+> Okay, wenn man jetzt mal von dem zweiten ausgeht, könnte man da nicht dieses Rechteck aus der Präsentation nehmen und es irgendwie mit dem Kreis verheiraten, ohne den Kreis auf der rechten Seite zu verändern?
+
+> Okay, mit dem dritten können wir mal weiterarbeiten. Hast du da noch ein paar weitere Vorschläge zu?
+
+> Die letzten 2 Modelle finde ich gut. Könnten wir damit noch 'n bisschen weiterarbeiten? Gibt's da noch weitere Vorschläge im Stile der Webseite?
+
+**Entscheidung (Entwurf D3 der letzten Runde):**
+> Ich würde mal mit dem dritten gehen.
+
+**Was sich geändert hat:**
+- **Zeichen im Kopf:** der unveränderte Originalkreis aus Fill the Space. Dahinter stehen eine grüne Platte mit Loch und eine gelbe Platte mit den Punkten der Filmkarten, beide mit schwarzem Rand und Schatten wie das Titelschild. Die Dreiecke sind weg.
+- **Schmale Fenster und Handy:** Das Zeichen wird kleiner und steht neben dem Satz bzw. neben dem Schritt-Knopf.
+- **App-Symbol** im selben Stil; im Browser-Tab nur die beiden Platten.
+
+**Probleme unterwegs:**
+- Die Dreiecke haben zehn Runden lang nicht überzeugt, egal ob mit Punkten, mehr Ringen, Verlauf oder sehr groß im Hintergrund. Erst der Wechsel zur Rechteckform der Präsentation hat weitergeführt.
+- Ein Entwurf der 13. Runde war fehlerhaft und wurde vor dem Zeigen ersetzt.
+- Beim Einbau berührte die gelbe Platte den Satz auf dem Startbild, lief unter den Schritt-Knopf und war im App-Symbol abgeschnitten. Der Knopf im Schritt „Anpassen“ ist der längste und wurde zuerst übersehen, das fiel erst bei Prompt 65 auf. Jetzt steht bis 386 Pixel Breite neben dem Knopf nur der Kreis, unter 350 Pixel kein Zeichen.
+
+**Geprüft:** Startbild und App am Laptop und auf Handybreiten, hell und dunkel, Konsole ohne Fehler. App-Symbol nur als Bild geprüft, nicht auf einem echten iPhone.
+
+**Screenshots:** prompt-log-bilder/63-markierung-linie-und-punkte.webp, 63-markierung-uebergang.png, 63-designbild-linien-hinter-ringen.png, 63-entwurf-runde-1.jpg, 63-entwurf-runde-2.jpg, 63-entwurf-runde-3.jpg, 63-entwurf-runde-4.jpg, 63-entwurf-runde-5.jpg, 63-entwurf-runde-6.jpg, 63-entwurf-runde-7.jpg, 63-entwurf-runde-8.jpg, 63-entwurf-runde-9.jpg, 63-entwurf-runde-10.jpg, 63-entwurf-runde-11.jpg, 63-entwurf-runde-12.jpg, 63-entwurf-runde-13.jpg, 63-entwurf-runde-14.jpg, 63-in-der-app.jpg, 63-app-symbol.png
+
+**Betroffene Dateien:** index.html, css/style.css, icons/ (alle), sw.js, docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 63–67: Neues Zeichen mit Platten, Daumen, Schild statt Wandplatte
+
+## Prompt 64 – Daumen der Comic-Hand neu gezeichnet (04.12.2026)
+
+**Prompt (mit Bild der Hand):**
+> Kannst du bei der Figur den Daumen ändern, so dass er nicht so aussieht, als wäre er gebrochen?
+
+**Was sich geändert hat:** Der Daumen geht jetzt in einem weichen Bogen aus der Hand heraus und hat keinen Knick mehr. Die Zeichnung gilt für das Startbild und alle Filme.
+
+**Geprüft:** Startbild, beide Richtungen der Hand groß, Filmszenen mit dem Daumen.
+
+**Screenshots:** prompt-log-bilder/64-daumen-vorher.png, 64-daumen-startbild.jpg, 64-daumen-gross.jpg
+
+**Betroffene Dateien:** js/start/zeichnen.js
+
+**Commit-Nachricht:** Prompt 63–67: Neues Zeichen mit Platten, Daumen, Schild statt Wandplatte
+
+## Prompt 65 – Aus der Wandplatte wird ein Schild mit Platzhaltertext (04.12.2026)
+
+**Prompt (mit markiertem Knopf „Wandplatte“):**
+> Was soll die Wandplatte sein? Brauchen wir das? Ist das nicht schon abgedeckt?
+
+**Antwort auf die Frage:** Die Wandplatte ist nur eine flache Platte zum Anschrauben. Das Halten ist mit Köcher, Konsole, Leiste und Formhalter abgedeckt, nur als Schild oder flache Abdeckung war sie eigenständig. Claude hatte vorgeschlagen, den Knopf zu entfernen und die Funktion für den Chat zu behalten.
+
+**Entscheidung (Lioba):**
+> Als Text finde ich das eine gute Idee, dann sollte man aber auch den Text schon als Plattentext Pseudonym draufschreiben, der dann nur noch geändert werden kann. Für die Halterungsanwendung haben wir ja schon eine Sache. Kannst du mir nochmal den Link der Webseite schicken, bitte?
+
+**Was sich geändert hat:**
+- **Name und Platz:** „Schild“ statt „Wandplatte“, in einer eigenen Zeile „Beschriften“, mit neuem Symbol. Intern heißt der Grundkörper weiter `wandplatte`, damit der Chat unverändert funktioniert.
+- **Platzhalter:** Auf einem neuen Schild steht „Dein Text“. Das Textfeld steht ganz oben; beim Hineinklicken ist der Platzhalter markiert. Ein eigener Text wird nicht überschrieben, und beim Wechsel zu einem anderen Grundkörper verschwindet der Platzhalter.
+- **Vier Schrauben** in den Ecken, damit die Mitte für den Text frei bleibt.
+- **Weg:** der Knopf „Gegenstand daran halten“ (aus Prompt 60), dafür gibt es den Formhalter.
+
+**Probleme unterwegs:** Mit zwei Schrauben an den Seiten rutschte der Text nach oben, deshalb vier in den Ecken. Dabei fiel auch auf, dass das Zeichen im Kopf auf dem Handy noch unter den Schritt-Knopf lief (siehe Prompt 63).
+
+**Zum Link:** https://fit-the-space.github.io/ ist die geplante Adresse und zeigt noch „Nicht gefunden“, weil das Repository privat und GitHub Pages nicht eingeschaltet ist.
+
+**Geprüft:** Laptop 1280 × 800 hell, 390 × 844 dunkel, 320 × 568 hell, Wechsel zwischen den Grundkörpern, Ansicht im Schritt Export, Konsole ohne Fehler. Nicht geprüft: gespeicherte Datei, Chat mit einem Schild-Wunsch.
+
+**Screenshots:** prompt-log-bilder/65-wandplatte-markiert.webp, 65-auswahl.jpg, 65-schild-platzhalter.jpg, 65-schild-eigener-text.jpg, 65-schild-handy-dunkel.jpg
+
+**Betroffene Dateien:** js/halterungen/platten.js, js/katalog/katalog.js, js/kette/kette.js, js/chat/chat.js, js/ui/eingaben.js, js/ui/formular.js, js/ui/schritte.js, js/ui/symbole.js, css/style.css, docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 63–67: Neues Zeichen mit Platten, Daumen, Schild statt Wandplatte
+
+## Prompt 66 – Daumen schmaler (04.12.2026)
+
+**Prompt:**
+> Der Daumen ist von der Form her jetzt total okay, aber ist 'n klein bisschen zu dick. Der müsste 'n bisschen dünner werden.
+
+**Was sich geändert hat:** Der Daumen ist gut ein Fünftel schmaler, die Form ist fast gleich geblieben.
+
+**Geprüft:** Startbild und beide Richtungen der Hand groß. Die Filme wurden nicht noch einmal abgespielt, sie benutzen dieselbe Zeichnung.
+
+**Screenshots:** prompt-log-bilder/66-daumen-startbild.jpg, 66-daumen-gross.jpg
+
+**Betroffene Dateien:** js/start/zeichnen.js
+
+**Commit-Nachricht:** Prompt 63–67: Neues Zeichen mit Platten, Daumen, Schild statt Wandplatte
+
+## Prompt 67 – Schild: offene Schraublöcher weiter außen (04.12.2026)
+
+**Prompt (mit Bild des Schilds):**
+> Warum sind die Schraublöcher schwarz eingefärbt? Und ich finde halt, für 'n Schild müssten die 'n bisschen weiter nach außen.
+
+**Antwort auf die Frage:** Das Schwarze waren angedeutete Schraubenköpfe aus Prompt 60. Sie hatten fast dieselbe Farbe wie die Schrift und sahen deshalb aus wie gefüllte Löcher.
+
+**Was sich geändert hat:**
+- **Schraubenköpfe weg:** Man sieht die echten Löcher, durch die die Wand durchscheint.
+- **Weiter außen:** 8 mm vom Loch bis zur Kante statt 20 mm. Bei den Wandhaltern bleiben es 20 mm, weil sie Gewicht tragen.
+- **Flache Schilder:** Drei oder vier Schrauben in einer Reihe säßen mitten im Text. Mit Schrift gibt es deshalb nur zwei an den Seiten oder vier in den Ecken.
+
+**Probleme unterwegs:** Die Reihe auf flachen Schildern fiel erst beim Prüfen verschiedener Größen auf. Bei sehr kleinen Schildern (z. B. 60 × 30 mm) passt der Platzhalter in der voreingestellten Größe nicht, dann erscheint ein Hinweis.
+
+**Geprüft:** Schilder von 30 × 25 bis 300 × 150 mm, auch mit Türhaken und SKÅDIS; Laptop hell, Handy dunkel, Konsole ohne Fehler.
+
+**Freigabe zum Hochladen (für 63 bis 67):**
+> Ja, hochladen
+
+**Screenshots:** prompt-log-bilder/67-schwarze-schrauben.png, 67-schild-loecher.jpg, 67-schild-flach.jpg
+
+**Betroffene Dateien:** js/halterungen/platten.js, js/halterungen/schrauben.js, index.html und tests/vermittler-test.html (v=67)
+
+**Commit-Nachricht:** Prompt 63–67: Neues Zeichen mit Platten, Daumen, Schild statt Wandplatte
+
+### Zusammenfassung Etappe „Auswahl nach Zweck, Zeichen und Schild“ (Prompts 60–67)
+Die Auswahl „Neu bauen“ ist nach Zweck geordnet und zeigt Beispiele (60). Den größten Teil der Etappe nahm das Zeichen ein: Drei Anläufe mit Dreiecken (61, 62 und die ersten Runden von 63) führten nicht zum Ziel, am Ende steht der unveränderte Kreis aus Fill the Space mit einer grünen und einer gelben Platte (63). Aus der unklaren Wandplatte wurde ein Schild mit Platzhaltertext (65, 67), und der Daumen der Comic-Hand ist neu gezeichnet (64, 66). Geholfen hat, Entwürfe zuerst nebeneinander zu zeigen und erst nach der Entscheidung einzubauen.

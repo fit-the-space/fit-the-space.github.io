@@ -39,7 +39,9 @@ function felderZeichnen(box,felder){
       w.appendChild(msg); return w; }
     if(f.c==="text"){ const l=document.createElement("label"); l.className="num"; l.textContent=f.l; const w=document.createElement("span"); w.className="inp";
       const i=document.createElement("input"); i.type="text"; i.id=id; i.value=v[f.k]||""; i.maxLength=f.max||40; i.placeholder=f.ph||""; i.autocomplete="off";
-      i.addEventListener("input",()=>{ v[f.k]=i.value; feldGeaendert(f.k); schedule(); }); w.appendChild(i); l.appendChild(w); return l; }
+      i.addEventListener("input",()=>{ v[f.k]=i.value; feldGeaendert(f.k); schedule(); });
+      i.addEventListener("focus",()=>{ if(i.value===SCHILD_TEXT) i.select(); });   // Platzhalter des Schilds: lostippen ersetzt ihn
+      w.appendChild(i); l.appendChild(w); return l; }
     if(f.c==="check"){ const l=document.createElement("label"); l.className="check"; const i=document.createElement("input"); i.type="checkbox"; i.id=id; i.checked=!!v[f.k];
       i.addEventListener("change",()=>{ v[f.k]=i.checked; if(f.on) f.on(v); feldGeaendert(f.k); if(f.on||T.fields.some(x=>x.show||x.oShow)) renderFields(); schedule(); }); l.append(i,document.createTextNode(" "+f.l)); return l; }
     if(f.c==="range"){ const w=document.createElement("div"); w.className="slider"; const sp=document.createElement("span"); sp.textContent=f.l; const o=document.createElement("output"); o.id=id+"-out";

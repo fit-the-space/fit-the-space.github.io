@@ -21,7 +21,7 @@ const SYMBOLE={
   koecher:'<path d="M6 4v16h12V9"/><path d="M6 9h12"/><path d="M3 4h3"/>',
   konsole:'<path d="M4 3v18h3V10h13V7H7"/>',
   leiste:'<path d="M3 9h18v6H3z"/><circle cx="7" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="17" cy="12" r="1.5"/>',
-  wandplatte:'<path d="M5 3h14v18H5z"/><circle cx="12" cy="7" r="1.5"/><circle cx="12" cy="17" r="1.5"/>',
+  wandplatte:'<path d="M2 6h20v12H2z"/><path d="M9 10h6M12 10v5"/><circle cx="5.2" cy="12" r=".9"/><circle cx="18.8" cy="12" r=".9"/>',
   formhalter:'<path d="M4 3v18h15v-9H4"/><path d="M8 12V6.5a3.5 3.5 0 0 1 7 0V12"/>',
   fuss:'<path d="M3 16h18v4H3zM7 10h10v6H7z"/>',
   deckel:'<path d="M3 8h18v3H3z"/><path d="M5 11v3M19 11v3M3 16h18v5H3z"/>',

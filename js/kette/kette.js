@@ -55,7 +55,15 @@ function grundWaehlen(b,h="du"){
   else k.eingaben=k.eingaben.filter(e=>e.art!=="querschnitt");
   // Standardwerte des Grundkörpers (z. B. Schale flacher als Box); ein anderer Halter startet mit seinen eigenen Werten
   k.wahl=g.id; ketteMeldung="";
-  ketteAnwenden(alt&&alt.b===b?null:(B.std||DEFAULTS[B.typ]));
+  let std=alt&&alt.b===b?null:(B.std||DEFAULTS[B.typ]);
+  // Schild (Prompt 65): von Hand gewählt, steht gleich ein Platzhaltertext darauf; ein schon geschriebener Text bleibt.
+  // Beim Wechsel zu einem anderen Grundkörper geht ein unveränderter Platzhalter wieder weg.
+  const av=state.v[state.type]||{};
+  if(std&&b==="wandplatte"&&h==="du"){ const text=av.txt&&av.text||"";
+    if(!hatZusatz(k,"beschriftung")) k.glieder.push({id:"g"+(++k.n),b:"beschriftung",h,p:{}});
+    std={...std,text:text||(av.txt&&av.img?"":SCHILD_TEXT),th:SCHILD_SCHRIFT,flaeche:"vorne",lage:0,sn:4}; }   // vier Schrauben in den Ecken, damit die Mitte frei bleibt
+  else if(std&&alt&&alt.b==="wandplatte"&&av.text===SCHILD_TEXT&&!av.img){ k.glieder=k.glieder.filter(x=>x.b!=="beschriftung"); std={...std,text:""}; }
+  ketteAnwenden(std);
 }
 function zusatzHinzufuegen(b,h="du"){
   const k=state.kette, Z=KAT_B[b], g=grundVon(k);

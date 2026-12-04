@@ -105,6 +105,8 @@ function ketteAufbauen(kv,erg,ablehnen){
     if(hatZusatz(state.kette,"deckel")&&altV.lid) v.lid=altV.lid; }
   for(const x of state.kette.glieder){ const a=x.op&&alt.glieder.find(y=>y.op===x.op); if(a&&a.p) x.p={...a.p,...(x.p||{})}; }
   for(const g of kv.glieder) werteSetzen(g,erg);
+  // Schild ohne genannten Text: Platzhalter wie bei der Wahl von Hand (Prompt 65)
+  if(grund.length&&grund[0].id==="wandplatte"&&hatZusatz(state.kette,"beschriftung")){ const v=state.v[state.type]; if(!v.text&&!v.img){ v.text=SCHILD_TEXT; v.th=SCHILD_SCHRIFT; v.sn=4; } }
   // Nennt der Chat für eine Kiste mit Inlay Länge und Breite, sind das die Maße einer vorhandenen Schachtel → „Eigene Maße“
   // (sonst würde „Passend zu den Gegenständen“ die Maße wieder überschreiben; Abnahme, Beispiel 4)
   { const ein=state.kette.glieder.find(y=>y.op==="einlegen"), gb=kv.glieder.find(y=>y.id==="box");
