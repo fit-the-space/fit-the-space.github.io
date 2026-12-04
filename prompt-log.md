@@ -1503,3 +1503,34 @@ Im Export lädt man Bauteile per Klick herunter und sieht immer das Druckbett (5
 **Betroffene Dateien:** index.html und tests/vermittler-test.html (v=58), css/style.css, icons/ (alle), sw.js, docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 58: Logo wie auf der Präsentationsfolie
+
+## Prompt 59 – Logo: schwarze Kreise und Dreiecksnetz zusammengeführt (04.12.2026)
+
+**Prompt (mit drei Bildern: Website „Wrapped Party“, schwarze Kreise von Fill the Space, Ausschnitt der Präsentationsfolie):**
+> Also das sind die 3 Bilder, die jetzt als Vorlage dienen. Der schwarze Kreis ist das Hauptlayout, wobei wir bleiben sollten. Das linke Bild von der Webseite soll einfach nur zeigen, wie ungefähr man das miteinander verknüpfen könnte, was auf der rechten Seite in der PowerPoint bzw. Präsentation mal genutzt worden sind. Du sollst das zusammen mergen zu einem vernünftigen Design, was zu unserer Webseite passt.
+
+**Korrektur zu Prompt 58:** Claude hatte dort die schwarzen Kreise durch die grünen Formen der Folie ersetzt. Das war nicht gemeint: Die schwarzen Kreise bleiben die Hauptsache.
+
+**Entwürfe:** Claude hat vier Entwürfe verglichen, alle mit schwarzen Kreisen vor dem dünnen Netz: A ohne Grün, B mit einem grünen Dreieck hinter den Kreisen, C mit einem grünen Ring, D mit grüner Platte. Gewählt wurde B (von Claude): Das Grün verbindet Netz und Kreise, ohne dass etwas Neues dazukommt. D wirkte überladen.
+
+**Was sich geändert hat:**
+- **Kreise (Bild 2):** Die schwarzen, nach rechts ausblendenden Kreise sind wieder da, unverändert und von der Linie unten abgeschnitten.
+- **Dreiecksnetz (Bild 3):** Das Netz der Folie liegt in dünnen Linien im Hintergrund.
+- **Verknüpfung (Bild 1):** Wie auf der Website laufen die dünnen Linien hinter den Kreisen weiter und sind in den Lücken zu sehen. Ein Dreieck am Übergang ist grün wie der Titel.
+- **App-Symbol:** dasselbe in klein, wieder auf hellem Grund. Im Browser-Tab stehen nur die Kreise und das grüne Dreieck.
+- Die grüne Platte und die grünen Kreise aus Prompt 58 sind weg.
+
+**Probleme unterwegs:**
+- Auf dem Handy klemmte das grüne Dreieck zwischen Titel und Schritt-Knopf. Dort bleibt es ungefüllt.
+- Im App-Symbol war das Netz rundherum zu unruhig. Es steht jetzt nur noch links.
+
+**Geprüft:** „Anpassen“ bei 1280 × 800 hell und dunkel, 700 × 500 und 390 × 844 hell, 320 × 568 dunkel (vor dem Weglassen der grünen Füllung); Startbild bei 1280 × 800, 1000 × 600, 700 × 500, 390 × 844 und 320 × 568 hell. Kein seitliches Schieben bei 320 Pixel Breite, Konsole ohne Fehler. App-Symbol nur als Bild geprüft, nicht auf einem echten iPhone.
+
+**Screenshots:** prompt-log-bilder/59-vorlage-1-website.webp, 59-vorlage-2-kreise.png, 59-vorlage-3-folie.png, 59-entwuerfe.jpg, 59-app-symbol.png, 59-anpassen-laptop.jpg, 59-anpassen-laptop-dunkel.jpg, 59-startbild-laptop.jpg, 59-anpassen-handy.jpg
+
+**Betroffene Dateien:** index.html und tests/vermittler-test.html (v=59), css/style.css, icons/ (alle), sw.js, docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 59: Logo aus schwarzen Kreisen und Dreiecksnetz
+
+### Zusammenfassung Etappe „Warnung am Maß und Logo“ (Prompts 56–59)
+Die Warnung bei zu großen Maßen steht nur noch einmal, direkt am Maß (56). Danach ging es in drei Schritten um das Logo: erst dünne Linien statt dicker Dreiecke (57), dann die Formen der Präsentationsfolie (58), zuletzt die Verbindung aus beidem mit den schwarzen Kreisen von Fill the Space als Hauptsache (59). Geholfen hat, dass zum Schluss alle drei Vorlagen nebeneinander lagen und klar war, welche wofür steht.

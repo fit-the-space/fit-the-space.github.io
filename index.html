@@ -11,23 +11,23 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fit the Space">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=58">
-<link rel="icon" type="image/svg+xml" href="icons/symbol.svg?v=58">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=58">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=59">
+<link rel="icon" type="image/svg+xml" href="icons/symbol.svg?v=59">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=59">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Bebas+Neue&family=Roboto+Slab:wght@400;700&family=Nunito:wght@400;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=58">
-<link rel="stylesheet" href="css/startbild.css?v=58">
+<link rel="stylesheet" href="css/style.css?v=59">
+<link rel="stylesheet" href="css/startbild.css?v=59">
 </head>
 <body data-schritt="wunsch">
 
-<!-- Prompt 58: Kopf wie auf der Folie von Aufgabe 5: feines Dreiecksnetz (Scan), daneben saubere Formen (Platte mit Loch, Kreise). -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="kopfNetz" viewBox="0 0 412 215" overflow="visible"><g class="netz-weit"><polygon points="224,79 237,210 161,147"/><polygon points="152,21 161,147 80,89"/><polygon points="161,147 80,89 89,215"/><polygon points="152,21 80,89 18,10"/><polygon points="80,89 89,215 0,157"/></g><polygon points="394,10 420,84 340,68"/><polygon points="420,84 385,162 340,68"/><polygon points="394,10 340,68 286,0"/><polygon points="340,68 286,0 300,142"/><polygon points="385,162 340,68 300,142"/><polygon points="286,0 300,142 224,79"/><polygon points="300,142 224,79 237,210"/><polygon points="286,0 224,79 152,21"/><polygon points="224,79 152,21 161,147"/></symbol><symbol id="kopfFormen" viewBox="0 0 274 140" overflow="visible"><g class="form-platte"><rect x="2" y="10" width="120" height="120" rx="16"/><circle cx="62" cy="70" r="24"/></g><circle cx="204" cy="70" r="17"/><circle cx="204" cy="70" r="34"/><circle cx="204" cy="70" r="51"/><circle cx="204" cy="70" r="68"/></symbol></svg>
+<!-- Prompt 59: Dreiecksnetz der Folie in dünnen Linien, läuft hinter den schwarzen Kreisen (header::after) durch; ein Dreieck ist grün. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="kopfNetz" viewBox="0 0 620 190" overflow="visible"><g class="netz-weit"><polygon points="340,-24 248,63 143,-1"/><polygon points="248,63 143,-1 156,137"/><polygon points="248,63 268,207 156,137"/><polygon points="143,-1 156,137 38,74"/><polygon points="156,137 38,74 51,212"/><polygon points="143,-1 38,74 -54,-13"/><polygon points="38,74 51,212 -80,149"/></g><g class="netz-mitte"><polygon points="340,-24 360,132 248,63"/><polygon points="360,132 248,63 268,207"/></g><polygon points="497,-13 536,68 418,51"/><polygon points="536,68 484,155 418,51"/><polygon points="497,-13 418,51 340,-24"/><polygon points="484,155 418,51 360,132"/><polygon class="netz-gruen" points="418,51 340,-24 360,132"/></symbol></svg>
 <!-- Prompt 41: Startbild und Comic-Film (js/start/) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="cfPunkte" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="8" cy="8" r="5" fill="#111"/></pattern></defs></svg>
 <div class="startbild" id="startbild" role="dialog" aria-modal="true" data-ansicht="bild" hidden>
   <div class="start-seite">
-    <header class="start-kopf"><svg class="kopf-netz" aria-hidden="true"><use href="#kopfNetz"/></svg><svg class="kopf-formen" aria-hidden="true"><use href="#kopfFormen"/></svg><h1>FIT THE SPACE</h1><p>Passende Teile für deinen 3D-Drucker. Ganz ohne CAD.</p></header>
+    <header class="start-kopf"><svg class="kopf-netz" aria-hidden="true"><use href="#kopfNetz"/></svg><h1>FIT THE SPACE</h1><p>Passende Teile für deinen 3D-Drucker. Ganz ohne CAD.</p></header>
     <div class="start-comic" id="startComic"></div>
     <div class="start-knoepfe"><button type="button" class="btn" id="startFilm">▶ Film ansehen</button><button type="button" class="btn primary" id="startLos">Direkt loslegen</button></div>
   </div>
@@ -42,7 +42,7 @@
 
 <div class="wrap">
   <header>
-    <svg class="kopf-netz" aria-hidden="true"><use href="#kopfNetz"/></svg><svg class="kopf-formen" aria-hidden="true"><use href="#kopfFormen"/></svg>
+    <svg class="kopf-netz" aria-hidden="true"><use href="#kopfNetz"/></svg>
     <div class="kopf">
       <h1>FIT THE SPACE</h1>
     </div>
@@ -161,68 +161,68 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- Rechnen: Formen, Dreiecksnetz, Beschriftung (aus Fill the Space) -->
-<script src="js/geometrie/formen.js?v=58"></script>
-<script src="js/geometrie/netz.js?v=58"></script>
-<script src="js/geometrie/schrift.js?v=58"></script>
+<script src="js/geometrie/formen.js?v=59"></script>
+<script src="js/geometrie/netz.js?v=59"></script>
+<script src="js/geometrie/schrift.js?v=59"></script>
 <!-- Bauteilarten aus Fill the Space: Grundkörper und Zusätze der Kette -->
-<script src="js/halterungen/register.js?v=58"></script>
-<script src="js/halterungen/befestigung.js?v=58"></script>
-<script src="js/halterungen/schrauben.js?v=58"></script>
-<script src="js/halterungen/empfehlung.js?v=58"></script>
-<script src="js/halterungen/koecher.js?v=58"></script>
-<script src="js/halterungen/konsole.js?v=58"></script>
-<script src="js/halterungen/leiste.js?v=58"></script>
-<script src="js/halterungen/platten.js?v=58"></script>
-<script src="js/halterungen/formhalter.js?v=58"></script>
-<script src="js/boxen/grundform.js?v=58"></script>
-<script src="js/boxen/sortierkasten.js?v=58"></script>
-<script src="js/boxen/deckelbox.js?v=58"></script>
-<script src="js/operationen/uebergang.js?v=58"></script>
+<script src="js/halterungen/register.js?v=59"></script>
+<script src="js/halterungen/befestigung.js?v=59"></script>
+<script src="js/halterungen/schrauben.js?v=59"></script>
+<script src="js/halterungen/empfehlung.js?v=59"></script>
+<script src="js/halterungen/koecher.js?v=59"></script>
+<script src="js/halterungen/konsole.js?v=59"></script>
+<script src="js/halterungen/leiste.js?v=59"></script>
+<script src="js/halterungen/platten.js?v=59"></script>
+<script src="js/halterungen/formhalter.js?v=59"></script>
+<script src="js/boxen/grundform.js?v=59"></script>
+<script src="js/boxen/sortierkasten.js?v=59"></script>
+<script src="js/boxen/deckelbox.js?v=59"></script>
+<script src="js/operationen/uebergang.js?v=59"></script>
 <!-- Export -->
-<script src="js/export/stl.js?v=58"></script>
-<script src="js/export/vereinfachen.js?v=58"></script>
-<script src="js/export/dreimf.js?v=58"></script>
-<script src="js/export/download.js?v=58"></script>
-<script src="js/export/druckbett.js?v=58"></script>
+<script src="js/export/stl.js?v=59"></script>
+<script src="js/export/vereinfachen.js?v=59"></script>
+<script src="js/export/dreimf.js?v=59"></script>
+<script src="js/export/download.js?v=59"></script>
+<script src="js/export/druckbett.js?v=59"></script>
 <!-- Katalog und Kette -->
-<script src="js/katalog/katalog.js?v=58"></script>
-<script src="js/drucker/vorlagen.js?v=58"></script>
-<script src="js/kette/kette.js?v=58"></script>
+<script src="js/katalog/katalog.js?v=59"></script>
+<script src="js/drucker/vorlagen.js?v=59"></script>
+<script src="js/kette/kette.js?v=59"></script>
 <!-- Netze: STL lesen, ausdünnen, ausrichten, Abstandsfeld (Etappe 2) -->
-<script src="js/netz/stl-lesen.js?v=58"></script>
-<script src="js/netz/ausduennen.js?v=58"></script>
-<script src="js/netz/ausrichten.js?v=58"></script>
-<script src="js/netz/abstandsfeld.js?v=58"></script>
-<script src="js/netz/netze.js?v=58"></script>
-<script src="js/netz/schnitt.js?v=58"></script>
+<script src="js/netz/stl-lesen.js?v=59"></script>
+<script src="js/netz/ausduennen.js?v=59"></script>
+<script src="js/netz/ausrichten.js?v=59"></script>
+<script src="js/netz/abstandsfeld.js?v=59"></script>
+<script src="js/netz/netze.js?v=59"></script>
+<script src="js/netz/schnitt.js?v=59"></script>
 <!-- Operationen der Kette (Etappe 3) -->
-<script src="js/operationen/operationen.js?v=58"></script>
-<script src="js/operationen/sdfops.js?v=58"></script>
-<script src="js/netz/einordnen.js?v=58"></script>
+<script src="js/operationen/operationen.js?v=59"></script>
+<script src="js/operationen/sdfops.js?v=59"></script>
+<script src="js/netz/einordnen.js?v=59"></script>
 <!-- Oberfläche -->
-<script src="js/ui/dom.js?v=58"></script>
-<script src="js/ui/info.js?v=58"></script>
-<script src="js/ui/symbole.js?v=58"></script>
+<script src="js/ui/dom.js?v=59"></script>
+<script src="js/ui/info.js?v=59"></script>
+<script src="js/ui/symbole.js?v=59"></script>
 <!-- Chat und Vermittler (Etappe 4) -->
-<script src="js/konfig.js?v=58"></script>
-<script src="js/chat/vermittler.js?v=58"></script>
-<script src="js/chat/chat.js?v=58"></script>
-<script src="js/ui/vorschau3d.js?v=58"></script>
-<script src="js/zustand.js?v=58"></script>
-<script src="js/kette/verlauf.js?v=58"></script>
-<script src="js/ui/drucker.js?v=58"></script>
-<script src="js/ui/pruefung.js?v=58"></script>
-<script src="js/ui/formular.js?v=58"></script>
-<script src="js/ui/kette-liste.js?v=58"></script>
-<script src="js/ui/eingaben.js?v=58"></script>
-<script src="js/ui/anordnung.js?v=58"></script>
-<script src="js/ui/schritte.js?v=58"></script>
-<script src="js/ui/export.js?v=58"></script>
-<script src="js/main.js?v=58"></script>
+<script src="js/konfig.js?v=59"></script>
+<script src="js/chat/vermittler.js?v=59"></script>
+<script src="js/chat/chat.js?v=59"></script>
+<script src="js/ui/vorschau3d.js?v=59"></script>
+<script src="js/zustand.js?v=59"></script>
+<script src="js/kette/verlauf.js?v=59"></script>
+<script src="js/ui/drucker.js?v=59"></script>
+<script src="js/ui/pruefung.js?v=59"></script>
+<script src="js/ui/formular.js?v=59"></script>
+<script src="js/ui/kette-liste.js?v=59"></script>
+<script src="js/ui/eingaben.js?v=59"></script>
+<script src="js/ui/anordnung.js?v=59"></script>
+<script src="js/ui/schritte.js?v=59"></script>
+<script src="js/ui/export.js?v=59"></script>
+<script src="js/main.js?v=59"></script>
 <!-- Startbild und Film (Prompt 41) -->
-<script src="js/start/zeichnen.js?v=58"></script>
-<script src="js/start/film.js?v=58"></script>
-<script src="js/start/filme.js?v=58"></script>
-<script src="js/start/startbild.js?v=58"></script>
+<script src="js/start/zeichnen.js?v=59"></script>
+<script src="js/start/film.js?v=59"></script>
+<script src="js/start/filme.js?v=59"></script>
+<script src="js/start/startbild.js?v=59"></script>
 </body>
 </html>
