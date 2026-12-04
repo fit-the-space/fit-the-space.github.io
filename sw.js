@@ -2,7 +2,7 @@
    Die Startseite kommt immer zuerst aus dem Netz (damit neue Versionen sofort ankommen), ohne Netz aus dem Speicher.
    Alle anderen Dateien (Skripte mit ?v=…, Schriften, three.js, Symbole) kommen aus dem Speicher und werden beim ersten
    Laden dort abgelegt. Neue Versionen haben durch ?v=… eine neue Adresse und werden deshalb neu geladen. */
-const SPEICHER="fit-the-space-8";   // Anfragen an den Vermittler (anderer Server) werden nie zwischengespeichert
+const SPEICHER="fit-the-space-9";   // Anfragen an den Vermittler (anderer Server) werden nie zwischengespeichert
 self.addEventListener("install",e=>{ self.skipWaiting(); e.waitUntil(caches.open(SPEICHER).then(c=>c.addAll(["./","manifest.webmanifest","icons/icon-192.png"]))); });
 self.addEventListener("activate",e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==SPEICHER).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
 self.addEventListener("fetch",e=>{

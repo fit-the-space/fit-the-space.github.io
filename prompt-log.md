@@ -1567,3 +1567,28 @@ Die Warnung bei zu großen Maßen steht nur noch einmal, direkt am Maß (56). Da
 **Betroffene Dateien:** index.html und tests/vermittler-test.html (v=60), css/style.css, js/main.js, js/halterungen/formhalter.js, js/halterungen/platten.js, js/ui/ (anordnung, eingaben, export, pruefung, schritte, symbole, vorschau3d), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 60: Auswahl nach Zweck geordnet, Beispiele in der Vorschau
+
+## Prompt 61 – Logo: Dreiecke laufen weich in den Kreis ein (04.12.2026)
+
+**Prompt (mit markiertem Bild des Kopfbereichs: Netz und Kreise umkreist mit „Kleiner“, grünes Dreieck angekreuzt):**
+> Diese grüne Ecke gefällt mir nicht im Symbolbereich. Könnte man diesen Dreieckskörper kleiner machen und den vielleicht dann mit einer fließenden Verbindung in den Kreis tangential übergehen lassen? Dass sozusagen aus den Dreiecken, die sehr eckig sind, etwas Weiches wird, eine weiche Linie, und diese weiche Linie läuft dann in den Kreis ein.
+
+**Was sich geändert hat:**
+- **Grüne Ecke weg**, im Kopf und im App-Symbol.
+- **Dreiecksnetz kleiner:** nur noch sieben Dreiecke statt eines Netzes über den halben Kopf.
+- **Weicher Übergang:** Aus vier Ecken des Netzes laufen geschwungene Linien heraus. Sie werden zum Kreis hin dicker und gehen tangential in den äußeren Ring über.
+- **Kreise etwas kleiner und ganz zu sehen**, vorher waren sie oben und unten abgeschnitten. Sonst wäre der tangentiale Übergang nicht sichtbar. Nach rechts blenden sie weiter aus.
+- **App-Symbol** im selben Stil; im Browser-Tab nur ein Dreieck, eine Linie und die Kreise.
+- **Handy:** Auf dem Startbild ist das ganze Zeichen zu sehen. In der App kommen zwei Linien hinter dem Schritt-Knopf hervor. Bis 380 Pixel Breite bleiben nur die Kreise.
+
+**Probleme unterwegs:**
+- Im ersten Versuch liefen die Linien oben und unten symmetrisch in den Kreis. Das sah aus wie ein Fisch mit Auge. Jetzt laufen alle in dieselbe Drehrichtung ein.
+- Auf dem Handy hingen die oberen Linien ohne Netz in der Luft, sie sind dort ausgeblendet.
+
+**Geprüft:** App bei 1280 × 800 hell und dunkel, 700 × 500 und 390 × 844 hell, 320 × 568 dunkel; Startbild bei 1280 × 800 hell und dunkel, 700 × 500 und 390 × 844 hell, 320 × 568 dunkel. Kein seitliches Schieben bei 320 Pixel Breite, Konsole ohne Fehler. App-Symbol nur als Bild geprüft, nicht auf einem echten iPhone.
+
+**Screenshots:** prompt-log-bilder/61-vorher-markiert.webp, 61-erster-versuch-fisch.jpg, 61-laptop.jpg, 61-laptop-dunkel.jpg, 61-handy.jpg, 61-app-symbol.png
+
+**Betroffene Dateien:** index.html und tests/vermittler-test.html (v=61), css/style.css, icons/ (alle), sw.js, docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 61: Logo mit weichem Übergang von Dreiecken zu Kreisen
