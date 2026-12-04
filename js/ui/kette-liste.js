@@ -28,6 +28,7 @@ function renderKette(){
     const sichtbar=voll?state.schritt==="anpassen":state.schritt==="wunsch";
     box.innerHTML=""; if(sichtbar) ketteZeichnen(box,voll);
   }
+  massWarnung();
 }
 function ketteZeichnen(box,voll){
   const k=state.kette, pk=pruefeKette(k), g=grundVon(k);

@@ -298,8 +298,13 @@ label.num input[type=text]{font:500 15px var(--body)}
 .grenzmarke::before{content:"";position:absolute;left:var(--pos);top:0;width:3px;height:10px;margin-left:-1.5px;background:var(--alert-line);border-radius:2px}
 .grenzmarke span{position:absolute;top:9px;left:clamp(0px,calc(var(--pos) - 48px),calc(100% - 104px));width:104px;text-align:center;font:600 11px var(--body);color:var(--ink);white-space:nowrap}
 .grenzmarke.drueber span{background:var(--alert-bg);color:#111;border-radius:999px}
-label.num.ueber-bauraum .inp{outline:2px solid var(--alert-line);outline-offset:1px;border-radius:10px}
-.grenzmarke-text{margin:-6px 0 0;font-size:12px;border-left:4px solid var(--alert-line);padding-left:8px}
+label.num.ueber-bauraum{color:var(--ink);font-weight:700}
+label.num.ueber-bauraum input{background:var(--alert-bg);color:#111;border-color:#111}
+label.num.ueber-bauraum .inp::after{color:#111}
+.slider.ueber-bauraum output{background:var(--alert-bg);color:#111;border-radius:6px;padding:0 6px}
+.mass-alert{box-shadow:3px 3px 0 #111;padding:6px 10px;margin-top:-4px}
+.mass-alert summary{font-size:13px}
+.mass-alert:not([open]) summary::after{content:"▸"}
 
 /* Querschnitt aus dem Scan (Prompt 29): Laden, Ergebnis, kleiner Umriss */
 .scan-block{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:4px}

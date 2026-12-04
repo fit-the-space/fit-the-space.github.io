@@ -51,7 +51,7 @@ function felderZeichnen(box,felder){
       // Grenzen aus dem Katalog bzw. der Bauteilart sichtbar unter dem Regler
       const g=document.createElement("small"); g.className="grenzen"; g.textContent=`${(+i.min).toLocaleString("de-DE")} – ${(+i.max).toLocaleString("de-DE")} ${f.u}`; w.appendChild(g);
       // Grenzmarke: Bauraum liegt innerhalb des Wertebereichs → Strich in Gelb an dieser Stelle
-      const bg=bauGrenze(f.k), mn=+i.min, mx=+i.max;
+      const bg=bauGrenze(f.k), mn=+i.min, mx=+i.max; if(bg!=null) w.dataset.mass=f.k;
       if(bg!=null&&bg>mn&&bg<mx){ const m=document.createElement("div"); m.className="grenzmarke"+(v[f.k]>bg?" drueber":""); m.style.setProperty("--pos",`${(bg-mn)/(mx-mn)*100}%`);
         const s=document.createElement("span"); s.textContent=`${v[f.k]>bg?"! ":""}Bauraum ${mmDE(bg)} mm`; m.appendChild(s); w.appendChild(m); }
       return w; }
@@ -61,18 +61,33 @@ function felderZeichnen(box,felder){
       const r=document.createElement("div"); r.className="nums"+(f.row.filter(c=>!c.show||c.show(v)).length===2?" two":"");
       f.row.forEach(c=>{ if(c.show&&!c.show(v)) return; const l=document.createElement("label"); l.className="num"; const u=c.u??"mm"; l.textContent=c.lab?c.lab(v):c.l;
         const i=document.createElement("input"); i.type="number"; i.id=`f-${state.type}-${c.k}`; i.min=c.min; i.max=c.max; i.step=c.step||0.5; i.value=v[c.k]; i.inputMode="decimal";
-        i.addEventListener("input",()=>{ const x=parseFloat(i.value); if(isFinite(x)&&x>0){ const bg=bauGrenze(c.k), vorher=bg!=null&&v[c.k]>bg;
-          v[c.k]=Math.min(c.max,Math.max(c.min,x)); feldGeaendert(c.k); schedule();
-          if(bg!=null&&(v[c.k]>bg)!==vorher) renderFields(); } });   // Grenze am Zahlenfeld sofort zeigen bzw. wegnehmen
+        i.addEventListener("input",()=>{ const x=parseFloat(i.value); if(isFinite(x)&&x>0){ v[c.k]=Math.min(c.max,Math.max(c.min,x)); feldGeaendert(c.k); schedule(); } });
         const w=document.createElement("span"); w.className="inp"; if(u) w.dataset.u=u; w.appendChild(i); l.appendChild(w); r.appendChild(l);
-        const bg=bauGrenze(c.k); if(bg!=null&&v[c.k]>bg) l.classList.add("ueber-bauraum"); });
+        if(bauGrenze(c.k)!=null) l.dataset.mass=c.k; });
       box.appendChild(r);
-      // Grenze am Zahlenfeld: Hinweis unter der Zeile, sobald ein Maß über dem Bauraum liegt
-      const ueber=f.row.filter(c=>(!c.show||c.show(v))&&bauGrenze(c.k)!=null&&v[c.k]>bauGrenze(c.k));
-      if(ueber.length){ const p=document.createElement("p"); p.className="grenzmarke-text"; p.textContent=`! ${ueber.map(c=>c.lab?c.lab(v):c.l).join(" und ")} über dem Bauraum (${ueber.map(c=>mmDE(bauGrenze(c.k))).join(" / ")} mm). Kleiner machen oder unter „Drucker“ einen größeren wählen.`; box.appendChild(p); }
       continue; }
     const el=mk(f); if(el) box.appendChild(el);
   }
+}
+/* Prompt 56: Passt das Teil nicht auf den Drucker, wird das zu große Maß gelb, und direkt darunter steht der gelbe Balken mit der
+   Erklärung zum Aufklappen. Die gleiche Zeile der Laufenden Prüfung (li.bett) ist dann versteckt. Liegt es an keinem sichtbaren
+   Maß (Netz, Deckel daneben, zugeklappte Karte), bleibt sie dort stehen. Läuft nach jedem Zeichnen und jeder Berechnung. */
+let massOffen=false;
+function massWarnung(){
+  for(const e of document.querySelectorAll(".mass-alert")) e.remove();
+  const bett=current&&current.model&&(current.model.alerts||[]).find(a=>a.id==="bett"), v=state.v[state.type]||{}, A=BAU_ACHSEN[state.type]||{}, zuGross={};
+  if(bett){ const b=state.bed, xy=Object.keys(A).filter(k=>A[k]==="xy").sort((p,q)=>v[q]-v[p]);
+    // Das Teil darf gedreht liegen: größeres Maß an die lange, kleineres an die kurze Seite des Druckbetts
+    xy.forEach((k,i)=>{ const g=i?Math.min(b.x,b.y):Math.max(b.x,b.y); if(v[k]>g) zuGross[k]=g; });
+    for(const k in A) if(A[k]==="z"&&v[k]>b.z) zuGross[k]=b.z; }
+  const stellen=new Map();   // Zeile mit Zahlenfeldern oder Regler → zu große Maße darin
+  for(const el of document.querySelectorAll("[data-mass]")){ const g=zuGross[el.dataset.mass], i=el.querySelector("input");
+    el.classList.toggle("ueber-bauraum",g!=null); if(g!=null) i.setAttribute("aria-invalid","true"); else i.removeAttribute("aria-invalid");
+    if(g!=null){ const ort=el.closest(".nums")||el; stellen.set(ort,[...(stellen.get(ort)||[]),[el.firstChild.textContent,g]]); } }
+  for(const [ort,m] of stellen){ const grenzen=new Set(m.map(x=>x[1]));
+    const d=zeile(false,grenzen.size===1?`${m.map(x=>x[0]).join(", ").replace(/, ([^,]*)$/," und $1")} zu groß: max. ${mmDE(m[0][1])} mm`:`Zu groß: ${m.map(([n,g])=>`${n} max. ${mmDE(g)} mm`).join(", ")}`,bett.lang).firstChild;
+    d.classList.add("mass-alert"); d.open=massOffen; d.firstChild.addEventListener("click",()=>{ massOffen=!d.open; }); ort.after(d); }
+  for(const li of document.querySelectorAll(".pruefung li.bett")) li.hidden=stellen.size>0;
 }
 // Felder neu zeichnen, ohne den Fokus zu verlieren (beim Tippen in Feldern)
 function renderFields(){

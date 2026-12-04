@@ -78,5 +78,5 @@ function bedAlert(model,alerts){
   const [dx,dy,dz]=model.printDims||model.dims, [a,b,c]=model.dir==="Boden unten"?[dx,dy,dz]:model.dir==="Rückwand unten"?[dx,dz,dy]:[dy,dz,dx], {x:L,y:B,z:Hd}=state.bed;
   const flaeche=(a<=L&&b<=B)||(a<=B&&b<=L), hoehe=c<=Hd;
   if(!flaeche||!hoehe) alerts.push({id:"bett",kurz:hoehe?"Größer als das Druckbett":flaeche?"Zu hoch für den Drucker":"Größer als der Drucker", lang:
-    `Beim Drucken (${model.dir.toLowerCase()}) braucht ${model.box?(model.box.lid?"die Box mit Deckel":"die Box"):"die Halterung"} eine Fläche von ${mmDE(a)} × ${mmDE(b)} mm und ist ${mmDE(c)} mm hoch. Dein Drucker ist auf ${mmDE(L)} × ${mmDE(B)} mm und ${mmDE(Hd)} mm Höhe eingestellt. Kleiner machen, in Teilen drucken oder unter „Drucker“ die Maße deines Druckers eintragen.`});
+    `Beim Drucken (${model.dir}) braucht ${model.box?(model.box.lid?"die Box mit Deckel":"die Box"):"die Halterung"} eine Fläche von ${mmDE(a)} × ${mmDE(b)} mm und ist ${mmDE(c)} mm hoch. Dein Drucker ist auf ${mmDE(L)} × ${mmDE(B)} mm und ${mmDE(Hd)} mm Höhe eingestellt. Kleiner machen, in Teilen drucken oder unter „Drucker“ die Maße deines Druckers eintragen.`});
 }

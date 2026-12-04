@@ -49,7 +49,7 @@ function zeile(ok,text,lang,aktion){
 let letzteWarnungen=0, pruefGutOffen=null;   // null: noch nicht von Hand auf- oder zugeklappt
 function zeigePruefung(model,mesh,v,extra){
   const listen=document.querySelectorAll(".pruefung"), offen=new Set([...document.querySelectorAll(".pruefung details[open]")].map(d=>d.dataset.id));
-  const zeilen=[], mmT=x=>mmDE(x);
+  const zeilen=[], mmT=x=>mmDE(x); let bettZeile="";
   // Kette selbst
   const pk=pruefeKette(state.kette); for(const f of pk.fehler) zeilen.push([false,f.text,f.alternative]);
   // Ergebnisse der Operationen (Strecken, Gegenstück, Unterteilen, Rand) – dort, wo sie auftreten
@@ -61,7 +61,7 @@ function zeigePruefung(model,mesh,v,extra){
       zeilen.push(!w?[true,"Wandstärke wird gemessen …"]:!isFinite(w.mm)?[true,`Wände mindestens ${mmT(Math.round(w.grenze*10)/10)} mm dick (${quelle})`,"","Wandstärke"]:w.mm>=KATALOG.wandMin?[true,`Dünnste Wand etwa ${mmT(Math.round(w.mm*10)/10)} mm (${quelle})`,"","Wandstärke"]:
         [false,`Dünnste Wand etwa ${mmT(Math.round(w.mm*10)/10)} mm`,`Am Netz ${quelle}: Einige Stellen sind dünner als ${mmT(KATALOG.wandMin)} mm und können brüchig werden oder im Slicer verschwinden. Bei Scans können auch Rauschen und dünne Scan-Fehler der Grund sein.`]); }
     else if(isFinite(wand)) zeilen.push(wand>=KATALOG.wandMin-1e-9?[true,`Wandstärke ${mmT(wand)} mm`,"","Wandstärke"]:[false,`Wandstärke ${mmT(wand)} mm ist sehr dünn`,`Unter ${mmT(KATALOG.wandMin)} mm (drei Bahnen mit 0,4-mm-Düse) wird die Wand leicht brüchig oder bekommt Lücken. Wandstärke erhöhen.`]);
-    const bett=(model.alerts||[]).find(a=>a.id==="bett"), d=model.printDims||model.dims;
+    const bett=(model.alerts||[]).find(a=>a.id==="bett"), d=model.printDims||model.dims; if(bett) bettZeile=bett.kurz;
     zeilen.push(bett?[false,bett.kurz,bett.lang]:[true,`Außenmaß ${d.map(mmT).join(" × ")} mm passt in den Bauraum`,"","Bauraum"]);
     if(mesh){ const u=ueberhang(mesh,model,current&&current.h); model.ueberhang=u;
       const kleinTxt=u.klein?` Kleine Stellen bis ${UEBERHANG_KLEIN} mm (z. B. die Oberseite von Schraub- oder Steck­löchern) und schmale Stufen bis ${mmDE(UEBERHANG_SCHMAL)} mm (z. B. am Stapelfuß) druckt der Drucker ohne Stütze, sie zählen nicht.`:"";
@@ -77,7 +77,7 @@ function zeigePruefung(model,mesh,v,extra){
   const laeuft=t=>/(…|klicken)$/.test(t), gut=zeilen.filter(z=>z[0]&&!laeuft(z[1]));
   const kurz=gut.map(z=>z[3]).filter(Boolean), rest=gut.length-kurz.length;
   for(const ul of listen){ ul.innerHTML="";
-    for(const [ok,t,l,a] of zeilen){ if(ok&&!laeuft(t)) continue; const li=zeile(ok,t,l,a); if(ok) li.className="laeuft"; const d=li.querySelector("details"); if(d&&offen.has(d.dataset.id)) d.open=true; ul.appendChild(li); }
+    for(const [ok,t,l,a] of zeilen){ if(ok&&!laeuft(t)) continue; const li=zeile(ok,t,l,a); if(ok) li.className="laeuft"; if(bettZeile&&t===bettZeile) li.className="bett"; const d=li.querySelector("details"); if(d&&offen.has(d.dataset.id)) d.open=true; ul.appendChild(li); }
     const li=document.createElement("li"), d=document.createElement("details"), s=document.createElement("summary"), liste=document.createElement("ul"); d.className="pruef-gut";
     s.textContent=gut.length?"✓ "+[...kurz,rest?`${rest} weitere${rest>1?"":"r Punkt"}`:""].filter(Boolean).join(" · "):"Was wird nicht geprüft?"; d.append(s,liste);
     for(const z of gut) liste.appendChild(zeile(true,z[1]));
@@ -86,4 +86,5 @@ function zeigePruefung(model,mesh,v,extra){
     d.open=pruefGutOffen??state.kette.glieder.some(x=>x.op==="grundformen");
     s.addEventListener("click",()=>{ pruefGutOffen=!d.open; });
     li.appendChild(d); ul.appendChild(li); }
+  massWarnung();   // Prompt 56: Balken am zu großen Maß statt hier
 }

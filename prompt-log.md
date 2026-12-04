@@ -1432,3 +1432,27 @@ Die App hat ein Startbild im Comic-Stil und fünf kurze Filme bekommen (41–46)
 
 ### Zusammenfassung Etappe „Ruhigeres Design und neues Logo“ (Prompts 51–55)
 Im Export lädt man Bauteile per Klick herunter und sieht immer das Druckbett (51). Danach ging es um das Aussehen: Der laute Aufkleber wich den Kreisen von Fill the Space (52), die untere Leiste wurde neu geordnet und das Rot durch Gelb ersetzt (53), obere und untere Leiste enthalten nur noch Knöpfe (54). Zum Schluss kam das Dreiecksnetz ins Logo, das beide Prototypen verbindet (55).
+
+## Prompt 56 – Warnung „zu groß“ nur noch einmal, direkt am Maß (04.12.2026)
+
+**Prompt (mit markiertem Bild der doppelten Meldung):**
+> Die Meldung kommt doppelt vor. Mir würde reichen, wenn der gelbe Balken oben direkt unter dem zu großen Maß ist und von mir auch ein Dropdown-Menü hat mit der Erklärung und das Maß gehighlightet ist.
+
+**Was sich geändert hat:**
+- Das zu große Maß ist gelb hinterlegt. Direkt unter den Maßen steht der gelbe Balken, z. B. „Länge zu groß: max. 250 mm“. Ein Klick darauf klappt die Erklärung auf.
+- Der Text unter den Feldern und die zweite Meldung in der „Laufenden Prüfung“ sind weg.
+- Sind mehrere Maße zu groß, stehen sie zusammen in einem Balken. Beim Köcher steht er unter dem Regler „Höhe der Schale“.
+
+**Ausnahme (von Claude entschieden):** In der „Laufenden Prüfung“ bleibt die Meldung nur, wenn gerade kein zu großes Maß zu sehen ist. Beispiele: Die Karte mit den Maßen ist zugeklappt, oder eine Box mit Deckel passt nur deshalb nicht, weil der Deckel beim Drucken daneben liegt. Sonst gäbe es dort gar keine Warnung.
+
+**Nebenbei verbessert:** Bei einem Druckbett mit ungleichen Seiten wird jetzt auch das Maß markiert, das nicht auf die kurze Seite passt. Der Balken richtet sich nach derselben Prüfung wie vorher die „Laufende Prüfung“, die beiden können sich also nicht mehr widersprechen. In der Erklärung stand „boden unten“ klein geschrieben, das ist korrigiert.
+
+**Probleme unterwegs:** Im ersten Entwurf brach der Balken auf zwei Zeilen um („höchstens 250 mm“ und „Details“). Der Text ist jetzt kürzer, rechts steht nur ein Pfeil.
+
+**Geprüft:** Box mit einem, zwei und drei zu großen Maßen, mit passenden Maßen, mit zugeklappter Karte, mit Deckel, mit Druckbett 250 × 210 mm und 350 × 350 mm; Köcher mit zu hoher Schale. Ansicht bei 1280 × 800 hell und dunkel, 390 × 844 hell, 320 × 568 dunkel. Kein seitliches Schieben, Konsole ohne Fehler.
+
+**Screenshots:** prompt-log-bilder/56-vorher-markiert.webp, 56-balken-zu-laptop.jpg, 56-balken-offen-laptop.jpg, 56-balken-offen-handy.jpg
+
+**Betroffene Dateien:** index.html und tests/vermittler-test.html (v=56), css/style.css, js/ui/formular.js, js/ui/pruefung.js, js/ui/kette-liste.js, js/halterungen/empfehlung.js, docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 56: Warnung „zu groß“ nur noch einmal, direkt am Maß
