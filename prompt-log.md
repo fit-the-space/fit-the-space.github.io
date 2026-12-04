@@ -1480,3 +1480,26 @@ Im Export lädt man Bauteile per Klick herunter und sieht immer das Druckbett (5
 **Betroffene Dateien:** index.html und tests/vermittler-test.html (v=57), css/style.css, icons/ (alle), sw.js, docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 57: Logo feiner, dünne Linien im Hintergrund
+
+## Prompt 58 – Logo wie auf der Präsentationsfolie (04.12.2026)
+
+**Prompt (mit Bildausschnitt der Folie: graues Dreiecksnetz, daneben Platte mit Loch und Kreise in Grün):**
+> Die Ideen, die du da gezeigt hast, finde ich gar nicht so schlecht. Vielleicht könnte man das so ein bisschen mehr wieder anlehnen an die Präsentation, die ich ursprünglich gehalten hatte und wo du das vorgeschlagen hast hier.
+
+**Entwürfe:** Claude hat vier Entwürfe verglichen, alle mit dem feinen grauen Netz der Folie: A mit den schwarzen Kreisen von bisher, B mit grünen Kreisen, C mit schwarzen Kreisen und einem grünen Ring, D mit grüner Platte und grünen Kreisen. Gewählt wurde D (von Claude), weil es der Folie am nächsten kommt.
+
+**Was sich geändert hat:**
+- **Kopf der App und Startbild:** Hinter dem Titel liegt das Dreiecksnetz der Folie, mit denselben Dreiecken, quer gelegt und in feinen grauen Linien. Rechts daneben stehen die sauberen Formen mit grünen Linien: eine Platte mit Loch und vier Kreise. Links der Scan, rechts das fertige Teil.
+- Die schwarzen Kreise von Fill the Space und die langen Linien aus Prompt 57 sind dafür weg.
+- **App-Symbol und Browser-Tab:** jetzt dunkel wie die Folie, mit grauem Netz und grünen Kreisen. Auf hellem Grund wären dünne grüne Linien so klein kaum zu sehen. Im Browser-Tab sind es nur zwei dickere Kreise.
+- Auf schmalen Fenstern fällt die Platte weg, auf dem Handy stehen kleine Kreise neben dem Schritt-Knopf.
+
+**Probleme unterwegs:** Auf dem Handy und auf mittelbreiten Fenstern reichte das Netz zuerst bis in den Satz auf dem Startbild. Es ist dort jetzt kleiner.
+
+**Geprüft:** „Anpassen“ bei 1280 × 800 hell und dunkel, 700 × 700 und 390 × 844 hell, 320 × 568 dunkel; Startbild bei 1280 × 800, 1000 × 600, 700 × 500, 390 × 844 und 320 × 568 hell. Konsole ohne Fehler. App-Symbol nur als Bild geprüft, nicht auf einem echten iPhone.
+
+**Screenshots:** prompt-log-bilder/58-vorlage-folie.png, 58-entwuerfe.jpg, 58-app-symbol.png, 58-anpassen-laptop.jpg, 58-anpassen-laptop-dunkel.jpg, 58-startbild-laptop.jpg, 58-startbild-handy.jpg
+
+**Betroffene Dateien:** index.html und tests/vermittler-test.html (v=58), css/style.css, icons/ (alle), sw.js, docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 58: Logo wie auf der Präsentationsfolie
