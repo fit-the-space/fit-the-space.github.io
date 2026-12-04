@@ -23,8 +23,19 @@ function chatSenden(ort,feld){
   });
 }
 
+/* Schild (Prompt 68): Dafür ist nie ein Netz nötig und es trägt immer eine Beschriftung, auch wenn das Sprachmodell etwas
+   anderes vorschlägt oder schreibt. Platten mit Operation (z. B. Kanal für ein Kabel) bleiben, wie sie sind. */
+function schildVorbereiten(d){
+  const kv=d.kette, g=grundVon(state.kette);
+  if(!kv||!kv.glieder.some(x=>x.id==="wandplatte")||kv.glieder.some(x=>KATALOG.operationen[x.id])) return false;
+  kv.lage="mass"; kv.eingaben=(kv.eingaben||[]).filter(e=>e.art!=="netz"); d.fehlt=(d.fehlt||[]).filter(f=>f!=="netz"); d.suchbegriff="";
+  if(!(g&&g.b==="wandplatte"&&!hatZusatz(state.kette,"beschriftung"))&&!kv.glieder.some(x=>x.id==="beschriftung")) kv.glieder=[...kv.glieder,{id:"beschriftung",werte:[]}];
+  return true;
+}
 function antwortVerarbeiten(d,ort){
-  const erg=vorschlagUebernehmen(d);
+  const schild=schildVorbereiten(d), erg=vorschlagUebernehmen(d);
+  if(schild&&erg.uebernommen&&/\b(Scan|STL|Netz|Modell|Datei)/i.test(d.antwort||"")){ const t=state.v.wandplatte.text;
+    d.antwort=`Hier ist dein Schild${t&&t!==SCHILD_TEXT?` mit „${t}“`:""}. Text, Größe und Schrift kannst du im Schritt Anpassen ändern.`; }
   return {von:"app",ort,text:d.antwort,anbieter:d.anbieter,modell:d.modell,grenzen:d.grenzen||[],fehlt:d.fehlt||[],suchbegriff:d.suchbegriff||"",
     uebernommen:erg.uebernommen,abgelehnt:erg.abgelehnt,abweichungen:erg.abweichungen,weggelassen:erg.weggelassen||[],versuche:d.versuche};   // versuche: nur für Test und Protokoll, nicht angezeigt
 }
@@ -105,8 +116,11 @@ function ketteAufbauen(kv,erg,ablehnen){
     if(hatZusatz(state.kette,"deckel")&&altV.lid) v.lid=altV.lid; }
   for(const x of state.kette.glieder){ const a=x.op&&alt.glieder.find(y=>y.op===x.op); if(a&&a.p) x.p={...a.p,...(x.p||{})}; }
   for(const g of kv.glieder) werteSetzen(g,erg);
-  // Schild ohne genannten Text: Platzhalter wie bei der Wahl von Hand (Prompt 65)
-  if(grund.length&&grund[0].id==="wandplatte"&&hatZusatz(state.kette,"beschriftung")){ const v=state.v[state.type]; if(!v.text&&!v.img){ v.text=SCHILD_TEXT; v.th=SCHILD_SCHRIFT; v.sn=4; } }
+  // Schild: Platzhalter, wenn kein Text genannt ist; ein neues Schild bekommt Schrauben in den Ecken und eine Schriftgröße, die auf die Breite passt (Prompt 65 und 68)
+  if(grund.length&&grund[0].id==="wandplatte"&&hatZusatz(state.kette,"beschriftung")){ const v=state.v[state.type]; if(!v.text&&!v.img) v.text=SCHILD_TEXT;
+    const genannt=n=>kv.glieder.some(g=>(g.werte||[]).some(w=>w.name===n&&w.zahl>0));
+    if(!(altGrund&&altGrund.b==="wandplatte"&&altV.txt&&altV.text===v.text)){ if(!genannt("sn")) v.sn=4;
+      if(!genannt("th")) v.th=Math.max(3,Math.min(SCHILD_SCHRIFT,Math.floor((v.W-15)/(0.72*Math.max(1,v.text.length))*2)/2)); } }
   // Nennt der Chat für eine Kiste mit Inlay Länge und Breite, sind das die Maße einer vorhandenen Schachtel → „Eigene Maße“
   // (sonst würde „Passend zu den Gegenständen“ die Maße wieder überschreiben; Abnahme, Beispiel 4)
   { const ein=state.kette.glieder.find(y=>y.op==="einlegen"), gb=kv.glieder.find(y=>y.id==="box");
