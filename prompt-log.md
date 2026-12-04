@@ -1335,3 +1335,25 @@ Die App hat ein Startbild im Comic-Stil und fünf kurze Filme bekommen (41–46)
 **Betroffene Dateien:** js/ui/export.js, js/ui/vorschau3d.js, js/ui/pruefung.js, js/ui/anordnung.js, js/ui/schritte.js, js/main.js, css/style.css, index.html und tests/vermittler-test.html (v=51), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 51: Bauteile per Klick herunterladen, immer mit Druckbett
+
+## Prompt 52 – Symbol wieder wie Fill the Space: ausblendende Kreise, ruhiges App-Zeichen (04.12.2026)
+
+**Prompt (mit Bild der Kreise aus Fill the Space):**
+> Ich würde beim Design des Icons doch gerne wieder in Richtung Fill the Space gehen, auch bei dem Icon oben, was angezeigt wird im Browser und später halt auf dem iPhone als App-Zeichen. Es muss nicht nur rund sein, es kann durchaus auch irgendwie eckig sein, aber es soll irgendwie nicht so dominant sein. Ich habe da mal ein Foto von Fill the Space reingemacht.
+
+**Was sich geändert hat:**
+- **Kopf der App und Startbild:** Der grüne Aufkleber aus Prompt 48 ist weg. Dort stehen wieder die Kreise von Fill the Space, die nach rechts ausblenden und unten von der Linie abgeschnitten werden. Auf dem Handy sind sie kleiner.
+- **App-Zeichen (iPhone, Android):** dieselben Kreise mit vier Ringen auf hellem Grund, ohne Grün, Rand und Schatten. Eckig ist nur noch die Kachel.
+- **Browser-Tab:** dasselbe Zeichen mit nur zwei Ringen, damit es klein erkennbar bleibt.
+
+**Probleme unterwegs:**
+- Im ersten Entwurf hatte das App-Zeichen auch den Strich aus dem Bild. Das wirkte unausgewogen, deshalb ist er entfallen.
+- Auf dem Handy waren die Kreise zuerst am Rand hart abgeschnitten, und außen stand ein dünner Rest-Ring. Beides behoben.
+
+**Geprüft:** Startbild bei 1280 × 800 hell und dunkel, 390 × 844 hell, 320 × 568 dunkel; Seite „Wunsch“ bei 1280 × 800, 700 × 900 und 390 × 844 hell und 320 × 568 dunkel. Der Satz unter den Schritten (sonst nur in Anpassen und Export sichtbar) wurde zum Testen eingeblendet und läuft nicht in die Kreise. Kein seitliches Schieben bei 320 Pixel Breite, Konsole ohne Fehler. Das dunkle Laptop-Bild entstand vor der letzten Korrektur der Ringe. Auf einem echten iPhone nicht geprüft.
+
+**Screenshots:** prompt-log-bilder/52-vorlage.png, 52-symbol-vergleich.png (links das alte Zeichen), 52-startbild-laptop.jpg, 52-startbild-dunkel.jpg, 52-startbild-handy.jpg
+
+**Betroffene Dateien:** css/style.css, css/startbild.css, icons/ (alle), sw.js, index.html und tests/vermittler-test.html (v=52), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 52: Symbol wieder wie Fill the Space, ruhiges App-Zeichen
