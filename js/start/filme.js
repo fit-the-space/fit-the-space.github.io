@@ -15,7 +15,7 @@
     return `<polygon points="${P(0,B,0)} ${P(L,B,0)} ${P(L,B,H)} ${P(0,B,H)}" fill="${farben[1]}" ${cStrich(5)}/><polygon points="${P(L,0,0)} ${P(L,B,0)} ${P(L,B,H)} ${P(L,0,H)}" fill="${farben[2]}" ${cStrich(5)}/><polygon points="${P(0,0,H)} ${P(L,0,H)} ${P(L,B,H)} ${P(0,B,H)}" fill="${farben[0]}" ${cStrich(6)}/>`; };
   // Messschieber: misst die Höhe h links von sich
   const schieber=h=>`<rect x="0" y="${-h/2-40}" width="30" height="${h+170}" rx="5" fill="${CF.grau}" ${cStrich(5)}/>${[0,1,2,3,4].map(i=>`<path d="M16 ${h/2+50+i*14}H28" ${cStrich(3)}/>`).join("")}
-    <path d="M4 ${-h/2-34}V${-h/2}H-84V${-h/2-9}Z" fill="${CF.grau}" ${cStrich(5)}/><path d="M4 ${h/2+34}V${h/2}H-84V${h/2+9}Z" fill="${CF.rot}" ${cStrich(5)}/><rect x="-8" y="${h/2-4}" width="46" height="46" rx="6" fill="${CF.rot}" ${cStrich(5)}/>`;
+    <path d="M4 ${-h/2-34}V${-h/2}H-84V${-h/2-9}Z" fill="${CF.grau}" ${cStrich(5)}/><path d="M4 ${h/2+34}V${h/2}H-84V${h/2+9}Z" fill="${CF.gelb}" ${cStrich(5)}/><rect x="-8" y="${h/2-4}" width="46" height="46" rx="6" fill="${CF.gelb}" ${cStrich(5)}/>`;
   const datei=`<path d="M-56 -74H24L56 -42V74H-56Z" fill="${CF.weiss}" ${cStrich(6)}/><path d="M24 -74V-42H56" fill="none" ${cStrich(5)}/>${cText(0,24,"STL",36,{titel:true,mitte:true})}`;
 
   /* Planen im Kasten und an der Wand (Prompt 44): erst der Umschalter über der Vorschau, dann Teile hinzufügen und verschieben */
@@ -33,9 +33,9 @@
   const EXTRA={x:690,L:190,B:140,H:84};
   FILME.box={name:"Boxen", szenen:[
     {name:"Platz ausmessen", dauer:6.5, text:"Miss zuerst den Platz aus, in den die Box passen soll. Zum Beispiel ein Fach in deiner Schublade.",
-      bild:()=>grund(CF.rot)+cRaster(90,470,280)
+      bild:()=>grund(CF.gelb)+cRaster(90,470,280)
         +cGruppe(100,0,1,cAn("pop",.1,.5,cGruppe(330,262,1.3,cSchubladeRahmen()))
-        +cVon(.7,.9,700,90,0,0,`<rect x="80" y="340" width="500" height="60" fill="#f3c64b" ${cStrich(6)}/><path d="${Array.from({length:24},(_,i)=>`M${100+i*20} 340v${i%5===4?32:18}`).join("")}" ${cStrich(4)}/>`+cVon(3.4,.7,0,0,420,240,cHand(570,392,"halten",{s:1.05,dreh:-38})))
+        +cVon(.7,.9,700,90,0,0,`<rect x="80" y="340" width="500" height="60" fill="${CF.weiss}" ${cStrich(6)}/><path d="${Array.from({length:24},(_,i)=>`M${100+i*20} 340v${i%5===4?32:18}`).join("")}" ${cStrich(4)}/>`+cVon(3.4,.7,0,0,420,240,cHand(570,392,"halten",{s:1.05,dreh:-38})))
         +cAn("pop",1.9,.4,`<rect x="350" y="262" width="180" height="60" rx="30" fill="${CF.gruen}" ${cStrich(5)}/>${cText(440,302,"160 mm",32,{mitte:true})}`)+cAn("da",3.9,.3,mass(190,112,190,412,"110 mm",170)))},
     {name:"Maße eintragen", dauer:8.5, text:"Wähle „Neu bauen“ und dann „Box“. Trag Länge, Breite und Höhe ein.",
       bild:()=>grund(CF.grau)+cRaster(720,270,350,.12)
@@ -60,7 +60,7 @@
   const hx=690, hy=330, hs=1.75;
   FILME.halter={name:"Halter", szenen:[
     {name:"Gegenstand messen", dauer:7, text:"Die Fernbedienung braucht einen festen Platz? Miss sie aus: Breite, Tiefe und Höhe.",
-      bild:()=>grund(CF.rot)+cRaster(860,60,260)
+      bild:()=>grund(CF.gelb)+cRaster(860,60,260)
         +cAn("pop",.1,.5,cGruppe(300,330,2.5,cFernbedienung()))
         +cAn("da",1.5,.3,mass(225,462,375,462,"45 mm",134,42))+cAn("da",2.4,.3,mass(486,52,486,424,"170 mm",160))
         +cAn("pop",3.6,.4,cNotiz(596,46,320,116,["Und du gehst nie","wieder verloren!"],32))+cAn("huepf",3.8,.5,cVon(2.9,.7,120,420,0,0,cHand(740,214,"zeigen",{s:1.15,dreh:-12})),"animation-iteration-count:3")},
@@ -75,13 +75,13 @@
         const an=(x,ab,bis)=>cAn("da",ab,.15,cAn("fort",bis,.15,`<rect x="${x}" y="50" width="256" height="420" rx="20" fill="none" stroke="${CF.gruen}" stroke-width="18"/><rect x="${x-9}" y="41" width="274" height="438" rx="27" fill="none" ${cStrich(5)}/><rect x="${x+9}" y="59" width="238" height="402" rx="12" fill="none" ${cStrich(5)}/>`));
         return grund(CF.gruen)+cRaster(480,540,420)
         +karte(46,"Schrauben",cGruppe(174,220,1,`<rect x="-62" y="-110" width="124" height="220" rx="16" fill="${CF.gruen}" ${cStrich(6)}/>`+[-62,62].map(y=>`<circle cx="0" cy="${y}" r="26" fill="${CF.grau2}" ${cStrich(6)}/><path d="M-12 ${y}H12M0 ${y-12}V${y+12}" ${cStrich(7)}/>`).join("")),.2)
-        +karte(352,"Türhaken",cGruppe(480,220,1,`<rect x="-22" y="-84" width="44" height="236" fill="${CF.rot}" ${cStrich(6)}/><path d="M-48 10V-112H60V130H30V-92H-30V10Z" fill="${CF.gruen}" ${cStrich(6)}/>`),.5)
+        +karte(352,"Türhaken",cGruppe(480,220,1,`<rect x="-22" y="-84" width="44" height="236" fill="${CF.gelb}" ${cStrich(6)}/><path d="M-48 10V-112H60V130H30V-92H-30V10Z" fill="${CF.gruen}" ${cStrich(6)}/>`),.5)
         +karte(658,"SKÅDIS",cGruppe(786,220,1,`<rect x="-98" y="-126" width="196" height="262" rx="12" fill="${CF.weiss}" ${cStrich(5)}/>`+[-60,0,60].map(x=>[-88,-18,52].map(y=>`<rect x="${x-7}" y="${y}" width="14" height="42" rx="7" fill="${CF.schwarz}"/>`).join("")).join("")+`<path d="M-76 2H76V84H-76Z" fill="${CF.gruen}" ${cStrich(6)}/><path d="M-60 2V-18M60 2V-18" ${cStrich(16)}/><path d="M-60 2V-18M60 2V-18" stroke="${CF.gruen}" stroke-width="7"/>`),.8)
         +an(46,1.8,3.6)+an(352,3.7,5.5)+an(658,5.6,20); }},
     umschalten("AN DER WAND","Mehrere Halter planen? Tippe über der Vorschau auf „An der Wand“. Mit „Einzelteil“ kommst du zurück.",cGruppe(480,300,1.6,cHalterTeil()),
       cMauer(160,174,640,300)+cPlatz(200,220,120,150)),
     anordnen("WAND",["Breite","Höhe"],["1000","600"],"Trag ein, wie groß deine Wand ist. „Teil hinzufügen“ hängt einen Halter auf, mit dem Finger schiebst du ihn zurecht.",
-      cMauer(404,34,520,466),reihe.slice(0,2).map(halterAn),halterAn(reihe[2]),[830,340],cAn("da",6.6,.2,`<path d="M424 386H904" stroke="${CF.rot}" stroke-width="6" stroke-dasharray="16 12"/>`)),
+      cMauer(404,34,520,466),reihe.slice(0,2).map(halterAn),halterAn(reihe[2]),[830,340],cAn("da",6.6,.2,`<path d="M424 386H904" stroke="${CF.gelb}" stroke-width="6" stroke-dasharray="16 12"/>`)),
     cfDruckSzene("halter"),
     {name:"Aufhängen", dauer:6.5, text:"Jetzt nur noch aufhängen. Schon hat die Fernbedienung ihren festen Platz.",
       bild:()=>grund(CF.papier)+wand()+cVon(1.2,1,260,-420,0,0,cVon(2.6,.7,0,0,640,0,cHand(392,150,"griff",{s:1.1,dreh:-6,teil:"hinten"}))+cGruppe(320,300,2,cFernbedienung())+cVon(2.6,.7,0,0,640,0,cHand(392,150,"griff",{s:1.1,dreh:-6,teil:"vorn"})))+cAn("pop",.2,.5,cGruppe(320,300,2,cHalterTeil()))
@@ -91,7 +91,7 @@
   /* ---------- Adapter ---------- */
   FILME.adapter={name:"Adapter", szenen:[
     {name:"Passt nicht zusammen", dauer:6, text:"Staubsauger und Düse passen nicht zusammen? Ein Adapter verbindet sie.",
-      bild:()=>grund(CF.rot)+cRaster(90,80,280)
+      bild:()=>grund(CF.gelb)+cRaster(90,80,280)
         +cVon(.3,.9,-560,60,0,0,cGruppe(556,260,1.9,cRohrL())+cHand(270,296,"halten",{s:1.1,dreh:20,links:true}))+cVon(.3,.9,560,60,0,0,cGruppe(380,260,1.9,cRohrR())+cHand(660,290,"halten",{s:1.1,dreh:-20}))
         +cAn("pop",1.3,.35,cKnall(480,96,140,70,"HMPF!",36,CF.weiss))},
     {name:"Anschlüsse messen", dauer:8, text:"Miss beide Anschlüsse mit dem Messschieber. Wenn du Scans davon hast, kannst du auch die nehmen.",
@@ -120,7 +120,7 @@
   const lochkasten=(x,y,L,farben,B=120,inhalt="")=>{ const H=86; return cBox({x,y,L,B,H,w:9,farben,inhalt})+[34,L-34].map(a=>`<g transform="matrix(.866 .5 0 -1 ${(x+(a-L/2-B/2)*.866).toFixed(1)} ${(y+(a-L/2+B/2)*.5-H/2).toFixed(1)})"><circle r="15" fill="${CF.schwarz}"/></g>`).join(""); };
   FILME.stl={name:"STL ändern", szenen:[
     {name:"Fast passend", dauer:6.5, text:"Du hast ein fertiges Modell aus dem Internet, aber es ist zu kurz?",
-      bild:()=>grund(CF.rot)+cRaster(90,80,280)+cAn("pop",.1,.5,lochkasten(310,400,190,HELL))
+      bild:()=>grund(CF.gelb)+cRaster(90,80,280)+cAn("pop",.1,.5,lochkasten(310,400,190,HELL))
         +cVon(.9,.9,620,-60,0,0,cGruppe(330,262,1.5,cWerkzeug(CF.gruen),30)+cHand(482,346,"halten",{s:1.05,dreh:-58}))+cAn("pop",1.9,.4,cKnall(650,110,180,78,"ZU KURZ!",34,CF.weiss))},
     {name:"Datei laden", dauer:7.5, text:"Wähle „Modell ändern“ und lade deine STL-Datei. Sie bleibt in deinem Browser und wird nicht hochgeladen.",
       bild:()=>grund(CF.papier)+cRaster(880,480,300)
@@ -137,7 +137,7 @@
     cfDruckSzene("stl"),
     {name:"Passt", dauer:7, text:"Passt! Je nach Modell gehen auch Stapelrand, Deckel oder größere Bohrungen.",
       bild:()=>grund(CF.gruen)+cStrahlen(330,300,900,"#b6e056",18)
-        +cAn("pop",.1,.5,lochkasten(320,340,350,[CF.gruen,CF.gruen2,CF.gruen3],150,cVon(1.2,.9,0,-460,0,0,`<g transform="matrix(.866 .5 -.866 .5 320 306)">${cGruppe(0,0,1.22,cWerkzeug(CF.rot))}</g>`)))
+        +cAn("pop",.1,.5,lochkasten(320,340,350,[CF.gruen,CF.gruen2,CF.gruen3],150,cVon(1.2,.9,0,-460,0,0,`<g transform="matrix(.866 .5 -.866 .5 320 306)">${cGruppe(0,0,1.22,cWerkzeug(CF.gelb))}</g>`)))
         +cDaumen(2.8,790,390)+cAn("pop",2.3,.4,cKnall(650,110,160,76,"PASST!",40))}
   ]};
 }

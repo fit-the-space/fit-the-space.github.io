@@ -84,7 +84,7 @@ function show(model,mesh,textMesh,ueberTri){
 }
 
 /* Fit the Space: ein geladenes Netz allein zeigen – grün, wenn es das Bauteil ist, grau als Gegenstand.
-   Überhang-Dreiecke wie bei show() orange darüber. */
+   Überhang-Dreiecke wie bei show() gelb darüber. */
 function showNetz(d,bauteil,ueberTri,ebene){
   if(!renderer) return; clearGroup();
   if(!d.geo) d.geo=meshGeo(d.netz);

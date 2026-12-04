@@ -50,7 +50,7 @@ function felderZeichnen(box,felder){
         const gm=w.querySelector(".grenzmarke"), bg=bauGrenze(f.k); if(gm){ gm.classList.toggle("drueber",v[f.k]>bg); gm.firstChild.textContent=`${v[f.k]>bg?"! ":""}Bauraum ${mmDE(bg)} mm`; } }); upd(); w.append(sp,o,i);
       // Grenzen aus dem Katalog bzw. der Bauteilart sichtbar unter dem Regler
       const g=document.createElement("small"); g.className="grenzen"; g.textContent=`${(+i.min).toLocaleString("de-DE")} – ${(+i.max).toLocaleString("de-DE")} ${f.u}`; w.appendChild(g);
-      // Grenzmarke: Bauraum liegt innerhalb des Wertebereichs → Strich in Orange an dieser Stelle
+      // Grenzmarke: Bauraum liegt innerhalb des Wertebereichs → Strich in Gelb an dieser Stelle
       const bg=bauGrenze(f.k), mn=+i.min, mx=+i.max;
       if(bg!=null&&bg>mn&&bg<mx){ const m=document.createElement("div"); m.className="grenzmarke"+(v[f.k]>bg?" drueber":""); m.style.setProperty("--pos",`${(bg-mn)/(mx-mn)*100}%`);
         const s=document.createElement("span"); s.textContent=`${v[f.k]>bg?"! ":""}Bauraum ${mmDE(bg)} mm`; m.appendChild(s); w.appendChild(m); }

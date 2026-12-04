@@ -1,6 +1,6 @@
 /* ---------- Laufende Prüfung ----------
    Nach jeder Neuberechnung: Drucker, Wandstärke, Bauraum, Überhang, weitere Hinweise der Bauteilart (Tragkraft, Biegung …)
-   und immer die Zeile „Nicht geprüft“. Grüne Zeilen mit ✓, Warnungen orange mit „!“ zum Aufklappen (wie in Fill the Space). */
+   und immer die Zeile „Nicht geprüft“. Grüne Zeilen mit ✓, Warnungen gelb mit „!“ zum Aufklappen (wie in Fill the Space). */
 
 /* Überhang: Dreiecke, deren Außenseite steiler als 45° nach unten zeigt (bezogen auf die empfohlene Druckrichtung),
    und die nicht auf dem Druckbett liegen. Zusammenhängende Dreiecke bilden eine Stelle. Kleine Stellen (in beiden
@@ -68,7 +68,7 @@ function zeigePruefung(model,mesh,v,extra){
       if(!u.stellen.length) zeilen.push([true,`Kein Überhang, der Stützen braucht`+(u.klein?(u.klein>9?" (nur kleine Stellen, unbedenklich)":` (${u.klein} kleine Stelle${u.klein>1?"n":""} unbedenklich)`):""),"","Überhang"]);
       else { const s=u.stellen[0], mehr=u.stellen.length>1?` und ${u.stellen.length-1} weitere Stelle${u.stellen.length>2?"n":""}`:"";
         zeilen.push([false,`Überhang in ${mmT(Math.round(s.hoehe*10)/10)} mm Höhe, Bereich ${mmT(Math.round(s.breite))} × ${mmT(Math.round(s.tiefe))} mm${mehr}`,
-          `Beim Drucken (Lage: ${model.dir}) hängt hier eine Fläche steiler als ${KATALOG.ueberhangWinkel}° über – in der Vorschau orange; von unten ansehen. Breite Überhänge brauchen Stützmaterial.${kleinTxt} „Fase einfügen“ füllt darunter eine Schräge (gut 50°) auf.`,state.kette.glieder.some(x=>x.op==="fase")?null:["Fase einfügen",()=>opHinzufuegen("fase")]]); } }
+          `Beim Drucken (Lage: ${model.dir}) hängt hier eine Fläche steiler als ${KATALOG.ueberhangWinkel}° über – in der Vorschau gelb; von unten ansehen. Breite Überhänge brauchen Stützmaterial.${kleinTxt} „Fase einfügen“ füllt darunter eine Schräge (gut 50°) auf.`,state.kette.glieder.some(x=>x.op==="fase")?null:["Fase einfügen",()=>opHinzufuegen("fase")]]); } }
     for(const a of (model.alerts||[])) if(a.id!=="bett") zeilen.push([false,a.kurz,a.lang]);
   }
   letzteWarnungen=zeilen.filter(z=>!z[0]).length;

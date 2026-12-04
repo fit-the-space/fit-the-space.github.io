@@ -2,7 +2,7 @@
    harte schwarze Ränder mit versetztem Schatten wie Aufkleber, Op-Art-Kreise im Kopf. Links das Bedienfeld, rechts die 3D-Vorschau; stapelt auf dem Handy. */
 :root{
   --bg:#efefea; --panel:#efefea; --ink:#111111; --muted:#55554f; --line:#111111; --soft:#e2e2db;
-  --accent:#a4d63a; --accent-ink:#111111; --bed:#e6e6df; --model:#a4d63a; --ghost:#2b2b2b; --alert:#111111; --alert-bg:#ff7a59;
+  --accent:#a4d63a; --accent-ink:#111111; --bed:#e6e6df; --model:#a4d63a; --ghost:#2b2b2b; --alert:#111111; --alert-bg:#ffcf33; --alert-line:#b98500;
   --shadow:#111111; --grid:#c8c8bf;
   --display:"Unbounded","Arial Black",sans-serif;
   --body:"Space Grotesk","Helvetica Neue",Arial,sans-serif;
@@ -10,10 +10,10 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#111111; --panel:#161616; --ink:#efefea; --muted:#a9a9a0; --line:#efefea; --soft:#232323;
-  --accent:#b4e64a; --accent-ink:#111111; --bed:#1b1b1b; --model:#b4e64a; --ghost:#c9c9c0; --alert:#111111; --alert-bg:#ff8a6b; --shadow:#b4e64a; --grid:#3a3a3a; color-scheme:dark}}
+  --accent:#b4e64a; --accent-ink:#111111; --bed:#1b1b1b; --model:#b4e64a; --ghost:#c9c9c0; --alert:#111111; --alert-bg:#ffd54a; --alert-line:#ffd54a; --shadow:#b4e64a; --grid:#3a3a3a; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#111111; --panel:#161616; --ink:#efefea; --muted:#a9a9a0; --line:#efefea; --soft:#232323;
-  --accent:#b4e64a; --accent-ink:#111111; --bed:#1b1b1b; --model:#b4e64a; --ghost:#c9c9c0; --alert:#111111; --alert-bg:#ff8a6b; --shadow:#b4e64a; --grid:#3a3a3a; color-scheme:dark}
+  --accent:#b4e64a; --accent-ink:#111111; --bed:#1b1b1b; --model:#b4e64a; --ghost:#c9c9c0; --alert:#111111; --alert-bg:#ffd54a; --alert-line:#ffd54a; --shadow:#b4e64a; --grid:#3a3a3a; color-scheme:dark}
 [hidden]{display:none!important}
 html,body{overflow-x:clip}   /* clip statt hidden: sonst funktioniert die mitlaufende Vorschau (sticky) nicht */
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
@@ -156,7 +156,7 @@ textarea#scad{width:100%;box-sizing:border-box;min-height:160px;font:12px var(--
 .plan-warn:empty{display:none}
 .plan-warn p{margin:0 0 4px;font-size:13px;background:var(--alert-bg);color:#111;border:2px solid #111;border-radius:8px;padding:5px 9px}
 .pl-new{fill:var(--model);fill-opacity:.35;stroke:var(--line);stroke-width:1.5;stroke-dasharray:6 4;vector-effect:non-scaling-stroke;pointer-events:none}
-.plan-actions .reset{margin-left:auto;background:var(--alert-bg);color:#111}
+.plan-actions .reset{margin-left:auto}
 /* Handy: Titel-Banner so groß wie in Prompt 69 */
 @media (max-width:620px){header h1{font-size:clamp(28px,6.4vw,62px)}}
 .pl-slot{fill:var(--muted);opacity:.55}
@@ -231,9 +231,9 @@ label.num input[type=text]{font:500 15px var(--body)}
 /* =====================================================================
    FIT THE SPACE – Ergänzungen (Tokens und Regeln oben stammen unverändert aus Fill the Space)
    ===================================================================== */
-:root{--unsicher:#ff7a59;--erkannt:#a4d63a;--schnitt:#111111}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--unsicher:#ff8a6b;--erkannt:#b4e64a;--schnitt:#efefea}}
-:root[data-theme="dark"]{--unsicher:#ff8a6b;--erkannt:#b4e64a;--schnitt:#efefea}
+:root{--unsicher:#ffcf33;--erkannt:#a4d63a;--schnitt:#111111}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--unsicher:#ffd54a;--erkannt:#b4e64a;--schnitt:#efefea}}
+:root[data-theme="dark"]{--unsicher:#ffd54a;--erkannt:#b4e64a;--schnitt:#efefea}
 .aus{display:none!important}
 .sym{width:18px;height:18px;flex:none}
 .titel{font-family:var(--display);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink)}
@@ -252,8 +252,6 @@ header .netz-bg{position:absolute;right:0;top:0;height:100%;width:min(62%,560px)
 .schritt.aktiv{background:var(--ink);color:var(--bg);box-shadow:3px 3px 0 var(--shadow)}
 .schritt.erledigt{background:var(--accent);color:#111;border-color:#111}
 .schritt[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
-.undo{margin-left:auto;font:600 13px var(--body);color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
-.undo:disabled{opacity:.35;cursor:default}
 .schritt-hint{position:relative;z-index:1;margin:10px 0 0;font-size:13px;color:var(--muted);max-width:72ch}
 .schritt-mobil{display:none}
 @media (max-width:820px){
@@ -265,8 +263,6 @@ header .netz-bg{position:absolute;right:0;top:0;height:100%;width:min(62%,560px)
   .schritt-mobil[open] summary::after{content:" ▴"}
   .schritte-liste{position:absolute;left:0;top:calc(100% + 8px);z-index:20;display:flex;flex-direction:column;gap:6px;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px;box-shadow:5px 5px 0 var(--shadow);min-width:240px}
   .schritte-liste .schritt{text-align:left}
-  .undo .lang-txt{display:none}
-  .undo{padding:7px 12px;font-size:16px;line-height:1}
 }
 
 /* Chat (Schritt Wunsch); der Sprach-Chat folgt in Etappe 4 */
@@ -289,11 +285,11 @@ header .netz-bg{position:absolute;right:0;top:0;height:100%;width:min(62%,560px)
 
 /* Grenzmarke Bauraum am Regler und am Zahlenfeld (Prompt 30) */
 .grenzmarke{grid-column:1/-1;position:relative;height:22px;margin-top:-4px}
-.grenzmarke::before{content:"";position:absolute;left:var(--pos);top:0;width:3px;height:10px;margin-left:-1.5px;background:var(--alert-bg);border-radius:2px}
+.grenzmarke::before{content:"";position:absolute;left:var(--pos);top:0;width:3px;height:10px;margin-left:-1.5px;background:var(--alert-line);border-radius:2px}
 .grenzmarke span{position:absolute;top:9px;left:clamp(0px,calc(var(--pos) - 48px),calc(100% - 104px));width:104px;text-align:center;font:600 11px var(--body);color:var(--ink);white-space:nowrap}
 .grenzmarke.drueber span{background:var(--alert-bg);color:#111;border-radius:999px}
-label.num.ueber-bauraum .inp{outline:2px solid var(--alert-bg);outline-offset:1px;border-radius:10px}
-.grenzmarke-text{margin:-6px 0 0;font-size:12px;border-left:4px solid var(--alert-bg);padding-left:8px}
+label.num.ueber-bauraum .inp{outline:2px solid var(--alert-line);outline-offset:1px;border-radius:10px}
+.grenzmarke-text{margin:-6px 0 0;font-size:12px;border-left:4px solid var(--alert-line);padding-left:8px}
 
 /* Querschnitt aus dem Scan (Prompt 29): Laden, Ergebnis, kleiner Umriss */
 .scan-block{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:4px}
@@ -341,7 +337,7 @@ body[data-schritt="wunsch"] .view{display:none}
 .chat-eingabe.gross{align-items:flex-end}
 .chat-eingabe.gross textarea{font-size:16px;min-height:64px;border-radius:16px;padding:12px 16px}
 .chat-eingabe.gross .senden{width:48px;height:48px;font-size:18px}
-.blase .chat-status.weg{border-left:4px solid var(--alert-bg);padding-left:8px}
+.blase .chat-status.weg{border-left:4px solid var(--alert-line);padding-left:8px}
 .chat-weiter{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
 .chat-weiter .hint{margin:0}
 .beispiele:empty{display:none}
@@ -365,7 +361,7 @@ body[data-schritt="wunsch"] .schritt-hint{display:none}   /* die Überschriften 
 .glied.fehlt{border-style:dashed;color:var(--muted);font-weight:500;cursor:default}
 .glied.spaeter{opacity:.6}
 .glied.ergebnis{cursor:default;font-weight:500}
-.glied.bad{border-color:var(--alert-bg);border-width:2px;box-shadow:inset 6px 0 0 var(--alert-bg)}
+.glied.bad{border-color:var(--alert-line);border-width:2px;box-shadow:inset 6px 0 0 var(--alert-line)}
 .herkunft{font:500 11px var(--body);border-radius:999px;padding:1px 8px;white-space:nowrap;flex:none}
 .herkunft.chat{border:1.5px solid var(--line)}
 .herkunft.du{background:var(--soft)}
@@ -377,7 +373,7 @@ body[data-schritt="wunsch"] .schritt-hint{display:none}   /* die Überschriften 
 .glied-aktionen .hint{flex:1 1 160px}
 .felder{display:flex;flex-direction:column;gap:12px}
 .slider .grenzen{grid-column:1/-1;font-size:11px;color:var(--muted);margin-top:-2px}
-.grenze{border:2px solid var(--alert-bg);border-radius:10px;padding:8px 10px;font-size:13px}
+.grenze{border:2px solid var(--alert-line);border-radius:10px;padding:8px 10px;font-size:13px}
 .grenze b{font:700 11px var(--display);text-transform:uppercase;letter-spacing:.04em}
 .grenze p{margin:4px 0 0}
 .grenze .alt{font-weight:700}
@@ -450,7 +446,6 @@ button.datei:disabled{opacity:.55;cursor:progress}
 .fuss{display:flex;justify-content:space-between;gap:12px}
 /* Prompt 33: auch am Laptop immer sichtbar am unteren Rand (vorher erst nach langem Scrollen) */
 .fuss{position:sticky;bottom:0;z-index:7;background:var(--bg);padding:12px 2px;border-top:2px solid var(--line);margin-top:16px}
-.fuss #fussWeiter{margin-left:auto}
 .fuss .btn:disabled{opacity:.45;cursor:not-allowed}
 @media (max-width:820px){
   .fuss{position:sticky;bottom:0;z-index:7;background:var(--bg);padding:10px 2px calc(10px + env(safe-area-inset-bottom,0px));border-top:2px solid var(--line);margin:0 -2px}
@@ -460,19 +455,8 @@ button.datei:disabled{opacity:.55;cursor:progress}
 /* Kennzahlen in der schmalen linken Spalte: zwei Spalten, die dritte über die ganze Breite */
 .panel .specs{grid-template-columns:repeat(2,minmax(0,1fr))}
 .panel .specs .spec:last-child{grid-column:1/-1}
-@media (max-width:820px){ .undo{margin-left:0;background:var(--bg)} header .netz-bg{opacity:.5} }
+@media (max-width:820px){ header .netz-bg{opacity:.5} }
 
-/* Rückgängig / Wiederholen: direkt rechts neben der Schrittleiste, im Stil der Schritt-Pillen, abgesetzt durch eine Linie
-   (nicht mehr am rechten Rand, wo die Op-Art-Kreise liegen) */
-.schritt-zeile .undo{margin-left:0}
-.verlauf-knoepfe{display:flex;gap:6px;align-items:center;padding-left:12px;border-left:2px solid var(--line)}
-.verlauf-knoepfe button{display:inline-flex;align-items:center;gap:6px;font:800 12px var(--display);text-transform:uppercase;letter-spacing:.02em;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;box-shadow:3px 3px 0 var(--shadow)}
-.verlauf-knoepfe button span[aria-hidden]{font:700 16px var(--body);line-height:1}
-.verlauf-knoepfe .redo{padding:8px 11px}
-.verlauf-knoepfe button:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--shadow)}
-.verlauf-knoepfe button:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
-.verlauf-knoepfe button:disabled{opacity:.4;cursor:default;box-shadow:none}
-@media (max-width:820px){ .verlauf-knoepfe{padding-left:0;border-left:0} .verlauf-knoepfe .lang-txt{display:none} .verlauf-knoepfe button{padding:8px 11px;background:var(--panel)} }
 /* Zusätze am Grundkörper */
 .zusatz-schalter{display:flex;flex-direction:column;gap:6px}
 .zusatz-schalter .hint{margin:0}
@@ -492,7 +476,7 @@ body.ohne-grund #viewMode, body.ohne-grund #toPlan{display:none!important}
 .erkannt{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .erkannt li{border:1.5px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13px}
 .erkannt li.ok::before{content:"✓ ";font-weight:700}
-.erkannt li.warn{border:2px solid var(--alert-bg)}
+.erkannt li.warn{border:2px solid var(--alert-line)}
 .erkannt li.warn::before{content:"! ";font-weight:700}
 /* Umschalter auf der Vorschau: Beides / Bauteil / Gegenstand (nur mit geladenem Gegenstand) */
 .bed .zeigen{position:absolute;left:12px;bottom:12px;z-index:2;background:var(--panel);box-shadow:3px 3px 0 var(--shadow)}
@@ -529,26 +513,32 @@ body.ohne-grund #viewMode, body.ohne-grund #toPlan{display:none!important}
 .chat-block .group-label{margin:0}
 .chat .kann{margin-top:2px}
 .chat .kann p{margin:6px 0 0}
-/* Neu beginnen: neben Rückgängig/Wiederholen, mit Warnfarbe abgesetzt (wie „Neu anfangen“ in der Anordnung) */
-.verlauf-knoepfe .neu-beginnen{background:var(--alert-bg);color:#111;border-color:#111;margin-left:6px}
-.verlauf-knoepfe .neu-beginnen span[aria-hidden]{font-size:13px}
-@media (max-width:820px){ .verlauf-knoepfe .neu-beginnen .lang-txt{display:inline} .verlauf-knoepfe .neu-beginnen{padding:8px 12px} }   /* am Handy mit Text, ein rotes ✕ allein wäre unklar */
-/* Prompt 35: Verlauf in der unteren Leiste – Zurück · ↶ ↷ Neu beginnen · Weiter */
+/* Prompt 53: untere Leiste – links Neu beginnen und Film, rechts ↶ ↷ Zurück Weiter. Nur „Weiter“ ist farbig, alles andere bleibt ruhig. */
 .kurz-txt{display:none}
 .fuss{align-items:center}
-.fuss .verlauf-knoepfe{padding-left:0;border-left:0;flex-wrap:nowrap}
-.fuss .undo{margin-left:0}
-.fuss #fussZurueck[hidden]+.verlauf-knoepfe{margin-left:0}
-@media (max-width:820px){ .fuss .verlauf-knoepfe button{min-height:44px} }
-@media (max-width:480px){
-  .fuss{gap:4px}
-  .fuss #fussWeiter{padding:11px 10px}
-  .fuss .lang-txt,.fuss .verlauf-knoepfe .neu-beginnen .lang-txt{display:none}
-  .fuss .verlauf-knoepfe .neu-beginnen .kurz-txt,.fuss #fussZurueck .kurz-txt{display:inline}
-  .fuss .verlauf-knoepfe{gap:4px}
-  .fuss .verlauf-knoepfe button{padding:8px 9px}
-  .fuss .btn{padding:11px 12px}
-  .fuss #fussZurueck{padding:11px 14px;font-size:15px}
+.fuss-links,.fuss-rechts{display:flex;align-items:center;gap:10px}
+.fuss-rechts{margin-left:auto}
+.verlauf-knoepfe{display:flex;gap:6px;margin-right:6px}
+.fuss-knopf{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;box-sizing:border-box;font:700 14px var(--body);color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer;white-space:nowrap}
+.fuss-knopf .zeichen{font-size:12px;line-height:1}
+.fuss-knopf:hover:not(:disabled){background:var(--soft)}
+.fuss-knopf:disabled{opacity:.35;cursor:default}
+.verlauf-knoepfe .fuss-knopf{width:44px;padding:0;font-size:20px;line-height:1}
+@media (max-width:620px){
+  .fuss,.fuss-links,.fuss-rechts{gap:6px}
+  .fuss .lang-txt{display:none}
+  .fuss .kurz-txt{display:inline}
+  .verlauf-knoepfe{gap:4px;margin-right:0}
+  .verlauf-knoepfe .fuss-knopf,#soGehts{width:40px;padding:0}
+  #neuBeginnen{padding:7px 12px;gap:6px}
+  .fuss .btn{padding:11px 12px;min-height:44px}
+  .fuss #fussZurueck{width:40px;padding:0;font-size:16px}
+}
+@media (max-width:380px){   /* kleinste Handys: alle sechs Knöpfe in einer Zeile */
+  .fuss,.fuss-links,.fuss-rechts{gap:4px}
+  .verlauf-knoepfe .fuss-knopf,#soGehts,.fuss #fussZurueck{width:35px}
+  #neuBeginnen{padding:7px 9px} #neuBeginnen .zeichen{display:none}
+  .fuss .btn{padding:11px 9px;font-size:11px}
 }
 /* Netz-Karte: kurze Zeile oben, Einzelheiten zugeklappt */
 .netz-kurz{margin:0;font:600 13px var(--body)}

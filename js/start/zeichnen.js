@@ -2,7 +2,7 @@
    Alles ist selbst gezeichnetes SVG: keine Bilddateien, überall scharf. Die Bilder haben feste Farben (Papier, Schwarz,
    Limettengrün, Koralle) wie gedruckte Comics; nur der Rahmen darum folgt hell und dunkel.
    Jede Funktion liefert SVG-Text. Maße in Einheiten des jeweiligen viewBox. */
-const CF={papier:"#efefea",schwarz:"#111111",gruen:"#a4d63a",gruen2:"#86b428",gruen3:"#6d9420",rot:"#ff7a59",grau:"#d3d3ca",grau2:"#a9a9a0",weiss:"#ffffff"};
+const CF={papier:"#efefea",schwarz:"#111111",gruen:"#a4d63a",gruen2:"#86b428",gruen3:"#6d9420",gelb:"#ffcf33",grau:"#d3d3ca",grau2:"#a9a9a0",weiss:"#ffffff"};
 const cStrich=(b=5)=>`stroke="${CF.schwarz}" stroke-width="${b}" stroke-linejoin="round" stroke-linecap="round"`;
 const cGruppe=(x,y,s,inhalt,dreh=0)=>`<g transform="translate(${x} ${y}) rotate(${dreh}) scale(${s})">${inhalt}</g>`;
 /* Bewegung: CSS-Animation, die immer angehalten ist. Der Film stellt ihre Zeit selbst (film.js) – so klappen Pause und
@@ -16,7 +16,7 @@ const cRaster=(x,y,r,deck=.16)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(
 // Strahlen hinter einer wichtigen Stelle
 function cStrahlen(x,y,r,farbe,n=14){ let d=""; for(let i=0;i<n;i++){ const a=i/n*Math.PI*2, b=a+Math.PI/n; d+=`M${x} ${y}L${(x+r*Math.cos(a)).toFixed(1)} ${(y+r*Math.sin(a)).toFixed(1)}L${(x+r*Math.cos(b)).toFixed(1)} ${(y+r*Math.sin(b)).toFixed(1)}Z`; } return `<path d="${d}" fill="${farbe}"/>`; }
 // Zackiger Stern mit Ausruf
-function cKnall(x,y,rx,ry,t,gr,farbe=CF.rot,dreh=-6){ let p=[]; const n=14; for(let i=0;i<n*2;i++){ const a=i/(n*2)*Math.PI*2, f=i%2?.78:1; p.push(`${(rx*f*Math.cos(a)).toFixed(1)},${(ry*f*Math.sin(a)).toFixed(1)}`); }
+function cKnall(x,y,rx,ry,t,gr,farbe=CF.gelb,dreh=-6){ let p=[]; const n=14; for(let i=0;i<n*2;i++){ const a=i/(n*2)*Math.PI*2, f=i%2?.78:1; p.push(`${(rx*f*Math.cos(a)).toFixed(1)},${(ry*f*Math.sin(a)).toFixed(1)}`); }
   return cGruppe(x,y,1,`<polygon points="${p.join(" ")}" fill="${CF.schwarz}" transform="translate(6 7)"/><polygon points="${p.join(" ")}" fill="${farbe}" ${cStrich(5)}/>${cText(0,gr*.36,t,gr,{titel:true,mitte:true})}`,dreh); }
 // Sprechblase; (sx,sy) = Spitze, kommt unten, oben oder (wenn sy neben der Blase liegt) rechts heraus
 function cBlase(x,y,b,h,zeilen,sx,sy,gr=28,farbe=CF.weiss){
@@ -65,13 +65,13 @@ function cBox({x,y,L,B,H,w=8,s=1,inhalt="",farben=[CF.gruen,CF.gruen2,CF.gruen3]
 // 3D-Drucker von vorn, Ursprung = Mitte unten, 260 breit, 270 hoch; druck = was auf dem Bett liegt
 const cDrucker=(druck="",duese="",bett=-76)=>`<rect x="-130" y="-270" width="260" height="270" rx="18" fill="${CF.schwarz}" transform="translate(8 8)"/><rect x="-130" y="-270" width="260" height="270" rx="18" fill="${CF.grau}" ${cStrich(6)}/>
   <rect x="-102" y="-240" width="204" height="184" rx="8" fill="${CF.papier}" ${cStrich(5)}/><path d="M-102 -206H102" ${cStrich(7)}/>${druck}<rect x="-84" y="${bett}" width="168" height="10" rx="3" fill="${CF.schwarz}"/>
-  ${duese||cDuese()}<rect x="-100" y="-40" width="76" height="24" rx="5" fill="${CF.gruen}" ${cStrich(4)}/><circle cx="86" cy="-28" r="13" fill="${CF.rot}" ${cStrich(4)}/>`;
-const cDuese=()=>`<path d="M-22 -222H22V-186L8 -172H-8L-22 -186Z" fill="${CF.rot}" ${cStrich(5)}/>`;
+  ${duese||cDuese()}<rect x="-100" y="-40" width="76" height="24" rx="5" fill="${CF.gruen}" ${cStrich(4)}/><circle cx="86" cy="-28" r="13" fill="${CF.gelb}" ${cStrich(4)}/>`;
+const cDuese=()=>`<path d="M-22 -222H22V-186L8 -172H-8L-22 -186Z" fill="${CF.gelb}" ${cStrich(5)}/>`;
 // Dinge aus der Schublade (Ursprung = Mitte, etwa 80 groß)
 const C_DINGE={
   schluessel:`<path d="M-4 0H40V14M28 0V11" fill="none" ${cStrich(17)}/><circle cx="-18" cy="0" r="18" fill="none" ${cStrich(18)}/><path d="M-4 0H40V14M28 0V11" fill="none" stroke="${CF.grau2}" stroke-width="8" stroke-linecap="round"/><circle cx="-18" cy="0" r="18" fill="none" stroke="${CF.grau2}" stroke-width="9"/>`,
-  batterie:`<rect x="30" y="-8" width="10" height="16" fill="${CF.grau2}" ${cStrich(4)}/><rect x="-36" y="-16" width="66" height="32" rx="4" fill="${CF.schwarz}" ${cStrich(4)}/><rect x="-36" y="-16" width="24" height="32" rx="4" fill="${CF.rot}" ${cStrich(4)}/>`,
-  stift:`<path d="M-46 -9H26L46 0L26 9H-46Z" fill="${CF.rot}" ${cStrich(5)}/><path d="M26 -9L46 0L26 9Z" fill="${CF.weiss}" ${cStrich(4)}/><path d="M-30 -9V9" ${cStrich(4)}/>`,
+  batterie:`<rect x="30" y="-8" width="10" height="16" fill="${CF.grau2}" ${cStrich(4)}/><rect x="-36" y="-16" width="66" height="32" rx="4" fill="${CF.schwarz}" ${cStrich(4)}/><rect x="-36" y="-16" width="24" height="32" rx="4" fill="${CF.gelb}" ${cStrich(4)}/>`,
+  stift:`<path d="M-46 -9H26L46 0L26 9H-46Z" fill="${CF.gelb}" ${cStrich(5)}/><path d="M26 -9L46 0L26 9Z" fill="${CF.weiss}" ${cStrich(4)}/><path d="M-30 -9V9" ${cStrich(4)}/>`,
   schraube:`<path d="M-30 -15V15H-18V-15Z" fill="${CF.grau2}" ${cStrich(5)}/><path d="M-18 -8H30L40 0L30 8H-18Z" fill="${CF.grau}" ${cStrich(5)}/><path d="M-6 -8L0 8M8 -8L14 8M22 -8L28 8" ${cStrich(4)}/>`,
   mutter:`<path d="M-26 0L-13 -23H13L26 0L13 23H-13Z" fill="${CF.grau2}" ${cStrich(5)}/><circle r="11" fill="${CF.papier}" ${cStrich(5)}/>`,
   muenze:`<circle r="24" fill="#f3c64b" ${cStrich(5)}/><circle r="14" fill="none" ${cStrich(3)}/>`
@@ -91,7 +91,7 @@ const cRohrL=()=>`<rect x="-190" y="-44" width="130" height="88" fill="${CF.grau
 const cRohrR=()=>`<rect x="60" y="-26" width="130" height="52" fill="${CF.grau}" ${cStrich(6)}/><path d="M166 -26V26M146 -26V26" ${cStrich(4)}/>`;
 const cAdapter=()=>`<path d="M-76 -56H-34L34 -38H76V38H34L-34 56H-76Z" fill="${CF.gruen}" ${cStrich(6)}/><path d="M-34 -56V56M34 -38V38" ${cStrich(4)}/>`;
 // Fernbedienung und Halter an der Wand, einzeln und zusammen
-const cFernbedienung=()=>`<rect x="-30" y="-112" width="60" height="150" rx="14" fill="${CF.schwarz}" ${cStrich(5)}/><circle cx="0" cy="-88" r="9" fill="${CF.rot}"/>${[-60,-38,-16].map(y=>`<circle cx="-12" cy="${y}" r="6" fill="${CF.papier}"/><circle cx="12" cy="${y}" r="6" fill="${CF.papier}"/>`).join("")}`;
+const cFernbedienung=()=>`<rect x="-30" y="-112" width="60" height="150" rx="14" fill="${CF.schwarz}" ${cStrich(5)}/><circle cx="0" cy="-88" r="9" fill="${CF.gelb}"/>${[-60,-38,-16].map(y=>`<circle cx="-12" cy="${y}" r="6" fill="${CF.papier}"/><circle cx="12" cy="${y}" r="6" fill="${CF.papier}"/>`).join("")}`;
 const cHalterTeil=()=>`<path d="M-64 -46H-44V2H44V-46H64V78Q64 88 54 88H-54Q-64 88 -64 78Z" fill="${CF.gruen}" ${cStrich(6)}/><path d="M-44 2H44" ${cStrich(5)}/><circle cx="-54" cy="-30" r="4" fill="${CF.schwarz}"/><circle cx="54" cy="-30" r="4" fill="${CF.schwarz}"/>`;
 const cHalter=()=>cFernbedienung()+cHalterTeil();
 const cHaken=(x,y,s=1)=>cGruppe(x,y,s,`<circle r="20" fill="${CF.gruen}" ${cStrich(5)}/><path d="M-9 0L-2 8L10 -8" fill="none" ${cStrich(6)}/>`);

@@ -10,7 +10,7 @@ const CF_WUNSCH="Stapelbare Kiste, 20 × 15 cm";
 const CF_DRUCK={box:["M-66 0V-78H66V0Z",78],halter:["M-44 -91H-30V-58H30V-91H44V-7Q44 0 37 0H-37Q-44 0 -44 -7Z",91],adapter:["M-34 0V-25L-23 -66V-91H23V-66L34 -25V0Z",91],stl:["M-76 0V-60H76V0Z",60,`<circle cx="-52" cy="-30" r="10" fill="${CF.schwarz}"/><circle cx="52" cy="-30" r="10" fill="${CF.schwarz}"/>`]};
 function cfDruckSzene(teil){ const [form,hoch,mehr=""]=CF_DRUCK[teil];
   return {name:"Speichern und drucken", dauer:10, text:"Schritt 3 · Export: Speichere die Datei, öffne sie im Programm deines Druckers und drucke los. Fertig!",
-    bild:()=>`<rect width="960" height="540" fill="${CF.rot}"/>${cRaster(90,90,300)}
+    bild:()=>`<rect width="960" height="540" fill="${CF.gelb}"/>${cRaster(90,90,300)}
       ${cAn("pop",.1,.45,cAn("druck",1.9,.4,cKnopf(60,70,400,92,"STL SPEICHERN",30)))}
       ${cVon(3.3,.9,0,0,390,-20,cAn("fort",4,.25,cAn("pop",2.4,.4,cGruppe(230,310,1,`<path d="M-56 -74H24L56 -42V74H-56Z" fill="${CF.weiss}" ${cStrich(6)}/><path d="M24 -74V-42H56" fill="none" ${cStrich(5)}/>${cText(0,24,"STL",36,{titel:true,mitte:true})}`))))}
       ${cAn("rein",.3,.5,cGruppe(720,500,1.6,`<g id="cfDruck"></g>`))}${cTipp(1,330,126,2.4)}
@@ -19,7 +19,7 @@ function cfDruckSzene(teil){ const [form,hoch,mehr=""]=CF_DRUCK[teil];
       cfSetz(svg,"cfDruck",cDrucker(h>1?`<g transform="translate(0 ${bett.toFixed(1)})"><clipPath id="cfSchicht"><rect x="-100" y="${(-h-(u<1?0:4)).toFixed(1)}" width="200" height="120"/></clipPath><clipPath id="cfForm"><path d="${form}"/></clipPath><g clip-path="url(#cfSchicht)"><g clip-path="url(#cfForm)"><rect x="-100" y="-100" width="200" height="100" fill="${CF.gruen}"/><path d="${[1,2,3,4,5,6].map(i=>`M-100 ${-i*14}H100`).join("")}" stroke="${CF.gruen3}" stroke-width="3"/></g>${mehr}<path d="${form}" fill="none" ${cStrich(5)}/></g></g>`:"",`<g transform="translate(${dx.toFixed(1)} 0)">${cDuese()}</g>`,bett)); }}; }
 const FILM_ALLES=[
   {name:"Das Problem", dauer:6, text:"Alles durcheinander? Du druckst dir einfach, was dir fehlt. So geht’s in drei Schritten.",
-    bild:()=>`<rect width="960" height="540" fill="${CF.rot}"/>${cRaster(860,60,260)}
+    bild:()=>`<rect width="960" height="540" fill="${CF.gelb}"/>${cRaster(860,60,260)}
       ${cAn("pop",.1,.5,cGruppe(310,262,1.22,cSchubladeRahmen()+cDinge(false),-3))}
       ${cVon(.7,.7,-60,420,0,0,cVon(1.6,.5,0,0,90,-30,cVon(2.4,.5,0,0,-150,20,cVon(3.3,.5,0,0,110,0,cHand(330,330,"offen",{s:1.05,dreh:8,links:true})))))}
       ${cVon(2,.6,120,420,0,0,cHand(800,400,"offen",{s:1.1,dreh:10}))}${cAn("pop",2.3,.4,cNotiz(632,60,290,116,["So finde ich","doch nie was!"],34))}`},
@@ -53,7 +53,7 @@ const FILM_ALLES=[
     bild:()=>`<rect width="960" height="540" fill="${CF.gruen}"/>${cStrahlen(480,290,900,"#b6e056")}<g transform="translate(120 0)">
       ${cAn("pop",.1,.5,`<rect x="128" y="168" width="480" height="260" rx="26" fill="${CF.schwarz}"/><rect x="118" y="156" width="480" height="260" rx="26" fill="#c6ec72" ${cStrich(7)}/><rect x="142" y="180" width="432" height="212" rx="12" fill="${CF.gruen2}" ${cStrich(4)}/>`)}
       ${cAn("da",3.1,.5,cGruppe(358,286,1.55,cWerkzeug("#4d6a14",3)))}
-      ${cVon(3.9,.9,0,0,0,-36,cVon(5.2,.5,0,0,0,36,cVon(.9,1.6,620,60,0,0,cGruppe(358,286,1.46,cWerkzeug(CF.rot))+cVon(5.9,.7,0,0,620,160,cHand(516,300,"halten",{s:1.05,dreh:-62})))))}
+      ${cVon(3.9,.9,0,0,0,-36,cVon(5.2,.5,0,0,0,36,cVon(.9,1.6,620,60,0,0,cGruppe(358,286,1.46,cWerkzeug(CF.gelb))+cVon(5.9,.7,0,0,620,160,cHand(516,300,"halten",{s:1.05,dreh:-62})))))}
       ${cAn("pop",5.8,.4,cKnall(676,104,150,72,"PASST!",38,CF.weiss))}</g>`},
   {name:"Prüfung", dauer:7, text:"Die Prüfung läuft immer mit. Sie warnt dich, wenn etwas zu dünn oder zu groß für deinen Drucker ist.",
     bild:()=>{ const z=(y,t)=>`<rect x="84" y="${y}" width="500" height="72" rx="16" fill="${CF.weiss}" ${cStrich(5)}/>${cText(158,y+47,t,30)}`;
@@ -61,8 +61,8 @@ const FILM_ALLES=[
       ${cAn("pop",.1,.45,cKarte(50,44,570,440)+cText(84,104,"LAUFENDE PRÜFUNG",29,{titel:true}))}
       ${cAn("da",.5,.3,z(136,"Passt auf den Drucker")+z(228,"Kein Überhang"))}
       ${cAn("pop",1.1,.35,cHaken(122,172))}${cAn("pop",1.7,.35,cHaken(122,264))}
-      ${cAn("pop",2.6,.45,`<rect x="84" y="320" width="500" height="126" rx="16" fill="${CF.rot}" ${cStrich(5)}/>${cText(122,386,"!",50,{titel:true,mitte:true})}${cText(158,370,"Wand zu dünn?",30)}${cText(158,412,"Die App sagt dir Bescheid.",28,{fett:false})}`)}
-      ${cVon(.4,.7,420,200,0,0,cVon(1.4,.4,0,0,0,92,cVon(2.6,.5,0,0,0,96,cHand(612,290,"griff",{s:1.1,teil:"hinten"})+cGruppe(612,290,1.1,`<path d="M-27 -62V92" ${cStrich(30)}/><path d="M-27 -58V90" stroke="${CF.rot}" stroke-width="17" stroke-linecap="round"/><circle cx="-27" cy="-124" r="62" fill="${CF.weiss}" fill-opacity=".45" ${cStrich(22)}/><circle cx="-27" cy="-124" r="62" fill="none" stroke="${CF.grau}" stroke-width="9"/><path d="M-62 -136Q-56 -158 -36 -162" fill="none" stroke="${CF.weiss}" stroke-width="8" stroke-linecap="round"/>`)+cHand(612,290,"griff",{s:1.1,teil:"vorn"}))))}`; }},
+      ${cAn("pop",2.6,.45,`<rect x="84" y="320" width="500" height="126" rx="16" fill="${CF.gelb}" ${cStrich(5)}/>${cText(122,386,"!",50,{titel:true,mitte:true})}${cText(158,370,"Wand zu dünn?",30)}${cText(158,412,"Die App sagt dir Bescheid.",28,{fett:false})}`)}
+      ${cVon(.4,.7,420,200,0,0,cVon(1.4,.4,0,0,0,92,cVon(2.6,.5,0,0,0,96,cHand(612,290,"griff",{s:1.1,teil:"hinten"})+cGruppe(612,290,1.1,`<path d="M-27 -62V92" ${cStrich(30)}/><path d="M-27 -58V90" stroke="${CF.gelb}" stroke-width="17" stroke-linecap="round"/><circle cx="-27" cy="-124" r="62" fill="${CF.weiss}" fill-opacity=".45" ${cStrich(22)}/><circle cx="-27" cy="-124" r="62" fill="none" stroke="${CF.grau}" stroke-width="9"/><path d="M-62 -136Q-56 -158 -36 -162" fill="none" stroke="${CF.weiss}" stroke-width="8" stroke-linecap="round"/>`)+cHand(612,290,"griff",{s:1.1,teil:"vorn"}))))}`; }},
   {name:"Anordnen", dauer:9, text:"Mehrere Teile? Tippe über der Vorschau auf „Im Kasten“ oder „An der Wand“ und ordne sie an.",
     bild:()=>`<rect width="960" height="540" fill="${CF.gruen}"/>${cRaster(480,540,420)}
       ${cAn("pop",.1,.45,cKarte(26,36,440,464)+cSchalter(46,58,400,62,17,"IM KASTEN",0))}${cAn("pop",.3,.45,cKarte(494,36,440,464)+cSchalter(514,58,400,62,17,"AN DER WAND",0))}

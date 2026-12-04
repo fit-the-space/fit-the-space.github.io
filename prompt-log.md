@@ -1357,3 +1357,27 @@ Die App hat ein Startbild im Comic-Stil und fünf kurze Filme bekommen (41–46)
 **Betroffene Dateien:** css/style.css, css/startbild.css, icons/ (alle), sw.js, index.html und tests/vermittler-test.html (v=52), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 52: Symbol wieder wie Fill the Space, ruhiges App-Zeichen
+
+## Prompt 53 – Untere Leiste neu geordnet, Gelb statt Rot (04.12.2026)
+
+**Prompt (mit markiertem Bild der Seite „Wunsch“):**
+> Was mir generell nicht so gefällt, ist das Layout. Oben steht zum Beispiel der Play-Button, den würde ich da nicht hin tun, den würde ich vielleicht in die untere Leiste packen. Außerdem würde ich rückgängig nicht hinschreiben, sondern einfach nur Rückwärts- und Vorwärtspfeile, und auch bei weiter würde ich nur weiter hinschreiben. Vielleicht kann man rückwärts und vorwärts und weiter nebeneinander packen. Und neu starten fände ich gut, wenn es halt ganz links wäre oder halt besser angeordnet. Und generell gefällt mir das Rot nicht. Das passt irgendwie nicht zu der Seitenfarbstrategie.
+
+**Was sich geändert hat:**
+- **Oben** stehen nur noch Titel und Schritte.
+- **Untere Leiste links:** „Neu beginnen“ ganz links, daneben „▶ So geht’s“.
+- **Untere Leiste rechts:** die Pfeile ↶ ↷ ohne Text, „Zurück“ (ab Schritt 2) und „Weiter“ nebeneinander. Es heißt immer nur „Weiter“.
+- Nur „Weiter“ ist farbig, alle anderen Knöpfe sind schlicht umrandet. Auf dem Handy sind die Knöpfe kürzer („Neu“, ▶, ←) und passen in eine Zeile.
+- **Gelb statt Rot (Farbton von Claude gewählt):** Das Rot-Orange ist überall durch ein warmes Gelb (#ffcf33) ersetzt: Warnungen, Überhang in der Vorschau, Startbild und Filme. „Neu beginnen“ und „Neu anfangen“ in der Anordnung haben keine Warnfarbe mehr. Dünne Warnlinien sind in der hellen Ansicht dunkelgelb, damit man sie sieht.
+
+**Beim Testen gefunden und behoben:**
+- „Zurück“ hatte in der dunklen Ansicht keinen sichtbaren Rand.
+- Im Film „Boxen“ hätte ein gelbes Maßband auf dem nun gelben Grund gelegen. Es ist jetzt weiß.
+
+**Geprüft:** Seite „Wunsch“ bei 1280 × 800 hell und dunkel und 390 × 844 hell; „Anpassen“ bei 1280 × 800 hell und dunkel, 390 × 844 hell (vor der Angleichung von „Zurück“) und 320 × 568 dunkel; „Export“ bei 1280 × 800 hell. Neu beginnen, Film öffnen und schließen, Rückgängig, Wiederholen, Zurück und Weiter ausgelöst. Warnung mit einer 400 mm langen Box. Aus vier der fünf Filme je eine Szene angesehen. Die Überhang-Farbe wurde an einer Test-STL künstlich eingeblendet, nur hell. Kein seitliches Schieben bei 320 Pixel Breite, Konsole ohne Fehler.
+
+**Screenshots:** prompt-log-bilder/53-vorher-markiert.webp, 53-wunsch-laptop.jpg, 53-wunsch-handy.jpg, 53-anpassen-laptop.jpg, 53-startbild-laptop.jpg
+
+**Betroffene Dateien:** index.html und tests/vermittler-test.html (v=53), css/style.css, css/startbild.css, js/ui/schritte.js, js/ui/pruefung.js, js/ui/formular.js, js/ui/vorschau3d.js, js/start/ (film.js, filme.js, startbild.js, zeichnen.js), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 53: Untere Leiste neu geordnet, Gelb statt Rot
