@@ -1793,3 +1793,25 @@ Ein Gespräch über 14 Entwurfsrunden. Eingebaut wurde erst nach der Entscheidun
 
 ### Zusammenfassung Etappe „Auswahl nach Zweck, Zeichen und Schild“ (Prompts 60–67)
 Die Auswahl „Neu bauen“ ist nach Zweck geordnet und zeigt Beispiele (60). Den größten Teil der Etappe nahm das Zeichen ein: Drei Anläufe mit Dreiecken (61, 62 und die ersten Runden von 63) führten nicht zum Ziel, am Ende steht der unveränderte Kreis aus Fill the Space mit einer grünen und einer gelben Platte (63). Aus der unklaren Wandplatte wurde ein Schild mit Platzhaltertext (65, 67), und der Daumen der Comic-Hand ist neu gezeichnet (64, 66). Geholfen hat, Entwürfe zuerst nebeneinander zu zeigen und erst nach der Entscheidung einzubauen.
+
+## Prompt 68 – Chat baut das Schild mit dem genannten Namen (04.12.2026)
+
+**Prompt (mit Bild der Chat-Antwort):**
+> Kann der Chatbot das Schild nicht mit meinem Namen selber bauen? Da müsste ja nur der Text eingegeben werden. Da muss ich ja nichts für hochladen.
+
+**Ursache:** Der Chat hatte das Schild zwar in die Kette übernommen, aber geschrieben, er brauche dafür ein Modell oder einen Scan. Im Systemtext für das Sprachmodell kam das Schild weder als Regel noch als Beispiel vor.
+
+**Was sich geändert hat:**
+- **Vermittler:** neue Regel und ein Beispiel. Ein Schild entsteht immer nach Maß, der genannte Text kommt direkt darauf, und es braucht nie eine Datei.
+- **Absicherung in der App:** Schlägt das Sprachmodell trotzdem ein Netz vor oder vergisst die Beschriftung, korrigiert die App das. Schreibt es dann noch von Scan oder Modell, ersetzt die App den Satz. Ohne genannten Text steht „Dein Text“ auf dem Schild.
+- **Schriftgröße:** Beim Schild aus dem Chat richtet sie sich nach der Länge des Texts und der Breite des Schilds. Vier Schrauben sitzen in den Ecken.
+
+**Probleme unterwegs:** Der Vermittler ließ sich erst nach dem Hochladen mit dem echten Sprachmodell testen. Deshalb gibt es zu diesem Prompt zwei Commits, der zweite enthält nur das Protokoll.
+
+**Geprüft:** Mit dem echten Chat (Cloudflare Workers AI): Schild mit Namen, Türschild 20 × 6 cm mit „Büro“, Schild ohne Text, Textänderung im Schritt Anpassen; dazu Halter für eine Fernbedienung und stapelbare Kiste wie vorher. Mit nachgestellten Antworten: die falsche Antwort aus dem Bild und eine Platte mit Kabelkanal. Konsole ohne Fehler. Nicht geprüft: der zweite Anbieter (Groq).
+
+**Screenshots:** prompt-log-bilder/68-chat-schild.jpg, 68-schild-aus-dem-chat.jpg (mit Beispielnamen; das Bild zum Prompt ist wegen des vollen Namens nicht im Protokoll)
+
+**Betroffene Dateien:** vermittler/kern.js, js/chat/chat.js, index.html und tests/vermittler-test.html (v=68)
+
+**Commit-Nachricht:** Prompt 68: Chat baut Schild mit genanntem Text
