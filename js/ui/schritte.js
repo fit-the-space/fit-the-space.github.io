@@ -32,7 +32,6 @@ function renderSchritte(){
       if(!schrittErreichbar(s.id)){ b.setAttribute("aria-disabled","true"); b.title="Erst einen Grundkörper wählen"; }
       b.addEventListener("click",()=>schrittWechseln(s.id)); nav.appendChild(b); }); }
   $("schrittMobilText").textContent=`Schritt ${idx+1} von ${SCHRITTE.length} · ${SCHRITTE[idx].name}`;
-  $("schrittHint").textContent=SCHRITTE[idx].hint;
   renderStart();
   // Sichtbarkeit der Bereiche
   for(const el of document.querySelectorAll("[data-schritt]")) if(el!==document.body) el.classList.toggle("aus",!el.dataset.schritt.split(" ").includes(state.schritt));

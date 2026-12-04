@@ -33,10 +33,12 @@ function ketteZeichnen(box,voll){
   const k=state.kette, pk=pruefeKette(k), g=grundVon(k);
   // Kopf
   const kopf=document.createElement("div"); kopf.className="kette-kopf";
-  const t=document.createElement("span"); t.className="titel"; t.textContent="Kette"; kopf.appendChild(t);
+  const t=document.createElement("span"); t.className="titel"; t.textContent="Kette";
+  // Prompt 54: Erklärung des Schritts hinter dem „i“, oben im Kopf der Seite stehen nur Knöpfe
+  const [titel,info]=voll?mitInfo(t,"Kette",SCHRITTE.find(s=>s.id==="anpassen").hint,"kette"):[t]; kopf.appendChild(titel);
   if(voll){ const plus=document.createElement("button"); plus.type="button"; plus.className="btn small"; plus.textContent=katalogOffen?"Fertig":"+ Ergänzen"; plus.setAttribute("aria-expanded",String(katalogOffen));
     plus.addEventListener("click",()=>{ katalogOffen=!katalogOffen; renderKette(); }); kopf.appendChild(plus); }
-  box.appendChild(kopf);
+  box.appendChild(kopf); if(info) box.appendChild(info);
   { const L=AUSGANGSLAGEN.find(x=>x.id===lageVon(k)); if(L){ const p=document.createElement("p"); p.className="lage-zeile"; p.textContent="Ausgangslage: "+L.name; box.appendChild(p); } }
   if(voll&&katalogOffen) box.appendChild(katalogZeichnen());
 

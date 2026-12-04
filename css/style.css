@@ -252,7 +252,6 @@ header .netz-bg{position:absolute;right:0;top:0;height:100%;width:min(62%,560px)
 .schritt.aktiv{background:var(--ink);color:var(--bg);box-shadow:3px 3px 0 var(--shadow)}
 .schritt.erledigt{background:var(--accent);color:#111;border-color:#111}
 .schritt[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
-.schritt-hint{position:relative;z-index:1;margin:10px 0 0;font-size:13px;color:var(--muted);max-width:72ch}
 .schritt-mobil{display:none}
 @media (max-width:820px){
   .schritte{display:none}
@@ -343,7 +342,6 @@ body[data-schritt="wunsch"] .view{display:none}
 .beispiele:empty{display:none}
 .beispiele .chip{font-weight:500;border-style:dashed}
 @media (max-width:820px){ .beispiele .chip{min-height:44px} }
-body[data-schritt="wunsch"] .schritt-hint{display:none}   /* die Überschriften „Was brauchst du?“ und „Oder wähle selbst“ sagen es schon */
 .kette-kurz:empty{display:none}
 .kette-kurz{display:flex;flex-direction:column;gap:8px;border-top:2px solid var(--line);padding-top:14px;margin-top:4px}
 .kette-kurz-zeile{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
@@ -547,7 +545,5 @@ body.bohrung-waehlen .bed{cursor:crosshair}
 .bohr-liste{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .bohr-liste li{display:flex;align-items:center;gap:8px;font:500 13px var(--body);border:1.5px solid var(--line);border-radius:8px;padding:4px 4px 4px 10px}
 .bohr-liste li span{flex:1}
-/* Prompt 50, Handy: im Export die Teileliste vor der Prüfung; Legende der Anordnung nicht hinter dem Umschalter; Satz unter den Schritten nicht über dem Symbol */
+/* Prompt 50, Handy: im Export die Teileliste vor der Prüfung; Legende der Anordnung nicht hinter dem Umschalter */
 @media (max-width:820px){ body[data-schritt="export"] .pruef-block{order:4} body.plan-on .bed .legend{top:auto;bottom:8px} }
-@media (max-width:820px){ .schritt-hint{padding-right:230px} }
-@media (max-width:620px){ .schritt-hint{padding-right:92px} }

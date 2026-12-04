@@ -1381,3 +1381,25 @@ Die App hat ein Startbild im Comic-Stil und fünf kurze Filme bekommen (41–46)
 **Betroffene Dateien:** index.html und tests/vermittler-test.html (v=53), css/style.css, css/startbild.css, js/ui/schritte.js, js/ui/pruefung.js, js/ui/formular.js, js/ui/vorschau3d.js, js/start/ (film.js, filme.js, startbild.js, zeichnen.js), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 53: Untere Leiste neu geordnet, Gelb statt Rot
+
+## Prompt 54 – Obere und untere Leiste nur mit Knöpfen (04.12.2026)
+
+**Prompt (mit markiertem Bild vom Kopf der Seite „Export“):**
+> Da oben in der Leiste sollte kein Beschreibungstext sein. Die Leiste ganz oben und die Leiste ganz unten sollten nur mit Button belegt werden, keine Beschreibungstexte.
+
+**Was sich geändert hat:**
+- Der graue Satz unter den Schritten ist in „Anpassen“ und „Export“ weg. Oben stehen nur noch Titel, Symbol und die Schritte, unten nur Knöpfe.
+- Der Kopf ist dadurch in allen drei Schritten gleich hoch, und für Kette und Vorschau ist mehr Platz.
+- Die Erklärung zu „Anpassen“ steht jetzt hinter einem „i“ neben „Kette“. Im Export gab es so ein „i“ neben „Dein Bauteil“ schon.
+
+**Nicht geändert:** Der Satz „Passende Teile für deinen 3D-Drucker. Ganz ohne CAD.“ auf dem Startbild. Er sagt neuen Nutzern, was die App ist.
+
+**Probleme unterwegs:** Das Änderungsskript brach auf halbem Weg ab, weil style.css gemischte Zeilenenden hat. Die App startete in diesem Zwischenstand nicht richtig; danach fertig geändert und neu geprüft.
+
+**Geprüft:** „Anpassen“ bei 1280 × 800 und 390 × 844 hell, mit geöffnetem Info-Text; „Export“ bei 1280 × 800 hell und dunkel, 390 × 844 hell und 320 × 568 dunkel. Kein seitliches Schieben bei 320 Pixel Breite, Konsole nach der fertigen Änderung ohne neue Fehler.
+
+**Screenshots:** prompt-log-bilder/54-vorher-markiert.webp, 54-export-laptop.jpg, 54-anpassen-info-laptop.jpg, 54-export-handy.jpg
+
+**Betroffene Dateien:** index.html und tests/vermittler-test.html (v=54), css/style.css, js/ui/schritte.js, js/ui/kette-liste.js, docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 54: Obere und untere Leiste nur mit Knöpfen
