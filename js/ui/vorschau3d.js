@@ -1,6 +1,6 @@
 /* ---------- 3D-Vorschau ---------- */
 const bed=$("bed");
-let renderer=null, scene, camera, group, view={theta:-0.7,phi:1.05,zoom:1}, radius=100, center=new THREE.Vector3();
+let renderer=null, scene, camera, group, licht, view={theta:-0.7,phi:1.05,zoom:1}, radius=100, center=new THREE.Vector3();
 function initGL(){
   try{ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true}); }catch(e){ $("tag").textContent="3D-Vorschau in diesem Browser nicht verfügbar"; return; }
   renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
@@ -8,7 +8,7 @@ function initGL(){
   scene=new THREE.Scene();
   camera=new THREE.PerspectiveCamera(35,4/3,1,8000); camera.up.set(0,0,1);
   scene.add(new THREE.HemisphereLight(0xffffff,0x667066,0.75));
-  const dir=new THREE.DirectionalLight(0xffffff,0.65); dir.position.set(1,-1.5,2); camera.add(dir); scene.add(camera);
+  const dir=new THREE.DirectionalLight(0xffffff,0.65); dir.position.set(1,-1.5,2); camera.add(dir); scene.add(camera); licht=dir;
   group=new THREE.Group(); scene.add(group);
   new ResizeObserver(resize).observe(bed); resize();
   let drag=null;
@@ -38,13 +38,21 @@ function ghostMesh(gs,mat){
       geo=new THREE.ExtrudeGeometry(s,{depth:g.z1-g.z0,bevelEnabled:false,curveSegments:16}); geo.translate(g.cx,g.cy,g.z0); }
     // Fit the Space: geladenes Netz als Gegenstand (Geometrie einmal gerechnet und behalten, nur verschoben)
     else if(g.k==="netz"){ if(!g.d.geo) g.d.geo=meshGeo(g.d.netz); const o=new THREE.Mesh(g.d.geo,mat); o.position.set(g.x,g.y,g.z); o.userData.keep=true; out.push(o); continue; }
+    // Beispiel-Gegenstände (Prompt 60): Spielfigur auf dem Fuß, Tasse im Formhalter
+    else if(g.k==="figur"||g.k==="tasse"){ const dreh=(pkt,m)=>{ const o=new THREE.LatheGeometry(pkt.map(([a,b])=>new THREE.Vector2(a*m,b*m)),48); o.rotateX(Math.PI/2); return o; };
+      const teile=[];
+      if(g.k==="figur"){ const kopf=Array.from({length:13},(_,i)=>{ const w=-1.1+i*(Math.PI/2+1.1)/12; return [Math.max(0,0.5*Math.cos(w)),2.75+0.5*Math.sin(w)]; });
+        teile.push(dreh([[0,0],[1,0],[1,0.22],[0.86,0.36],[0.62,0.5],[0.4,1],[0.28,1.75],[0.27,2.05],[0.52,2.12],[0.52,2.25],[0.25,2.3],...kopf],g.r)); }
+      else { teile.push(dreh([[0,0],[37,0],[40,3],[40,95],[37,95],[37,4],[0,4]],1)); teile[0].translate(40,40,0);
+        const h=new THREE.TorusGeometry(22,5.5,14,28,Math.PI); h.rotateZ(-Math.PI/2); h.rotateX(Math.PI/2); h.translate(78,40,50); teile.push(h); }
+      for(const o of teile){ o.translate(g.x,g.y,g.z+0.3); const m=new THREE.Mesh(o,mat.clone()); m.material.opacity=0.5; m.material.depthWrite=true; out.push(m); } continue; }
     else if(g.k==="sdf"){ const b=g.bb, vol=(b[1]-b[0]+4)*(b[3]-b[2]+4)*(b[5]-b[4]+4), m=polygonize(g.f,b,Math.max(1.2,Math.cbrt(vol/150000)));
       geo=new THREE.BufferGeometry(); geo.setAttribute("position",new THREE.BufferAttribute(m.pos,3)); geo.setIndex(new THREE.BufferAttribute(m.idx,1)); geo.computeVertexNormals(); }
     out.push(new THREE.Mesh(geo,mat)); }
   return out;
 }
 // Alte Darstellung entfernen; Netze aus dem Zwischenspeicher der Anordnung (keep) bleiben erhalten
-function clearGroup(){ while(group.children.length){const c=group.children.pop(); if(!c.userData.keep) c.geometry&&c.geometry.dispose(); c.material&&c.material.dispose();} }
+function clearGroup(){ licht.intensity=0.65; while(group.children.length){const c=group.children.pop(); if(!c.userData.keep) c.geometry&&c.geometry.dispose(); c.material&&c.material.dispose();} }
 function meshGeo(mesh){ const geo=new THREE.BufferGeometry(); geo.setAttribute("position",new THREE.BufferAttribute(mesh.pos,3)); geo.setIndex(new THREE.BufferAttribute(mesh.idx,1)); geo.computeVertexNormals(); return geo; }
 /* Fit the Space: Liegt ein geladener Gegenstand im Bauteil (z. B. im Kasten), wählt der Umschalter auf der Vorschau,
    was zu sehen ist: beides (Bauteil durchscheinend), nur das Bauteil oder nur der Gegenstand. */
@@ -53,7 +61,7 @@ function show(model,mesh,textMesh,ueberTri){
   if(!renderer)return;
   clearGroup();
   const geo=meshGeo(mesh), netzGhost=model.ghost.some(g=>g.k==="netz")&&!(typeof planAn==="function"&&planAn());   // in der Anordnung kein Umschalter
-  $("zeigen").hidden=!netzGhost; $("legendGhost").hidden=!model.ghost.length;
+  $("zeigen").hidden=!netzGhost; $("legendGhost").hidden=!model.ghost.length; $("legendGhostText").textContent=model.ghostName||"Gegenstand";
   for(const b of document.querySelectorAll("#zeigen button")) b.setAttribute("aria-pressed",String(b.dataset.zeigen===zeigen));
   const nurBauteil=netzGhost&&zeigen==="bauteil", nurGegenstand=netzGhost&&zeigen==="gegenstand", durch=netzGhost&&zeigen==="beides";
   // Bei 3MF die gewählten Druckfarben zeigen, sonst die Farben der App
@@ -72,13 +80,17 @@ function show(model,mesh,textMesh,ueberTri){
   const gmat=new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--ghost")),transparent:true,opacity:0.28,depthWrite:false,roughness:0.8});
   // Geladener Gegenstand: kräftig grau, damit er im Bauteil gut zu sehen ist
   const nmat=new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--ghost")),roughness:0.7,metalness:0.02});
-  for(const g of model.ghost) ghostMesh([g],g.k==="netz"?nmat:gmat).forEach(m=>{ if(g.k==="netz") m.visible=!nurBauteil; group.add(m); });
+  for(const g of model.ghost) ghostMesh([g],g.k==="netz"||g.fest?nmat:gmat).forEach(m=>{ if(g.k==="netz") m.visible=!nurBauteil; group.add(m); });
   if(textObj) textObj.visible=!nurGegenstand;
   const b=model.bb, size=Math.max(b[1],b[3])*1.8, div=Math.max(4,Math.round(size/10));
   const grid=new THREE.GridHelper(div*10,div,new THREE.Color(cssColor("--grid")),new THREE.Color(cssColor("--grid")));
   grid.rotation.x=Math.PI/2; grid.position.set(b[1]/2,b[3]/2,Math.min(0,...model.ghost.map(g=>g.z0))-0.1); group.add(grid);
+  grid.visible=!model.wand; if(bereichVon(state.type)==="halterung") licht.intensity=0.35;   // von vorne trifft das Licht gerade auf, sonst wird alles zu grell
   const box=new THREE.Box3().setFromObject(group.children[0]); model.ghost.length&&group.children.slice(1,-1).forEach(c=>box.expandByObject(c));
   if(textObj) group.add(textObj);
+  // Stück Wand hinter Haltern zum Anschrauben (Prompt 60); von hinten unsichtbar, damit die Rückseite zu sehen bleibt
+  if(model.wand){ const s=box.getSize(new THREE.Vector3()), c=box.getCenter(new THREE.Vector3()), r=Math.max(s.x,s.z)*0.22+12, g=new THREE.PlaneGeometry(s.x+2*r,s.z+2*r); g.rotateX(-Math.PI/2); g.translate(c.x,b[2]-0.3,c.z);
+    group.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--wall")).multiplyScalar(0.93),roughness:0.95}))); }
   box.getCenter(center); radius=box.getSize(new THREE.Vector3()).length()/2;
   draw();
 }

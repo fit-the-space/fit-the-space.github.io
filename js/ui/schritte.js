@@ -58,8 +58,13 @@ const AUSGANGSLAGEN=[
   {id:"gegenstand", name:"Neu bauen für einen Gegenstand", text:"", sym:"koecher", start:false},
   {id:"modell", name:"Modell ändern", text:"STL anpassen: strecken, Stapelrand, Bohrung …", sym:"netz"}
 ];
-// Reihenfolge der Knöpfe unter „Neu bauen“ (der Formhalter braucht immer einen Gegenstand)
-const START_GRUND=["box","schale","koecher","formhalter","konsole","leiste","wandplatte","fuss","uebergang"];
+// Knöpfe unter „Neu bauen“, nach Zweck in Zeilen (Prompt 60). Der Formhalter braucht immer einen Gegenstand.
+const START_ZEILEN=[
+  {name:"Boxen", grund:["box","schale"]},
+  {name:"Wandhalter", grund:["koecher","konsole","leiste","formhalter","wandplatte"], info:"Köcher: Der Gegenstand steht darin, nach Maß. Konsole: Er steckt in einem Schlitz oder Ring. Leiste: mehrere Löcher nebeneinander. Formhalter: Hülle genau in der Form deines Gegenstands, dafür brauchst du einen Scan oder eine STL. Wandplatte: nur eine flache Platte zum Anschrauben, z. B. als Schild. Legst du dort einen Gegenstand dazu, wird sie zum Formhalter."},
+  {name:"Verbinden", grund:["uebergang"]},
+  {name:"Hinstellen", grund:["fuss"]}
+];
 const LAGE_GRUND={mass:["box","schale","koecher","konsole","leiste","wandplatte","fuss","uebergang"], gegenstand:["box","formhalter","koecher","fuss"]};
 /* Wie soll der Gegenstand gehalten werden? Jede Art ist ein eigener Weg; das Gegenstück steckt darin und ist kein Extra-Glied. */
 const HALTEARTEN=[
@@ -113,11 +118,14 @@ function renderStart(){
     b.innerHTML=symbol(L.sym); const s=document.createElement("span"); const h=document.createElement("b"); h.textContent=L.name; const p=document.createElement("small"); p.textContent=L.text; s.append(h,p); b.appendChild(s);
     const pfeil=document.createElement("i"); pfeil.className="pfeil"; pfeil.setAttribute("aria-hidden","true"); pfeil.textContent=L.id==="modell"?"→":offen?"▾":"▸"; b.appendChild(pfeil);
     b.addEventListener("click",()=>lageWaehlen(L.id)); w.appendChild(b);
-    if(offen&&L.id==="mass"){ const chips=document.createElement("div"); chips.className="chips";
-      for(const id of START_GRUND){ const B=KAT_B[id], H=HALTEARTEN.find(h=>h.grund===id);
-        chips.appendChild(knopf(id,GRUND_KURZ[id]||B.name,!!g&&g.b===id,H?`${B.hint} Mit Gegenstand: ${H.text}`:B.hint,()=>grundAusStart(id))); }
-      w.appendChild(chips);
-      const p=document.createElement("p"); p.className="hint lage-hinweis"; p.textContent="Box, Köcher und Fuß auch für einen Gegenstand (Scan oder STL) – im nächsten Schritt."; w.appendChild(p); }
+    if(offen&&L.id==="mass"){ const zeilen=document.createElement("div"); zeilen.className="grund-zeilen";
+      for(const Z of START_ZEILEN){ const z=document.createElement("div"), l=document.createElement("span"), chips=document.createElement("div"); z.className="grund-zeile"; z.setAttribute("role","group"); z.setAttribute("aria-label",Z.name);
+        l.className="grund-name"; l.textContent=Z.name; chips.className="chips"; const [kopf,info]=mitInfo(l,Z.name,Z.info,"start-"+Z.name);
+        for(const id of Z.grund){ const B=KAT_B[id], H=HALTEARTEN.find(h=>h.grund===id);
+          chips.appendChild(knopf(id,GRUND_KURZ[id]||B.name,!!g&&g.b===id,H?`${B.hint} Mit Gegenstand: ${H.text}`:B.hint,()=>grundAusStart(id))); }
+        z.append(kopf,chips); if(info) z.appendChild(info); zeilen.appendChild(z); }
+      w.appendChild(zeilen);
+      const p=document.createElement("p"); p.className="hint lage-hinweis"; p.textContent="Box, Köcher, Wandplatte und Fuß auch für einen Gegenstand (Scan oder STL) – im nächsten Schritt."; w.appendChild(p); }
     box.appendChild(w); }
 }
 // Kurzliste „Was kann Fit the Space?“ aus dem Katalog

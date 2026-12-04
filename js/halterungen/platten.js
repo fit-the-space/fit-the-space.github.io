@@ -24,7 +24,9 @@ function buildWandplatte(p){
   const f=(x,y,z)=>{ let d=ext(rr2(x,z,W/2,H/2,W/2,H/2,r),y,0,P); return screwCut(d,x,y,z,holes,sc,-5,P+5,P); };
   const schilder={vorne:{ax:"y",dir:1,p:P,t:P,u0:Math.max(2,r),u1:W-Math.max(2,r),z0:Math.max(2,r*0.6),z1:H-Math.max(2,r*0.6),
     avoid:holes.map(([x,z])=>({u0:x-sc.dk/2-1.5,u1:x+sc.dk/2+1.5,z0:z-sc.dk/2-1.5,z1:z+sc.dk/2+1.5}))}};
-  return mountApply({f,bb:[0,W,0,P,0,H],dims:[W,P,H],dir:"Rückwand unten",warn,ghost:[],screw:plan,arm:P/2,schilder,minWand:P,
+  // Schraubenköpfe als Andeutung, damit man sieht, dass die Platte an die Wand kommt (Prompt 60)
+  const ghost=p.holes?holes.map(([x,z])=>({k:"cyl",fest:true,ax:"y",x,y:P-1.5,len:1.8,r:sc.dk/2-0.2,z0:z,z1:z})):[];
+  return mountApply({f,bb:[0,W,0,P,0,H],dims:[W,P,H],dir:"Rückwand unten",warn,ghost,ghostName:"Schrauben",screw:plan,arm:P/2,schilder,minWand:P,
     beam:{Wsec:W*P*P/6,name:"Die Platte",tipp:"Stärke erhöhen."}},mountParts(p,0,W,H,P,warn,P/2));
 }
 
@@ -43,7 +45,7 @@ HALTERUNGEN.fuss = {
 function buildFuss(p){
   const L=p.L, B=p.B, t=p.t, r=Math.min(p.r,L/2,B/2), cx=L/2, cy=B/2;
   const f=(x,y,z)=>ext(rr2(x,y,cx,cy,L/2,B/2,r),z,0,t);
-  // Platzhalter des Gegenstands (für Lage und Mulde, wie beim Köcher)
-  const ghost=p._gw>0?[{k:"rr",cx,cy,w:p._gw,d:p._gd,r:0,z0:t,z1:t+p._gh}]:[];
-  return {f,bb:[0,L,0,B,0,t],dims:[L,B,t],dir:"Boden unten",warn:[],ghost,minWand:t,fuss:{cx,cy,L,B,r,t}};
+  // Platzhalter des Gegenstands (für Lage und Mulde, wie beim Köcher); ohne Gegenstand steht eine Beispiel-Figur darauf (Prompt 60)
+  const ghost=p._gw>0?[{k:"rr",cx,cy,w:p._gw,d:p._gd,r:0,z0:t,z1:t+p._gh}]:[{k:"figur",x:cx,y:cy,z:t,z0:t,r:Math.min(L,B)*0.36}];
+  return {...(p._gw>0?{}:{ghostName:"Beispiel"}),f,bb:[0,L,0,B,0,t],dims:[L,B,t],dir:"Boden unten",warn:[],ghost,minWand:t,fuss:{cx,cy,L,B,r,t}};
 }

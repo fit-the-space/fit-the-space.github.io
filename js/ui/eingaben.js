@@ -40,11 +40,11 @@ function eingabenZeichnen(box){
     box.appendChild(c); }
   // Prompt 38: Box, Köcher und Fuß „nach Maß“ – hier lässt sich ein Gegenstand hineinlegen (wird zur Kiste mit Mulde,
   // zum Köcher in seiner Größe, zum Ständer). Ersetzt die frühere eigene Startkarte „Für einen Gegenstand“.
-  const H=g&&!netzEingabe(k)&&lageVon(k)!=="gegenstand"?HALTEARTEN.find(h=>h.grund===g.b&&h.grund!=="formhalter"):null;
+  const H=g&&!netzEingabe(k)&&lageVon(k)!=="gegenstand"?HALTEARTEN.find(h=>h.grund===(g.b==="wandplatte"?"formhalter":g.b)&&g.b!=="formhalter"):null;   // Wandplatte mit Gegenstand = Formhalter (Prompt 60)
   if(H){ const c=document.createElement("button"); c.type="button"; c.className="eingabe-karte neu";
-    c.innerHTML=symbol("netz"); const s=document.createElement("span"); const b=document.createElement("b"); b.textContent="+ Gegenstand hineinlegen (Scan oder STL)";
+    c.innerHTML=symbol("netz"); const s=document.createElement("span"); const b=document.createElement("b"); b.textContent=g.b==="wandplatte"?"+ Gegenstand daran halten (Scan oder STL)":"+ Gegenstand hineinlegen (Scan oder STL)";
     s.append(b); c.appendChild(s); c.addEventListener("click",()=>gegenstandHineinlegen(H));
-    box.append(...mitInfo(c,"Gegenstand hineinlegen",{box:"Die Kiste bekommt eine Mulde in seiner Form, auch für mehrere Gegenstände.",koecher:"Der Köcher bekommt seine Größe und unten eine Mulde in seiner Form.",fuss:"Der Fuß wird zum Ständer mit einer Mulde in seiner Form."}[g.b])); }
+    box.append(...mitInfo(c,g.b==="wandplatte"?"Gegenstand daran halten":"Gegenstand hineinlegen",{wandplatte:"Aus der Platte wird ein Formhalter: eine Rückwand mit einer Hülle in der Form deines Gegenstands.",box:"Die Kiste bekommt eine Mulde in seiner Form, auch für mehrere Gegenstände.",koecher:"Der Köcher bekommt seine Größe und unten eine Mulde in seiner Form.",fuss:"Der Fuß wird zum Ständer mit einer Mulde in seiner Form."}[g.b])); }
   else if(!netzEingabe(k)&&!(g&&KAT_B[g.b].querschnitte)){ const c=document.createElement("button");   // Adapter: kein Netz nötig
     c.type="button"; c.className="eingabe-karte neu";
     c.innerHTML=symbol("netz"); const s=document.createElement("span"); s.textContent=g?"+ Gegenstand als STL laden (Scan oder Online-Modell)":"+ Netz (STL) laden"; c.appendChild(s);

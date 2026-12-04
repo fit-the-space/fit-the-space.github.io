@@ -25,7 +25,7 @@ function exportTeile(){
   if(grund&&current&&!current.netz){ const k=teilKey(state.type,state.v[state.type]), ops=state.kette.glieder.filter(x=>x.op); let g=gruppen.get(k);
     if(!g){ g={basis:k,type:state.type,v:state.v[state.type],anzahl:1,nrn:[],neu:geplant}; gruppen.set(k,g); }
     g.kette=true; g.key=k+(ops.length?JSON.stringify(ops.map(x=>[x.op,x.p])):""); }
-  const out=[...gruppen.values()].flatMap(g=>{ const m=teilInfo(g).model, T=m.teile||[], ut=m.unterteilt; if(T.length<2) return [g];
+  const out=[...gruppen.values()].flatMap(g=>{ const m=teilInfo(g).model, T=m.teile||[], ut=m.unterteilt; if(m.beispiel) return []; if(T.length<2) return [g];   // Beispiel ohne geladene STL wird nicht gedruckt
     const mitText=ut?-1:textStueck(m);
     return T.map((t,i)=>({...g,key:g.key+":"+i,modellTeil:t,mitText:i===mitText,stueck:ut?`Stück ${i+1} von ${T.length}`:"",deckel:!ut&&i>0,
       dims:ut?[ut.lx,ut.ly,m.dims[2]]:i?[t.bb[1]-t.bb[0],t.bb[3]-t.bb[2],t.bb[5]-t.bb[4]]:m.dims})); });
@@ -159,7 +159,7 @@ function renderFormat(){
     for(const [e,an] of [["pointerenter",1],["focus",1],["pointerleave",0],["blur",0]]) b.addEventListener(e,()=>bettHervorheben(an&&summe>1?t.key:null));
     li.appendChild(b); ul.appendChild(li); }
   if(fokus){ const el=[...ul.querySelectorAll("button")].find(x=>x.dataset.key===fokus); el&&el.focus({preventScroll:true}); }
-  if(!teile.length){ const li=document.createElement("li"); li.className="datei"; li.textContent="Noch kein Bauteil – erst einen Grundkörper wählen."; ul.appendChild(li); }
+  if(!teile.length){ const li=document.createElement("li"); li.className="datei"; li.textContent=current&&current.model&&current.model.beispiel?"Noch kein Bauteil – erst in Schritt 2 die STL laden.":"Noch kein Bauteil – erst einen Grundkörper wählen."; ul.appendChild(li); }
 }
 for(const b of document.querySelectorAll("#fmt button")) b.addEventListener("click",()=>{ state.format=b.dataset.fmt; schedule(); });
 for(const [id,k] of [["farbeTeil","teil"],["farbeText","text"]]){ const i=$(id); i.value=state.farben[k];

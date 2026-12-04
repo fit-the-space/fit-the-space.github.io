@@ -1,7 +1,7 @@
 /* ---------- Berechnen, Anzeigen, Prüfen ----------
    Aus Fill the Space: Bauteilart und Werte → Modell → Netz → Vorschau. Die Art kommt jetzt aus der Kette.
    Neu: laufende Prüfung (pruefung.js), Überhang in der Vorschau, Rückgängig (verlauf.js). Speichern steht in export.js. */
-let current=null, pending=false;
+let current=null, pending=false, ansichtArt=null;
 function schedule(){ if(pending) return; pending=true; requestAnimationFrame(()=>{ pending=false; update(); }); }
 function speichern(){ try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){} }
 // Rasterweite der Vorschau: fein genug für die dünnste Wand, aber nicht mehr Punkte als nötig
@@ -48,6 +48,9 @@ function update(){
   if(model.screw){ const av=model.screw.avail, changed=av.join()!==screwAvail.join();
     screwAvail=av; if(v.holes&&model.screw.n&&v.sn!==model.screw.n){ v.sn=model.screw.n; renderFields(); } else if(changed) renderFields(); }
   const rec=recommend(state.type,v,model);
+  // Wandhalter von vorne zeigen, mit einem Stück Wand dahinter (Prompt 60)
+  const art=bereichVon(state.type); if(ansichtArt!==art&&!planAn()) planCamera();
+  model.wand=art==="halterung"&&(model.mount||{kind:"schrauben"}).kind==="schrauben"&&!state.kette.glieder.some(x=>x.op==="spiegeln");
   const b=model.bb, h=vorschauRaster(model,v);
   // Teile (z. B. Box und Deckel) einzeln rechnen, sonst wird das Raster durch den Platz dazwischen unnötig grob
   const teile=model.teile||[{f:model.f,bb:b}];
@@ -60,10 +63,10 @@ function update(){
       r.stellen?[true,`Fase unter ${r.stellen} Überhang-Stelle${r.stellen>1?"n":""}${r.bruecken?` (${r.bruecken} Brücke${r.bruecken>1?"n":""} ohne Fase)`:""}`]:[true,r.bruecken?"Nur Brücken über Spalte – dort keine Fase":"Keine Überhänge, die eine Fase brauchen"]); }
   const st=meshStats(mesh);
   const tx=model.text||model.textPreview, textMesh=tx?polygonize(tx.f,tx.bb,Math.max(0.12,Math.min(0.3,tx.th/30))):null;
-  werteZeigen(model,rec,st);
+  werteZeigen(model,rec,st); if(model.beispiel){ for(const id of ["outDim","outG","outRec"]) $(id).textContent="–"; $("outGInfo").textContent=$("outRecInfo").textContent=""; }   // Beispiel-Tasse: keine Werte vortäuschen
   const w=$("warn"); w.hidden=!model.warn.length; w.textContent=model.warn.join(" ");
   current={model,area:st.area,h,mesh,textMesh,st,rec};
-  zeigePruefung(model,mesh,v,opsInfo);   // nach current, weil die Überhang-Prüfung die Rasterweite braucht
+  zeigePruefung(model.beispiel?null:model,mesh,v,opsInfo);   // nach current, weil die Überhang-Prüfung die Rasterweite braucht
   renderFormat();
   if(state.schritt==="export"&&exportAnsicht()){ speichern(); verlaufMerken(); return; }   // im Export immer das Druckbett
   if(planAn()){ if(!model.plan&&!planCache.has(planKey(state.type,v))) planCache.set(planKey(state.type,v),{bb:model.bb,mesh,mount:model.mount,textMesh}); drawPlan(); }

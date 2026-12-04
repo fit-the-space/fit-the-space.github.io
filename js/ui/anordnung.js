@@ -166,8 +166,8 @@ for(const b of document.querySelectorAll("#viewMode button")) b.addEventListener
   P.on=on; if(!on){ P.sel=null; } else if(P.edit!=null){ P.sel=P.edit; P.edit=null; } planCamera(); renderAll(); });
 
 // Blickwinkel: Druckbett im Export von vorne oben, Einzelteil schräg von vorne, Wand von vorne, Kasten von vorne oben
-function planCamera(){
-  Object.assign(view, state.schritt==="export" ? {theta:-0.35,phi:0.75,zoom:1} : !planAn() ? {theta:-0.7,phi:1.05,zoom:1} : planArt().kind==="wand" ? {theta:Math.PI+0.4,phi:1.3,zoom:0.8} : {theta:-0.4,phi:0.8,zoom:0.85});
+function planCamera(){ ansichtArt=bereichVon(state.type);   // merkt sich, wofür der Blickwinkel gilt (main.js)
+  Object.assign(view, state.schritt==="export"&&!(current&&current.model.beispiel) ? {theta:-0.35,phi:0.75,zoom:1} : !planAn() ? (bereichVon(state.type)==="halterung" ? {theta:Math.PI+0.6,phi:1.15,zoom:1} : {theta:-0.7,phi:1.05,zoom:1}) : planArt().kind==="wand" ? {theta:Math.PI+0.4,phi:1.3,zoom:0.8} : {theta:-0.4,phi:0.8,zoom:0.85});
 }
 
 // Feste Teile des Bereichs (Größe, Position): nur bei Seiten- oder Ansichtswechsel neu aufbauen, damit man beim Tippen im Feld bleibt
@@ -190,7 +190,7 @@ function renderPlanPanel(){
   planLabels(); $("plan").hidden=!an; $("toPlan").hidden=an; document.body.classList.toggle("plan-on",an);
   if(an) $("zeigen").hidden=true;   // Beides/Bauteil/Gegenstand gilt nur für das Einzelteil (Prompt 39)
   // Legende der 3D-Vorschau: in der Anordnung ausgewähltes Teil und weitere Teile
-  $("legendGhostDot").style.background=an?"var(--placed)":"var(--ghost)"; $("legendGhostText").textContent=an?"Weitere Teile":"Gegenstand";
+  $("legendGhostDot").style.background=an?"var(--placed)":"var(--ghost)"; $("legendGhostText").textContent=an?"Weitere Teile":current&&current.model&&current.model.ghostName||"Gegenstand";
   if(an){ $("legendModel").textContent="Ausgewählt"; $("legendGhost").hidden=false; }
   // Handy: Teil aus der Anordnung in der Einzelteil-Ansicht bearbeiten
   const ed=P.edit!=null&&P.items.find(i=>i.id===P.edit);

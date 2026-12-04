@@ -1534,3 +1534,36 @@ Im Export lädt man Bauteile per Klick herunter und sieht immer das Druckbett (5
 
 ### Zusammenfassung Etappe „Warnung am Maß und Logo“ (Prompts 56–59)
 Die Warnung bei zu großen Maßen steht nur noch einmal, direkt am Maß (56). Danach ging es in drei Schritten um das Logo: erst dünne Linien statt dicker Dreiecke (57), dann die Formen der Präsentationsfolie (58), zuletzt die Verbindung aus beidem mit den schwarzen Kreisen von Fill the Space als Hauptsache (59). Geholfen hat, dass zum Schluss alle drei Vorlagen nebeneinander lagen und klar war, welche wofür steht.
+
+## Prompt 60 – Auswahl nach Zweck geordnet, Beispiele in der Vorschau (04.12.2026)
+
+**Prompt (mit markiertem Bild der Auswahl „Neu bauen“):**
+> Was ist der Unterschied zwischen Wandplatte und Formhalter? Kann man das eventuell zusammenlegen, thematisch? Ich würde oben die Auswahlleiste so strukturieren, dass in der einen Zeile die Box-Möglichkeiten sind, in der anderen Zeile die Wandhaltermöglichkeiten und dann noch das Adapterstück und als letztes Der Fuß. Wichtig ist bei den Sachen, wo Teile als STL eingefügt werden und erstmal nur die Platte dargestellt wird, ist das sehr missverständlich, was das bedeutet. Kann man da optisch schon mal ein Pseudo-Bauteil reinlegen, um anzudeuten, wie das dann später an der Wand beziehungsweise als Fuß unter einem Bauteil aussehen könnte?
+
+**Antwort auf die Frage:** Die Wandplatte ist nur eine flache Platte zum Anschrauben, z. B. als Schild. Der Formhalter ist eine Rückwand mit einer Hülle genau in der Form des geladenen Gegenstands. Verwechselt wurden sie, weil der Formhalter ohne STL auch nur als kleine Platte zu sehen war.
+
+**Entscheidung (Claude):** Beide Knöpfe bleiben, stehen aber nebeneinander in der Zeile „Wandhalter“ und sind verbunden: Legt man bei der Wandplatte einen Gegenstand dazu, wird sie zum Formhalter.
+
+**Was sich geändert hat:**
+- **Auswahl in vier Zeilen:** Boxen (Box, Schale), Wandhalter (Köcher, Konsole, Leiste, Formhalter, Wandplatte), Verbinden (Adapter), Hinstellen (Fuß). Die Unterschiede der Wandhalter stehen hinter dem „i“. Der Formhalter hat ein eigenes Symbol.
+- **Formhalter ohne STL:** Die Vorschau zeigt einen echten Halter um eine Beispieltasse. Speichern geht erst mit eigener STL, Gewicht und Maße bleiben bis dahin leer.
+- **Fuß ohne STL:** Eine Beispielfigur steht darauf.
+- **Wandplatte:** Schraubenköpfe sind angedeutet, dazu der Knopf „+ Gegenstand daran halten (Scan oder STL)“.
+- **Alle Wandhalter:** Die Vorschau zeigt sie von vorne; bei Befestigung mit Schrauben mit einem Stück Wand dahinter. Vorher sah man sie von hinten.
+- In der Legende steht „Beispiel“ bzw. „Schrauben“ statt „Gegenstand“.
+- „Noch kein Netz geladen“ steht im Schritt Anpassen nur noch einmal, direkt beim Ladefeld.
+
+**Probleme unterwegs:**
+- Der erste Stand zeigte die meisten Halter weiter von hinten, weil „Neu beginnen“ den Blickwinkel zurücksetzte.
+- Die Legende hinkte einen Schritt hinterher.
+- Von vorne war das Licht zu grell (Neongrün, reinweiße Wand). Es ist bei Wandhaltern jetzt gedämpft.
+- Die Figur flimmerte am Boden, die Schrauben in der Wandplatte waren kaum zu sehen.
+- Im Export standen zuerst Gewicht und Maße der Beispieltasse.
+
+**Geprüft:** Auswahl bei 1280 × 800 und 390 × 844 hell, 320 × 568 dunkel, ohne seitliches Schieben. Formhalter bei 1280 × 800 hell und dunkel und 390 × 844 hell, außerdem mit geladener STL (Mattes_Nuss.stl), mit Türhaken, an der Wand und im Export. Wandplatte, Fuß, Köcher, Konsole, Leiste und Box bei 1280 × 800 hell. Konsole ohne Fehler. Nicht geprüft: Befestigung an SKÅDIS, Fuß mit geladener STL, echtes Handy.
+
+**Screenshots:** prompt-log-bilder/60-vorher-markiert.png, 60-auswahl-laptop.jpg, 60-auswahl-handy.jpg, 60-formhalter-beispiel.jpg, 60-wandplatte.jpg, 60-fuss-beispiel.jpg
+
+**Betroffene Dateien:** index.html und tests/vermittler-test.html (v=60), css/style.css, js/main.js, js/halterungen/formhalter.js, js/halterungen/platten.js, js/ui/ (anordnung, eingaben, export, pruefung, schritte, symbole, vorschau3d), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 60: Auswahl nach Zweck geordnet, Beispiele in der Vorschau

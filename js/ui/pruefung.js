@@ -77,7 +77,7 @@ function zeigePruefung(model,mesh,v,extra){
   const laeuft=t=>/(…|klicken)$/.test(t), gut=zeilen.filter(z=>z[0]&&!laeuft(z[1]));
   const kurz=gut.map(z=>z[3]).filter(Boolean), rest=gut.length-kurz.length;
   for(const ul of listen){ ul.innerHTML="";
-    for(const [ok,t,l,a] of zeilen){ if(ok&&!laeuft(t)) continue; const li=zeile(ok,t,l,a); if(ok) li.className="laeuft"; if(bettZeile&&t===bettZeile) li.className="bett"; const d=li.querySelector("details"); if(d&&offen.has(d.dataset.id)) d.open=true; ul.appendChild(li); }
+    for(const [ok,t,l,a] of zeilen){ if(ok&&!laeuft(t)||t==="Noch kein Netz geladen."&&state.schritt==="anpassen") continue; const li=zeile(ok,t,l,a); if(ok) li.className="laeuft"; if(bettZeile&&t===bettZeile) li.className="bett"; const d=li.querySelector("details"); if(d&&offen.has(d.dataset.id)) d.open=true; ul.appendChild(li); }
     const li=document.createElement("li"), d=document.createElement("details"), s=document.createElement("summary"), liste=document.createElement("ul"); d.className="pruef-gut";
     s.textContent=gut.length?"✓ "+[...kurz,rest?`${rest} weitere${rest>1?"":"r Punkt"}`:""].filter(Boolean).join(" · "):"Was wird nicht geprüft?"; d.append(s,liste);
     for(const z of gut) liste.appendChild(zeile(true,z[1]));

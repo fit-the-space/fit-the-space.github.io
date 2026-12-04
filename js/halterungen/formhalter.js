@@ -19,18 +19,22 @@ HALTERUNGEN.formhalter = {
   wall:"t",
   build:p=>buildFormhalter(p)
 };
+// Beispiel-Gegenstand: Tasse (Ø 80, 95 hoch) mit Henkel nach rechts; S = Umriss von oben, gezeichnet in vorschau3d.js („tasse“)
+const BEISPIEL_TASSE={dims:[106,80,95], S:(x,y)=>Math.min(Math.hypot(x-40,y-40)-40,Math.max(Math.abs(x-88)-18,Math.abs(y-40)-7))};
 function buildFormhalter(p){
   const warn=[], liste=[];
   for(const x of (p.teile||[])){ const d=NETZE.get(x.id); if(d&&d.feld) for(let i=0;i<Math.max(1,Math.round(x.n||1));i++) liste.push(d); }
-  // Ohne geladenen Gegenstand (z. B. nach dem Neuladen der Seite): nur eine flache Platte als Platzhalter
-  if(!liste.length){ const wartet=(p.teile||[]).some(x=>NETZE.has(x.id));
-    warn.push(wartet?"Die Form des Gegenstands wird noch berechnet …":"Der Gegenstand ist nicht geladen. STL oben unter „Eingaben“ laden.");
+  // Ohne geladenen Gegenstand (auch nach dem Neuladen der Seite): Beispiel mit einer Tasse (Prompt 60), damit man sieht, was
+  // entsteht. model.beispiel: wird nicht geprüft und nicht exportiert. Solange die Form noch rechnet: flache Platte.
+  const beispiel=!liste.length&&!(p.teile||[]).some(x=>NETZE.has(x.id));
+  if(beispiel){ warn.push("Beispiel mit einer Tasse – deine STL ersetzt sie."); liste.push(BEISPIEL_TASSE); }
+  if(!liste.length){ warn.push("Die Form des Gegenstands wird noch berechnet …");
     const f=(x,y,z)=>box3(x,y,z,0,40,0,3,0,40); return {f,bb:[0,40,0,3,0,40],dims:[40,3,40],ghost:[],dir:"Boden unten",warn,schilder:{},minWand:3}; }
   const t=p.t, s=p.s, a=p.abstand, sc=screwSpec(p), tb=Math.max(t+1,p.holes?screwWall(sc):3);
   // Schrauben: Flügel links und rechts an der Rückwand (Schraubloch von vorne erreichbar). Türhaken und SKÅDIS ohne Flügel.
   const ww=p.holes?Math.ceil(sc.dk+16):0, oz=t;
   // Hüllen in einer Reihe: jede so breit wie ihr Gegenstand plus Spiel und Wand, dazwischen der Abstand
-  let x0=ww; const huellen=liste.map(d=>{ const S=feldSilhouette(d.feld), [gx,gy,gz]=d.dims, h={d,S,ox:x0+s+t,oy:tb+s,zTop:oz+gz*p.hoehe/100,b:gx+2*(s+t),gy};
+  let x0=ww; const huellen=liste.map(d=>{ const S=d.S||feldSilhouette(d.feld), [gx,gy,gz]=d.dims, h={d,S,ox:x0+s+t,oy:tb+s,zTop:oz+gz*p.hoehe/100,b:gx+2*(s+t),gy};
     h.x0=x0; h.x1=x0+h.b; x0+=h.b+a; return h; });
   const W=x0-a+ww, D=tb+s+Math.max(...huellen.map(h=>h.gy))+s+t, zMax=Math.max(...huellen.map(h=>h.zTop));
   const zPlatte=p.mount==="skadis"?Math.max(zMax,20):zMax;     // SKÅDIS-Haken brauchen mindestens 17 mm Rückwand
@@ -49,7 +53,7 @@ function buildFormhalter(p){
     return screwCut(h,x,y,z,holes,sc,-5,tb+0.01,tb);
   };
   if(huellen.some(q=>q.zTop-oz<q.d.dims[2]*0.2)) warn.push("Die Halterung ist sehr niedrig – Gegenstände können herausfallen.");
-  const ghost=huellen.map(q=>({k:"netz",d:q.d,x:q.ox,y:q.oy,z:oz,z0:oz}));
-  return mountApply({f,bb:[0,W,0,D,0,zPlatte],dims:[W,D,zPlatte],ghost,dir:"Boden unten",warn,screw:plan,arm:D/2,schilder:{},minWand:t,
+  const ghost=huellen.map(q=>beispiel?{k:"tasse",x:q.ox,y:q.oy,z:oz,z0:oz}:{k:"netz",d:q.d,x:q.ox,y:q.oy,z:oz,z0:oz});
+  return mountApply({...(beispiel?{beispiel,ghostName:"Beispiel"}:{}),f,bb:[0,W,0,D,0,zPlatte],dims:[W,D,zPlatte],ghost,dir:"Boden unten",warn,screw:plan,arm:D/2,schilder:{},minWand:t,
     beam:{Wsec:W*t*t/6,name:"Die Halterung",tipp:"Wandstärke erhöhen oder die Halterung höher machen."}},mountParts(p,0,W,zPlatte,tb,warn,D/2));
 }
