@@ -1456,3 +1456,27 @@ Im Export lädt man Bauteile per Klick herunter und sieht immer das Druckbett (5
 **Betroffene Dateien:** index.html und tests/vermittler-test.html (v=56), css/style.css, js/ui/formular.js, js/ui/pruefung.js, js/ui/kette-liste.js, js/halterungen/empfehlung.js, docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 56: Warnung „zu groß“ nur noch einmal, direkt am Maß
+
+## Prompt 57 – Logo feiner: dünne Linien im Hintergrund (04.12.2026)
+
+**Prompt (mit Bild der Website „Wrapped Party“, Pfeile auf die dünnen Linien):**
+> Das Zeichen oben rechts ist mir echt ein bisschen zu grob und auch das Logo oben im Browser. Schau mal genau auf das Bild. Diese Linien, die dünnen, sind im Hintergrund und sind nicht so dominant. So würde ich das auch machen. Und Farbgebung brauchen wir, glaube ich, eigentlich nicht noch mehr. Aber wenn sich da irgendwas Gutes ergibt, an einer Ecke, die sich füllt und das für dich Sinn macht, dann würde ich das auch befürworten.
+
+**Was sich geändert hat:**
+- **Kopf der App und Startbild:** Das kräftige Dreiecksnetz aus Prompt 55 ist weg. Stattdessen laufen zwei lange, dünne Linien mit runden Ecken hinter Titel und Kreisen durch, wie auf der Vorlage.
+- **Grüne Ecke:** Wo sich die beiden Linien am oberen Rand kreuzen, entsteht ein kleines Dreieck. Nur das ist grün gefüllt, sonst kommt keine Farbe dazu.
+- **App-Symbol:** die ausblendenden Kreise, dahinter eine dünne Linie, oben links eine kleine grüne Ecke.
+- **Browser-Tab:** dasselbe mit weniger Ringen und ohne die lange Linie, weil man sie so klein nicht erkennt.
+
+**Probleme unterwegs:**
+- Auf dem Handy lief eine Linie durch den Satz auf dem Startbild. Dort gibt es jetzt nur eine Linie und keine grüne Ecke. Auf mittelbreiten Fenstern gilt das nur für das Startbild.
+- Das grüne Dreieck hing auf dem Handy wie ein loser Zipfel unter dem Titel, auch deshalb fällt es dort weg.
+- Die zweite Linie endete auf dem Handy zuerst sichtbar mitten im Kopf. Sie läuft jetzt bis zum Rand.
+
+**Geprüft:** „Anpassen“ bei 1280 × 800 hell und dunkel, 700 × 800 hell, 390 × 844 hell, 320 × 568 dunkel (vor dem Weglassen der zweiten Linie auf dem Handy); Startbild bei 1280 × 800, 900 × 700 und 390 × 844 hell. Kein seitliches Schieben bei 320 Pixel Breite, Konsole ohne Fehler. App-Symbol nur als Bild geprüft, nicht auf einem echten iPhone.
+
+**Screenshots:** prompt-log-bilder/57-vorlage-markiert.webp, 57-app-symbol.png, 57-anpassen-laptop.jpg, 57-anpassen-laptop-dunkel.jpg, 57-startbild-laptop.jpg, 57-startbild-handy.jpg
+
+**Betroffene Dateien:** index.html und tests/vermittler-test.html (v=57), css/style.css, icons/ (alle), sw.js, docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 57: Logo feiner, dünne Linien im Hintergrund
