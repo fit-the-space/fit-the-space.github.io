@@ -1815,3 +1815,40 @@ Die Auswahl „Neu bauen“ ist nach Zweck geordnet und zeigt Beispiele (60). De
 **Betroffene Dateien:** vermittler/kern.js, js/chat/chat.js, index.html und tests/vermittler-test.html (v=68)
 
 **Commit-Nachricht:** Prompt 68: Chat baut Schild mit genanntem Text
+
+## Prompt 69 – Modelle online suchen in Wikimedia Commons (05.12.2026)
+
+**Prompt 1:**
+> stl datenbank
+
+**Prompt 2:**
+> Ich würde jetzt doch noch mal gerne das Thema STL-Datenbank einbinden angehen.
+
+Claude hat die offene Idee aus Prompt 43 aufgegriffen und die Schnittstellen geprüft. Bei MyMiniFactory muss man sich zum Herunterladen anmelden (OAuth). Thingiverse und Sketchfab verlangen ebenfalls eine Anmeldung, Printables und MakerWorld haben keine offizielle Schnittstelle. Claude hat drei Wege vorgeschlagen (Suche mit MyMiniFactory, direkt laden mit Anmeldung, nur Suchknöpfe).
+
+**Prompt 3 (Rückfrage):**
+> Gibt es auch eine Datenbank, die man ohne Anmeldung nutzen kann?
+
+Antwort: Ja, Wikimedia Commons. Dort liegen rund 11.900 STL-Dateien, alle mit freier Lizenz, ohne Anmeldung und ohne Schlüssel abrufbar, direkt aus dem Browser. Der Haken: Die Auswahl ist kleiner und gemischt, mit vielen Museumsstücken und Mathe-Figuren. Vorschlag: Commons in der App, dazu Knöpfe zu MyMiniFactory, Printables und Thingiverse.
+
+**Prompt 4 (Entscheidung):**
+> Ja, so bauen
+
+**Was sich geändert hat:**
+- **Suche in der Netz-Karte:** Unter „STL hier ablegen oder auswählen“ steht jetzt „Oder ein Modell online suchen“. Die Treffer erscheinen als Kacheln mit Bild, Name, Lizenz, Urheber und Dateigröße. „Mehr Treffer“ lädt weitere.
+- **Ein Klick lädt das Modell.** Die STL wird wie eine eigene Datei aufbereitet (ausdünnen, Löcher schließen, ausrichten). Lizenz, Urheber und ein Link zur Seite des Modells stehen danach sichtbar in der Karte und kommen beim Export in die Datei.
+- **Nur Modelle, die man ändern darf:** CC0 bzw. gemeinfrei, CC BY und CC BY-SA. Andere Lizenzen zeigt die App nicht an.
+- **Andere Seiten:** Nach jeder Suche öffnen Knöpfe die Suche bei MyMiniFactory, Printables und Thingiverse in einem neuen Tab. Dort lädt man selbst herunter und zieht die Datei in die App.
+- **Chat:** Nennt der Chat einen Suchbegriff, steht darunter der Knopf „Modell online suchen“. Er wechselt zu Anpassen und sucht sofort.
+- **Datenschutz:** Gesendet wird nur der Suchbegriff, direkt an Commons. Der Vermittler ist nicht beteiligt, und Netze verlassen den Browser nie.
+- **Entscheidung 2 der Spezifikation geändert:** bisher „nur Suchbegriff, keine Links“.
+
+**Beim Bauen nachgebessert:** Die Trefferliste hatte eine waagrechte Bildlaufleiste. Am Handy war sie in sich scrollbar, das ist jetzt aus. Urheber-Angaben mit Web-Adresse („Jeff Chen (https://…)“) ragten aus der Kachel; die Adresse wird jetzt entfernt. Die Vorschaubilder hatten weiße Ränder.
+
+**Geprüft:** Suche „holder“ (29 Treffer) und „Halterung“ (23 Treffer). Ein Modell geladen: 175 × 107 × 44 mm, Lizenz CC BY und Urheber übernommen, Vorschlag „Strecken“ erscheint. Weg aus dem Chat mit Suchbegriff, Links zu den drei Seiten. Laptop 1280 × 800 hell, Handy 390 × 844 und 320 × 568 dunkel, ohne waagrechtes Scrollen. Konsole ohne Fehler. **Nicht geprüft:** echtes Smartphone, Safari und Firefox, Export einer Datei aus Commons im Slicer. Nicht getestet ist auch, ob das Sprachmodell gute Suchbegriffe liefert: Es nennt sie auf Deutsch, Commons findet mit englischen Wörtern meist mehr.
+
+**Screenshots:** prompt-log-bilder/69-suche-treffer-laptop.jpg, 69-modell-aus-commons-geladen.jpg, 69-suche-handy-dunkel.jpg
+
+**Betroffene Dateien:** js/netz/suche.js (neu), js/ui/eingaben.js, js/chat/chat.js, css/style.css, index.html und tests/vermittler-test.html (v=69), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 69: Modelle online suchen in Wikimedia Commons

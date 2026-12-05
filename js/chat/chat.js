@@ -173,7 +173,10 @@ function blaseApp(m){
     k.addEventListener("click",()=>{ if(schrittErreichbar("anpassen")) schrittWechseln("anpassen"); else { const s=$("startChips"); if(s) s.scrollIntoView({behavior:"smooth",block:"center"}); } });
     a.appendChild(k); b.appendChild(a); return b; }
   const p=document.createElement("p"); p.textContent=m.text; b.appendChild(p);
-  if(m.suchbegriff){ const s=document.createElement("p"); s.className="chat-such"; s.innerHTML="<b>Suchbegriff:</b> "; s.appendChild(document.createTextNode(m.suchbegriff)); b.appendChild(s); }
+  if(m.suchbegriff){ const s=document.createElement("p"); s.className="chat-such"; s.innerHTML="<b>Suchbegriff:</b> "; s.appendChild(document.createTextNode(m.suchbegriff)); b.appendChild(s);
+    // Prompt 69: gleich in der Online-Datenbank suchen
+    const k=document.createElement("button"); k.type="button"; k.className="btn small"; k.textContent="Modell online suchen";
+    k.addEventListener("click",()=>sucheAusChat(m.suchbegriff)); b.appendChild(k); }
   if(m.fehlt&&m.fehlt.includes("netz")&&m.uebernommen){ const s=document.createElement("p"); s.className="chat-status";
     s.textContent="Dafür fehlt noch ein Netz (STL oder Scan). Du lädst es im Schritt Anpassen unter „Eingaben“."; b.appendChild(s); }
   if(m.fehlt&&m.fehlt.includes("querschnitt")&&m.uebernommen){ const s=document.createElement("p"); s.className="chat-status";

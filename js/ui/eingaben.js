@@ -99,11 +99,18 @@ function netzKarte(e){
   c.addEventListener("dragleave",()=>c.classList.remove("ziel"));
   c.addEventListener("drop",ev=>{ ev.preventDefault(); c.classList.remove("ziel"); laden(ev.dataTransfer.files[0]); });
   c.appendChild(inp);
-  if(!d){ const z=document.createElement("label"); z.className="ablage"; z.textContent=e.name?`„${e.name}“ neu laden: STL hier ablegen oder auswählen`:"STL hier ablegen oder auswählen"; z.addEventListener("click",()=>inp.click()); c.appendChild(z); }
+  if(!d){ const z=document.createElement("label"); z.className="ablage"; z.textContent=e.name?`„${e.name}“ neu laden: STL hier ablegen oder auswählen`:"STL hier ablegen oder auswählen"; z.addEventListener("click",()=>inp.click()); c.appendChild(z);
+    // Prompt 69: Modell aus der Online-Datenbank (Wikimedia Commons) – Lizenz und Urheber kommen mit
+    c.appendChild(sucheBlock(e,async t=>{ netzMeldung="";
+      try{ await sucheLaden(e,t,m=>{ netzMeldung=m; const s=c.querySelector(".netz-status"); if(s) s.textContent=m; }); netzMeldung=""; }
+      catch(err){ netzMeldung="Fehler: "+err.message; }
+      renderAll(); verlaufMerken(); })); }
   const st=document.createElement("p"); st.className="netz-status"; st.setAttribute("role","status"); st.textContent=netzMeldung; c.appendChild(st);
   if(d){
     // Oben nur das Wichtigste; Einzelheiten der Aufbereitung zugeklappt (unten)
     const kurz=document.createElement("p"); kurz.className="netz-kurz"; kurz.textContent=`${d.dims.map(x=>mmDE(Math.round(x*10)/10)).join(" × ")} mm · aufbereitet ✓`; c.appendChild(kurz);
+    if(e.quelle){ const q=document.createElement("p"); q.className="hint"; q.append(`Aus Wikimedia Commons · ${LIZENZ_KURZ[e.lizenz]}${e.urheber?" · Modell von "+e.urheber:""} · `);
+      const a=document.createElement("a"); a.href=e.quelle; a.target="_blank"; a.rel="noopener noreferrer"; a.textContent="Seite des Modells ↗"; q.appendChild(a); c.appendChild(q); }
     // Warnungen bleiben sichtbar (unsicher gescannt, zu dünne Wand)
     const warn=[]; if(d.loch.offen.length) warn.push(`${d.loch.offen.length} größere offene Stelle${d.loch.offen.length>1?"n":""} – unsicher gescannt`);
     if(d.wand&&isFinite(d.wand.mm)&&d.wand.mm<KATALOG.wandMin) warn.push(`Dünnste Wand nur etwa ${mmDE(Math.round(d.wand.mm*10)/10)} mm`);
@@ -133,7 +140,7 @@ function netzKarte(e){
         for(const [id] of nicht){ const p=document.createElement("p"); p.className="hint"; p.textContent=E[id].grund; dt.appendChild(p); } w.appendChild(dt); }
       c.appendChild(w); }
     // Einzelheiten zugeklappt. Lizenzangaben gibt es hier bewusst nicht: Wer eine eigene Datei lädt, ist selbst für ihre
-    // Lizenz verantwortlich. Lizenz und Urheber kommen später automatisch mit Modellen aus der Suche (F20).
+    // Lizenz verantwortlich. Bei Modellen aus der Online-Suche (Prompt 69) stehen Lizenz, Urheber und Quelle oben sichtbar.
     const det=document.createElement("details"); det.className="info netz-details"; const su=document.createElement("summary"); su.textContent="Details zum Netz"; det.appendChild(su);
     const ul=document.createElement("ul"); ul.className="erkannt";
     const zeile=(ok,t)=>{ const li=document.createElement("li"); li.className=ok?"ok":"warn"; li.textContent=t; ul.appendChild(li); };

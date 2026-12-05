@@ -7,7 +7,7 @@ Fill the Space (Stand Prompt 103, `fill-the-space.github.io`), Shape the Scan (S
 Umfang: die **Muss-Anforderungen F1–F19** und die Muss-Punkte aus Lastenheft Abschnitt 5, dazu auf Wunsch vorgezogen:
 **F24** (Überhang anzeigen und durch Fase ersetzen) und **F25** (Drucker wählen, mit Vorlagen, für spätere Projekte
 gespeichert), dazu vor der Abnahme **F23** (zwei Anschlüsse über einen Übergang verbinden, Beispiel 3 „Staubsauger“,
-Prompt 28; Querschnitt aus dem Scan seit Prompt 29, FRAGE 15). Aus F20 nur: Der Chat darf einen Suchbegriff im Text nennen. Alle übrigen Soll- und Kann-Fähigkeiten
+Prompt 28; Querschnitt aus dem Scan seit Prompt 29, FRAGE 15). Aus F20: Der Chat darf einen Suchbegriff nennen; seit Prompt 69 sucht die App damit in Wikimedia Commons (siehe Abschnitt 5). Alle übrigen Soll- und Kann-Fähigkeiten
 stehen im Katalog, sind aber als „später“ markiert und nicht wählbar.
 
 ---
@@ -468,6 +468,7 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
 | `js/kette/kette.js` | neu | neu: Datenmodell, Auswertung zum FtS-Modellobjekt |
 | `js/kette/verlauf.js` | neu | neu: Rückgängig/Wiederholen (Schnappschüsse der Kette, max. 50) |
 | `js/netz/stl-lesen.js` | neu | neu |
+| `js/netz/suche.js` | neu (Prompt 69) | Modelle in Wikimedia Commons suchen und laden |
 | `js/netz/ausduennen.js`, `ausrichten.js` | neu | neu |
 | `js/netz/abstandsfeld.js`, `feld-worker.js` | neu | neu |
 | `js/netz/schnitt.js` | StS `frontend/main.js` (`schnittRichtung`, `zeigeSchnitt`) | portiert: Kontur an einer Ebene, zusätzlich zu Polygonen verbunden (für `poly2` aus `formen.js`) |
@@ -492,7 +493,7 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
 | Nr. | Thema | Entscheidung (23.11.2026, Prompt 2) |
 |---|---|---|
 | 1 | Vermittler | Cloudflare Worker (kostenlose Stufe); Schlüssel als Worker-Secret; Bereitstellung mit `wrangler deploy` |
-| 2 | Suche nach Modellen | Nur ein Suchbegriff im Chat-Text, keine Plattformliste, keine Links |
+| 2 | Suche nach Modellen | Nur ein Suchbegriff im Chat-Text, keine Plattformliste, keine Links – **geändert in Prompt 69:** Suche in Wikimedia Commons in der App, Knöpfe zu MyMiniFactory, Printables, Thingiverse |
 | 3 | Überhang | Wird eingebaut: Warnung in der laufenden Prüfung **und** Operation „Fase“ (F24 vorgezogen) |
 | 4 | Mindest-Wandstärke | Warnung unter 1,2 mm |
 | 5 | Drucker / Bauraum | Nutzer wählt den Drucker aus Vorlagen häufiger Drucker oder gibt eigene Maße ein; wird für künftige Projekte gespeichert (F25 vorgezogen, Abschnitt 3.6) |
@@ -575,6 +576,7 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
 - **Ergänzung (Prompt 49, 03.12.2026, Lioba):** Bestandene Prüfungen stehen in einer kleinen Zeile zum Aufklappen, „Nicht geprüft“ steht darin und ist nicht mehr immer sichtbar (ersetzt die Vorgabe in `nicht-geprueft`). Warnungen und laufende Berechnungen bleiben offen. Beschreibungen zu Feldern gehören hinter den Info-Knopf (`mitInfo`/`infoKnopf` in `js/ui/info.js`), nicht als Text unter das Feld.
 - **Ergänzung (Prompt 50, 03.12.2026, Lioba):** Der Schritt Export zeigt nur noch die Teileliste (`js/ui/export.js`), nicht mehr Kasten oder Wand; die Anordnung bleibt in Anpassen (`planAn` in `js/ui/anordnung.js`). Gleiche Teile stehen einmal in der Liste, mit Anzahl. „Einzeln“ speichert eine Datei je Teil, „Auf ein Druckbett“ legt alle Druckstücke in Druckrichtung nebeneinander (`js/export/druckbett.js`, 5 mm Abstand) und verteilt sie bei Bedarf auf mehrere Betten. Box und Deckel sind dabei getrennte Druckstücke. Operationen der Kette (z. B. Mulde, Unterteilen) gelten weiter nur für das Teil, das in der Kette steht; die Anordnung merkt sie sich nicht.
 - **Ergänzung (Prompt 51, 03.12.2026, Lioba):** Im Export gibt es keinen Umschalter und keine Häkchen mehr (ersetzt „Einzeln“ und „Auf ein Druckbett“ aus Prompt 50). Die Vorschau zeigt immer das Druckbett. Jede Zeile der Liste ist ein Knopf, der dieses Bauteil in Druckrichtung herunterlädt und sich „Gespeichert“ merkt; Box und Deckel sind eigene Bauteile. Der große Knopf speichert das ganze Druckbett.
+- **Ergänzung (Prompt 69, 05.12.2026, Lioba):** Ändert Entscheidung 2 („nur Suchbegriff, keine Links“). In der Netz-Karte gibt es unter dem Ablagefeld die Suche „Oder ein Modell online suchen“ (`js/netz/suche.js`). Datenbank ist **Wikimedia Commons** (rund 12.000 STL, nur freie Lizenzen): ohne Anmeldung und ohne Schlüssel, die Anfrage geht direkt aus dem Browser, der Vermittler ist nicht beteiligt, gesendet wird nur der Suchbegriff. Ein Klick auf einen Treffer lädt die STL wie eine eigene Datei und übernimmt Lizenz (CC0/gemeinfrei, CC BY, CC BY-SA; andere werden nicht angezeigt), Urheber und Seite des Modells (`e.quelle`); sie stehen sichtbar in der Netz-Karte und kommen beim Export in die Datei. Nach jeder Suche öffnen Knöpfe die Suche bei MyMiniFactory, Printables und Thingiverse in einem neuen Tab (dort Anmeldung nötig bzw. keine offene Schnittstelle; herunterladen und hineinziehen). Nennt der Chat einen Suchbegriff, startet „Modell online suchen“ in der Blase diese Suche im Schritt Anpassen. Die Links in der App sind von der App gebaut; Antworten des Sprachmodells enthalten weiterhin keine Links.
 
 ---
 
