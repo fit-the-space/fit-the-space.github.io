@@ -32,7 +32,17 @@ function schildVorbereiten(d){
   if(!(g&&g.b==="wandplatte"&&!hatZusatz(state.kette,"beschriftung"))&&!kv.glieder.some(x=>x.id==="beschriftung")) kv.glieder=[...kv.glieder,{id:"beschriftung",werte:[]}];
   return true;
 }
+/* Reiner Suchwunsch (Prompt 71, „such mir eine Vase“): keine Glieder, aber ein Suchbegriff. Die Kette wird „Modell ändern“
+   mit leerem Netz (Rückgängig holt die alte zurück), die App wechselt zu Anpassen und sucht gleich in der Datenbank. */
+function suchwunsch(d,ort){
+  const kv=d.kette||{}; if((kv.glieder||[]).length||!d.suchbegriff||kv.lage!=="modell") return null;
+  verlaufMerken(true); state.kette.eingaben=state.kette.eingaben.filter(e=>e.art!=="netz");   // neues, leeres Netz für den Treffer
+  netzAlsBauteil("chat"); eingabeZu.clear(); state.kette.chatGrenzen=[];
+  setTimeout(()=>sucheAusChat(d.suchbegriff),0);
+  return {von:"app",ort,text:d.antwort,anbieter:d.anbieter,modell:d.modell,grenzen:[],fehlt:[],suchbegriff:d.suchbegriff,gesucht:true,versuche:d.versuche};
+}
 function antwortVerarbeiten(d,ort){
+  const such=suchwunsch(d,ort); if(such) return such;
   const schild=schildVorbereiten(d), erg=vorschlagUebernehmen(d);
   if(schild&&erg.uebernommen&&/\b(Scan|STL|Netz|Modell|Datei)/i.test(d.antwort||"")){ const t=state.v.wandplatte.text;
     d.antwort=`Hier ist dein Schild${t&&t!==SCHILD_TEXT?` mit „${t}“`:""}. Text, Größe und Schrift kannst du im Schritt Anpassen ändern.`; }
@@ -177,6 +187,7 @@ function blaseApp(m){
     // Prompt 69: gleich in der Online-Datenbank suchen
     const k=document.createElement("button"); k.type="button"; k.className="btn small"; k.textContent="Modell online suchen";
     k.addEventListener("click",()=>sucheAusChat(m.suchbegriff)); b.appendChild(k); }
+  if(m.gesucht){ const s=document.createElement("p"); s.className="chat-status"; s.textContent="✓ Die Treffer stehen im Schritt Anpassen unter „Eingaben“. Ein Klick lädt das Modell."; b.appendChild(s); }
   if(m.fehlt&&m.fehlt.includes("netz")&&m.uebernommen){ const s=document.createElement("p"); s.className="chat-status";
     s.textContent="Dafür fehlt noch ein Netz (STL oder Scan). Du lädst es im Schritt Anpassen unter „Eingaben“."; b.appendChild(s); }
   if(m.fehlt&&m.fehlt.includes("querschnitt")&&m.uebernommen){ const s=document.createElement("p"); s.className="chat-status";

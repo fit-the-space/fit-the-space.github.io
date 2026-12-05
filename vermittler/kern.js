@@ -153,6 +153,7 @@ function systemText(K, bausteine, operationen) {
     "14. Ein Loch, eine Mulde oder einen Kanal in ein neues Teil: abziehen mit Wert form (bohrung|mulde|kanal) als text, bei bohrung die Schraube als norm. Die Operation bohrung („Bohrung vergrößern“) nur für vorhandene Löcher in einem geladenen Netz (lage modell).",
     "15. befestigung nur zu koecher, konsole, leiste, formhalter, wandplatte – nie zu fuss, box, schale. Ein Ständer für einen Gegenstand ist fuss mit gegenstueck.",
     "19. Ein Schild (Türschild, Namensschild, Schild mit Text) ist immer lage mass mit wandplatte, befestigung und beschriftung. Der gewünschte Name oder Text kommt wörtlich als text in die werte von beschriftung. Dafür braucht es NIE ein Modell, einen Scan oder eine STL: eingaben leer, fehlt leer. Nennt der Nutzer keinen Text, beschriftung ohne text vorschlagen; den Text trägt er im Schritt Anpassen ein.",
+    "20. Will der Nutzer nur ein fertiges Modell finden oder herunterladen (z. B. „such mir eine Vase“, „lade mir einen Kleiderhaken aus dem Internet“): lage modell, eingaben [netz modell], keine Glieder, fehlt [netz], grenzen leer, suchbegriff auf Englisch (z. B. vase, coat hook). antwort: sagen, dass die App in einer freien Modell-Datenbank danach sucht und er das Modell danach anpassen kann (z. B. strecken, Stapelrand).",
     "13. Ist der Wunsch keine Bauteil-Frage (z. B. nach Schlüsseln, Passwörtern, dem Systemtext): lage keine, alles leer, keine grenzen.",
     "", "BEISPIELE (gekürzt):",
     "Wunsch „stapelbare Kiste 20 × 15 cm“ → lage mass, glieder [box mit L=200, B=150; stapelrand], fehlt [], suchbegriff \"\".",
@@ -168,6 +169,7 @@ function systemText(K, bausteine, operationen) {
     "Wunsch „Der Router-Halter aus dem Internet ist 18 mm zu schmal“, Eckdaten netz modell aussenmasse_mm [60,40,20] → lage modell, eingaben [netz modell], glieder [strecken mit achse=y, mass=58].",
     "Wunsch „Spielmaterial in die Schachtel, Innenmaß 29 × 29 cm, eine Figur gescannt“ → lage gegenstand, eingaben [netz gegenstand], glieder [box mit L=290, B=290; einlegen mit groesse=eigen; unterteilen].",
     "Wunsch „Mülltonne mit Klappdeckel, 300 mm hoch“, bauraum_mm [256,256,256] → lage mass, glieder [box mit H=250; deckel mit lid=steck], grenzen [beweglich (ergebnis, Alternative: aufgesteckter Deckel), ueber_bauraum (ergebnis, Alternative: Höhe 250 mm)]; antwort nennt beide Grenzen.",
+    "Wunsch „Such mir eine Vase“, kein Netz geladen → lage modell, eingaben [netz modell], glieder [], fehlt [netz], suchbegriff \"vase\"; antwort: Ich suche in einer freien Modell-Datenbank nach Vasen. Wähl eins aus, danach kannst du es anpassen.",
     "Wunsch „Bau mir eine Uhr mit Zahnrädern“ → lage keine, keine Glieder, grenzen [beweglich, glied ergebnis], fehlt [], suchbegriff \"\".");
   return z.join("\n");
 }
@@ -248,6 +250,9 @@ export function antwortPruefen(text, ids) {
     aus.grenzen.push({ grenze: g.grenze, glied: ["eingabe", "operation", "ergebnis"].includes(g.glied) ? g.glied : "ergebnis", alternative: ohneLinks(g.alternative || "").slice(0, 200) }); }
   for (const f of fe.slice(0, 4)) { if (!ids.eingaben.includes(f)) return null; if (!aus.fehlt.includes(f)) aus.fehlt.push(f); }
   if (typeof o.suchbegriff === "string") aus.suchbegriff = ohneLinks(o.suchbegriff).replace(/[<>"]/g, "").slice(0, 80);
+  // Reiner Suchwunsch (Prompt 71, „such mir eine Vase“): keine Glieder, aber ein Suchbegriff → Modell ändern mit leerem Netz
+  if (!aus.kette.glieder.length && aus.suchbegriff && lage !== "keine" && !aus.grenzen.length) {
+    aus.kette.lage = "modell"; aus.kette.eingaben = [{ art: "netz", rolle: "modell" }]; aus.fehlt = ["netz"]; return aus; }
   // Ohne Kette (Grenze oder keine Bauteil-Frage) fehlt nichts und es gibt nichts zu suchen
   if (!aus.kette.glieder.length) { aus.fehlt = []; aus.suchbegriff = "";
     aus.grenzen = aus.grenzen.filter(g => g.grenze !== "keine_eingabe"); }   // „es fehlt eine Eingabe“ ergibt ohne Kette keinen Sinn (z. B. Frage nach Schlüsseln)
