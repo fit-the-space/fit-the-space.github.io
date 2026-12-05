@@ -1875,3 +1875,31 @@ Antwort: Ja, Wikimedia Commons. Dort liegen rund 11.900 STL-Dateien, alle mit fr
 **Betroffene Dateien:** vermittler/kern.js, js/netz/suche.js, index.html und tests/vermittler-test.html (v=70)
 
 **Commit-Nachrichten:** Prompt 70: Chat nennt Suchbegriffe auf Englisch · Prompt 70: Hinweis bei null Treffern, Protokoll
+
+## Prompt 71 – Chat sucht bei „Such mir eine Vase“, Suche auf der Startkarte genannt (05.12.2026)
+
+**Prompt 1 (nur ein Bild):** Screenshot des Chats. Auf „Suche mir eine Vase“ und „Lade mir eine Vase aus dem Internet runter“ antwortete der Chat nur „Lade ein Modell oder einen Scan einer Vase“. Es kamen weder ein Suchbegriff noch ein Knopf.
+
+**Ursache:** Der Vermittler ließ einen Suchbegriff nur durch, wenn der Chat zugleich ein Bauteil in die Kette legt. Ein reiner Suchwunsch hat aber kein Bauteil, deshalb wurde der Begriff gelöscht. Diese Regel stammt noch aus der Zeit, als es keine Suche in der App gab (Prompt 69 hätte sie mit anpassen müssen).
+
+**Prompt 2 (Zwischenfrage, Claude unterbrochen):**
+> Wie soll ich denn generell die Internetschnittstelle finden? Gibt es die irgendwo unter Modelle ändern?
+
+Antwort: Ja. „Modell ändern“ führt zu Anpassen, dort steht die Suche in der Netz-Karte unter dem Ablagefeld. Sie erscheint auch beim Gegenstand und über den Knopf im Chat. Claude hat zwei Änderungen vorgeschlagen.
+
+**Prompt 3 (Entscheidung):**
+> Ja, beides
+
+**Was sich geändert hat:**
+- **Vermittler:** Neue Regel 20 und ein Beispiel. Will jemand nur ein fertiges Modell finden oder herunterladen, kommt „Modell ändern“ mit leerem Netz und englischem Suchbegriff („vase“). Die Prüfung lässt den Suchbegriff jetzt auch ohne Glieder durch, außer bei einer Grenze oder einer Frage, die keine Bauteil-Frage ist.
+- **App:** Ein solcher Suchwunsch stellt die Kette auf „Modell ändern“ (Rückgängig holt die alte zurück), wechselt zu Anpassen und sucht sofort. In der Chat-Blase steht: „Die Treffer stehen im Schritt Anpassen unter „Eingaben“. Ein Klick lädt das Modell.“
+- **Startkarte „Modell ändern“:** Der Text lautet jetzt „Eigene STL oder online suchen – dann strecken, Stapelrand …“, damit man die Suche findet.
+- **Test:** Zwei neue Prüfungen im Vermittler-Test, Suchwunsch ohne Glieder und Grenze ohne Suchbegriff.
+
+**Geprüft:** Vermittler-Test Teil 1 alle bestanden. Mit dem echten Chat (Cloudflare Workers AI) lieferten „Suche mir eine Vase“ und „Lade mir eine Vase aus dem Internet runter“ den Begriff „vase“ und 24 Treffer in Anpassen. „Finde mir einen Kleiderhaken zum Ausdrucken“ lieferte „coat hook“, dazu hat Commons nichts; es erscheinen der Hinweis und die Knöpfe zu den anderen Seiten. „Stapelbare Kiste 20 × 15 cm“ und „Halter für meine Fernbedienung an der Wand“ laufen weiter wie vorher, ohne Suche. Startkarte bei 1280 × 800 und 320 × 568 hell, Konsole ohne Fehler. Nicht geprüft: Groq, echtes Smartphone.
+
+**Screenshots:** prompt-log-bilder/71-vorher-vase-ohne-suche.webp (Bild zum Prompt), 71-chat-vase-sucht.jpg, 71-vasen-in-anpassen.jpg, 71-startkarte-handy.jpg
+
+**Betroffene Dateien:** vermittler/kern.js, js/chat/chat.js, js/ui/schritte.js, tests/vermittler-test.html, index.html (v=71), docs/design-und-uebernahme.md
+
+**Commit-Nachrichten:** Prompt 71: Chat sucht bei reinem Suchwunsch, Startkarte nennt die Suche · Prompt 71: Protokoll
