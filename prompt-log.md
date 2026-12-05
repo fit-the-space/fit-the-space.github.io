@@ -1852,3 +1852,26 @@ Antwort: Ja, Wikimedia Commons. Dort liegen rund 11.900 STL-Dateien, alle mit fr
 **Betroffene Dateien:** js/netz/suche.js (neu), js/ui/eingaben.js, js/chat/chat.js, css/style.css, index.html und tests/vermittler-test.html (v=69), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 69: Modelle online suchen in Wikimedia Commons
+
+## Prompt 70 – Chat nennt Suchbegriffe auf Englisch (05.12.2026)
+
+**Prompt:**
+> Ja, auf Englisch
+
+(Antwort auf Claudes Frage am Ende von Prompt 69: „Soll der Chat seine Suchbegriffe künftig auf Englisch liefern?“)
+
+**Was sich geändert hat:**
+- **Vermittler:** Regel 12 sagt jetzt: Suchbegriff immer auf Englisch, ein bis drei Wörter, ohne Maße und Marken, z. B. „router wall mount“. Die Antwort im Chat bleibt Deutsch.
+- **Hinweis bei null Treffern:** „Versuch ein einzelnes englisches Wort (z. B. „holder“)“ statt „ein englisches Wort“, weil der Begriff jetzt schon englisch ist.
+
+**Ehrlich festgehalten:** Der echte Chat lieferte zum Wunsch „Halter für meine Kopfhörer zum Aufhängen, … fertiges Modell aus dem Internet“ den Suchbegriff „headphone hook“. Commons findet dazu nichts. „headphone“ allein bringt ein einziges Symbol-Modell, „hook“ vor allem archäologische Angelhaken. Die Datenbank ist für Alltagsteile klein. Eine automatische Ersatzsuche mit einzelnen Wörtern hat Claude deshalb nicht eingebaut, sie hätte nur unpassende Treffer gebracht. In diesem Fall helfen die Knöpfe zu MyMiniFactory, Printables und Thingiverse, und sie bekommen jetzt einen englischen Begriff.
+
+**Probleme unterwegs:** Wie in Prompt 68 ließ sich der Vermittler erst nach dem Hochladen mit dem echten Sprachmodell testen. Deshalb gibt es zwei Commits: erst die Regel, dann Hinweistext und Protokoll.
+
+**Geprüft:** Teil 1 des Vermittler-Tests (vorgetäuschte Anbieter) komplett bestanden. Echter Chat über Cloudflare Workers AI: Suchbegriff „headphone hook“. Der Knopf „Modell online suchen“ wechselt zu Anpassen und sucht. Bei null Treffern erscheinen der neue Hinweis und die drei Knöpfe. Laptop dunkel, Konsole ohne Fehler. Nicht geprüft: Groq, Handy (nur ein Satz geändert).
+
+**Screenshots:** prompt-log-bilder/70-englischer-suchbegriff.jpg
+
+**Betroffene Dateien:** vermittler/kern.js, js/netz/suche.js, index.html und tests/vermittler-test.html (v=70)
+
+**Commit-Nachrichten:** Prompt 70: Chat nennt Suchbegriffe auf Englisch · Prompt 70: Hinweis bei null Treffern, Protokoll

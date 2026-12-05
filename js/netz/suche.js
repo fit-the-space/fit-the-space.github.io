@@ -85,7 +85,7 @@ function sucheBlock(e,laden){
     if(SUCHE.weiter){ const mehr=document.createElement("button"); mehr.type="button"; mehr.className="btn small"; mehr.textContent=SUCHE.laeuft?"Sucht …":"Mehr Treffer"; mehr.disabled=SUCHE.laeuft;
       mehr.addEventListener("click",()=>sucheStarten(SUCHE.begriff,true)); w.appendChild(mehr); }
   }
-  if(T&&!T.length&&!SUCHE.laeuft){ const p=document.createElement("p"); p.className="hint"; p.textContent=`In Commons nichts zu „${SUCHE.begriff}“ gefunden. Versuch ein englisches Wort – oder such auf einer dieser Seiten, lade dort herunter und zieh die Datei hierher:`; w.appendChild(p); }
+  if(T&&!T.length&&!SUCHE.laeuft){ const p=document.createElement("p"); p.className="hint"; p.textContent=`In Commons nichts zu „${SUCHE.begriff}“ gefunden. Versuch ein einzelnes englisches Wort (z. B. „holder“) – oder such auf einer dieser Seiten, lade dort herunter und zieh die Datei hierher:`; w.appendChild(p); }
   // Andere Seiten: immer, sobald gesucht wurde (dort gibt es mehr Modelle; Lizenz dort selbst prüfen)
   if(T&&!SUCHE.laeuft){
     if(T.length){ const p=document.createElement("p"); p.className="hint"; p.textContent="Nichts Passendes? Auf diesen Seiten gibt es mehr. Lade dort herunter und zieh die Datei hierher:"; w.appendChild(p); }
