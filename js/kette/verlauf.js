@@ -12,7 +12,12 @@ function verlaufMerken(sofort){
 }
 function verlaufLaden(s){
   const o=JSON.parse(s); state.kette=o.kette; state.type=o.type; state.v[o.type]=o.v; state.page=bereichVon(o.type);
-  verlauf.letzter=s; ketteMeldung=""; renderAll(); verlaufKnoepfe();
+  verlauf.letzter=s; ketteMeldung="";
+  // Prompt 76: Geändert wird nur in Wunsch und Anpassen. Aus dem Export (oder wenn Anpassen nicht mehr erreichbar ist)
+  // führt Rückgängig dorthin zurück, wo man die Änderung sieht und weiterarbeiten kann.
+  const ziel=state.schritt==="export"||!schrittErreichbar(state.schritt)?(schrittErreichbar("anpassen")?"anpassen":"wunsch"):state.schritt;
+  if(ziel!==state.schritt) schrittWechseln(ziel); else renderAll();
+  verlaufKnoepfe();
 }
 function rueckgaengig(){ clearTimeout(verlauf.timer); if(!verlauf.zurueck.length) return; verlauf.vor.push(verlauf.letzter); verlaufLaden(verlauf.zurueck.pop()); }
 function wiederholen(){ if(!verlauf.vor.length) return; verlauf.zurueck.push(verlauf.letzter); verlaufLaden(verlauf.vor.pop()); }

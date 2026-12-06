@@ -2025,3 +2025,20 @@ Im Bild: „card-box-1.stl“ ist geladen, darunter steht die Karte „Maße · 
 **Betroffene Dateien:** js/chat/chat.js, js/netz/netze.js, js/ui/eingaben.js, index.html und tests/vermittler-test.html (v=75), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 75: Netz „Wird verändert“ und Grundkörper sauber trennen
+
+## Prompt 76 – Rückgängig im Export führt zurück nach Anpassen (06.12.2026)
+
+**Prompt:**
+> Wenn ich bei Export bin, komme ich bei rückgängig nicht mehr zurück in das Tool anpassen. Es werden nur die 3D-Modelle zurückgesetzt.
+
+**Ursache:** Der Verlauf merkt sich nur Kette, Bauteilart und Werte, nicht den Schritt. „Rückgängig“ setzte im Export deshalb das Teil zurück, man blieb aber im Export und sah nicht, was sich geändert hatte.
+
+**Was sich geändert hat:** „Rückgängig“ und „Wiederholen“ im Export wechseln nach Anpassen, wo die Kette und ihre Werte stehen. Ist Anpassen danach nicht mehr erreichbar (kein Grundkörper und kein Netz mehr), geht es nach Wunsch. In Wunsch und Anpassen bleibt man wie bisher im Schritt.
+
+**Geprüft:** Box angelegt, Länge von 160 auf 200 mm, weiter zum Export, „Rückgängig“: Schritt 2 · Anpassen, Länge 160 mm. „Wiederholen“ ergab wieder 200 mm, man blieb in Anpassen. Laptop 1280 × 800 hell und Handy 390 × 844 dunkel, Konsole ohne neue Fehler. Nicht geprüft: echtes Smartphone.
+
+**Screenshot:** prompt-log-bilder/76-rueckgaengig-zurueck-in-anpassen-handy-dunkel.jpg
+
+**Betroffene Dateien:** js/kette/verlauf.js, index.html und tests/vermittler-test.html (v=76), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 76: Rückgängig im Export führt zurück nach Anpassen
