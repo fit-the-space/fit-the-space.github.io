@@ -490,7 +490,8 @@ body.ohne-grund #viewMode, body.ohne-grund #toPlan{display:none!important}
 .treffer:disabled{opacity:.5;cursor:wait}
 .treffer.laedt{opacity:1;border-color:var(--accent)}
 .treffer img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:#222;border-radius:6px}
-.treffer b{font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.treffer b{font-weight:600;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.treffer-platz{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/3;border-radius:6px;background:transparent;border:2px dashed color-mix(in srgb,var(--muted) 45%,transparent);color:var(--muted);font:700 11px var(--body);letter-spacing:.04em;text-transform:uppercase;text-align:center;padding:4px;box-sizing:border-box;overflow-wrap:anywhere}
 .treffer small{color:var(--muted);font-size:11px;line-height:1.3;overflow-wrap:anywhere}
 .suche-seiten .chip{text-decoration:none}
 /* Zwei Quellen (Prompt 73): Überschrift je Quelle, MyMiniFactory-Kachel als Link mit Urheber darunter */

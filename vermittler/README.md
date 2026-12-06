@@ -99,7 +99,7 @@ Dritte Adresse `/websuche` (POST `{q}`). Der Vermittler fragt die Suchmaschine T
 nur **Modellseiten** (keine Such-, Tag- oder Profilseiten) mit Plattform, Name, Urheber (falls im Titel), kurzem Text und
 Vorschaubild. **Keine Dateien und keine Lizenz:** Die Suchmaschine kennt die Lizenz nicht; die App schreibt deshalb
 „Lizenz dort prüfen“. MyMiniFactory ist ausgenommen, weil es über `/suche` schon mit Lizenzfilter kommt.
-Die App fragt nur, wenn man auf **„Im Web suchen“** tippt – so reicht das kostenlose Kontingent.
+Die App fragt nur, wenn man auf **„Auch im Web suchen“** tippt – so reicht das kostenlose Kontingent.
 
 **Kosten (Stand 06.12.2026):** kostenlos 1000 Suchen im Monat, **ohne Kreditkarte**. Danach liefert Tavily einen Fehler
 (Status 432) statt einer Rechnung; die App zeigt dann „Die kostenlosen Websuchen für diesen Monat sind aufgebraucht“.
@@ -112,7 +112,7 @@ Die Zähler unten (Standard 30 am Tag gesamt) halten die Suchen unter 1000 im Mo
    Mit dem Kopier-Symbol kopieren. Nirgends sonst speichern, nicht an Claude schicken.
 3. Cloudflare → Worker `fit-the-space-github-io` → **Einstellungen** → **Variablen und Geheimnisse** → **Hinzufügen** →
    Typ **Secret** → Name `TAVILY_API_KEY` → Wert einfügen → **Bereitstellen**. Danach die Zwischenablage leeren.
-4. Ohne Schlüssel antwortet `/websuche` mit `nicht_eingerichtet`; die App zeigt dann keinen Knopf „Im Web suchen“.
+4. Ohne Schlüssel antwortet `/websuche` mit `nicht_eingerichtet`; die App zeigt dann keinen Knopf „Auch im Web suchen“.
 
 | Variable | Standard | Wirkung |
 |---|---|---|

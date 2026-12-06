@@ -397,9 +397,10 @@ export const WEB_PLATTFORMEN = [
   { wirt: "thingiverse.com", name: "Thingiverse", modell: /\/thing:\d+/ },
   { wirt: "cults3d.com",     name: "Cults",       modell: /\/3d-model\// },
   { wirt: "thangs.com",      name: "Thangs",      modell: /\/3d-model\// }];
-// Titel wie „Cable clip by Anna | Download free STL model | Printables.com“ → Name „Cable clip“, Urheber „Anna“
+// Titel wie „Cable clip by Anna | Download free STL model | Printables.com“ → Name „Cable clip“, Urheber „Anna“;
+// Cults trennt mit „ · “ („Kartenhalter · STL File for 3D printing · Cults“)
 export function webTitel(t) {
-  const erst = String(t || "").replace(/[<>]/g, "").split(/\s+[|–—-]\s+/)[0].trim();
+  const erst = String(t || "").replace(/[<>]/g, "").split(/\s+[|–—·•-]\s+/)[0].trim();
   const m = erst.match(/^(.+?)\s+by\s+(.{1,60})$/i);
   return m ? { name: m[1].trim().slice(0, 120), urheber: m[2].trim() } : { name: erst.slice(0, 120), urheber: "" };
 }

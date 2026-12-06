@@ -2206,3 +2206,30 @@ Claude empfahl Tavily (kein Kostenrisiko), mit der Möglichkeit, später zu Brav
 
 ### Zusammenfassung Etappe „Mehr Modelle aus dem Web“ (Prompts 80–81)
 Die Frage nach MakerWorld führte zu einer allgemeinen Websuche. Vor dem Bauen wurden die Preise verglichen: Tavily ist ohne Kreditkarte und ohne Kostenrisiko, das gab den Ausschlag (80). Weil das kostenlose Kontingent knapp ist, sucht die App nur auf Knopfdruck, und der Vermittler zählt mit. Erstmals zeigt die App auch Modelle, deren Lizenz sie nicht kennt, mit dem Hinweis, sie auf der Seite zu prüfen. Ein Fehler von Claude (ein Skript vertauschte Zeichen) ließ sich mit dem Vergleich zum letzten Commit vollständig beheben. Mit dem echten Schlüssel kamen sofort brauchbare Treffer, vor allem von MakerWorld (81).
+
+## Prompt 82 – Suchbereich mit weniger Text, Ersatzfläche statt fehlender Bilder (06.12.2026)
+
+**Prompt (mit Bild):**
+> Mir werden leider bei der Websuche keine Hinweisbilder angezeigt und das ist alles schon wieder viel zu überladen mit Text zum Beschreiben und alles Mögliche.
+
+Im Bild: Suche „Kartenhalter“. Die MyMiniFactory-Kacheln zeigen „veränderbar · Namensnennung · nicht verkaufen · 220 × 50 × 35 mm“. Darunter steht „Im Web · öffnet die Modellseite – Lizenz dort prüfen, herunterladen und die Datei hierher ziehen“, dann sechs Kacheln ohne Bild, eine davon mit dem langen Cults-Titel „… · STL File for 3D printing · Cults“.
+
+**Ursache Bilder:** Tavily schickt nur für einen Teil der Seiten ein Bild mit, für die deutschen MakerWorld-Seiten zu „Kartenhalter“ gar keins. Die App selbst kann die Bilder nicht von den Modellseiten holen: Der Browser darf die fremden Seiten nicht lesen, und das Auslesen über den Vermittler verbieten die Bedingungen der Plattformen.
+
+**Was sich geändert hat:**
+- **Weniger Text:** Die Überschriften heißen nur noch „Wikimedia Commons“, „MyMiniFactory“ und „Im Web · Lizenz dort prüfen“. Statt „Nichts Passendes? Auf diesen Seiten gibt es mehr …“ steht „Selbst suchen auf:“. Der Hinweis vor dem Knopf entfällt, der Knopf heißt „Auch im Web suchen“. Die Erklärungen stehen nur noch im Info-Knopf.
+- **MyMiniFactory-Kacheln:** nur Name und Maße. Die Lizenz steht im Tooltip und für Screenreader. „von …“ mit Link zum Profil bleibt, das verlangen die Richtlinien von MyMiniFactory.
+- **Web-Kacheln:** nur Name und Plattform. Der Urheber steht im Tooltip.
+- **Lange Namen:** höchstens drei Zeilen.
+- **Cults-Titel:** Der Vermittler schneidet „· STL File for 3D printing · Cults“ ab.
+- **Ohne Bild:** Statt eines leeren Lochs zeigt die Kachel eine gestrichelte Fläche mit dem Namen der Plattform, damit alle Kacheln gleich aufgebaut sind.
+
+**Probleme unterwegs:** Die Ersatzfläche war zuerst schwarz gefüllt und wirkte im hellen Modus zu schwer. Jetzt ist sie durchsichtig mit gestricheltem Rand.
+
+**Geprüft:** Echte Antworten des Vermittlers („Kartenhalter“ im Web, „card holder“ bei MyMiniFactory) in die lokale App eingespielt. Laptop 1280 × 800 hell, Handy 390 × 844 dunkel ohne waagrechtes Scrollen, Konsole ohne Fehler. Vermittler-Test alle bestanden, eine neue Prüfung für Cults-Titel. **Offen:** Mehr echte Bilder gibt es so nicht. Möglich wäre die gründlichere Suche bei Tavily („advanced“), die eventuell mehr Bilder liefert, aber 2 statt 1 Credit kostet (dann etwa 500 statt 1000 Suchen im Monat). Das ist noch nicht getestet.
+
+**Screenshots:** prompt-log-bilder/82-vorher-websuche.webp (Bild zum Prompt), 82-mmf-kacheln-knapp.jpg, 82-weniger-text-platzhalter.jpg
+
+**Betroffene Dateien:** js/netz/suche.js, css/style.css, vermittler/kern.js, vermittler/README.md, tests/vermittler-test.html, index.html (v=82), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 82: Suchbereich mit weniger Text, Ersatzfläche für fehlende Bilder
