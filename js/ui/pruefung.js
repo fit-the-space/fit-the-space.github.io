@@ -42,16 +42,51 @@ function zeile(ok,text,lang,aktion){
   const li=document.createElement("li"), d=document.createElement("details"); d.className="alert"; d.dataset.id=text;
   const s=document.createElement("summary"); s.textContent=text; d.appendChild(s);
   if(lang){ const p=document.createElement("p"); p.textContent=lang; d.appendChild(p); }
-  // Aktion direkt an der Warnung, z. B. „Fase einfügen“ beim Überhang
-  if(aktion){ const b=document.createElement("button"); b.type="button"; b.className="btn small"; b.textContent=aktion[0]; b.addEventListener("click",e=>{ e.preventDefault(); aktion[1](); }); d.appendChild(b); }
-  li.appendChild(d); return li;
+  li.appendChild(d);
+  // Aktion direkt an der Warnung, z. B. „Fase einfügen“ beim Überhang. Prompt 87: unter der gelben Zeile und immer
+  // sichtbar, nicht erst nach „Details“
+  if(aktion){ const b=document.createElement("button"); b.type="button"; b.className="btn small alert-knopf"; b.textContent=aktion[0]; b.addEventListener("click",e=>{ e.preventDefault(); aktion[1](); }); li.appendChild(b); }
+  return li;
+}
+/* ---------- Knöpfe zum Beheben (Prompt 87) ----------
+   Lässt sich eine Warnung mit einem Baustein oder einer Operation beheben, die es in der App gibt, steht der passende
+   Knopf direkt an der Warnung – abhängig vom Fehler. Jeder Knopf liefert [Beschriftung, Funktion] oder null. */
+const behoben=()=>{ renderAll(); verlaufMerken(); };
+// Kette: Arbeitsschritt bzw. Grundkörper entfernen, Pflicht-Baustein ergänzen
+function knopfKette(f){
+  const k=state.kette, g=grundVon(k);
+  if(f.entfernen&&k.glieder.some(x=>x.id===f.entfernen)) return [g&&g.id===f.entfernen?`${KAT_B[g.b].name} entfernen`:"Arbeitsschritt entfernen",()=>{ gliedEntfernen(f.entfernen); verlaufMerken(); }];
+  if(f.zusatz&&KAT_B[f.zusatz]) return [`${KAT_B[f.zusatz].name} ergänzen`,()=>{ zusatzHinzufuegen(f.zusatz); verlaufMerken(); }];
+  return null;
+}
+// Netz zu dünn: Versetzen nach außen; der Betrag reicht für die Mindestwand (mit kleinem Zuschlag für die Messung)
+function knopfVerdicken(mm){
+  if(opMoeglich("versetzen")) return null;
+  const x=state.kette.glieder.find(g=>g.op==="versetzen"), alt=x?(opWerte(x).betrag||0):0;
+  const plus=Math.max(0.1,Math.ceil(((KATALOG.wandMin-mm)/2+0.05)*10)/10), neu=Math.round(Math.min(5,alt+plus)*10)/10;
+  if(neu<=alt) return null;
+  return [x?`Versetzen auf +${mmDE(neu)} mm`:`Wände verdicken (+${mmDE(neu)} mm)`,()=>{
+    if(!x) opHinzufuegen("versetzen"); const y=state.kette.glieder.find(g=>g.op==="versetzen"); if(!y) return;
+    y.p={...(y.p||{}),betrag:neu}; y.h="du"; behoben(); }];
+}
+// Grundkörper zu dünn: Wand- und Bodenstärke (bzw. Plattenstärke) auf die Mindestwand stellen
+function knopfWandstaerke(v,versetzt){
+  const ziel=Math.ceil((KATALOG.wandMin-2*(versetzt||0))*5-1e-9)/5, keys=["t","tb","P"].filter(k=>typeof v[k]==="number"&&v[k]<ziel);
+  if(!keys.length||ziel>5) return null;
+  return [`Wandstärke auf ${mmDE(ziel)} mm`,()=>{ for(const k of keys){ v[k]=ziel; feldGeaendert(k); } behoben(); }];
+}
+// Zu groß für den Drucker: Box und Schale lassen sich in Teile unterteilen
+function knopfBauraum(){
+  const g=grundVon(state.kette);
+  if(!g||!["box","schale"].includes(g.b)||state.kette.glieder.some(x=>x.op==="unterteilen")||opMoeglich("unterteilen")) return null;
+  return ["In Teile unterteilen",()=>{ opHinzufuegen("unterteilen"); verlaufMerken(); }];
 }
 let letzteWarnungen=0, pruefGutOffen=null;   // null: noch nicht von Hand auf- oder zugeklappt
 function zeigePruefung(model,mesh,v,extra){
   const listen=document.querySelectorAll(".pruefung"), offen=new Set([...document.querySelectorAll(".pruefung details[open]")].map(d=>d.dataset.id));
   const zeilen=[], mmT=x=>mmDE(x); let bettZeile="";
   // Kette selbst
-  const pk=pruefeKette(state.kette); for(const f of pk.fehler) zeilen.push([false,f.text,f.alternative]);
+  const pk=pruefeKette(state.kette); for(const f of pk.fehler) zeilen.push([false,f.text,f.alternative,knopfKette(f)]);
   // Ergebnisse der Operationen (Strecken, Gegenstück, Unterteilen, Rand) – dort, wo sie auftreten
   for(const z of (extra||[])) zeilen.push(z);
   if(model){
@@ -59,10 +94,10 @@ function zeigePruefung(model,mesh,v,extra){
     // Netz: am Abstandsfeld gemessen (5-%-Wert der dünnsten Stellen)
     if(model.istNetz){ const w=model.netzWand, quelle=w&&w.versetzt?`gemessen, mit Versetzen ${w.versetzt>0?"+":""}${mmT(w.versetzt)} mm`:"gemessen";
       zeilen.push(!w?[true,"Wandstärke wird gemessen …"]:!isFinite(w.mm)?[true,`Wände mindestens ${mmT(Math.round(w.grenze*10)/10)} mm dick (${quelle})`,"","Wandstärke"]:w.mm>=KATALOG.wandMin?[true,`Dünnste Wand etwa ${mmT(Math.round(w.mm*10)/10)} mm (${quelle})`,"","Wandstärke"]:
-        [false,`Dünnste Wand etwa ${mmT(Math.round(w.mm*10)/10)} mm`,`Am Netz ${quelle}: Einige Stellen sind dünner als ${mmT(KATALOG.wandMin)} mm und können brüchig werden oder im Slicer verschwinden. Bei Scans können auch Rauschen und dünne Scan-Fehler der Grund sein.`]); }
-    else if(isFinite(wand)) zeilen.push(wand>=KATALOG.wandMin-1e-9?[true,`Wandstärke ${mmT(wand)} mm`,"","Wandstärke"]:[false,`Wandstärke ${mmT(wand)} mm ist sehr dünn`,`Unter ${mmT(KATALOG.wandMin)} mm (drei Bahnen mit 0,4-mm-Düse) wird die Wand leicht brüchig oder bekommt Lücken. Wandstärke erhöhen.`]);
+        [false,`Dünnste Wand etwa ${mmT(Math.round(w.mm*10)/10)} mm`,`Am Netz ${quelle}: Einige Stellen sind dünner als ${mmT(KATALOG.wandMin)} mm und können brüchig werden oder im Slicer verschwinden. Bei Scans können auch Rauschen und dünne Scan-Fehler der Grund sein. „Wände verdicken“ schiebt die ganze Oberfläche etwas nach außen – Öffnungen werden dabei etwas enger.`,knopfVerdicken(w.mm)]); }
+    else if(isFinite(wand)) zeilen.push(wand>=KATALOG.wandMin-1e-9?[true,`Wandstärke ${mmT(wand)} mm`,"","Wandstärke"]:[false,`Wandstärke ${mmT(wand)} mm ist sehr dünn`,`Unter ${mmT(KATALOG.wandMin)} mm (drei Bahnen mit 0,4-mm-Düse) wird die Wand leicht brüchig oder bekommt Lücken. Wandstärke erhöhen.`,knopfWandstaerke(v,model.versetzt)]);
     const bett=(model.alerts||[]).find(a=>a.id==="bett"), d=model.printDims||model.dims; if(bett) bettZeile=bett.kurz;
-    zeilen.push(bett?[false,bett.kurz,bett.lang]:[true,`Außenmaß ${d.map(mmT).join(" × ")} mm passt in den Bauraum`,"","Bauraum"]);
+    zeilen.push(bett?[false,bett.kurz,bett.lang,knopfBauraum()]:[true,`Außenmaß ${d.map(mmT).join(" × ")} mm passt in den Bauraum`,"","Bauraum"]);
     if(mesh){ const u=ueberhang(mesh,model,current&&current.h); model.ueberhang=u;
       const kleinTxt=u.klein?` Kleine Stellen bis ${UEBERHANG_KLEIN} mm (z. B. die Oberseite von Schraub- oder Steck­löchern) und schmale Stufen bis ${mmDE(UEBERHANG_SCHMAL)} mm (z. B. am Stapelfuß) druckt der Drucker ohne Stütze, sie zählen nicht.`:"";
       if(!u.stellen.length) zeilen.push([true,`Kein Überhang, der Stützen braucht`+(u.klein?(u.klein>9?" (nur kleine Stellen, unbedenklich)":` (${u.klein} kleine Stelle${u.klein>1?"n":""} unbedenklich)`):""),"","Überhang"]);

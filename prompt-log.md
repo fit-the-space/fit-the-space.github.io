@@ -2320,3 +2320,42 @@ Im Bild: Netz „card-box-1.stl“, Ausgangslage „Modell ändern“, „✓ Fu
 **Betroffene Dateien:** js/ui/eingaben.js, index.html und tests/vermittler-test.html (v=86)
 
 **Commit-Nachricht:** Prompt 86: Kein Rolle-Schalter bei „Modell ändern“
+
+## Prompt 87 – Knöpfe zum Beheben direkt an den Warnungen (06.12.2026)
+
+**Vorher (Frage, ohne Änderung):** Lioba schickte ein Bild: card-box liegt flach, der Rolle-Schalter ist weg, die Prüfung meldet eine dünne Wand und einen Überhang. Dann fragte sie:
+> Mir wird jetzt hier gesagt, die Wandstärke ist zu dünn. Wie kann ich das jetzt verändern?
+
+**Antwort:** Über „+ Ergänzen → Versetzen“ mit positivem Betrag. Das schiebt die ganze Oberfläche nach außen, die Wand wird um das Doppelte dicker. Die App hatte dafür aber keinen Hinweis an der Warnung.
+
+**Prompt (Entscheidung):**
+> Wenn es zu Fehlermeldungen kommt, die man beheben kann durch die Buttons, die oben da sind, sollten die in irgendeiner Form auch auswählbar sein. Das sollte abhängig sein von den Fehlern.
+
+**Was sich geändert hat:** Unter jeder Warnung, die sich mit einem vorhandenen Werkzeug beheben lässt, steht ein Knopf. Er ist immer sichtbar, nicht erst unter „Details“:
+- **Dünne Wand am Netz:** „Wände verdicken (+0,2 mm)“. Der Knopf fügt „Versetzen“ ein oder erhöht den Betrag so weit, dass die Wand 1,2 mm erreicht.
+- **Dünne Wand am Grundkörper (Box, Halter …):** „Wandstärke auf 1,2 mm“.
+- **Box oder Schale größer als das Druckbett:** „In Teile unterteilen“.
+- **Überhang:** „Fase einfügen“. Den Knopf gab es schon, er steckte aber bisher unter „Details“.
+- **Fehler in den Arbeitsschritten:** „Arbeitsschritt entfernen“, „Box entfernen“ (z. B. Netz „Wird verändert“ und Grundkörper zugleich) oder „<Baustein> ergänzen“. Dafür liefert `pruefeKette` zu jedem Fehler mit, welches Glied weg soll oder welcher Baustein fehlt.
+
+Ohne passendes Werkzeug gibt es keinen Knopf. „Rückgängig“ nimmt jeden Knopfdruck zurück. Auf dem Handy sind die Knöpfe 44 px hoch.
+
+**Geprüft:**
+- Mit einer selbst erzeugten Platte (40 × 30 × 1 mm) als „Modell ändern“: Warnung „Dünnste Wand etwa 1 mm“ mit Knopf, nach dem Klick „Versetzen · +0,2 mm“ und „✓ Wandstärke“.
+- Box mit 1 mm Wand → 1,2 mm, Warnung weg.
+- Box 400 mm lang → „Unterteilen“ eingefügt, Warnung weg.
+- „Box entfernen“ und „Arbeitsschritt entfernen“ funktionieren.
+- Laptop 1280 × 800 sowie Handy 390 × 844 und 320 × 568 dunkel: kein Überlauf, Konsole ohne Fehler.
+
+**Fehler beim Testen:** Zuerst schien es, als würden die Knöpfe nichts bewirken: Die Prüfung blieb stehen. Grund war der Test, nicht die App. Das Browserfenster war verdeckt, und ein verdeckter Tab rechnet die Ansicht nicht neu (`requestAnimationFrame` pausiert). Mit von Hand angestoßener Aktualisierung lief alles wie erwartet.
+
+**Nicht geprüft:** helle Ansicht; „Fase einfügen“ nur unverändert übernommen.
+
+**Screenshots:** prompt-log-bilder/87-knopf-waende-verdicken.jpg, 87-knopf-handy-dunkel.jpg
+
+**Betroffene Dateien:** js/kette/kette.js, js/ui/pruefung.js, css/style.css, index.html und tests/vermittler-test.html (v=87), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 87: Knöpfe zum Beheben direkt an den Warnungen
+
+### Zusammenfassung Etappe „Prüfung, die weiterhilft“ (Prompts 86–87)
+Beim Ausprobieren mit einer echten STL fielen zwei Dinge auf: ein Schalter, der in der gewählten Lage keinen Sinn ergibt (86), und Warnungen, die das Problem nennen, aber nicht zur Lösung führen (87). Jetzt hängt an jeder Warnung, die ein vorhandenes Werkzeug beheben kann, der passende Knopf. Gelernt: Eine Warnung ohne Weg zur Lösung lässt Nutzerinnen ratlos zurück. Wo die App die Lösung kennt, soll sie sie anbieten.
