@@ -506,7 +506,14 @@ body.ohne-grund #viewMode, body.ohne-grund #toPlan{display:none!important}
 .treffer{box-sizing:border-box;min-width:0;display:flex;flex-direction:column;gap:4px;width:100%;height:100%;text-align:left;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:6px;cursor:pointer;font:500 12px var(--body)}
 .treffer:hover:not(:disabled){border-color:var(--ink)}
 .treffer:disabled{opacity:.5;cursor:wait}
-.treffer.laedt{opacity:1;border-color:var(--accent)}
+.treffer.laedt{opacity:1;border-color:var(--accent);border-width:3px;padding:5px}
+/* Prompt 95: Fortschritt in der geklickten Kachel */
+.treffer-laden{display:flex;flex-direction:column;gap:4px;margin-top:2px;font:700 11px var(--body);color:var(--ink);line-height:1.3}
+.treffer-laden i{position:relative;display:block;height:7px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);overflow:hidden}
+.treffer-laden i::after{content:"";position:absolute;top:0;bottom:0;left:0;width:calc(var(--anteil,0) * 100%);background:var(--accent);transition:width .15s}
+.treffer-laden.unbestimmt i::after{width:40%;animation:laden-lauf 1.1s ease-in-out infinite}
+@keyframes laden-lauf{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){ .treffer-laden.unbestimmt i::after{animation:none;width:100%;opacity:.55} }
 .treffer img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:#222;border-radius:6px}
 .treffer b{font-weight:600;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
 .treffer-platz{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/3;border-radius:6px;background:transparent;border:2px dashed color-mix(in srgb,var(--muted) 45%,transparent);color:var(--muted);font:700 11px var(--body);letter-spacing:.04em;text-transform:uppercase;text-align:center;padding:4px;box-sizing:border-box;overflow-wrap:anywhere}

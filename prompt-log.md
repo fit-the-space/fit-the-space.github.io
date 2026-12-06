@@ -2554,3 +2554,42 @@ Im Bild: Auf „Kannst du mir helfen, ein Auto zu bauen, was ich drucken kann?�
 **Betroffene Dateien:** vermittler/kern.js, js/chat/chat.js, tests/vermittler-test.html, index.html (v=94), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 94: Chat sucht fertige Modelle statt abzulehnen (Auto, Figur …). Der Code wurde vor dem Live-Test gepusht, Protokoll und Spezifikation folgen im Commit „Prompt 94: Protokoll und Spezifikation“.
+
+## Prompt 95 – Ladeanzeige in der Suchkachel (06.12.2026)
+
+**Vorangegangene Frage (ohne Änderung, nicht eigens nummeriert):**
+> Irgendwie ist die App gerade total langsam. Was ist das Problem?
+
+Gemessen wurde:
+- App öffnen: 0,2 s.
+- Kasten neu rechnen: 40–80 ms.
+- STL mit 1,7 MB: 0,2 s; Scan mit 43 MB: 7 s.
+- Export mit 4 gemerkten Bauteilen: unter 60 ms.
+- Rechner: CPU 11 %, Arbeitsspeicher frei.
+
+Langsam war nur, was über das Netz geht: Chat 5–7 s, Modellsuche 2,5 s. Die Websuche brach einmal nach 10 s mit Fehler 502 ab (Tavily hing), kurz danach lief sie in 2,8 s.
+
+**Prompt (mit Bild):**
+> Das Laden dauert gerade lange. Es passiert nichts, wenn ich auf den Link draufklicke, erst nach ein paar Sekunden und das verwirrt mich, weil ich nicht weiß, ob die App arbeitet.
+
+Im Bild: Suche „go kart“, Pfeil auf die Kachel „SuperTuxKart – Cart textured“ (119,3 MB).
+
+**Ursache:** Nach dem Klick änderte sich nur der Statustext unten in der Netz-Karte. Er steht unter allen Treffern und war nicht zu sehen. Die Kacheln wurden erst neu gezeichnet, wenn alles fertig war. Bei 119 MB dauert schon das Herunterladen etwa 8 s.
+
+**Was sich geändert hat:**
+- **Sofortige Anzeige:** Gleich nach dem Klick wird die Kachel grün umrandet und die anderen grau. In der Kachel steht „Herunterladen … 42 % von 119,3 MB“ mit einem Balken; die Datei wird dazu stückweise gelesen.
+- **Aufbereiten:** Danach (Ausdünnen, Löcher schließen, Ausrichten) zeigt die Kachel den jeweiligen Schritt mit einem laufenden Balken. Bei „weniger Bewegung“ steht der Balken still.
+- **Große Dateien:** Kacheln über 40 MB zeigen schon vor dem Klick „groß, lädt länger“.
+
+**Geprüft:**
+- **Echter Ablauf mit der 119-MB-Datei:** Die Anzeige kommt nach 12 ms. Das Herunterladen läuft in 10-%-Schritten pro Sekunde und dauert etwa 8 s, das Aufbereiten etwa 6 s, dann ist das Modell da.
+- **Darstellung:** Laptop hell und Handy dunkel geprüft, Konsole ohne Fehler.
+
+**Screenshots:**
+- prompt-log-bilder/95-vorher-keine-rueckmeldung.webp (Bild zum Prompt)
+- 95-kachel-fortschritt-laptop.jpg
+- 95-kachel-fortschritt-handy-dunkel.jpg
+
+**Betroffene Dateien:** js/netz/suche.js, css/style.css, index.html und tests/vermittler-test.html (v=95), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 95: Ladeanzeige in der Suchkachel

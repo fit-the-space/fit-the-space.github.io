@@ -610,6 +610,7 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
   - **Computer:** Das Fenster ist so hoch wie die Spalte „Oder wähle selbst“, mindestens 360 px. Klappt rechts „Neu bauen“ auf, wächst es mit. Der Verlauf liegt absolut im Rahmen, damit er die Höhe nicht mitbestimmt.
   - **Handy:** 60 % der Bildschirmhöhe (höchstens 520 px). Solange nichts geschrieben ist, steht nur das Eingabefeld da (Klasse `leer`).
 - **Ergänzung (Prompt 94, 06.12.2026, Lioba):** Wünscht man sich einen ganzen Gegenstand, den die App nicht aus Grundkörpern bauen kann, den es aber als fertiges Modell gibt (Auto, Figur, Tier, Deko …), **sucht der Chat danach statt abzulehnen**. Das regelt Regel 21 im Systemtext (`vermittler/kern.js`), mit Beispiel „Auto bauen“ → suchbegriff „toy car“. Regel 13 („keine Bauteil-Frage“) gilt nur noch für Fragen ohne Bezug zu druckbaren Teilen. Will jemand ausdrücklich Mechanik (Räder drehen), sucht die App trotzdem und meldet die Grenze „beweglich“ dazu (`antwortPruefen` und `suchwunsch` in `js/chat/chat.js` behalten die Grenze).
+- **Ergänzung (Prompt 95, 06.12.2026, Lioba):** Ein Klick auf einen Commons-Treffer zeigt **sofort in der Kachel**, dass geladen wird: grüner Rand, die anderen Kacheln grau, Text mit Prozent und Balken beim Herunterladen (stückweise gelesen), danach der jeweilige Aufbereitungsschritt mit laufendem Balken (`ladenZeigen` in `js/netz/suche.js`). Kacheln über 40 MB zeigen vorab „groß, lädt länger“.
 
 ---
 

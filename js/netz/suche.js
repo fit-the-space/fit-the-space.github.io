@@ -94,13 +94,24 @@ async function webSuchen(begriff){
 // Lizenz einer MyMiniFactory-Kachel in Worten (alle hier sind veränderbar und kostenlos)
 const mmfLizenz=t=>["veränderbar",t.nennung?"Namensnennung":"",t.gewerblich?"":"nicht verkaufen"].filter(Boolean).join(" · ");
 // Modell aus der Suche laden: Datei holen, wie eine eigene STL aufbereiten, Lizenz und Urheber übernehmen
+/* Prompt 95: Sofort nach dem Klick zeigt die Kachel selbst, dass geladen wird – beim Herunterladen mit Prozent,
+   danach (Ausdünnen, Ausrichten) mit laufendem Balken. Vorher stand der Hinweis nur unter allen Treffern, außer Sicht. */
+function ladenZeigen(text,anteil){ SUCHE.laedtText=text; SUCHE.laedtAnteil=anteil;
+  const el=document.querySelector(".treffer.laedt .treffer-laden"); if(!el) return;
+  el.querySelector("span").textContent=text; el.classList.toggle("unbestimmt",anteil==null); if(anteil!=null) el.style.setProperty("--anteil",String(anteil)); }
 async function sucheLaden(e,t,melde){
-  SUCHE.laedt=t.titel; melde(`„${t.name}“ wird heruntergeladen …`);
+  SUCHE.laedt=t.titel; SUCHE.laedtText="Wird heruntergeladen …"; SUCHE.laedtAnteil=0; renderAll(); melde(`„${t.name}“ wird heruntergeladen …`);
   try{ const r=await fetch(t.url); if(!r.ok) throw new Error("Download fehlgeschlagen.");
-    const datei=new File([await r.blob()],t.name.replace(/[\\/:*?"<>|]/g,"")+".stl");
-    await netzLaden(e,datei,melde);
+    const gesamt=parseInt(r.headers.get("Content-Length")||"0",10)||t.groesse||0; let blob;
+    if(r.body&&gesamt){ const leser=r.body.getReader(), teile=[]; let n=0, zuletzt=0;
+      for(;;){ const {done,value}=await leser.read(); if(done) break; teile.push(value); n+=value.length;
+        const jetzt=performance.now(); if(jetzt-zuletzt>120){ zuletzt=jetzt; const a=Math.min(0.99,n/gesamt); ladenZeigen(`Herunterladen … ${Math.round(a*100)} % von ${groesseText(gesamt)}`,a); } }
+      blob=new Blob(teile); }
+    else blob=await r.blob();
+    const datei=new File([blob],t.name.replace(/[\\/:*?"<>|]/g,"")+".stl");
+    await netzLaden(e,datei,m=>{ ladenZeigen(m,null); melde(m); });
     e.lizenz=t.lizenz; e.urheber=t.urheber; e.quelle=t.seite; e.h="du"; }
-  finally{ SUCHE.laedt=""; }
+  finally{ SUCHE.laedt=""; SUCHE.laedtText=""; }
 }
 const groesseText=b=>b>=1e6?`${(b/1e6).toLocaleString("de-DE",{maximumFractionDigits:1})} MB`:`${Math.max(1,Math.round(b/1e3))} KB`;
 // Block in der Netz-Karte: Suchfeld, Treffer als Kacheln, bei keinem Treffer die anderen Seiten
@@ -125,9 +136,11 @@ function sucheBlock(e,laden){
       const k=document.createElement("button"); k.type="button"; k.className="treffer"; k.disabled=!!SUCHE.laedt;
       if(t.bild){ const im=document.createElement("img"); im.src=t.bild; im.alt=""; im.loading="lazy"; im.width=120; im.height=120; k.appendChild(im); }
       const n=document.createElement("b"); n.textContent=t.name; const m=document.createElement("small");
-      m.textContent=`${LIZENZ_KURZ[t.lizenz]}${t.urheber?" · "+t.urheber:""} · ${groesseText(t.groesse)}`;
+      m.textContent=`${LIZENZ_KURZ[t.lizenz]}${t.urheber?" · "+t.urheber:""} · ${groesseText(t.groesse)}${t.groesse>40e6?" – groß, lädt länger":""}`;
       k.append(n,m); k.setAttribute("aria-label",`${t.name} laden, ${m.textContent}`);
-      if(SUCHE.laedt===t.titel) k.classList.add("laedt");
+      if(SUCHE.laedt===t.titel){ k.classList.add("laedt"); k.setAttribute("aria-busy","true");
+        const z=document.createElement("span"), s=document.createElement("span"), bal=document.createElement("i"); z.className="treffer-laden"; z.setAttribute("aria-hidden","true");
+        s.textContent=SUCHE.laedtText||"Wird geladen …"; z.append(s,bal); z.classList.toggle("unbestimmt",SUCHE.laedtAnteil==null); z.style.setProperty("--anteil",String(SUCHE.laedtAnteil||0)); k.appendChild(z); }
       k.addEventListener("click",()=>laden(t)); li.appendChild(k); ul.appendChild(li); }
     w.appendChild(ul);
     if(SUCHE.weiter){ const mehr=document.createElement("button"); mehr.type="button"; mehr.className="btn small"; mehr.textContent=SUCHE.laeuft?"Sucht …":"Mehr Treffer"; mehr.disabled=SUCHE.laeuft;
