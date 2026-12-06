@@ -2700,3 +2700,29 @@ Gelernt:
 **Dateien:** prompt-log.md, prompt-log-bilder/98-praesentation.jpg (die Folien selbst liegen auf claude.ai, nicht im Repository)
 
 **Commit-Nachricht:** Prompt 98: Präsentation zum Zwischenstand
+
+## Prompt 99 – Folie „So ist die Seite aufgebaut“ (06.12.2026)
+
+**Prompt:**
+> Kannst du noch mal so ein bisschen auch auf die neue Optik der jeweiligen Organisationen innerhalb der Seite eingeben, zum Beispiel 3 Schritte, oben, dann unten weiter und zurück, neu starten, dann die unterschiedlichen Möglichkeiten bei neu bauen und dann das eine, wo man halt die STL laden kann, dann der Chatbot auf der linken Seite, die Auswahl auf der rechten Seite, das so ein bisschen einfach optisch hervorheben und vielleicht mit so Erläuterungen, 1, 2 Worten anpinnen.
+
+**Ergebnis:** Eine neue erste Folie zeigt den Aufbau der Seite. Damit hat die Präsentation vier Folien.
+- **Bild:** Schritt „Wunsch“ am Laptop, neu aufgenommen. Links steht eine echte Chat-Antwort („Ich brauche eine Box für meine Stifte“), rechts ist „Neu bauen“ aufgeklappt, „Modell ändern“ ist ganz zu sehen. Damit beide Karten und die untere Leiste ins Bild passen, ist die Ansicht 1280 × 960 statt 1280 × 800.
+- **Markierungen:** Gelbe Rahmen mit schwarzer Kante, im Stil der App. Die Auswahl rechts hat einen gestrichelten Rahmen, weil darin „Neu bauen“ und „Modell ändern“ eigene Rahmen haben.
+- **Schilder:** 3 Schritte, Chatbot, Auswahl, Neu bauen, STL laden, Neu starten, Weiter.
+- **Rechts:** Titel und vier Stichpunkte (oben, links, rechts, unten). Die Erklärung steht in den Sprechernotizen.
+- **Chat-Folie:** Das Logo-Schild steht jetzt nur noch auf der ersten Folie.
+
+**Ablauf und Fehler:**
+- **Erste Aufnahme unbrauchbar:** Die Chat-Antwort war noch nicht da, nur die drei Ladepunkte. „Modell ändern“ lag hinter der unteren Leiste. Das Skript wartet jetzt, bis die Antwort steht, und das Fenster ist höher.
+- **Rahmen zu hoch:** Der Rahmen für „Neu bauen“ schnitt erst durch die Überschrift der Karte, und das Schild verdeckte „Schale“. Beides wurde nach der Vorschau verschoben.
+- **„Zurück“ fehlt im Bild:** In Schritt 1 gibt es noch keinen Knopf „Zurück“, er erscheint erst ab Schritt 2. Das Schild heißt deshalb nur „Weiter“; die Sprechernotiz erwähnt „Zurück“.
+- **Lage der Rahmen:** Sie sind aus der echten Lage der Bereiche auf der Seite berechnet, nicht geschätzt.
+
+**Geprüft:** Folie in 1920 × 1080 lokal angezeigt: Rahmen sitzen auf den Bereichen, Schilder verdecken nichts Wichtiges, nichts läuft über.
+
+**Bild:** 99-folie-aufbau.jpg
+
+**Dateien:** prompt-log.md, prompt-log-bilder/99-folie-aufbau.jpg (die Folien liegen auf claude.ai)
+
+**Commit-Nachricht:** Prompt 99: Folie zum Aufbau der Seite
