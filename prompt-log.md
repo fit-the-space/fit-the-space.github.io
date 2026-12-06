@@ -2726,3 +2726,40 @@ Gelernt:
 **Dateien:** prompt-log.md, prompt-log-bilder/99-folie-aufbau.jpg (die Folien liegen auf claude.ai)
 
 **Commit-Nachricht:** Prompt 99: Folie zum Aufbau der Seite
+
+## Prompt 100 – Folien einheitlich und im Stil der Webseite (06.12.2026)
+
+**Prompt:**
+> Und ich finde es natürlich schön, wenn du das Ganze noch 'n bisschen an die Webseite anpassen würdest und wenn du das Ganze etwas strukturierter aufbaust. Die erste Seite finde ich sehr gut, aber danach die Seiten sind so 'n bisschen dahin geflatscht.
+
+**Ergebnis:** Alle Folien folgen jetzt dem Muster der ersten Folie. Es sind fünf Folien.
+- **Raster:** Links steht immer eine Ansicht der App, gleich groß und an derselben Stelle (1280 × 960, doppelte Auflösung), mit gelben Rahmen und kurzen Schildern. Rechts stehen eine Pille wie in der App, der Titel und kurze Punkte; unten rechts dieselbe Fußzeile.
+- **Pillen wie in der App:** Die Pillen nennen den Schritt in der App, schwarz wie der aktive Schritt der Seite: „1 · WUNSCH“, „2 · ANPASSEN“; bei den Filmen limettengrün „▶ SO GEHT’S“.
+1. **So ist die Seite aufgebaut:** unverändert, nur die Fußzeile an der festen Stelle.
+2. **Chat:** neue Aufnahme mit der Autofrage. Schilder: Frage, Antwort, Modelle suchen, gleich gewählt („Modell ändern“), Nur Text.
+3. **Modelle aus dem Netz:** Suche „teapot“ mit Treffern von Commons und MyMiniFactory. Eingeblendet ist die Utah-Teekanne, die ein Klick geladen hat. Rechts die vier Quellen als Liste mit ihrem Zugang statt verstreuter Schilder.
+4. **Erklärfilme:** jetzt eine eigene Folie. Schilder: 5 Filme, SVG-Animation, 8 Szenen, zur App.
+5. **Was dazugekommen ist:** acht Karten im Stil der App. Jede zeigt oben, wo die Neuerung in der App liegt (Überall, Wunsch, Anpassen).
+
+**Ablauf und Fehler:**
+- **Teekanne statt Kart:** Das Kart (119 MB) lädt im Hintergrund-Edge nicht fertig. Für die Suche wurde deshalb ein kleines Commons-Modell gesucht: die Utah-Teekanne, 472 KB, frei verwendbar (CC0).
+- **Eingeblendet, nicht echt:** Die Teekanne ist ein Ausschnitt aus einer zweiten Aufnahme nach dem Laden, über die leere Vorschau der Suchansicht gelegt. Die Sprechernotiz sagt „eingeblendet“.
+- **Schild verdeckte Text:** Das Schild „Antwort“ lag zuerst auf dem Antworttext; es sitzt jetzt am unteren Rand der Antwort.
+- **Warnung im Chat-Bild:** Das Chat-Bild zeigt unten eine Grenze („Noch kein Netz geladen“). So sieht die App in diesem Zustand wirklich aus; sie wurde nicht wegretuschiert.
+
+**Geprüft:** Alle fünf Folien in 1920 × 1080 lokal angezeigt: Rahmen auf den Bereichen, nichts läuft über, Schrift mindestens 24 px.
+
+**Bild:** 100-folien-einheitlich.jpg
+
+**Dateien:** prompt-log.md, prompt-log-bilder/100-folien-einheitlich.jpg (die Folien liegen auf claude.ai)
+
+**Commit-Nachricht:** Prompt 100: Folien einheitlich im Stil der App
+
+### Etappen-Zusammenfassung: Zwischenstand vorstellen (Prompt 97–100)
+
+Aus dem One-Pager (97) wurde eine Präsentation (98). Danach kamen eine Folie zum Aufbau der Seite (99) und ein einheitliches Raster für alle Folien (100).
+
+Gelernt:
+- **Folien zeigen, nicht erzählen:** Stichpunkte allein wirkten zusammengewürfelt. Klarer wurde es durch echte Ansichten mit kurzen Schildern und durch dasselbe Raster auf jeder Folie.
+- **Schilder aus der echten Seite:** Die Lage der Rahmen kommt aus der gemessenen Lage der Bereiche auf der Seite. So sitzen sie genau, ohne Nacharbeit von Hand.
+- **Testdaten nach Ladezeit wählen:** Für Vorführungen eignen sich kleine Modelle besser als große, die lange laden.
