@@ -23,8 +23,8 @@
    SUCHE_MINUTE, SUCHE_TAG_ADRESSE, SUCHE_TAG   Zahlen für die Modellsuche (Weg /suche, Prompt 73)
    MMF_API_KEY           Secret: Schlüssel von MyMiniFactory für /suche (ohne ihn antwortet /suche „nicht_eingerichtet“)
    TAVILY_API_KEY        Secret: Schlüssel von Tavily für /websuche (Prompt 80; ohne ihn „nicht_eingerichtet“)
-   WEBSUCHE_MINUTE, WEBSUCHE_TAG_ADRESSE, WEBSUCHE_TAG   Zahlen für die Websuche (Standard 5 / 15 / 30: 30 am Tag
-                         bleiben unter den 1000 kostenlosen Suchen im Monat)
+   WEBSUCHE_MINUTE, WEBSUCHE_TAG_ADRESSE, WEBSUCHE_TAG   Zahlen für die Websuche (Standard 5 / 10 / 15: eine gründliche
+                         Suche kostet 2 Credits, 15 × 2 × 31 = 930 bleiben unter den 1000 kostenlosen Credits im Monat)
    SPERRE_LIMIT_MIN, SPERRE_FEHLER_MIN          Minuten, die ein Anbieter übersprungen wird
    AUSFALL_TESTEN        nur zum Testen: "groq=limit, workersai=zeit" täuscht einen Ausfall vor (sonst leer lassen)
    TEST_EINZELN          "an" erlaubt der Testseite, einen einzelnen Anbieter zu wählen (sonst leer lassen) */
@@ -44,7 +44,7 @@ export const STANDARD = {
   ursprunge: ["https://fit-the-space.github.io", "http://localhost:8770", "http://127.0.0.1:8770"],
   limitMinute: 6, limitTagAdresse: 60, limitTag: 500,
   sucheMinute: 20, sucheTagAdresse: 300, sucheTag: 3000,   // Modellsuche (Prompt 73)
-  websucheMinute: 5, websucheTagAdresse: 15, websucheTag: 30,   // Websuche über Tavily (Prompt 80): 30 × 31 < 1000 kostenlose im Monat
+  websucheMinute: 5, websucheTagAdresse: 10, websucheTag: 15,   // Websuche über Tavily (Prompt 80, 84): gründlich = 2 Credits, 15 × 2 × 31 < 1000 kostenlose im Monat
   zeitGesamtMs: 20000, zeitAnbieterMs: 9000,
   sperreLimitMin: 15, sperreFehlerMin: 3, sperreSchluesselMin: 60,
   wunschMax: 600, verlaufMax: 6, koerperMax: 8000
@@ -389,7 +389,8 @@ async function mmfSuchen(q, seite, schluessel, ms) {
    Modellplattformen in WEB_PLATTFORMEN; zurück an die App gehen nur Modellseiten (keine Such-, Tag- oder Profilseiten)
    mit Plattform, Name, Urheber (falls im Titel), kurzem Text und Vorschaubild. Keine Dateien, keine Lizenz: Die kennt
    die Suchmaschine nicht, die App sagt deshalb „Lizenz auf der Modellseite prüfen“. MyMiniFactory fehlt hier, weil es
-   über /suche schon mit Lizenzfilter kommt. Eine Suche kostet 1 Credit (search_depth basic). */
+   über /suche schon mit Lizenzfilter kommt. Gesucht wird gründlich (search_depth advanced, 2 Credits): Im Test
+   (Prompt 83) hatten so 70 % der Treffer ein Bild statt 31 % bei „basic“, bei etwas weniger Treffern. */
 const TAVILY_API = "https://api.tavily.com/search";
 export const WEB_PLATTFORMEN = [
   { wirt: "makerworld.com",  name: "MakerWorld",  modell: /\/models\/\d+/ },
@@ -423,8 +424,8 @@ export function webTreffer(d) {
   }
   return { treffer };
 }
-async function tavilySuchen(q, schluessel, ms, tiefe = "basic") {
-  const koerper = { query: q + " 3D print model", search_depth: tiefe, max_results: 20, include_images: true,
+async function tavilySuchen(q, schluessel, ms) {
+  const koerper = { query: q + " 3D print model", search_depth: "advanced", max_results: 20, include_images: true,
     include_domains: WEB_PLATTFORMEN.map(p => p.wirt), include_answer: false, include_raw_content: false };
   const strg = new AbortController(), uhr = setTimeout(() => strg.abort(), ms);
   try {
@@ -488,11 +489,9 @@ export function erstelleVermittler({ katalogText, waechter }) {
       const w = waechter ? waechter(env) : ersatzWaechter;
       const zu = await w.zulassen(request.headers.get("CF-Connecting-IP") || "unbekannt", { minute: s.websucheMinute, tagAdresse: s.websucheTagAdresse, tag: s.websucheTag }, "websuche:");
       if (!zu.ok) return fehler(429, "limit", zu.grund === "minute" ? "Zu viele Websuchen in einer Minute. Bitte kurz warten." : "Für heute sind keine Websuchen mehr möglich. Die Knöpfe zu den Seiten unten gehen weiter.");
-      // VORÜBERGEHEND (Prompt 83): Vergleich „basic“ (1 Credit) und „advanced“ (2 Credits) – wird nach dem Test wieder entfernt
-      const tiefe = e.tiefe === "advanced" ? "advanced" : "basic";
-      const r = await tavilySuchen(q, String(env.TAVILY_API_KEY).trim(), 9000, tiefe);
+      const r = await tavilySuchen(q, String(env.TAVILY_API_KEY).trim(), 10000);   // gründlich braucht etwas länger; die App wartet 12 s
       if (!r.ok) return fehler(r.fehler === "kontingent" ? 503 : 502, r.fehler, r.fehler === "kontingent" ? "Die kostenlosen Websuchen für diesen Monat sind aufgebraucht. Die Knöpfe zu den Seiten unten gehen weiter." : "Die Websuche antwortet gerade nicht.", r.status ? { status: r.status } : undefined);
-      return antwortJson({ ok: true, quelle: "Tavily", tiefe, treffer: r.treffer }, 200, corsKopf(herkunft), env, s);
+      return antwortJson({ ok: true, quelle: "Tavily", treffer: r.treffer }, 200, corsKopf(herkunft), env, s);
     }
 
     // Größe und Inhalt

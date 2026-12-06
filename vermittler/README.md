@@ -95,15 +95,15 @@ Inhalte weiterzugeben.
 ## Websuche über Tavily (Prompt 80)
 
 Dritte Adresse `/websuche` (POST `{q}`). Der Vermittler fragt die Suchmaschine Tavily (`api.tavily.com/search`,
-`search_depth: basic` = 1 Credit), eingeschränkt auf MakerWorld, Printables, Thingiverse, Cults und Thangs. Zurück gehen
+`search_depth: advanced` = 2 Credits, seit Prompt 84: liefert viel öfter ein Vorschaubild), eingeschränkt auf MakerWorld, Printables, Thingiverse, Cults und Thangs. Zurück gehen
 nur **Modellseiten** (keine Such-, Tag- oder Profilseiten) mit Plattform, Name, Urheber (falls im Titel), kurzem Text und
 Vorschaubild. **Keine Dateien und keine Lizenz:** Die Suchmaschine kennt die Lizenz nicht; die App schreibt deshalb
 „Lizenz dort prüfen“. MyMiniFactory ist ausgenommen, weil es über `/suche` schon mit Lizenzfilter kommt.
 Die App fragt nur, wenn man auf **„Auch im Web suchen“** tippt – so reicht das kostenlose Kontingent.
 
-**Kosten (Stand 06.12.2026):** kostenlos 1000 Suchen im Monat, **ohne Kreditkarte**. Danach liefert Tavily einen Fehler
+**Kosten (Stand 06.12.2026):** kostenlos 1000 Credits im Monat (gründlich = 500 Suchen), **ohne Kreditkarte**. Danach liefert Tavily einen Fehler
 (Status 432) statt einer Rechnung; die App zeigt dann „Die kostenlosen Websuchen für diesen Monat sind aufgebraucht“.
-Die Zähler unten (Standard 30 am Tag gesamt) halten die Suchen unter 1000 im Monat.
+Die Zähler unten (Standard 15 am Tag gesamt, also höchstens 930 Credits im Monat) halten den Verbrauch unter 1000.
 
 **Schlüssel einrichten (Klick-Anleitung):**
 1. app.tavily.com → mit E-Mail oder GitHub registrieren (Plan „Researcher“, kostenlos). Keine Kreditkarte eintragen
@@ -116,7 +116,7 @@ Die Zähler unten (Standard 30 am Tag gesamt) halten die Suchen unter 1000 im Mo
 
 | Variable | Standard | Wirkung |
 |---|---|---|
-| `WEBSUCHE_MINUTE` / `WEBSUCHE_TAG_ADRESSE` / `WEBSUCHE_TAG` | `5` / `15` / `30` | Websuchen pro Minute je Adresse, pro Tag je Adresse, pro Tag gesamt (eigene Zähler). `WEBSUCHE_TAG` × 31 sollte unter 1000 bleiben |
+| `WEBSUCHE_MINUTE` / `WEBSUCHE_TAG_ADRESSE` / `WEBSUCHE_TAG` | `5` / `10` / `15` | Websuchen pro Minute je Adresse, pro Tag je Adresse, pro Tag gesamt (eigene Zähler). `WEBSUCHE_TAG` × 2 × 31 sollte unter 1000 bleiben |
 
 Später auf Brave wechseln (5 $ je 1000 Suchen, 5 $ Guthaben im Monat, Kreditkarte nötig): eine zweite Funktion neben
 `tavilySuchen` in `kern.js`, die dieselben Felder liefert.

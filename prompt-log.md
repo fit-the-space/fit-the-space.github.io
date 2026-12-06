@@ -2260,3 +2260,24 @@ Im Bild: Suche „Kartenhalter“. Die MyMiniFactory-Kacheln zeigen „veränder
 **Betroffene Dateien:** vermittler/kern.js
 
 **Commit-Nachrichten:** Prompt 83: Suchtiefe der Websuche vorübergehend wählbar (Test basic/advanced) · Prompt 83: Protokoll Suchtiefen-Test
+
+## Prompt 84 – Websuche sucht gründlich (06.12.2026)
+
+**Prompt 1 (Entscheidung):**
+> Gründlich suchen
+
+**Prompt 2 (Frage, während Claude arbeitete):**
+> Ist das Tageslimit von dir festgelegt worden oder wird das von der Webseite festgelegt?
+
+**Antwort:** Claude hat das Tageslimit im Vermittler selbst festgelegt (Prompt 80), nicht Tavily. Es soll das kostenlose Kontingent von 1000 Credits im Monat schützen. Tavily selbst begrenzt nur auf 100 Anfragen pro Minute und auf die 1000 Credits im Monat. Lioba kann die Zahlen bei Cloudflare ohne Code-Änderung ändern (Variablen `WEBSUCHE_TAG_ADRESSE` und `WEBSUCHE_TAG`).
+
+**Was sich geändert hat:**
+- **Vermittler:** Tavily sucht immer gründlich (`search_depth: advanced`, 2 Credits). Die Testmöglichkeit aus Prompt 83 (Tiefe in der Anfrage wählen) ist wieder entfernt. Der Vermittler wartet 10 statt 9 Sekunden auf Tavily.
+- **Limits:** 5 pro Minute, 10 pro Tag je Adresse, 15 pro Tag gesamt. 15 × 2 Credits × 31 Tage = 930, das bleibt unter den 1000 kostenlosen.
+- **Test, README, Spezifikation** angepasst.
+
+**Geprüft:** Vermittler-Test alle bestanden. Nicht geprüft: echte gründliche Suche nach der Umstellung, weil das Tageslimit heute schon erreicht ist (Zähler wird um 1 Uhr deutscher Zeit zurückgesetzt).
+
+**Betroffene Dateien:** vermittler/kern.js, vermittler/README.md, tests/vermittler-test.html, index.html (v=84), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 84: Websuche sucht gründlich (mehr Bilder), Tageslimit 15
