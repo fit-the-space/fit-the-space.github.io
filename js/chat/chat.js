@@ -39,7 +39,8 @@ function suchwunsch(d,ort){
   verlaufMerken(true); state.kette.eingaben=state.kette.eingaben.filter(e=>e.art!=="netz");   // neues, leeres Netz für den Treffer
   netzAlsBauteil("chat"); eingabeZu.clear(); state.kette.chatGrenzen=[];
   setTimeout(()=>sucheAusChat(d.suchbegriff),0);
-  return {von:"app",ort,text:d.antwort,anbieter:d.anbieter,modell:d.modell,grenzen:[],fehlt:[],suchbegriff:d.suchbegriff,gesucht:true,versuche:d.versuche};
+  // Prompt 94: Eine Grenze (z. B. Räder drehen sich nicht) steht trotzdem in der Blase
+  return {von:"app",ort,text:d.antwort,anbieter:d.anbieter,modell:d.modell,grenzen:d.grenzen||[],fehlt:[],suchbegriff:d.suchbegriff,gesucht:true,versuche:d.versuche};
 }
 function antwortVerarbeiten(d,ort){
   const such=suchwunsch(d,ort); if(such) return such;
