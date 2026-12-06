@@ -2178,3 +2178,31 @@ Claude empfahl Tavily (kein Kostenrisiko), mit der Möglichkeit, später zu Brav
 **Betroffene Dateien:** vermittler/kern.js, vermittler/README.md, js/netz/suche.js, css/style.css, tests/vermittler-test.html, index.html (v=80), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 80: Websuche über Tavily (MakerWorld, Printables & Co.)
+
+## Prompt 81 – Tavily-Schlüssel eingetragen, Websuche liefert echte Treffer (06.12.2026)
+
+**Prompt 1 (nur Bild):** Screenshot der Cloudflare-Geheimnisse: `GROQ_API_KEY`, `MMF_API_KEY` und ein drittes mit dem Namen `tvly-`.
+
+**Antwort:** Der Name war falsch, dort stand der Anfang des Schlüssels statt `TAVILY_API_KEY`. Claude gab eine Klick-Anleitung zum Löschen und neu Anlegen. Vom Schlüssel selbst war nichts zu sehen, ein neuer war also nicht nötig.
+
+**Prompt 2 (nur Bild):** Screenshot mit `GROQ_API_KEY`, `MMF_API_KEY` und `TAVILY_API_KEY`.
+
+**Ergebnis:** Der Schlüssel wird angenommen. „cable clip“ ergab 11 Modellseiten, „headphone holder“ 12, „vase“ 7. Die meisten kommen von MakerWorld und Thangs, wenige von Printables, keine von Thingiverse. Bilder gibt es nur bei einem Teil der Treffer, weil Tavily nicht für jede Seite ein Bild mitschickt.
+
+**Was sich geändert hat:**
+- **Kleinere Bilder:** MakerWorld lieferte 1200 px breite Bilder (etwa 45 KB). Der Vermittler fragt jetzt 300 px an (etwa 8 KB), das reicht für die Kacheln.
+- **Urheber bei Thangs:** steht nicht im Titel, aber in der Adresse (`/designer/<name>/`). Er wird jetzt daraus übernommen.
+- **Test:** eine neue Prüfung dafür, alle bestanden.
+
+**Geprüft:** Echte Anfragen an den Vermittler (von Claudes Rechner aus). Die echte Antwort für „headphone holder“ in die lokale App eingespielt: 12 Kacheln unter „Im Web“, Laptop 1280 × 800. Direkt aus der lokalen App ging es nicht, weil der Vermittler nur Anfragen von Port 8770 annimmt und dort ein anderer Server lief. **Nicht geprüft:** ob die Kacheln auf MakerWorld & Co. zum richtigen Modell führen (Stichprobe der Adressen sieht richtig aus), echtes Smartphone. Die neuen, kleineren Bilder sind erst nach der automatischen Bereitstellung bei Cloudflare aktiv.
+
+**Verbrauch:** Für die Tests wurden etwa 5 der 1000 kostenlosen Websuchen im Monat verbraucht.
+
+**Screenshot:** prompt-log-bilder/81-websuche-echte-treffer.jpg
+
+**Betroffene Dateien:** vermittler/kern.js, tests/vermittler-test.html, index.html (v=81)
+
+**Commit-Nachricht:** Prompt 81: Websuche – kleinere MakerWorld-Bilder, Urheber bei Thangs
+
+### Zusammenfassung Etappe „Mehr Modelle aus dem Web“ (Prompts 80–81)
+Die Frage nach MakerWorld führte zu einer allgemeinen Websuche. Vor dem Bauen wurden die Preise verglichen: Tavily ist ohne Kreditkarte und ohne Kostenrisiko, das gab den Ausschlag (80). Weil das kostenlose Kontingent knapp ist, sucht die App nur auf Knopfdruck, und der Vermittler zählt mit. Erstmals zeigt die App auch Modelle, deren Lizenz sie nicht kennt, mit dem Hinweis, sie auf der Seite zu prüfen. Ein Fehler von Claude (ein Skript vertauschte Zeichen) ließ sich mit dem Vergleich zum letzten Commit vollständig beheben. Mit dem echten Schlüssel kamen sofort brauchbare Treffer, vor allem von MakerWorld (81).

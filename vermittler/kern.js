@@ -410,8 +410,13 @@ export function webTreffer(d) {
     const url = nurHttps(o.url); if (!url || gesehen.has(url)) continue;
     const wirt = new URL(url).hostname, p = WEB_PLATTFORMEN.find(x => wirt === x.wirt || wirt.endsWith("." + x.wirt));
     if (!p || !p.modell.test(new URL(url).pathname)) continue;   // nur Modellseiten der Plattformen
-    const { name, urheber } = webTitel(o.title); if (!name) continue;
-    const b = Array.isArray(o.images) && o.images[0], bild = nurHttps(typeof b === "string" ? b : b && b.url);
+    let { name, urheber } = webTitel(o.title); if (!name) continue;
+    // Thangs nennt den Urheber in der Adresse: /designer/<name>/3d-model/…
+    if (!urheber && p.name === "Thangs") { const m = new URL(url).pathname.match(/^\/designer\/([^/]{1,60})\//); if (m) try { urheber = decodeURIComponent(m[1]); } catch (e) { /* bleibt leer */ } }
+    const b = Array.isArray(o.images) && o.images[0];
+    let bild = nurHttps(typeof b === "string" ? b : b && b.url);
+    // MakerWorld liefert 1200 px breite Bilder; die Kachel braucht 300 px (Bildserver rechnet um)
+    if (bild && new URL(bild).hostname === "makerworld.bblmw.com") bild = bild.replace(/resize,w_\d+/, "resize,w_300");
     gesehen.add(url);
     treffer.push({ plattform: p.name, name, urheber: kurz(urheber, 60), url, bild: bild || "", text: kurz(String(o.content || "").replace(/\s+/g, " "), 140) });
   }
