@@ -23,8 +23,8 @@
    SUCHE_MINUTE, SUCHE_TAG_ADRESSE, SUCHE_TAG   Zahlen für die Modellsuche (Weg /suche, Prompt 73)
    MMF_API_KEY           Secret: Schlüssel von MyMiniFactory für /suche (ohne ihn antwortet /suche „nicht_eingerichtet“)
    TAVILY_API_KEY        Secret: Schlüssel von Tavily für /websuche (Prompt 80; ohne ihn „nicht_eingerichtet“)
-   WEBSUCHE_MINUTE, WEBSUCHE_TAG_ADRESSE, WEBSUCHE_TAG   Zahlen für die Websuche (Standard 5 / 10 / 15: eine gründliche
-                         Suche kostet 2 Credits, 15 × 2 × 31 = 930 bleiben unter den 1000 kostenlosen Credits im Monat)
+   WEBSUCHE_MINUTE, WEBSUCHE_TAG_ADRESSE, WEBSUCHE_TAG   Zahlen für die Websuche (Standard 5 pro Minute, pro Tag
+                         unbegrenzt; eine gründliche Suche kostet 2 Credits, kostenlos sind 1000 im Monat)
    SPERRE_LIMIT_MIN, SPERRE_FEHLER_MIN          Minuten, die ein Anbieter übersprungen wird
    AUSFALL_TESTEN        nur zum Testen: "groq=limit, workersai=zeit" täuscht einen Ausfall vor (sonst leer lassen)
    TEST_EINZELN          "an" erlaubt der Testseite, einen einzelnen Anbieter zu wählen (sonst leer lassen) */
@@ -44,7 +44,10 @@ export const STANDARD = {
   ursprunge: ["https://fit-the-space.github.io", "http://localhost:8770", "http://127.0.0.1:8770"],
   limitMinute: 6, limitTagAdresse: 60, limitTag: 500,
   sucheMinute: 20, sucheTagAdresse: 300, sucheTag: 3000,   // Modellsuche (Prompt 73)
-  websucheMinute: 5, websucheTagAdresse: 10, websucheTag: 15,   // Websuche über Tavily (Prompt 80, 84): gründlich = 2 Credits, 15 × 2 × 31 < 1000 kostenlose im Monat
+  // Websuche über Tavily (Prompt 80, 85): kein Tageslimit (Entscheidung Lioba) – ist das Monatskontingent leer, meldet
+  // Tavily das (Status 432) und die App zeigt einen Hinweis; Kosten entstehen ohne Kreditkarte keine. Das Minutenlimit
+  // bleibt, damit ein Skript das Kontingent nicht in kurzer Zeit leert.
+  websucheMinute: 5, websucheTagAdresse: Infinity, websucheTag: Infinity,
   zeitGesamtMs: 20000, zeitAnbieterMs: 9000,
   sperreLimitMin: 15, sperreFehlerMin: 3, sperreSchluesselMin: 60,
   wunschMax: 600, verlaufMax: 6, koerperMax: 8000

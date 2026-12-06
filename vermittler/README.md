@@ -103,7 +103,9 @@ Die App fragt nur, wenn man auf **„Auch im Web suchen“** tippt – so reicht
 
 **Kosten (Stand 06.12.2026):** kostenlos 1000 Credits im Monat (gründlich = 500 Suchen), **ohne Kreditkarte**. Danach liefert Tavily einen Fehler
 (Status 432) statt einer Rechnung; die App zeigt dann „Die kostenlosen Websuchen für diesen Monat sind aufgebraucht“.
-Die Zähler unten (Standard 15 am Tag gesamt, also höchstens 930 Credits im Monat) halten den Verbrauch unter 1000.
+Ein Tageslimit gibt es nicht (Entscheidung Prompt 85): Ist das Monatskontingent leer, kommt der Hinweis, bis Tavily am
+Monatsanfang wieder auffüllt. Nur 5 Websuchen pro Minute je Adresse sind erlaubt, damit ein Skript das Kontingent nicht
+in kurzer Zeit leert. Wer doch ein Tageslimit will, setzt die Variablen unten.
 
 **Schlüssel einrichten (Klick-Anleitung):**
 1. app.tavily.com → mit E-Mail oder GitHub registrieren (Plan „Researcher“, kostenlos). Keine Kreditkarte eintragen
@@ -116,7 +118,7 @@ Die Zähler unten (Standard 15 am Tag gesamt, also höchstens 930 Credits im Mon
 
 | Variable | Standard | Wirkung |
 |---|---|---|
-| `WEBSUCHE_MINUTE` / `WEBSUCHE_TAG_ADRESSE` / `WEBSUCHE_TAG` | `5` / `10` / `15` | Websuchen pro Minute je Adresse, pro Tag je Adresse, pro Tag gesamt (eigene Zähler). `WEBSUCHE_TAG` × 2 × 31 sollte unter 1000 bleiben |
+| `WEBSUCHE_MINUTE` / `WEBSUCHE_TAG_ADRESSE` / `WEBSUCHE_TAG` | `5` / unbegrenzt / unbegrenzt | Websuchen pro Minute je Adresse, pro Tag je Adresse, pro Tag gesamt (eigene Zähler). Mit `WEBSUCHE_TAG` = `16` reicht das Kontingent sicher bis Monatsende (16 × 2 × 31 = 992 Credits) |
 
 Später auf Brave wechseln (5 $ je 1000 Suchen, 5 $ Guthaben im Monat, Kreditkarte nötig): eine zweite Funktion neben
 `tavilySuchen` in `kern.js`, die dieselben Felder liefert.

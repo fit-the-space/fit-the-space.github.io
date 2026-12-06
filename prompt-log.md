@@ -2281,3 +2281,20 @@ Im Bild: Suche „Kartenhalter“. Die MyMiniFactory-Kacheln zeigen „veränder
 **Betroffene Dateien:** vermittler/kern.js, vermittler/README.md, tests/vermittler-test.html, index.html (v=84), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 84: Websuche sucht gründlich (mehr Bilder), Tageslimit 15
+
+## Prompt 85 – Kein Tageslimit für die Websuche (06.12.2026)
+
+**Prompt (Entscheidung):**
+> Das Tageslimit finde ich unnötig. Das heißt ja nicht, dass jeder Nutzer jeden Tag eine Suche macht.
+
+**Was sich geändert hat:**
+- **Vermittler:** Die Websuche hat kein Tageslimit mehr, weder je Adresse noch insgesamt. Ist das Monatskontingent von Tavily leer, zeigt die App „Die kostenlosen Websuchen für diesen Monat sind aufgebraucht“. Kosten entstehen keine, weil keine Kreditkarte hinterlegt ist.
+- **Geblieben:** höchstens 5 Websuchen pro Minute je Adresse. Ohne diese Grenze könnte ein Skript die 1000 Credits in wenigen Minuten verbrauchen. Ein Tageslimit lässt sich bei Cloudflare jederzeit wieder setzen (`WEBSUCHE_TAG`, z. B. 16).
+- **Nebeneffekt:** Die Sperre von heute (Prompt 83) ist damit nach der Bereitstellung aufgehoben.
+- **Test, README, Spezifikation** angepasst.
+
+**Geprüft:** Vermittler-Test alle bestanden (40 Suchen am Tag gehen durch, 5 pro Minute bleibt).
+
+**Betroffene Dateien:** vermittler/kern.js, vermittler/README.md, tests/vermittler-test.html, index.html (v=85), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 85: Websuche ohne Tageslimit, nur 5 pro Minute
