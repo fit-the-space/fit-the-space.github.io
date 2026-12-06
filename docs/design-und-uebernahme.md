@@ -594,6 +594,7 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
   - Fehler der Kette → „Arbeitsschritt entfernen“, „<Grundkörper> entfernen“ oder „<Baustein> ergänzen“. Dafür tragen die Fehler aus `pruefeKette` die Felder `entfernen` (Glied-ID) bzw. `zusatz` (Baustein).
 
   Ohne passendes Werkzeug gibt es keinen Knopf. Jeder Knopf ist ein Schritt im Verlauf, „Rückgängig“ nimmt ihn zurück. Auf dem Handy sind die Knöpfe mindestens 44 px hoch.
+- **Ergänzung (Prompt 88, 06.12.2026, Lioba):** Wer von „Modell ändern“ im Schritt Wunsch zu „Neu bauen“ wechselt, beginnt ein neues Bauteil. Die Arbeitsschritte der STL (Fuß darunter, Strecken, Versetzen …) werden geleert, „Rückgängig“ holt sie zurück (`lageWaehlen` in `js/ui/schritte.js`). Außerdem nimmt `ohneGegenstand` jetzt alle Operationen heraus, die ein Netz brauchen (`braucht` mit „netz…“ im Katalog), und `halteartWaehlen` die, die ein Netz „Wird verändert“ brauchen. **Offen (FRAGE an Lioba):** Eine Liste mehrerer verschiedener Bauteile (z. B. bearbeitete STL und Box) für den Export gibt es noch nicht. Die Anordnung sammelt nur Boxen und Halter ohne Arbeitsschritte.
 
 ---
 

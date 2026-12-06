@@ -92,7 +92,7 @@ const halteartVon=k=>{ const g=grundVon(k); return g&&HALTEARTEN.find(h=>h.grund
 function halteartWaehlen(id){
   const H=HALTEARTEN.find(h=>h.id===id), k=state.kette; k.lage="gegenstand";
   grundWaehlen(H.grund);
-  k.glieder=k.glieder.filter(x=>!x.op||x.op===H.op||!["einlegen","gegenstueck"].includes(x.op));
+  k.glieder=k.glieder.filter(x=>!x.op||x.op===H.op||!["einlegen","gegenstueck"].includes(x.op)&&!opBraucht(x,["netzModell"]));   // Prompt 88
   if(!gegenstaende(k).length){ const e=netzHinzufuegen("gegenstand"); e.rolle="gegenstand"; }
   if(H.op&&!k.glieder.some(x=>x.op===H.op)){ const x={id:"g"+(++k.n),op:H.op,h:"du",p:{}}; k.glieder.push(x); }
   k.wahl=(gegenstaende(k)[0]||{}).id||null; eingabeZu.clear();   // Gegenstand-Karte offen
@@ -100,7 +100,10 @@ function halteartWaehlen(id){
 }
 function lageVon(k){ if(k.lage) return k.lage; const ne=netzEingabe(k); return ne?(ne.rolle==="modell"?"modell":"gegenstand"):grundVon(k)?"mass":null; }
 function lageWaehlen(id){
-  const k=state.kette; k.lage=id; ketteMeldung="";
+  const k=state.kette, vorher=lageVon(k); k.lage=id; ketteMeldung="";
+  // Prompt 88: Von „Modell ändern“ zu „Neu bauen“ heißt: neues Bauteil. Die Arbeitsschritte der STL (Fuß, Strecken, Versetzen …)
+  // gehören nicht dazu; „Rückgängig“ holt sie zurück.
+  if(vorher==="modell"&&id!=="modell"&&k.glieder.length){ verlaufMerken(true); k.glieder=[]; }
   if(id==="modell"){ netzAlsBauteil(); eingabeZu.clear(); state.schritt="anpassen"; renderAll(); window.scrollTo({top:0,behavior:"smooth"}); return; }
   if(id==="mass") ohneGegenstand(k);                                   // ohne Scan
   if(id==="gegenstand"){ const e=netzHinzufuegen("gegenstand"); e.rolle="gegenstand"; }
@@ -108,12 +111,16 @@ function lageWaehlen(id){
   renderAll();
 }
 // Zurück zu „nach Maß“: Netze und die Glieder, die nur mit Gegenstand Sinn haben, aus der Kette nehmen
-function ohneGegenstand(k){ k.lage="mass"; k.eingaben=k.eingaben.filter(e=>e.art!=="netz"); k.glieder=k.glieder.filter(x=>!["einlegen","gegenstueck"].includes(x.op)); }
+// Prompt 88: auch alles, was ein Netz braucht (Fuß darunter, Strecken …) – sonst bleiben sie von „Modell ändern“ hängen
+const opBraucht=(x,was)=>{ const O=x.op&&KATALOG.operationen[x.op]; return !!O&&(O.braucht||[]).some(b=>was.includes(b)); };
+function ohneGegenstand(k){ k.lage="mass"; k.eingaben=k.eingaben.filter(e=>e.art!=="netz");
+  k.glieder=k.glieder.filter(x=>!["einlegen","gegenstueck"].includes(x.op)&&!opBraucht(x,["netz","netzModell","netzGegenstand"])); }
 /* Knopf unter „Neu bauen“. Ist schon ein Gegenstand geladen und passt er zum neuen Grundkörper (Box, Köcher, Fuß),
    bleibt er drin; sonst geht es ohne Gegenstand weiter. Der Formhalter bringt immer einen Gegenstand mit. */
 function grundAusStart(b){ if(b==="fuss") return fussUnterModell();
   const k=state.kette, H=HALTEARTEN.find(h=>h.grund===b);
   if(H&&(b==="formhalter"||lageVon(k)==="gegenstand")) return halteartWaehlen(H.id);
+  if(lageVon(k)==="modell") k.glieder=[];   // Prompt 88, siehe lageWaehlen
   if(lageVon(k)!=="mass") ohneGegenstand(k);
   k.lage="mass"; grundWaehlen(b); k.wahl=(k.eingaben[0]||{}).id||null; eingabeZu.clear();   // Maße-Karte offen
   state.schritt="anpassen"; renderAll(); window.scrollTo({top:0,behavior:"smooth"}); }

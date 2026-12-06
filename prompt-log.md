@@ -2359,3 +2359,26 @@ Ohne passendes Werkzeug gibt es keinen Knopf. „Rückgängig“ nimmt jeden Kno
 
 ### Zusammenfassung Etappe „Prüfung, die weiterhilft“ (Prompts 86–87)
 Beim Ausprobieren mit einer echten STL fielen zwei Dinge auf: ein Schalter, der in der gewählten Lage keinen Sinn ergibt (86), und Warnungen, die das Problem nennen, aber nicht zur Lösung führen (87). Jetzt hängt an jeder Warnung, die ein vorhandenes Werkzeug beheben kann, der passende Knopf. Gelernt: Eine Warnung ohne Weg zur Lösung lässt Nutzerinnen ratlos zurück. Wo die App die Lösung kennt, soll sie sie anbieten.
+
+## Prompt 88 – Neues Bauteil ohne alte Arbeitsschritte (06.12.2026)
+
+**Prompt (mit Bild):**
+> Ich habe jetzt erst den Cardholder bearbeitet, ihm einen Fuß verpasst und die Wandstärke erhöht. Dann bin ich auf die Startseite gegangen und habe eine Box ausgewählt und sie durchgeklickt bis zum Ende. Das ist jetzt das Ergebnis auf der Endseite. Die Frage, die ich mir stelle, ist, wenn ich jetzt verschiedene Bauteile bearbeite, müsste es irgendwo eine Liste geben mit den Bauteilen, die man sich dann ausdrucken kann oder einzeln anklicken zum Runterladen. Das ist im Moment nicht der Fall. Anstattdessen kriege ich eine Fehlermeldung wegen dem Fuß, der aber natürlich gerade nicht relevant ist.
+
+Im Bild: Export mit „Box 160,4 × 110,4 × 80,4 mm“. Die Prüfung meldet „Fuß oder Wandplatte: Braucht ein Netz, das verändert wird“ und „Strecken: Braucht ein Netz …“, jeweils mit dem neuen Knopf „Arbeitsschritt entfernen“.
+
+**Fehler (von Lioba gefunden):** Beim Wechsel von „Modell ändern“ zu „Neu bauen → Box“ nahm die App die STL aus der Kette, ließ aber deren Arbeitsschritte stehen. Entfernt wurden bisher nur „Einlegen“ und „Mulde“. Auch „Versetzen“ wäre an der Box geblieben und hätte sie unbemerkt verändert.
+
+**Was sich geändert hat:**
+- Wechselt man von „Modell ändern“ zu „Neu bauen“, beginnt ein neues Bauteil: Die Arbeitsschritte werden geleert, „Rückgängig“ holt sie zurück.
+- Allgemein fallen beim Wechsel zu „Neu bauen“ alle Arbeitsschritte weg, die ein Netz brauchen. Beim Wechsel zu „Bauteil für einen Gegenstand“ fallen die weg, die ein Netz „Wird verändert“ brauchen.
+
+**Noch offen (Frage an Lioba):** Eine Liste verschiedener Bauteile für den Export gibt es noch nicht. Die Anordnung („Teil hinzufügen“) sammelt nur Boxen und Halter ohne Arbeitsschritte; eine bearbeitete STL kann nicht hinein. Wie die Liste aussehen soll, entscheidet Lioba.
+
+**Geprüft:** Testplatte als „Modell ändern“ mit Fuß, Strecken und Versetzen, dann über die echten Knöpfe Wunsch → „Neu bauen“ → „Box“: Die Arbeitsschritte enthalten nur noch „Box“, es gibt keine Warnung, die Konsole zeigt keine Fehler. Nicht geprüft: Handy (nur Logik geändert, keine Oberfläche).
+
+**Screenshots:** prompt-log-bilder/88-vorher-fuss-fehler-bei-box.webp (Bild zum Prompt)
+
+**Betroffene Dateien:** js/ui/schritte.js, index.html und tests/vermittler-test.html (v=88), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 88: Neues Bauteil ohne alte Arbeitsschritte
