@@ -2525,3 +2525,32 @@ Im Bild: „Was brauchst du?“ mit Eingabefeld, darunter „Text geht an einen 
 
 ### Zusammenfassung Etappe „Feinschliff nach dem Ausprobieren“ (Prompts 91–93)
 Beim Arbeiten mit echten Modellen fielen drei Dinge auf: Eine Vase lag auf dem Bauch (91), die Einheiten-Knöpfe verwirrten (92), und der Chat lief nach unten statt wie ein Messenger (93). Die Lösungen: Das Ausrichten zieht den Überhang ab, die Vorschau zeigt Breite, Tiefe und Höhe direkt am Bauteil, und der Chat ist ein Fenster mit der Eingabe unten. Gelernt: Maße für die Anzeige gehören aus dem Modell, nicht aus dem gerechneten Netz, sonst stehen krumme Zahlen da.
+
+## Prompt 94 – Chat sucht fertige Modelle statt abzulehnen (06.12.2026)
+
+**Prompt (mit Bild):**
+> Warum zeigt er bei der Autofrage Grenzen auf und sucht nicht erstmal im Netz, ob es ein 3D-Auto gibt, was man drucken kann?
+
+Im Bild: Auf „Kannst du mir helfen, ein Auto zu bauen, was ich drucken kann?“ antwortete der Chat „Das ist keine Bauteil-Frage. Ich kann nur bei Bauteilen helfen.“, dazu die Grenze „Alle Teile sind starr …“ (Anbieter: Cloudflare Workers AI, Llama 3.3).
+
+**Ursache:** Die Suche war im Systemtext nur vorgesehen, wenn jemand ausdrücklich „such mir …“ schreibt (Regel 20). Regel 13 („keine Bauteil-Frage → nichts tun“) war so weit gefasst, dass das Sprachmodell ein Auto darunter einordnete. Außerdem verwarfen Vermittler und App einen Suchbegriff, sobald eine Grenze gemeldet war.
+
+**Was sich geändert hat:**
+- **Neue Regel 21:** Ganze Gegenstände, die die App nicht selbst baut, die es aber als fertiges Modell gibt (Auto, Figur, Tier, Deko …), werden gesucht, auch wenn der Wunsch als Frage formuliert ist. Der Suchbegriff ist englisch, dazu gibt es ein Beispiel „Auto bauen“ → „toy car“.
+- **Regel 13** gilt nur noch für Fragen ohne Bezug zu druckbaren Teilen (Schlüssel, Systemtext, Wetter).
+- **Mechanik:** Will jemand ausdrücklich Mechanik (Räder drehen), sucht die App trotzdem und nennt die Grenze dazu. Vermittler (`antwortPruefen`) und App (`suchwunsch`) behalten dafür die Grenze.
+- **Neuer Test** „Suchwunsch mit Grenze: sucht und behält die Grenze“.
+
+**Geprüft:**
+- **Vermittler-Test:** alle bestanden.
+- **Live nach der Bereitstellung** (Cloudflare Workers AI):
+  - „Kannst du mir helfen, ein Auto zu bauen, was ich drucken kann?“ → Modell ändern, Suchbegriff „toy car“, keine Grenze. Antwort: „Ein ganzes Auto baue ich nicht selbst, aber ich suche dir fertige Automodelle zum Drucken …“
+  - „Ich hätte gern einen kleinen Drachen für mein Regal“ → Suchbegriff „dragon figure“.
+  - „Stapelbare Kiste 20 x 15 cm“ → unverändert Box 200 × 150 mit Stapelrand.
+- **Nicht geprüft:** der Ablauf in der App selbst (Wechsel zu Anpassen, Suche startet). Den Ablauf gibt es seit Prompt 71, er ist unverändert.
+
+**Screenshots:** prompt-log-bilder/94-vorher-auto-grenze.webp (Bild zum Prompt)
+
+**Betroffene Dateien:** vermittler/kern.js, js/chat/chat.js, tests/vermittler-test.html, index.html (v=94), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 94: Chat sucht fertige Modelle statt abzulehnen (Auto, Figur …). Der Code wurde vor dem Live-Test gepusht, Protokoll und Spezifikation folgen im Commit „Prompt 94: Protokoll und Spezifikation“.
