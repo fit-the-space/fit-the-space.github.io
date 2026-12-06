@@ -380,6 +380,28 @@ function innenFuellung(model,v,z0,z1){
   const s=(v.s||0)+0.2; return (x,y,z)=>ext(rr2(x,y,g.cx,g.cy,g.w/2+s,g.d/2+s,g.r+s),z,z0-0.2,z1);
 }
 
+/* Prompt 79: Standfestigkeit mit Fuß. Schwerpunkt des Netzes (Volumen, über Tetraeder zum Ursprung; die Platte zählt
+   nicht mit – sie liegt unten und macht es nur sicherer). Kippen beginnt, wenn der Schwerpunkt über die nächste Plattenkante
+   wandert: Winkel = atan(Abstand zur Kante / Höhe des Schwerpunkts über der Platte). Unter FUSS_KIPP Grad: Warnung mit
+   dem Überstand, der dafür reicht, und einem Knopf, der ihn einstellt. */
+const FUSS_KIPP=15, FUSS_RAND_MAX=60;
+function schwerpunkt(m){ const p=m.pos, t=m.idx; let V=0, sx=0, sy=0, sz=0;
+  for(let q=0;q<t.length;q+=3){ const A=3*t[q],B=3*t[q+1],C=3*t[q+2];
+    const v=(p[A]*(p[B+1]*p[C+2]-p[B+2]*p[C+1])-p[A+1]*(p[B]*p[C+2]-p[B+2]*p[C])+p[A+2]*(p[B]*p[C+1]-p[B+1]*p[C]))/6;
+    V+=v; sx+=v*(p[A]+p[B]+p[C])/4; sy+=v*(p[A+1]+p[B+1]+p[C+1])/4; sz+=v*(p[A+2]+p[B+2]+p[C+2])/4; }
+  return Math.abs(V)>1e-6?[sx/V,sy/V,sz/V]:null; }
+function fussKippen(m,b,x,r,d){
+  const text=`Fuß darunter: ${mmDE(d)} mm stark, ${mmDE(r)} mm Überstand`, s=schwerpunkt(m); if(!s) return [[true,text]];
+  const hoch=s[2]-(b[4]-d), kante=Math.min(s[0]-(b[0]-r),(b[1]+r)-s[0],s[1]-(b[2]-r),(b[3]+r)-s[1]);
+  if(hoch<=0||kante<=0) return [[true,text]];
+  const grad=Math.round(Math.atan(kante/hoch)*180/Math.PI);
+  if(grad>=FUSS_KIPP) return [[true,`${text} – steht sicher, kippt erst bei etwa ${grad}° Neigung`]];
+  const noetig=Math.min(FUSS_RAND_MAX,Math.ceil(r+hoch*Math.tan(FUSS_KIPP*Math.PI/180)-kante));
+  return [[false,`Fuß zu klein – das Teil kippt schon bei etwa ${grad}° Neigung`,
+    `Der Schwerpunkt liegt etwa ${mmDE(Math.round(hoch))} mm über der Platte und nur ${mmDE(Math.round(kante))} mm von ihrer Kante entfernt. `+
+    (noetig>r?`Mit ${mmDE(noetig)} mm „Überstand rundum“ kippt es erst ab etwa ${FUSS_KIPP}°.`:"Eine größere Platte hilft hier kaum – das Teil ist sehr hoch und schmal. Eine Wandplatte oder ein Köcher hält es besser."),
+    noetig>r?[`Überstand auf ${mmDE(noetig)} mm`,()=>{ x.p={...(x.p||{}),rand:noetig}; x.h="du"; renderAll(); }]:null]];
+}
 /* Netz → Abstandsfeld (im Hintergrund, zwischengespeichert je Stand der Kette davor) → Fuß/Wandplatte vereinigen,
    Bohrungen vergrößern, Fase → wieder Dreiecke. Solange das Feld noch rechnet, bleibt das bisherige Netz sichtbar. */
 function netzSdfOps(nd,m,sdf,info,schluessel){
@@ -394,7 +416,7 @@ function netzSdfOps(nd,m,sdf,info,schluessel){
   for(const x of sdf){ const w=opWerte(x);
     if(x.op==="vereinigen"){ const r=w.rand, d=w.dicke;
       if(w.mit==="fuss"){ const pl=[b[0]-r,b[1]+r,b[2]-r,b[3]+r,b[4]-d,b[4]+0.3]; const g=f; f=(X,Y,Z)=>Math.min(g(X,Y,Z),box3(X,Y,Z,...pl)); bb[4]=Math.min(bb[4],b[4]-d); bb[0]=Math.min(bb[0],pl[0]); bb[1]=Math.max(bb[1],pl[1]); bb[2]=Math.min(bb[2],pl[2]); bb[3]=Math.max(bb[3],pl[3]);
-        info.push([true,`Fuß darunter: ${mmDE(d)} mm stark, ${mmDE(r)} mm Überstand`]); }
+        info.push(...fussKippen(m,b,x,r,d)); }
       else { const pl=[b[0]-r,b[1]+r,b[2]-d,b[2]+0.3,b[4],b[5]+r]; const sc=screwSpec({sd:4}), loch=r>=12?[[b[0]-r/2,(b[4]+b[5])/2],[b[1]+r/2,(b[4]+b[5])/2]]:[]; const g=f;
         f=(X,Y,Z)=>{ let v=Math.min(g(X,Y,Z),box3(X,Y,Z,...pl)); for(const [hx,hz] of loch) v=Math.max(v,-screw(X,Y,Z,hx,hz,pl[2]-1,pl[3]+0.1,pl[3],sc.hole,sc.depth)); return v; };
         bb[2]=Math.min(bb[2],pl[2]); bb[0]=Math.min(bb[0],pl[0]); bb[1]=Math.max(bb[1],pl[1]); bb[5]=Math.max(bb[5],pl[5]);

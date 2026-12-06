@@ -48,8 +48,9 @@ function eingabenZeichnen(box){
     box.append(...mitInfo(c,"Gegenstand hineinlegen",{box:"Die Kiste bekommt eine Mulde in seiner Form, auch für mehrere Gegenstände.",koecher:"Der Köcher bekommt seine Größe und unten eine Mulde in seiner Form.",fuss:"Der Fuß wird zum Ständer mit einer Mulde in seiner Form."}[g.b])); }
   else if(!netzEingabe(k)&&!(g&&(KAT_B[g.b].querschnitte||g.b==="wandplatte"))){ const c=document.createElement("button");   // Adapter und Schild: kein Netz nötig
     c.type="button"; c.className="eingabe-karte neu";
-    c.innerHTML=symbol("netz"); const s=document.createElement("span"); s.textContent=g?"+ Gegenstand als STL laden (Scan oder Online-Modell)":"+ Netz (STL) laden"; c.appendChild(s);
-    c.addEventListener("click",()=>{ netzHinzufuegen(g?"gegenstand":"modell"); renderAll(); setTimeout(()=>{ const i=document.querySelector(".netz-datei"); if(i) i.click(); },50); });
+    c.innerHTML=symbol("netz"); const s=document.createElement("span"); const fs=g&&g.b==="fuss";   // Prompt 79: STL auf den Fuß = STL mit Fuß darunter
+    s.textContent=fs?"+ STL daraufstellen (wird mit dem Fuß ein Teil)":g?"+ Gegenstand als STL laden (Scan oder Online-Modell)":"+ Netz (STL) laden"; c.appendChild(s);
+    c.addEventListener("click",()=>{ if(fs) return fussUnterModell(); netzHinzufuegen(g?"gegenstand":"modell"); renderAll(); setTimeout(()=>{ const i=document.querySelector(".netz-datei"); if(i) i.click(); },50); });
     box.appendChild(c); }
 }
 /* Bauteil für einen Gegenstand: Köcher-Maße kommen immer aus dem Gegenstand; die Kiste wahlweise passend oder in eigenen
@@ -153,13 +154,14 @@ function netzKarte(e){
       wr.append(sp,o,i); c.appendChild(wr); }    // Was sich am Netz machen lässt: direkt ergänzen (wie „+ Operation“) und weiter zum Anpassen
     // Nur anbieten, was zu diesem Teil passt (einordnen.js): Stapelrand und Deckel nur bei Behältern, Strecken nur mit gleichbleibendem Querschnitt
     if(e.rolle==="modell"&&!g){ const E=d.einordnung, w=document.createElement("div"); w.className="zusatz-schalter vorschlag"; const s=document.createElement("span"); s.className="seg-label";
-      const alle=[["stapelrand","Stapelbar machen",()=>zusatzHinzufuegen("stapelrand")],["deckel","Deckel dazu",()=>zusatzHinzufuegen("deckel")],["strecken","Strecken",()=>opHinzufuegen("strecken")]];
-      const passend=alle.filter(([id])=>!E||E[id].ok), nicht=alle.filter(([id])=>E&&!E[id].ok);
+      const alle=[["stapelrand","Stapelbar machen",()=>zusatzHinzufuegen("stapelrand")],["deckel","Deckel dazu",()=>zusatzHinzufuegen("deckel")],["strecken","Strecken",()=>opHinzufuegen("strecken")],
+        ["vereinigen","Fuß darunter",()=>fussUnterModell()]];   // Prompt 79: passt immer – für Teile, die sonst umkippen
+      const passend=alle.filter(([id])=>!E||!E[id]||E[id].ok), nicht=alle.filter(([id])=>E&&E[id]&&!E[id].ok);
       s.textContent=E&&E.behaelter?"Das sieht aus wie ein Kasten – soll er stapelbar werden oder einen Deckel bekommen?":"Passt zu diesem Teil"; w.appendChild(s);
       const ch=document.createElement("div"); ch.className="chips";
       for(const [id,name,tun] of passend){
         const da=state.kette.glieder.some(x=>x.op===id||x.b===id), b=document.createElement("button"); b.type="button"; b.className="chip"; b.setAttribute("aria-pressed",String(da));
-        b.innerHTML=symbol(id); const sp=document.createElement("span"); sp.textContent=(da?"✓ ":"")+name; b.appendChild(sp);
+        b.innerHTML=symbol(id==="vereinigen"?"fuss":id); const sp=document.createElement("span"); sp.textContent=(da?"✓ ":"")+name; b.appendChild(sp);
         b.addEventListener("click",()=>{ if(!da) tun(); state.schritt="anpassen"; renderAll(); window.scrollTo({top:0,behavior:"smooth"}); }); ch.appendChild(b); }
       if(passend.length) w.appendChild(ch); else { const p=document.createElement("p"); p.className="hint"; p.textContent="Für dieses Teil passen weder Stapelrand, Deckel noch Strecken. Du kannst es so speichern."; w.appendChild(p); }
       // Warum etwas fehlt, steht zugeklappt darunter

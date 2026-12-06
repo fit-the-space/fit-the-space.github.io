@@ -2102,3 +2102,38 @@ Der Vermittler-Test ist bestanden, die Konsole zeigt keine neuen Fehler. Auf dem
 **Betroffene Dateien:** js/operationen/sdfops.js, js/operationen/operationen.js, js/main.js, js/katalog/katalog.js, index.html und tests/vermittler-test.html (v=78), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 78: Fase nur, wo sie Sinn ergibt – sonst Hinweis auf Stützstruktur
+
+## Prompt 79 – Fuß: die STL steht auf einer Platte und kippt nicht um (06.12.2026)
+
+**Prompt 1 (Frage):**
+> Mich würde noch mal interessieren, was bei Fuß eigentlich gemacht werden soll. Was hat das für einen Sinn?
+
+**Antwort:** „Fuß“ stand in der App für drei Dinge: den Grundkörper „Fuß“ (eine Platte, mit Gegenstand ein Ständer mit Mulde), den Arbeitsschritt „Fuß oder Wandplatte“ (STL mit Platte verbinden, nur unter „Modell ändern“ und dort versteckt) und „Höhe des Fußes“ beim Stapelrand. Claude schlug vor, den Begriff aufzuteilen und umzubenennen.
+
+**Prompt 2 (Entscheidung):**
+> Also Wandplatte kannst du jetzt erstmal außen vor lassen. Mir geht es jetzt erstmal nur um Fuß. Und ich denke halt, dass wenn jetzt zum Beispiel ein Gegenstand ist, der umkippen würde ohne einen Fuß, dass das natürlich sinnvoll wäre, diesen STL-Datensatz mit dem Fuß zu kombinieren. Das kann aber die App im Moment nicht. Im Moment kann sie nur eine Platte bauen, in dem eine Mulde entsteht. Das bringt aber nichts.
+
+**Was sich geändert hat:**
+- **„Neu bauen → Hinstellen → Fuß“:** Die App fragt nach der STL. Die STL wird das Bauteil und bekommt eine Standplatte darunter, beides wird ein Teil. Der Ständer mit Mulde entfällt.
+- **Netz-Karte:** Bei „Modell ändern“ steht unter „Passt zu diesem Teil“ jetzt auch „Fuß darunter“.
+- **Oben bleibt oben:** Das automatische Ausrichten legt ein Teil auf seine größte ebene Fläche, eine hohe Figur also flach hin. Mit Fuß behält die STL deshalb die Lage aus der Datei. Ein schon geladenes Netz wird dafür neu aufbereitet.
+- **Kippt es?** Die Prüfung rechnet aus Schwerpunkt und Plattenkante, ab welcher Neigung das Teil kippt: „Fuß darunter: 3 mm stark, 9 mm Überstand – steht sicher, kippt erst bei etwa 16° Neigung“. Unter 15° steht eine Warnung mit dem nötigen Überstand und einem Knopf „Überstand auf … mm“. Ist das Teil so hoch und schmal, dass eine Platte kaum hilft, rät die App zu Wandplatte oder Köcher.
+- **Chat:** Bei „kippt um“ oder „braucht einen Fuß“ schlägt er „Modell ändern“ mit „Fuß darunter“ vor. Ältere Vorschläge (Fuß mit Mulde) deutet die App entsprechend um.
+- **Überstand** jetzt bis 60 mm statt 30 mm.
+
+**Geprüft:** Mit einem selbst erzeugten kopflastigen „Pilz“ (Säule 10 mm, Kopf 30 mm breit, 80 mm hoch).
+- **Über „Hinstellen → Fuß“:** steht aufrecht auf der Platte. Die Prüfung meldete „kippt schon bei etwa 11° Neigung“, wie von Hand nachgerechnet. Der Knopf stellte 9 mm ein, danach „kippt erst bei etwa 16°“.
+- **Über „Modell ändern“:** Das Ausrichten legte den Pilz flach (80 × 30 × 10 mm). Nach „Fuß darunter“ stand er wieder (30 × 10 × 80 mm).
+- **Chat-Vorschlag im alten Format:** wurde zu „Modell ändern“ mit „Fuß darunter“.
+
+Der Vermittler-Test ist bestanden, die Konsole zeigt keine neuen Fehler. Auf dem Handy (320 × 568, dunkel) habe ich per Code geprüft, dass der Knopf „Fuß darunter“ da ist und nichts seitlich verrutscht. Der Screenshot in dieser Größe war verzerrt.
+
+**Nicht geprüft:** echte Figuren-STL, der echte Chat.
+
+**Grenze (ehrlich):** Die Platte ist rechteckig und liegt unter dem ganzen Teil. Der Schwerpunkt wird ohne die Platte gerechnet, das Ergebnis ist also eher vorsichtig. Liegt eine STL in der Datei falsch herum (z. B. Y nach oben), steht sie mit Fuß auch falsch herum.
+
+**Screenshot:** prompt-log-bilder/79-pilz-auf-fuss.jpg
+
+**Betroffene Dateien:** js/ui/schritte.js, js/ui/eingaben.js, js/operationen/operationen.js, js/netz/ausrichten.js, js/netz/netze.js, js/chat/chat.js, js/katalog/katalog.js, vermittler/kern.js, index.html und tests/vermittler-test.html (v=79), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 79: Fuß verbindet die STL mit einer Standplatte und prüft das Kippen

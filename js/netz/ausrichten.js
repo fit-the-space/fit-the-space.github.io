@@ -22,7 +22,8 @@ function drehungVonNach(a,b){
 function drehen(m,R){ const p=m.pos; for(let i=0;i<p.length;i+=3){ const x=p[i],y=p[i+1],z=p[i+2];
   p[i]=R[0][0]*x+R[0][1]*y+R[0][2]*z; p[i+1]=R[1][0]*x+R[1][1]*y+R[1][2]*z; p[i+2]=R[2][0]*x+R[2][1]*y+R[2][2]*z; } }
 
-function ausrichten(m){
+// aufrecht (Prompt 79, Fuß darunter): nicht kippen – oben bleibt oben wie in der Datei; nur um die Hochachse drehen und in die Ecke schieben
+function ausrichten(m,aufrecht=false){
   const {n,fl}=netzNormalen(m), p=m.pos, t=m.idx, b=netzBox(m), groesse=Math.hypot(b[1]-b[0],b[3]-b[2],b[5]-b[4]);
   // Normalen in Fächer (je 6°) sortieren, Fläche je Fach aufsummieren
   const faecher=new Map();
@@ -45,7 +46,7 @@ function ausrichten(m){
   for(const d of kand){ let r=auflage(d); if(r.a>0){ const r2=auflage(r.d); if(r2.a>=r.a*0.9) r=r2; }
     if(!wahl||r.a>wahl.aussen*1.05) wahl={d:r.d,aussen:r.a}; }
   let gedreht=false;
-  if(wahl&&wahl.aussen>0){ const R=drehungVonNach(wahl.d,[0,0,-1]); drehen(m,R); gedreht=Math.abs(wahl.d[2]+1)>1e-3; }
+  if(!aufrecht&&wahl&&wahl.aussen>0){ const R=drehungVonNach(wahl.d,[0,0,-1]); drehen(m,R); gedreht=Math.abs(wahl.d[2]+1)>1e-3; }
   // Um die Hochachse drehen: kleinste Grundfläche (Stichprobe der Punkte, 1°-Schritte)
   const schritt=Math.max(1,Math.floor(p.length/3/4000)), xs=[], ys=[];
   for(let i=0;i<p.length;i+=3*schritt){ xs.push(p[i]); ys.push(p[i+1]); }

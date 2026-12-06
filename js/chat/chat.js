@@ -93,6 +93,10 @@ function nurNetzFehlt(f){ if(f.glied==="operation") return false;   // Netz „W
 
 function ketteAufbauen(kv,erg,ablehnen){
   const alt=state.kette, k=ketteLeer(); k.n=alt.n; ketteMeldung="";
+  // Prompt 79: Ein Ständer für einen Gegenstand ist die STL mit Fuß darunter (nicht mehr Fuß mit Mulde)
+  if(kv.lage==="gegenstand"&&kv.glieder.some(g=>g.id==="fuss")){ kv.lage="modell";
+    kv.glieder=[...kv.glieder.filter(g=>g.id!=="fuss"&&g.id!=="gegenstueck"),...(kv.glieder.some(g=>g.id==="vereinigen")?[]:[{id:"vereinigen",werte:[{name:"mit",zahl:0,text:"fuss"}]}])];
+    kv.eingaben=(kv.eingaben||[]).map(e=>e.art==="netz"?{...e,rolle:"modell"}:e); }
   // Bisherige Werte merken: Was der Vorschlag nicht nennt, bleibt wie vorher (z. B. „mach sie 10 cm hoch“ ändert nur H)
   const altGrund=grundVon(alt), altV={...(state.v[state.type]||{})};
   state.kette=k;

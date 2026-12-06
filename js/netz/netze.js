@@ -54,7 +54,7 @@ async function netzLaden(e,datei,melde,faktor=1){
     const a=ausduennen({pos:roh,idx}); netz=a.netz; zelle=a.zelle; var abweichung=a.abweichung||0; }
   else netz=netzSchweissen(roh);
   melde("Löcher werden geschlossen und das Teil ausgerichtet …"); await zeit();
-  const loch=loecherSchliessen(netz), lage=ausrichten(netz), bb=netzBox(netz);
+  const loch=loecherSchliessen(netz), lage=ausrichten(netz,!!e.aufrecht), bb=netzBox(netz);
   const d={name:datei.name, datei, faktor, netz, n0, n:netz.idx.length/3, zelle, abweichung:typeof abweichung==="number"?abweichung:0, loch, lage, bb, dims:[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]], feld:null, wand:null, feldFehler:""};
   melde("Teil wird eingeordnet …"); await zeit();
   try{ d.einordnung=netzEinordnen(netz); }catch(err){ d.einordnung=null; }

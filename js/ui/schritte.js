@@ -66,14 +66,28 @@ const START_ZEILEN=[
   {name:"Verbinden", grund:["uebergang"]},
   {name:"Hinstellen", grund:["fuss"]}
 ];
-const LAGE_GRUND={mass:["box","schale","koecher","konsole","leiste","wandplatte","fuss","uebergang"], gegenstand:["box","formhalter","koecher","fuss"]};
+const LAGE_GRUND={mass:["box","schale","koecher","konsole","leiste","wandplatte","fuss","uebergang"], gegenstand:["box","formhalter","koecher"]};
 /* Wie soll der Gegenstand gehalten werden? Jede Art ist ein eigener Weg; das Gegenstück steckt darin und ist kein Extra-Glied. */
 const HALTEARTEN=[
   {id:"kiste", grund:"box", op:"einlegen", name:"In einer Kiste einlegen", text:"Die Kiste wird mit Material gefüllt, jeder Gegenstand liegt in seiner Mulde. Mehrere Gegenstände möglich, Kiste passend oder in eigenen Maßen.", sym:"box"},
   {id:"halter", grund:"formhalter", op:null, name:"Halter um den Gegenstand", text:"Hüllen in der Form deiner Gegenstände auf einer Rückwand für Wand, Schranktür oder SKÅDIS. Auch mehrere verschiedene Gegenstände.", sym:"befestigung"},
-  {id:"koecher", grund:"koecher", op:"gegenstueck", name:"In einem Köcher stehen", text:"Ein Köcher in der Größe des Gegenstands, unten mit einer Mulde in seiner Form.", sym:"koecher"},
-  {id:"fuss", grund:"fuss", op:"gegenstueck", name:"Auf einem Fuß stehen", text:"Ein Ständer: Fuß mit einer Mulde in der Form des Gegenstands, z. B. für eine Figur oder ein Werkzeug.", sym:"fuss"}
-];
+  {id:"koecher", grund:"koecher", op:"gegenstueck", name:"In einem Köcher stehen", text:"Ein Köcher in der Größe des Gegenstands, unten mit einer Mulde in seiner Form.", sym:"koecher"}
+];   // Prompt 79: „Auf einem Fuß stehen“ (Fuß mit Mulde) entfällt – der Fuß wird jetzt mit der STL verbunden (fussUnterModell)
+const FUSS_TEXT="Deine STL bekommt eine Standplatte darunter und wird mit ihr ein Teil – für alles, was sonst umkippt (Figur, Vase, Werkzeug). Die Prüfung sagt, ab welcher Neigung es kippt.";
+/* Prompt 79: „Hinstellen → Fuß“: Die geladene oder noch zu ladende STL ist das Bauteil („Modell ändern“), darunter kommt
+   der Arbeitsschritt „Fuß oder Wandplatte“ mit „Fuß darunter“. Ein Grundkörper geht aus der Kette (Rückgängig holt ihn zurück). */
+function fussUnterModell(){
+  verlaufMerken(true); const k=state.kette;
+  netzAlsBauteil(); ketteMeldung="";
+  if(!k.glieder.some(x=>x.op==="vereinigen")) k.glieder.push({id:"g"+(++k.n),op:"vereinigen",h:"du",p:{mit:"fuss"}});
+  const x=k.glieder.find(x=>x.op==="vereinigen"); x.p={...(x.p||{}),mit:"fuss"};
+  const e=netzEingabe(k); k.wahl=e.id; eingabeZu.clear(); state.schritt="anpassen"; renderAll(); window.scrollTo({top:0,behavior:"smooth"});
+  // Aufrecht wie in der Datei (Ausrichten würde eine hohe Figur flach hinlegen); ein schon geladenes Netz neu aufbereiten
+  const war=!!e.aufrecht; e.aufrecht=true; const d=NETZE.get(e.id);
+  if(d&&!war&&d.datei){ netzMeldung=""; netzLaden(e,d.datei,t=>{ netzMeldung=t; },d.faktor).then(()=>{ netzMeldung=""; renderAll(); }).catch(err=>{ netzMeldung="Fehler: "+err.message; renderAll(); }); }
+  if(!d) setTimeout(()=>{ const i=document.querySelector(".netz-datei"); if(i) i.click(); },50);
+}
+const fussAn=k=>lageVon(k)==="modell"&&k.glieder.some(x=>x.op==="vereinigen"&&opWerte(x).mit==="fuss");
 const halteartVon=k=>{ const g=grundVon(k); return g&&HALTEARTEN.find(h=>h.grund===g.b)||null; };
 function halteartWaehlen(id){
   const H=HALTEARTEN.find(h=>h.id===id), k=state.kette; k.lage="gegenstand";
@@ -97,7 +111,8 @@ function lageWaehlen(id){
 function ohneGegenstand(k){ k.lage="mass"; k.eingaben=k.eingaben.filter(e=>e.art!=="netz"); k.glieder=k.glieder.filter(x=>!["einlegen","gegenstueck"].includes(x.op)); }
 /* Knopf unter „Neu bauen“. Ist schon ein Gegenstand geladen und passt er zum neuen Grundkörper (Box, Köcher, Fuß),
    bleibt er drin; sonst geht es ohne Gegenstand weiter. Der Formhalter bringt immer einen Gegenstand mit. */
-function grundAusStart(b){ const k=state.kette, H=HALTEARTEN.find(h=>h.grund===b);
+function grundAusStart(b){ if(b==="fuss") return fussUnterModell();
+  const k=state.kette, H=HALTEARTEN.find(h=>h.grund===b);
   if(H&&(b==="formhalter"||lageVon(k)==="gegenstand")) return halteartWaehlen(H.id);
   if(lageVon(k)!=="mass") ohneGegenstand(k);
   k.lage="mass"; grundWaehlen(b); k.wahl=(k.eingaben[0]||{}).id||null; eingabeZu.clear();   // Maße-Karte offen
@@ -106,7 +121,7 @@ function grundAusStart(b){ const k=state.kette, H=HALTEARTEN.find(h=>h.grund===b
 function gegenstandHineinlegen(H){ halteartWaehlen(H.id); setTimeout(()=>{ const i=document.querySelector(".netz-datei"); if(i) i.click(); },50); }
 /* Start (Prompt 33): Die Möglichkeiten einer Karte öffnen sich direkt unter ihr, innerhalb derselben Umrandung – man sieht
    sofort, wie es weitergeht. Kurze Namen auf den Knöpfen; Erklärungen als Tooltip (title). */
-const HALTE_KURZ={kiste:"In einer Kiste",halter:"Halter darum",koecher:"Im Köcher",fuss:"Auf einem Fuß"};
+const HALTE_KURZ={kiste:"In einer Kiste",halter:"Halter darum",koecher:"Im Köcher"};
 const GRUND_KURZ={uebergang:"Adapter",formhalter:"Formhalter"};
 function renderStart(){
   const box=$("startChips"); if(!box) return; box.innerHTML="";
@@ -123,10 +138,10 @@ function renderStart(){
       for(const Z of START_ZEILEN){ const z=document.createElement("div"), l=document.createElement("span"), chips=document.createElement("div"); z.className="grund-zeile"; z.setAttribute("role","group"); z.setAttribute("aria-label",Z.name);
         l.className="grund-name"; l.textContent=Z.name; chips.className="chips"; const [kopf,info]=mitInfo(l,Z.name,Z.info,"start-"+Z.name);
         for(const id of Z.grund){ const B=KAT_B[id], H=HALTEARTEN.find(h=>h.grund===id);
-          chips.appendChild(knopf(id,GRUND_KURZ[id]||B.name,!!g&&g.b===id,H?`${B.hint} Mit Gegenstand: ${H.text}`:B.hint,()=>grundAusStart(id))); }
+          chips.appendChild(knopf(id,GRUND_KURZ[id]||B.name,id==="fuss"?fussAn(k):!!g&&g.b===id,id==="fuss"?FUSS_TEXT:H?`${B.hint} Mit Gegenstand: ${H.text}`:B.hint,()=>grundAusStart(id))); }
         z.append(kopf,chips); if(info) z.appendChild(info); zeilen.appendChild(z); }
       w.appendChild(zeilen);
-      const p=document.createElement("p"); p.className="hint lage-hinweis"; p.textContent="Box, Köcher und Fuß auch für einen Gegenstand (Scan oder STL) – im nächsten Schritt."; w.appendChild(p); }
+      const p=document.createElement("p"); p.className="hint lage-hinweis"; p.textContent="Box und Köcher auch für einen Gegenstand (Scan oder STL) – im nächsten Schritt. „Fuß“ stellt deine STL auf eine Standplatte."; w.appendChild(p); }
     box.appendChild(w); }
 }
 // Kurzliste „Was kann Fit the Space?“ aus dem Katalog
