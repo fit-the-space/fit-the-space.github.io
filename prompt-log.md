@@ -2298,3 +2298,25 @@ Im Bild: Suche „Kartenhalter“. Die MyMiniFactory-Kacheln zeigen „veränder
 **Betroffene Dateien:** vermittler/kern.js, vermittler/README.md, tests/vermittler-test.html, index.html (v=85), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 85: Websuche ohne Tageslimit, nur 5 pro Minute
+
+### Zusammenfassung Etappe „Websuche abstimmen“ (Prompts 82–85)
+Mit echten Treffern zeigte sich: zu viel Text und zu wenige Bilder. Der Suchbereich wurde auf Überschrift, Name und Plattform gekürzt, Erklärungen wanderten in den Info-Knopf (82). Ein Vergleich mit echten Suchen ergab, dass die gründliche Suche 70 % statt 31 % Bilder liefert (83). Lioba entschied sich dafür, trotz doppelter Kosten (84), und strich das Tageslimit, weil nicht jeder täglich sucht (85). Gelernt: Beim Testen mit echten Schlüsseln zählt der eigene Rechner mit – das eigene Limit sperrte zwischendurch auch Lioba.
+
+## Prompt 86 – Kein Rolle-Schalter bei „Modell ändern“ (06.12.2026)
+
+**Prompt (mit Bild):**
+> In dieser Ansicht macht der Button "Wird verändert" und Gegenstand keinen Sinn, oder?
+
+Im Bild: Netz „card-box-1.stl“, Ausgangslage „Modell ändern“, „✓ Fuß darunter“ ist gewählt. Darüber steht der Schalter „Rolle: Wird verändert | Gegenstand (nur Bezug)“.
+
+**Antwort:** Stimmt. Wer in Wunsch „Modell ändern“ wählt, hat schon entschieden, dass die STL das Bauteil ist. Ein Umschalten auf „Gegenstand“ würde die Arbeitsschritte am Modell sinnlos machen. Wer um einen Gegenstand herum bauen will, wählt in Wunsch „Neu bauen“.
+
+**Was sich geändert hat:** Der Schalter „Rolle“ erscheint nicht mehr, wenn die Ausgangslage ausdrücklich „Modell ändern“ ist. Er bleibt, solange die Ausgangslage noch offen ist (nur eine STL geladen) oder „Bauteil für einen Gegenstand“ heißt. Wie bisher fehlt er auch, sobald eine Halte-Art (Kiste, Halter, Köcher) gewählt ist.
+
+**Geprüft:** Mit `testdaten/halter_schraege.stl`: Ausgangslage „Modell ändern“ → kein Schalter, „Strecken“ und „Fuß darunter“ stehen direkt unter der Größe. Ausgangslage „Gegenstand“ und offene Ausgangslage → Schalter da. Konsole ohne Fehler. Laptop-Ansicht, dunkel (Fenster der App). Nicht geprüft: Handy.
+
+**Screenshots:** prompt-log-bilder/86-vorher-rolle-bei-modell-aendern.webp (Bild zum Prompt), 86-ohne-rolle-schalter.jpg
+
+**Betroffene Dateien:** js/ui/eingaben.js, index.html und tests/vermittler-test.html (v=86)
+
+**Commit-Nachricht:** Prompt 86: Kein Rolle-Schalter bei „Modell ändern“
