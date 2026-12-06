@@ -8,9 +8,9 @@
    die Teile hängen oben an der Türkante. Teile mit anderer Befestigung passen dann nicht dazu. */
 const PLAN_ART={
   halterung:{kind:"wand", b:"von unten", gap:20, raster:100,
-    hint:"Teile mit der Maus oder dem Finger verschieben, sie rasten an den Kanten der anderen Teile ein. Ein angetipptes Teil ist ausgewählt: Änderungen in der Kette gelten dann nur für dieses Teil. Für eine weitere Halterung wieder „Teil hinzufügen“ oder „Duplizieren“ drücken und das neue Teil anpassen. Auf eine freie Stelle tippen hebt die Auswahl auf. Mit „Neu anfangen“ lässt sich eine andere Wandart beginnen."},
+    hint:"Teile mit der Maus oder dem Finger verschieben, sie rasten an den Kanten der anderen Teile ein. Ein angetipptes Teil ist ausgewählt: Änderungen in den Arbeitsschritten gelten dann nur für dieses Teil. Für eine weitere Halterung wieder „Teil hinzufügen“ oder „Duplizieren“ drücken und das neue Teil anpassen. Auf eine freie Stelle tippen hebt die Auswahl auf. Mit „Neu anfangen“ lässt sich eine andere Wandart beginnen."},
   box:{kind:"kasten", name:"Kasten", knopf:"Im Kasten", kurz:"Kasten", ort:"im Kasten", rand:"des Kastens", dazu:"In den Kasten legen", size:[["L","Länge"],["B","Breite"],["H","Höhe"]], b:"von vorne", gap:0, raster:50,
-    hint:"Trag die Innenmaße deines Kastens ein, z. B. einer Schublade, Kiste oder eines Regalfachs. „Teil hinzufügen“ stellt die Box aus der Kette hinein, die Ansicht zeigt sie von oben, vorne ist unten. Boxen mit der Maus oder dem Finger verschieben, sie rasten an den Kanten der anderen Boxen ein. „Drehen“ dreht die ausgewählte Box um 90°. „Stapeln“ stellt die ausgewählte Box auf eine andere, am liebsten auf eine gleich große. Das geht nur mit Boxen und Schalen, die in der Kette den Baustein „Stapelrand“ haben, und nur mit Boxen der gleichen Art (mit oder ohne Deckel) und gleicher Länge und Breite, genau übereinander; die Höhe darf verschieden sein. Am einfachsten: Box auswählen, „Duplizieren“, dann „Stapeln“. In der Ansicht von oben ist jede gestapelte Box etwas kleiner gezeichnet und mit ▲ markiert: Wer die oberste Box zieht, nimmt sie vom Stapel; wer die untere Box am Rand greift, verschiebt den ganzen Stapel. Stapelboxen greifen mit ihrem Fuß in die Box darunter, wenn beide gleich groß sind. Ein angetipptes Teil ist ausgewählt: Änderungen in der Kette gelten dann nur für diese Box. Auf eine freie Stelle tippen hebt die Auswahl auf."}
+    hint:"Trag die Innenmaße deines Kastens ein, z. B. einer Schublade, Kiste oder eines Regalfachs. „Teil hinzufügen“ stellt die Box aus den Arbeitsschritten hinein, die Ansicht zeigt sie von oben, vorne ist unten. Boxen mit der Maus oder dem Finger verschieben, sie rasten an den Kanten der anderen Boxen ein. „Drehen“ dreht die ausgewählte Box um 90°. „Stapeln“ stellt die ausgewählte Box auf eine andere, am liebsten auf eine gleich große. Das geht nur mit Boxen und Schalen, die in den Arbeitsschritten den Baustein „Stapelrand“ haben, und nur mit Boxen der gleichen Art (mit oder ohne Deckel) und gleicher Länge und Breite, genau übereinander; die Höhe darf verschieden sein. Am einfachsten: Box auswählen, „Duplizieren“, dann „Stapeln“. In der Ansicht von oben ist jede gestapelte Box etwas kleiner gezeichnet und mit ▲ markiert: Wer die oberste Box zieht, nimmt sie vom Stapel; wer die untere Box am Rand greift, verschiebt den ganzen Stapel. Stapelboxen greifen mit ihrem Fuß in die Box darunter, wenn beide gleich groß sind. Ein angetipptes Teil ist ausgewählt: Änderungen in den Arbeitsschritten gelten dann nur für diese Box. Auf eine freie Stelle tippen hebt die Auswahl auf."}
 };
 // Wandarten nach Befestigung
 const WAND_ART={
@@ -130,7 +130,7 @@ function selectItem(id){
 function addItem(it){
   const P=plan(), A=planArt();
   // An Lochplatte oder Tür passen nur Teile mit derselben Befestigung
-  if(A.kind==="wand"&&P.items.length&&mountOf(it.v)!==A.art){ planMsg=`An ${A.akk} passen nur Halterungen mit der Befestigung „${A.mount}“. In der Kette die Befestigung ändern oder mit „Neu anfangen“ eine andere Wand beginnen.`; renderAll(); return; }
+  if(A.kind==="wand"&&P.items.length&&mountOf(it.v)!==A.art){ planMsg=`An ${A.akk} passen nur Halterungen mit der Befestigung „${A.mount}“. In den Arbeitsschritten die Befestigung ändern oder mit „Neu anfangen“ eine andere Wand beginnen.`; renderAll(); return; }
   const rects=P.items.map(planRect).filter(o=>!o.it.stack), r=planRect({...it,a:0,b:0}), s=placeFree(r,rects);
   it.id=++P.n; it.a=s.a; it.b=s.b; P.items.push(it); selectItem(it.id);
 }
@@ -141,7 +141,7 @@ $("planRot").addEventListener("click",()=>{ const P=plan(), it=P.items.find(i=>i
 $("planStack").addEventListener("click",()=>{ const P=plan(), it=P.items.find(i=>i.id===P.sel); if(!it) return;
   const rects=P.items.map(planRect), me=rects.find(r=>r.it===it), others=rects.filter(r=>r.it!==it);
   if(it.stack){ it.stack=false; const floor=others.filter(r=>!r.it.stack); if(floor.some(o=>hit(me,o))){ const s=freeSpot(me.w,me.h,floor); it.a=s.a; it.b=s.b; } }
-  else { if(!stapelbar(me)){ planMsg=`Teil ${P.items.indexOf(it)+1} hat keinen Stapelrand und lässt sich deshalb nicht stapeln. Teil auswählen, zu „Einzelteil“ wechseln und in der Kette über „+ Ergänzen“ → „Stapelrand“ hinzufügen. Das gilt immer nur für das ausgewählte Teil.`; drawPlan(); return; }
+  else { if(!stapelbar(me)){ planMsg=`Teil ${P.items.indexOf(it)+1} hat keinen Stapelrand und lässt sich deshalb nicht stapeln. Teil auswählen, zu „Einzelteil“ wechseln und in den Arbeitsschritten über „+ Ergänzen“ → „Stapelrand“ hinzufügen. Das gilt immer nur für das ausgewählte Teil.`; drawPlan(); return; }
     const L=planLayout(rects), frei=others.filter(o=>stapelbar(o)&&gleich(me,o)&&fussPasst(me,o)&&![...L].some(([k,l])=>k!==it.id&&l.rest.includes(o.it.id)));
     if(!others.some(o=>hit(me,o))&&!frei.length){ planMsg="Gestapelt werden stapelbare Boxen der gleichen Art mit gleicher Länge und Breite (die Höhe darf anders sein), und hier ist keine passende frei. Am einfachsten: „Duplizieren“, die Höhe ändern und die Kopie „Stapeln“."; drawPlan(); return; }
     if(!others.some(o=>hit(me,o))){ const gleich=o=>Math.abs(o.w-me.w)<0.5&&Math.abs(o.h-me.h)<0.5;
@@ -216,7 +216,7 @@ function drawPlan(){
     for(let j=i+1;j<rects.length;j++){ const o=rects[j], zr=Z(r), zo=Z(o);
       if(hit(r,o)&&zr.z<zo.z+hoehe(o)-0.01&&zo.z<zr.z+hoehe(r)-0.01&&!zr.rest.includes(o.it.id)&&!zo.rest.includes(r.it.id)){ bad.add(r.it.id); bad.add(o.it.id); warn.push(`Teil ${i+1} und Teil ${j+1} überlappen.`); } }
     const passt=!wand||mountOf(r.it.v)===A.art, ueber=wand&&A.art==="tuer"&&passt?r.e.bb[5]-r.e.bb[4]-(CH-tuerB(r)):0;
-    if(!passt){ bad.add(r.it.id); warn.push(`Teil ${i+1} hat die Befestigung „${MOUNT_NAME[r.it.v.mount||"schrauben"]}“ und passt nicht an ${A.akk}. In der Kette „${A.mount}“ wählen oder das Teil entfernen.`); }
+    if(!passt){ bad.add(r.it.id); warn.push(`Teil ${i+1} hat die Befestigung „${MOUNT_NAME[r.it.v.mount||"schrauben"]}“ und passt nicht an ${A.akk}. In den Arbeitsschritten „${A.mount}“ wählen oder das Teil entfernen.`); }
     if(passt&&(r.a<-0.01||r.b<-0.01||r.a+r.w>CW+0.01||r.b+r.h>CH+ueber+0.01)){ bad.add(r.it.id); warn.push(`Teil ${i+1} ragt über den Rand ${A.rand}.`); }
     if(!wand&&r.it.stack&&!stapelbar(r)) warn.push(`Teil ${i+1} ist nicht stapelbar und steht deshalb am Boden.`);
     const unter=Z(r).rest.map(id=>rects.find(o=>o.it.id===id)), falsch=unter.filter(o=>!stapelbar(o)).map(o=>o.it.id), schief=unter.filter(o=>stapelbar(o)&&!greift(r,o)), fussZu=schief.filter(o=>gleich(r,o)&&!fussPasst(r,o)), versetzt=schief.filter(o=>!fussZu.includes(o));
@@ -265,8 +265,8 @@ function drawPlan(){
   $("planStack").textContent=it&&it.stack?"Auf den Boden":"Stapeln";
   $("planPos").hidden=!it;
   if(it){ const ins=$("planPos").querySelectorAll("input"); [it.a,it.b].forEach((x,k)=>{ if(document.activeElement!==ins[k]) ins[k].value=Math.round(x); }); ins[1].disabled=A.art==="tuer"; }
-  const nichtStapelbar = it&&!wand&&!stapelbar(meR) ? (HALTERUNGEN[it.type].fields.some(f=>f.k==="stack") ? " Zum Stapeln in der Kette den Baustein „Stapelrand“ ergänzen." : "") : "";
-  $("planSel").textContent = planMsg ? planMsg : it ? `Teil ${nr(it)} ist ausgewählt. Änderungen in der Kette gelten nur für dieses Teil. Zum Verschieben ziehen.${nichtStapelbar}` : P.items.length ? "Kein Teil ausgewählt. Gestrichelt: das Teil aus der Kette, das „Teil hinzufügen“ dort hinlegt. Ein Teil antippen, um es zu verschieben oder zu ändern." : `Noch leer. Gestrichelt siehst du, wo das Teil aus der Kette hinkäme. Stell in der Kette ${wand?"eine Halterung":"eine Box"} ein und drück „Teil hinzufügen“. Oder unter „Einzelteil“ das Teil ansehen und dort „${A.dazu}“ drücken.`;
+  const nichtStapelbar = it&&!wand&&!stapelbar(meR) ? (HALTERUNGEN[it.type].fields.some(f=>f.k==="stack") ? " Zum Stapeln in den Arbeitsschritten den Baustein „Stapelrand“ ergänzen." : "") : "";
+  $("planSel").textContent = planMsg ? planMsg : it ? `Teil ${nr(it)} ist ausgewählt. Änderungen in den Arbeitsschritten gelten nur für dieses Teil. Zum Verschieben ziehen.${nichtStapelbar}` : P.items.length ? "Kein Teil ausgewählt. Gestrichelt: das Teil aus den Arbeitsschritten, das „Teil hinzufügen“ dort hinlegt. Ein Teil antippen, um es zu verschieben oder zu ändern." : `Noch leer. Gestrichelt siehst du, wo das Teil aus den Arbeitsschritten hinkäme. Stell in den Arbeitsschritten ${wand?"eine Halterung":"eine Box"} ein und drück „Teil hinzufügen“. Oder unter „Einzelteil“ das Teil ansehen und dort „${A.dazu}“ drücken.`;
   planMsg="";
   const fs=$("formSel"); fs.hidden=false;
   fs.textContent = it ? `Du bearbeitest Teil ${nr(it)} ${A.ort}.` : `Neues Teil: ${A.ort} gestrichelt zu sehen, bis du „Teil hinzufügen“ drückst.`;

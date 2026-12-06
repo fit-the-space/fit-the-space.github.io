@@ -28,7 +28,7 @@ function netzHinzufuegen(rolle,h="du",neu=false){
 function netzAlsBauteil(h="du"){
   const k=state.kette, g=grundVon(k), e=netzHinzufuegen("modell",h); e.rolle="modell"; k.lage="modell";
   if(g){ k.glieder=[]; k.eingaben=k.eingaben.filter(x=>x.art==="netz");
-    ketteMeldung=`${KAT_B[g.b].name} aus der Kette genommen, damit das Netz das Bauteil ist. „↶ Rückgängig“ holt sie zurück.`; }
+    ketteMeldung=`${KAT_B[g.b].name} aus den Arbeitsschritten genommen, damit das Netz das Bauteil ist. „↶ Rückgängig“ holt sie zurück.`; }
   k.wahl=e.id; return e;
 }
 /* Prompt 75: Wird eine STL in ein Netz „Wird verändert“ geladen, während noch ein Grundkörper in der Kette steht (z. B. Box

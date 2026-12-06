@@ -24,9 +24,9 @@ function eingabenZeichnen(box){
     const c=document.createElement("div"); c.className="eingabe-karte";
     const qs=e.art==="querschnitt";
     c.appendChild(karteKopf(e,eingabeTitel(e,g),qs?""   // was zu messen ist, steht am Schalter darunter (über- oder einstecken)
-      :g&&g.b==="wandplatte"?"Schreib deinen Text auf das Schild und stell Breite und Höhe ein. Schriftart, Schriftgröße, Stärke und Schrauben findest du unten in der Kette."
+      :g&&g.b==="wandplatte"?"Schreib deinen Text auf das Schild und stell Breite und Höhe ein. Schriftart, Schriftgröße, Stärke und Schrauben findest du unten in den Arbeitsschritten."
       :g&&KAT_B[g.b].halter?"Maße des Gegenstands, der in den Halter soll. Spiel und Wand kommen dazu."
-      :"Außenmaße des Teils. Alles Weitere, z. B. die Wandstärke, stellst du unten in der Kette ein."));
+      :"Außenmaße des Teils. Alles Weitere, z. B. die Wandstärke, stellst du unten in den Arbeitsschritten ein."));
     const auto=masseAutomatisch(c,g); 
     if(g&&g.b==="wandplatte"&&hatZusatz(k,"beschriftung")){ const f=document.createElement("div"); f.className="felder"; felderZeichnen(f,felderAus(["text"])); c.appendChild(f); }   // Schild: Text gleich hier ändern (Prompt 65)
     if(!auto){ const f=document.createElement("div"); f.className="felder"; felderZeichnen(f,felderVon(e)); c.appendChild(f); }
@@ -144,7 +144,7 @@ function netzKarte(e){
     if(warn.length){ const ul=document.createElement("ul"); ul.className="erkannt"; for(const w of warn){ const li=document.createElement("li"); li.className="warn"; li.textContent=w; ul.appendChild(li); } c.appendChild(ul); }
     // Rolle nur zeigen, solange noch keine Halte-Art gewählt ist (Kiste, Halter, Köcher legen sie fest)
     if(!halteartVon(state.kette)) c.appendChild(segment("Rolle",[["modell","Wird verändert"],["gegenstand","Gegenstand (nur Bezug)"]],e.rolle,v=>{ if(v==="modell") netzAlsBauteil(); else { e.rolle=v; state.kette.lage="gegenstand"; } e.h="du"; renderAll(); },
-      e.rolle==="modell"?"Die STL wird selbst zum Bauteil (grün).":`Die STL zeigt den Gegenstand (grau).${g?` „Wird verändert“ nimmt ${KAT_B[g.b].name} aus der Kette.`:""}`));
+      e.rolle==="modell"?"Die STL wird selbst zum Bauteil (grün).":`Die STL zeigt den Gegenstand (grau).${g?` „Wird verändert“ nimmt ${KAT_B[g.b].name} aus den Arbeitsschritten.`:""}`));
     // Kiste: wie oft liegt dieser Gegenstand darin?
     const mehrfach=g&&((g.b==="box"&&state.kette.glieder.some(x=>x.op==="einlegen"))||g.b==="formhalter");
     if(mehrfach){ const wr=document.createElement("div"); wr.className="slider"; const sp=document.createElement("span"); sp.textContent=g.b==="formhalter"?"Anzahl im Halter":"Anzahl in der Kiste"; const o=document.createElement("output");

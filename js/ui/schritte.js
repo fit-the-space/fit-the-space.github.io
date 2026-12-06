@@ -7,7 +7,7 @@
 let werkzeug="masse";   // wird von anordnung.js („Teil bearbeiten“) gesetzt; hier ohne Bedeutung
 const SCHRITTE=[
   {id:"wunsch",   name:"Wunsch",   hint:"Wähle, womit du anfängst – oder beschreib deinen Wunsch."},
-  {id:"anpassen", name:"Anpassen", hint:"Oben die Maße oder die STL, darunter die Glieder der Kette mit ihren Reglern. „+ Ergänzen“ zeigt, was zu deinem Teil passt, die Prüfung läuft mit."},
+  {id:"anpassen", name:"Anpassen", hint:"Oben die Maße oder die STL, darunter die Arbeitsschritte mit ihren Reglern. „+ Ergänzen“ zeigt, was zu deinem Teil passt, die Prüfung läuft mit."},
   {id:"export",   name:"Export",   hint:"Klick ein Bauteil an, um es herunterzuladen – oder speichere das ganze Druckbett."}
 ];
 const schrittErreichbar=id=>id==="wunsch"||!!grundVon(state.kette)||!!netzEingabe(state.kette);
@@ -137,7 +137,7 @@ function renderStart(){
    geladen werden. Die Anordnung lässt sich nicht zurückholen – deshalb fragt die App vorher nach, wenn dort Teile stehen. */
 function neuBeginnen(){
   const n=state.plan.box.items.length+state.plan.halterung.items.length;
-  if(n&&!confirm(`Neu beginnen? Die Kette wird geleert und ${n===1?"das Teil":`alle ${n} Teile`} in der Anordnung entfernt. Die Kette lässt sich mit „Rückgängig“ zurückholen, die Anordnung nicht.`)) return;
+  if(n&&!confirm(`Neu beginnen? Die Arbeitsschritte werden geleert und ${n===1?"das Teil":`alle ${n} Teile`} in der Anordnung entfernt. Die Arbeitsschritte lassen sich mit „Rückgängig“ zurückholen, die Anordnung nicht.`)) return;
   // Geladene Netze aus dem Speicher löschen (auch die Vorschau-Geometrie)
   for(const d of NETZE.values()){ for(const g of [d.geo,d.erg&&d.erg.d&&d.erg.d.geo]) if(g) g.dispose(); }
   NETZE.clear(); netzMeldung="";

@@ -181,14 +181,14 @@ function pruefeKette(k){
   // Querschnitt „aus dem Scan“ ohne geladenen Scan: Hinweis am Glied (bis dahin gilt das gemessene Maß)
   for(const e of k.eingaben.filter(e=>e.art==="querschnitt")){ const v=state.v[state.type]||{};
     if(v[e.seite+"Form"]==="scan"&&!v[e.seite+"Scan"]) fehler.push({id:e.id,glied:"eingabe",warnung:true,text:`Querschnitt ${e.seite.toUpperCase()}: Noch kein Scan geladen – bis dahin gilt das gemessene Maß.`,alternative:"Oben unter „Eingaben“ die STL des Anschlusses laden oder eine Form mit Maß wählen."}); }
-  if(k.glieder.filter(x=>KAT_B[x.b]&&KAT_B[x.b].art==="grundkoerper").length>1) fehler.push({id:null,glied:"operation",text:"Die Kette hat mehr als einen Grundkörper.",alternative:"Einen Grundkörper entfernen."});
+  if(k.glieder.filter(x=>KAT_B[x.b]&&KAT_B[x.b].art==="grundkoerper").length>1) fehler.push({id:null,glied:"operation",text:"Die Arbeitsschritte haben mehr als einen Grundkörper.",alternative:"Einen Grundkörper entfernen."});
   for(const x of k.glieder){ const B=KG(x);
     if(x.op&&B&&B.bereit){ const f=opPruefen(x,k); if(f) fehler.push({id:x.id,glied:"operation",...f}); continue; }
-    if(!x.op&&B&&B.auchNetz&&!g){ const ne=k.eingaben.find(e=>e.art==="netz"); if(!ne||ne.rolle!=="modell") fehler.push({id:x.id,glied:"operation",text:`${B.name} braucht einen Grundkörper oder ein Netz, das verändert wird.`,alternative:"Glied entfernen."});
-      else if(!netzPasst(x.b).ok) fehler.push({id:x.id,glied:"operation",text:`${B.name} passt nicht zu diesem Teil: ${netzPasst(x.b).grund}`,alternative:"Glied entfernen."}); continue; }
-    if(!B||B.stufe!=="muss") fehler.push({id:x.id,glied:"operation",text:`„${x.b}“ steht nicht im Katalog.`,alternative:"Glied entfernen."});
-    else if(!B.bereit) fehler.push({id:x.id,glied:"operation",text:`${B.name} kommt in einer späteren Etappe.`,alternative:"Glied entfernen."});
-    else if(g&&B.nurFuer&&!B.nurFuer.includes(g.b)) fehler.push({id:x.id,glied:"operation",text:`${B.name} passt nicht zu ${KAT_B[g.b].name}.`,alternative:"Glied entfernen oder anderen Grundkörper wählen."}); }
+    if(!x.op&&B&&B.auchNetz&&!g){ const ne=k.eingaben.find(e=>e.art==="netz"); if(!ne||ne.rolle!=="modell") fehler.push({id:x.id,glied:"operation",text:`${B.name} braucht einen Grundkörper oder ein Netz, das verändert wird.`,alternative:"Arbeitsschritt entfernen."});
+      else if(!netzPasst(x.b).ok) fehler.push({id:x.id,glied:"operation",text:`${B.name} passt nicht zu diesem Teil: ${netzPasst(x.b).grund}`,alternative:"Arbeitsschritt entfernen."}); continue; }
+    if(!B||B.stufe!=="muss") fehler.push({id:x.id,glied:"operation",text:`„${x.b}“ steht nicht im Katalog.`,alternative:"Arbeitsschritt entfernen."});
+    else if(!B.bereit) fehler.push({id:x.id,glied:"operation",text:`${B.name} kommt in einer späteren Etappe.`,alternative:"Arbeitsschritt entfernen."});
+    else if(g&&B.nurFuer&&!B.nurFuer.includes(g.b)) fehler.push({id:x.id,glied:"operation",text:`${B.name} passt nicht zu ${KAT_B[g.b].name}.`,alternative:"Arbeitsschritt entfernen oder anderen Grundkörper wählen."}); }
   if(g) for(const [zb,Z] of Object.entries(KAT_B)) if(Z.pflicht&&Z.nurFuer.includes(g.b)&&!hatZusatz(k,zb)) fehler.push({id:g.id,glied:"operation",text:`${KAT_B[g.b].name} braucht den Baustein ${Z.name}.`,alternative:`${Z.name} über „+ Baustein“ ergänzen.`});
   return {ok:!fehler.length, fehler};
 }

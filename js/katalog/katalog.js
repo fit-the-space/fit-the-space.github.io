@@ -5,7 +5,7 @@ const KATALOG = {
   "eingaben": {
     "masse":      {"name": "Maße", "glied": "eingabe", "stufe": "muss", "bereit": true,  "hint": "Hauptmaße des Gegenstands oder des Grundkörpers in Millimetern."},
     "netz":       {"name": "Netz", "glied": "eingabe", "stufe": "muss", "bereit": true,  "hint": "Eigener Scan oder Online-Modell im STL-Format; wird ausgedünnt und ausgerichtet."},
-    "normteil":   {"name": "Normteil", "glied": "eingabe", "stufe": "muss", "bereit": true,  "hint": "Maße aus einer Tabelle: Schraube M3 bis M8 mit dem Durchgangsloch nach ISO 273 (mittel). Kommt in die Kette, sobald eine Bohrung darin ist."},
+    "normteil":   {"name": "Normteil", "glied": "eingabe", "stufe": "muss", "bereit": true,  "hint": "Maße aus einer Tabelle: Schraube M3 bis M8 mit dem Durchgangsloch nach ISO 273 (mittel). Kommt in die Arbeitsschritte, sobald eine Bohrung darin ist."},
     "querschnitt":{"name": "Querschnitt", "glied": "eingabe", "stufe": "muss", "bereit": true,  "hint": "Kreis, Rechteck oder Langloch mit dem gemessenen Maß eines Anschlusses – oder aus dem Scan (STL), geschnitten, wo der Querschnitt gleich bleibt. Für Adapter."},
     "raumscan":   {"name": "Raum-Scan", "glied": "eingabe", "stufe": "spaeter", "bereit": false, "hint": "Scan einer Nische oder eines Fachs."}
   },

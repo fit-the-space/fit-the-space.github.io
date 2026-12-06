@@ -5,8 +5,8 @@
    state.chat = [{von:"du"|"app", text, ort, …}] – bleibt nur im Browser. */
 let chatWartet=false, chatNeu=new Set(), chatNeuUhr=null, chatAnzahl=-1;
 const CHAT_MAX=30;
-const AUSFALL_TEXT="Der Chat ist gerade nicht erreichbar. Du kannst die Kette selbst zusammenstellen.";
-const ABLEHNEN_ALT="Glied weglassen oder im Schritt Anpassen selbst ergänzen.";
+const AUSFALL_TEXT="Der Chat ist gerade nicht erreichbar. Du kannst die Arbeitsschritte selbst zusammenstellen.";
+const ABLEHNEN_ALT="Arbeitsschritt weglassen oder im Schritt Anpassen selbst ergänzen.";
 
 /* ---------- Senden ---------- */
 function chatSenden(ort,feld){
@@ -54,7 +54,7 @@ function antwortVerarbeiten(d,ort){
 const grenzeAusChat=g=>{ const G=KATALOG.grenzen[g.grenze]||{}; return {glied:g.glied,text:G.text||g.grenze,alternative:g.alternative||G.alternative||""}; };
 function gliedName(id){
   const k=state.kette, e=k.eingaben.find(x=>x.id===id); if(e) return (KATALOG.eingaben[e.art]||{}).name||"Eingabe";
-  const x=k.glieder.find(y=>y.id===id); return x&&KG(x)?KG(x).name:"Kette";
+  const x=k.glieder.find(y=>y.id===id); return x&&KG(x)?KG(x).name:"Arbeitsschritte";
 }
 const katalogName=id=>(KAT_B[id]||KATALOG.operationen[id]||{}).name||id;
 
@@ -66,7 +66,7 @@ function vorschlagUebernehmen(d){
   verlaufMerken(true);   // Stand vor dem Vorschlag sichern (Rückgängig)
   const vorher=JSON.stringify({kette:state.kette,type:state.type,v:state.v}), altIds=new Set([...state.kette.eingaben,...state.kette.glieder].map(x=>x.id+"|"+(x.op||x.b||x.art)));
   const ablehnen=(glied,text,alternative)=>{ if(!erg.abgelehnt) erg.abgelehnt={glied,text,alternative:alternative||""}; };
-  try{ ketteAufbauen(kv,erg,ablehnen); }catch(e){ ablehnen("Kette","Der Vorschlag ließ sich nicht aufbauen.",ABLEHNEN_ALT); }
+  try{ ketteAufbauen(kv,erg,ablehnen); }catch(e){ ablehnen("Arbeitsschritte","Der Vorschlag ließ sich nicht aufbauen.",ABLEHNEN_ALT); }
   if(!erg.abgelehnt){
     // Fehler an einem einzelnen Zusatz oder einer Operation: dieses Glied weglassen und neu prüfen; nur Fehler am Grundkörper,
     // an Eingaben oder an der ganzen Kette führen zur Ablehnung
@@ -198,7 +198,7 @@ function blaseApp(m){
     s.textContent="Dafür fehlt noch ein Netz (STL oder Scan). Du lädst es im Schritt Anpassen unter „Eingaben“."; b.appendChild(s); }
   if(m.fehlt&&m.fehlt.includes("querschnitt")&&m.uebernommen){ const s=document.createElement("p"); s.className="chat-status";
     s.textContent="Lade im Schritt Anpassen die Scans der beiden Anschlüsse (STL) – oder trag die gemessenen Maße ein."; b.appendChild(s); }
-  if(m.uebernommen){ const s=document.createElement("p"); s.className="chat-status"; s.textContent="✓ In die Kette übernommen. Weiter geht es unten mit „Weiter“ – oder ändere die Kette mit „Bearbeiten“."; b.appendChild(s);
+  if(m.uebernommen){ const s=document.createElement("p"); s.className="chat-status"; s.textContent="✓ In die Arbeitsschritte übernommen. Weiter geht es unten mit „Weiter“ – oder ändere sie mit „Bearbeiten“."; b.appendChild(s);
     for(const a of m.abweichungen||[]){ const z=document.createElement("p"); z.className="chat-status"; z.textContent="Abweichung: "+a; b.appendChild(z); } }
   for(const w of m.weggelassen||[]){ const p=document.createElement("p"); p.className="chat-status weg"; p.textContent=`Weggelassen: ${w.glied} – ${w.grund}`; b.appendChild(p); }
   if(m.abgelehnt){ b.appendChild(grenzeKasten({kopf:`Nicht übernommen · ${m.abgelehnt.glied}`,text:m.abgelehnt.text,alternative:m.abgelehnt.alternative}));

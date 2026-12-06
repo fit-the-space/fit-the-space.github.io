@@ -2042,3 +2042,31 @@ Im Bild: „card-box-1.stl“ ist geladen, darunter steht die Karte „Maße · 
 **Betroffene Dateien:** js/kette/verlauf.js, index.html und tests/vermittler-test.html (v=76), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 76: Rückgängig im Export führt zurück nach Anpassen
+
+## Prompt 77 – „Kette“ heißt jetzt „Arbeitsschritte“ (06.12.2026)
+
+**Prompt 1:**
+> In der ganzen App wird immer von Kette geredet. Ein normaler Mensch, der die App benutzt zum ersten Mal oder vielleicht auch öfter, kann sich unter Kette nichts vorstellen. Gibt's da keinen besseren Begriff für?
+
+**Antwort:** „Kette“ ist ein Fachwort aus der Planung (Glieder werden nacheinander auf das Teil angewendet) und steht an gut 40 Stellen. Claude empfahl „Bauplan“ und nannte als weitere Möglichkeiten „Rezept“, „Aufbau“ sowie „Werkliste“ oder „Arbeitsschritte“.
+
+**Prompt 2 (Entscheidung):**
+> arbeitschritte finde ich gut
+
+(Danach kam zweimal „Arbeitsschritte“ als Bestätigung, einmal mit Tippfehler „Arbeitsschritte4“.)
+
+**Was sich geändert hat:**
+- **Alle sichtbaren Texte:** Aus „Kette“ wird „Arbeitsschritte“, aus „Glied“ wird „Arbeitsschritt“. Das gilt für den Titel in Anpassen („Arbeitsschritte“ mit Info-Knopf), die kurze Zeile in Wunsch („Deine Arbeitsschritte“), die Chat-Blase („✓ In die Arbeitsschritte übernommen …“), Grenzen („Arbeitsschritt entfernen.“), Hinweise in der Anordnung, die Frage bei „Neu beginnen“, den Ausfall-Hinweis und die Seitenbeschreibung.
+- **Chat:** Der Vermittler sagt dem Sprachmodell, dass es in seinen Antworten „Arbeitsschritte“ statt „Kette“ schreiben soll.
+- **Darstellung:** „Arbeitsschritte“ ist länger als „Kette“. Der Knopf „+ Ergänzen“ brach deshalb auf dem Laptop in zwei Zeilen um, auf dem kleinsten Handy überdeckte ihn der Info-Knopf. Jetzt rutscht er bei wenig Platz rechts in eine eigene Zeile.
+- **Intern bleibt „Kette“:** Code, Spezifikation und Protokoll verwenden weiter „Kette“ und „Glied“, damit der Bezug zum Lastenheft im Bericht stimmt.
+
+**Probleme unterwegs:** Das Ersetzungs-Skript lief zuerst mit falscher Zeichenkodierung. Alle Texte mit Umlauten wurden deshalb nicht gefunden, kaputt geschrieben wurde aber nichts. Beim zweiten Lauf als UTF-8 klappte es. Danach fand eine Suche keine sichtbaren „Kette“ oder „Glied“ mehr, auch keine kaputten Umlaute.
+
+**Geprüft:** Vermittler-Test alle bestanden. Im Schritt Anpassen kommt auf der Seite kein „Kette“ und kein „Glied“ mehr vor. Laptop 1280 × 800 hell, Handy 320 × 568 dunkel ohne Überlappung und ohne waagrechtes Scrollen, Konsole ohne neue Fehler. Nicht geprüft: ob das echte Sprachmodell sich immer an das neue Wort hält.
+
+**Screenshots:** prompt-log-bilder/77-arbeitsschritte-laptop.jpg, 77-arbeitsschritte-handy-320-dunkel.jpg
+
+**Betroffene Dateien:** js/chat/chat.js, js/kette/kette.js, js/operationen/operationen.js, js/netz/netze.js, js/ui/eingaben.js, js/ui/kette-liste.js, js/ui/schritte.js, js/ui/anordnung.js, js/katalog/katalog.js, vermittler/kern.js, css/style.css, index.html und tests/vermittler-test.html (v=77), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 77: „Kette“ heißt in der App jetzt „Arbeitsschritte“

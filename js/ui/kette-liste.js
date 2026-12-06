@@ -13,7 +13,7 @@ function ketteKurzZeichnen(box){
   const grenzen=[...(k.chatGrenzen||[]).map(f=>({...f,kopf:"Grenze vom Chat"})),...pk.fehler.filter(f=>!f.warnung&&(k.eingaben.length||k.glieder.length))];
   if(!teile.length&&!grenzen.length) return;
   const z=document.createElement("div"); z.className="kette-kurz-zeile";
-  const t=document.createElement("span"); t.className="group-label"; t.textContent="Deine Kette"; z.appendChild(t);
+  const t=document.createElement("span"); t.className="group-label"; t.textContent="Deine Arbeitsschritte"; z.appendChild(t);
   teile.forEach((p,i)=>{ if(i){ const a=document.createElement("span"); a.className="kurz-pfeil"; a.setAttribute("aria-hidden","true"); a.textContent="→"; z.appendChild(a); }
     const s=document.createElement("span"); s.className="kurz-glied"+(typeof chatNeu!=="undefined"&&chatNeu.has(p.id)?" neu":""); s.textContent=p.text; z.appendChild(s); });
   if(teile.length&&schrittErreichbar("anpassen")){ const b=document.createElement("button"); b.type="button"; b.className="btn small"; b.textContent="Bearbeiten"; b.addEventListener("click",()=>schrittWechseln("anpassen")); z.appendChild(b); }
@@ -34,9 +34,9 @@ function ketteZeichnen(box,voll){
   const k=state.kette, pk=pruefeKette(k), g=grundVon(k);
   // Kopf
   const kopf=document.createElement("div"); kopf.className="kette-kopf";
-  const t=document.createElement("span"); t.className="titel"; t.textContent="Kette";
+  const t=document.createElement("span"); t.className="titel"; t.textContent="Arbeitsschritte";
   // Prompt 54: Erklärung des Schritts hinter dem „i“, oben im Kopf der Seite stehen nur Knöpfe
-  const [titel,info]=voll?mitInfo(t,"Kette",SCHRITTE.find(s=>s.id==="anpassen").hint,"kette"):[t]; kopf.appendChild(titel);
+  const [titel,info]=voll?mitInfo(t,"Arbeitsschritte",SCHRITTE.find(s=>s.id==="anpassen").hint,"kette"):[t]; kopf.appendChild(titel);
   if(voll){ const plus=document.createElement("button"); plus.type="button"; plus.className="btn small"; plus.textContent=katalogOffen?"Fertig":"+ Ergänzen"; plus.setAttribute("aria-expanded",String(katalogOffen));
     plus.addEventListener("click",()=>{ katalogOffen=!katalogOffen; renderKette(); }); kopf.appendChild(plus); }
   box.appendChild(kopf); if(info) box.appendChild(info);
@@ -76,7 +76,7 @@ function ketteZeichnen(box,voll){
 
 function grenzeKasten(f){
   const d=document.createElement("div"); d.className="grenze";
-  const h=document.createElement("b"); h.textContent="! "+(f.kopf||`Grenze · ${({eingabe:"Eingabe",operation:"Operation",ergebnis:"Ergebnis"})[f.glied]||"Kette"}`);
+  const h=document.createElement("b"); h.textContent="! "+(f.kopf||`Grenze · ${({eingabe:"Eingabe",operation:"Operation",ergebnis:"Ergebnis"})[f.glied]||"Arbeitsschritte"}`);
   const p=document.createElement("p"); p.textContent=f.text;
   d.append(h,p);
   if(f.alternative){ const a=document.createElement("p"); a.className="alt"; a.textContent="Stattdessen: "+f.alternative; d.appendChild(a); }

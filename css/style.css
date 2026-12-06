@@ -361,7 +361,8 @@ body[data-schritt="wunsch"] .view{display:none}
 .kurz-glied{border:1.5px solid var(--line);border-radius:999px;padding:3px 10px;font:600 12px var(--body);background:var(--bg)}
 .kurz-glied.neu{outline:2px solid var(--accent);outline-offset:1px}
 .kurz-pfeil{color:var(--muted);font-weight:700}
-.kette-kopf{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.kette-kopf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;row-gap:8px}
+.kette-kopf>.btn{white-space:nowrap;margin-left:auto}   /* Prompt 77: „Arbeitsschritte“ ist länger – der Knopf rutscht lieber in eine eigene Zeile */
 .kette .group-label{margin:6px 0 0}
 .glieder{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .glied{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;text-align:left;font:600 13px var(--body);color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer}

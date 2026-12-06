@@ -35,7 +35,7 @@ function normteilFelder(e){
   const w=document.createElement("div"); w.style.cssText="display:flex;flex-direction:column;gap:4px";
   const l=document.createElement("span"); l.className="seg-label"; l.textContent="Schraube"; const s=document.createElement("div"); s.className="seg"; s.setAttribute("role","group"); s.setAttribute("aria-label","Schraube");
   for(const n of Object.keys(KATALOG.normteile)){ const b=document.createElement("button"); b.type="button"; b.textContent=n; b.setAttribute("aria-pressed",String(normVon(state.kette)===n)); b.addEventListener("click",()=>normteilWaehlen(e,n)); s.appendChild(b); }
-  w.append(...mitInfo(l,"Schraube",`Für die Bohrung in der Kette: Das Loch wird ${mmDE(KATALOG.normteile[normVon(state.kette)])} mm groß (ISO 273, mittel), die Schraube geht leicht hindurch.`),s); return w;
+  w.append(...mitInfo(l,"Schraube",`Für die Bohrung in den Arbeitsschritten: Das Loch wird ${mmDE(KATALOG.normteile[normVon(state.kette)])} mm groß (ISO 273, mittel), die Schraube geht leicht hindurch.`),s); return w;
 }
 function opHinzufuegen(id,h="du"){
   const grund=opMoeglich(id); if(grund){ ketteMeldung=`${KATALOG.operationen[id].name}: ${grund}.`; renderAll(); return; }
@@ -43,7 +43,7 @@ function opHinzufuegen(id,h="du"){
   if(!x){ x={id:"g"+(++k.n),op:id,h,p:{}}; k.glieder.push(x); }
   k.wahl=x.id; ketteMeldung=""; renderAll();
 }
-function opPruefen(x,k){ const grund=opMoeglich(x.op); return grund?{text:`${KATALOG.operationen[x.op].name}: ${grund}.`,alternative:"Glied entfernen oder die Ausgangslage ändern."}:null; }
+function opPruefen(x,k){ const grund=opMoeglich(x.op); return grund?{text:`${KATALOG.operationen[x.op].name}: ${grund}.`,alternative:"Arbeitsschritt entfernen oder die Ausgangslage ändern."}:null; }
 function opText(x){ const O=KATALOG.operationen[x.op]; if(!O) return x.op; const w=opWerte(x), n=v=>mmDE(Math.round(v*10)/10);
   if(x.op==="strecken"){ const s=current&&current.streckInfo; return s?`Strecken · ${s.achsName} ${n(s.alt)} → ${n(s.neu)} mm`:"Strecken"; }
   if(x.op==="gegenstueck") return `Mulde am Boden · ${Math.round(w.tiefe)} % tief, Spiel ${n(w.spiel)} mm`;

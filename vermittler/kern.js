@@ -113,7 +113,7 @@ export function katalogAuswerten(K) {
 function systemText(K, bausteine, operationen) {
   const B = K.bausteine, O = K.operationen, z = [];
   z.push("Du bist der Assistent der Web-App „Fit the Space“. Sie erzeugt druckbare Teile für den 3D-Drucker aus Maßen, einem Scan oder einer STL.",
-    "Du schlägst eine Kette vor: Eingaben und danach Glieder (Grundkörper, Zusätze, Operationen). Die App prüft jeden Vorschlag selbst; was nicht passt, lehnt sie ab.",
+    "Du schlägst eine Kette vor: Eingaben und danach Glieder (Grundkörper, Zusätze, Operationen). Die App prüft jeden Vorschlag selbst; was nicht passt, lehnt sie ab. Für den Nutzer heißt die Kette „Arbeitsschritte“ (ein Glied ist ein „Arbeitsschritt“): die Wörter „Kette“ und „Glied“ nie in antwort schreiben.",
     "", "AUSGANGSLAGEN (kette.lage):",
     "- mass: Neues nach Maß. Ein Grundkörper aus Maßen (box, schale, koecher, konsole, leiste, wandplatte = Schild) oder ein Adapter (uebergang mit zwei Querschnitten), kein Netz.",
     "- gegenstand: Bauteil für einen Gegenstand. Eingabe netz mit rolle gegenstand (Scan/STL des Gegenstands) und ein Grundkörper, der ihn aufnimmt: box mit Operation einlegen, formhalter (Halter um den Gegenstand) oder koecher mit Operation gegenstueck.",
@@ -434,7 +434,7 @@ export function erstelleVermittler({ katalogText, waechter }) {
     const w = waechter ? waechter(env) : ersatzWaechter;
     const adresse = request.headers.get("CF-Connecting-IP") || "unbekannt";
     const zu = await w.zulassen(adresse, { minute: s.limitMinute, tagAdresse: s.limitTagAdresse, tag: s.limitTag });
-    if (!zu.ok) return fehler(429, "limit", zu.grund === "minute" ? "Zu viele Wünsche in einer Minute. Bitte kurz warten." : "Für heute sind keine Wünsche mehr möglich. Die Kette bleibt von Hand bedienbar.");
+    if (!zu.ok) return fehler(429, "limit", zu.grund === "minute" ? "Zu viele Wünsche in einer Minute. Bitte kurz warten." : "Für heute sind keine Wünsche mehr möglich. Die Arbeitsschritte bleiben von Hand bedienbar.");
 
     // Nachrichten an das Sprachmodell: Systemtext, die letzten Chat-Texte, Eckdaten, Wunsch – nie Schlüssel, Netze oder Dateinamen
     const verlauf = (Array.isArray(e.verlauf) ? e.verlauf : []).slice(-s.verlaufMax)
@@ -471,6 +471,6 @@ export function erstelleVermittler({ katalogText, waechter }) {
         if (min > 0) await w.sperren(id, Date.now() + min * 60000);
       }
     }
-    return fehler(503, "ausfall", "Der Chat ist gerade nicht erreichbar. Du kannst die Kette selbst zusammenstellen.", { versuche });
+    return fehler(503, "ausfall", "Der Chat ist gerade nicht erreichbar. Du kannst die Arbeitsschritte selbst zusammenstellen.", { versuche });
   } };
 }
