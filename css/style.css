@@ -345,17 +345,25 @@ label.num.ueber-bauraum .inp::after{color:#111}
 body[data-schritt="wunsch"] .grid{grid-template-columns:minmax(0,1fr)}
 body[data-schritt="wunsch"] .view{display:none}
 .wunsch-raster{display:grid;gap:22px}
-@media (min-width:821px){ .wunsch-raster{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start} }
+@media (min-width:821px){ .wunsch-raster{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:stretch} }
 .start-block{display:flex;flex-direction:column;gap:10px}
+/* Prompt 93: Chatfenster wie ein Messenger. Der Verlauf liegt absolut im Rahmen, damit er die Höhe nicht mitbestimmt:
+   Am Computer ist das Fenster so hoch wie die rechte Seite (mindestens 360 px), am Handy 60 % der Bildschirmhöhe.
+   Neue Nachrichten stehen unten, ältere wandern nach oben weg (chat.js scrollt ans Ende). */
+.chat-fenster{flex:1 1 auto;display:flex;flex-direction:column;gap:10px;min-height:360px;border:2px solid var(--line);border-radius:18px;padding:12px;background:var(--panel)}
+.chat-rahmen{position:relative;flex:1 1 auto;min-height:120px}
+.chat-rahmen .chat-verlauf{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 2px 2px}
+.chat-rahmen .chat-nachrichten{margin-top:auto}
+@media (max-width:820px){
+  .chat-fenster{min-height:0;height:min(60vh,520px)}
+  .chat-fenster.leer{height:auto}
+  .chat-fenster.leer .chat-rahmen{display:none} }
 .chat-eingabe.gross{align-items:flex-end}
 .chat-eingabe.gross textarea{font-size:16px;min-height:64px;border-radius:16px;padding:12px 16px}
 .chat-eingabe.gross .senden{width:48px;height:48px;font-size:18px}
 .blase .chat-status.weg{border-left:4px solid var(--alert-line);padding-left:8px}
 .chat-weiter{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
 .chat-weiter .hint{margin:0}
-.beispiele:empty{display:none}
-.beispiele .chip{font-weight:500;border-style:dashed}
-@media (max-width:820px){ .beispiele .chip{min-height:44px} }
 .kette-kurz:empty{display:none}
 .kette-kurz{display:flex;flex-direction:column;gap:8px;border-top:2px solid var(--line);padding-top:14px;margin-top:4px}
 .kette-kurz-zeile{display:flex;flex-wrap:wrap;align-items:center;gap:6px}

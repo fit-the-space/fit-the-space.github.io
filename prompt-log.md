@@ -2496,3 +2496,32 @@ Im Bild: Die Vase aus Wikimedia Commons steht jetzt auf dem Fuß (Prompt 91 wirk
 **Betroffene Dateien:** js/ui/vorschau3d.js, js/ui/eingaben.js, css/style.css, index.html und tests/vermittler-test.html (v=92), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 92: Maße am Bauteil statt Einheiten-Knöpfe
+
+## Prompt 93 – Chat wie ein Messenger (06.12.2026)
+
+**Prompt (mit Bild):**
+> Noch etwas zum Chatbot. Es reicht, wenn der Chatbot oben als Beispiel eine Eingabe drin hat. Die anderen Beispiele da unten kann man wieder wegmachen und das Fenster für den Chatbot einfach größer, damit es einheitlich aussieht zu der rechten Seite. Was mir auch aufgefallen ist, dass der Chatbot immer oben bleibt und die Chatnachricht unten drunter weiterläuft. Ich fände es natürlich cool, wenn es wie hier im Chat ist, dass oben die Nachrichten sind und man hinzugefügte Nachrichten unten im Chat schreibt und die dann darüber angehangen wird und weiter nach oben gescrollt wird. Wenn du weißt, was ich meine.
+
+Im Bild: „Was brauchst du?“ mit Eingabefeld, darunter „Text geht an einen KI-Dienst“ und drei gestrichelte Beispiel-Knöpfe.
+
+**Was sich geändert hat:**
+- **Beispiele:** Die drei Beispiel-Knöpfe sind weg. Das Beispiel steht nur noch grau im Eingabefeld.
+- **Chatfenster:** Der Chat ist jetzt ein umrandetes Fenster wie in einem Messenger. Die Nachrichten stehen oben, die neueste ganz unten direkt über der Eingabe. Ältere wandern nach oben und lassen sich hochscrollen. Die Eingabe bleibt immer unten im Fenster.
+- **Computer:** Das Fenster ist so hoch wie die rechte Spalte „Oder wähle selbst“ (mindestens 360 px) und wächst mit, wenn dort „Neu bauen“ aufklappt.
+- **Handy:** Leer ist nur das Eingabefeld zu sehen. Sobald Nachrichten da sind, ist das Fenster 60 % der Bildschirmhöhe hoch.
+
+**Geprüft:**
+- **Laptop 1280 × 800 hell:** Das leere Fenster (388 px) steht neben der rechten Spalte. Mit 10 Testnachrichten scrollt der Verlauf ans Ende, die neueste steht unten, und die Seite wird nicht länger. Mit „Neu bauen“ rechts wächst das Fenster auf 509 px.
+- **Handy 390 × 844 dunkel:** 534 px hoch, kein Überlauf.
+- **Handy 320 × 568:** leer 101 px, kein Überlauf.
+- **Konsole:** ohne Fehler.
+- **Nicht geprüft:** eine echte Antwort des Sprachmodells (Testnachrichten statt Anfrage, um das Kontingent zu schonen).
+
+**Screenshots:** prompt-log-bilder/93-vorher-chat-beispiele.png (Bild zum Prompt), 93-chat-messenger-laptop.jpg, 93-chat-messenger-handy-dunkel.jpg
+
+**Betroffene Dateien:** index.html, js/chat/chat.js, css/style.css, tests/vermittler-test.html (v=93), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 93: Chat wie ein Messenger, ohne Beispiel-Knöpfe
+
+### Zusammenfassung Etappe „Feinschliff nach dem Ausprobieren“ (Prompts 91–93)
+Beim Arbeiten mit echten Modellen fielen drei Dinge auf: Eine Vase lag auf dem Bauch (91), die Einheiten-Knöpfe verwirrten (92), und der Chat lief nach unten statt wie ein Messenger (93). Die Lösungen: Das Ausrichten zieht den Überhang ab, die Vorschau zeigt Breite, Tiefe und Höhe direkt am Bauteil, und der Chat ist ein Fenster mit der Eingabe unten. Gelernt: Maße für die Anzeige gehören aus dem Modell, nicht aus dem gerechneten Netz, sonst stehen krumme Zahlen da.
