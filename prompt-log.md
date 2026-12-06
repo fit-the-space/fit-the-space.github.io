@@ -2137,3 +2137,44 @@ Der Vermittler-Test ist bestanden, die Konsole zeigt keine neuen Fehler. Auf dem
 **Betroffene Dateien:** js/ui/schritte.js, js/ui/eingaben.js, js/operationen/operationen.js, js/netz/ausrichten.js, js/netz/netze.js, js/chat/chat.js, js/katalog/katalog.js, vermittler/kern.js, index.html und tests/vermittler-test.html (v=79), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 79: Fuß verbindet die STL mit einer Standplatte und prüft das Kippen
+
+## Prompt 80 – Websuche über Tavily: MakerWorld, Printables & Co. (06.12.2026)
+
+**Prompt 1 (Frage):**
+> kann man auch bambulab als stl datenbank verwenden?
+
+**Antwort:** Als Link-Knopf ja, als eingebundene Datenbank nein. MakerWorld (die Plattform von Bambu Lab) hat keine offene Schnittstelle, Herunterladen geht nur mit Konto, Auslesen der Seite verbieten die Bedingungen, und viele Modelle stehen unter einer Lizenz, die Ändern nicht erlaubt.
+
+**Prompt 2:**
+> Ich frage mich halt, ob man nicht direkt komplett im Web suchen kann und da einen API-Schlüssel einbinden kann.
+
+**Antwort:** Ja, über eine Such-Schnittstelle im Vermittler, eingeschränkt auf die Modellplattformen. Grenzen: kein Lizenzfilter, Treffer sind Seiten und keine Dateien, keine Maße. Bing gibt es seit August 2025 nicht mehr, Google nimmt keine neuen Kunden an.
+
+**Prompt 3 (Entscheidung):**
+> Erst Preise prüfen
+
+**Ergebnis der Recherche (offizielle Seiten):**
+- **Brave Search API:** 5 $ je 1000 Suchen, 5 $ Guthaben im Monat (≈ 1000 Suchen), **Kreditkarte nötig**, im Voraus bezahlt. Speichern der Ergebnisse nur mit Sondervertrag.
+- **Tavily:** 1000 Suchen im Monat kostenlos, **ohne Kreditkarte**, danach 0,008 $ je Suche. Ist das Kontingent leer, kommt ein Fehler statt einer Rechnung.
+- **Exa:** etwa 7 $ je 1000 Suchen, Angaben zum Gratisguthaben widersprüchlich.
+
+Claude empfahl Tavily (kein Kostenrisiko), mit der Möglichkeit, später zu Brave zu wechseln.
+
+**Prompt 4 (Entscheidung):**
+> Ja, mit Tavily
+
+**Was sich geändert hat:**
+- **Vermittler:** neue Adresse `/websuche`. Sie fragt Tavily nur auf MakerWorld, Printables, Thingiverse, Cults und Thangs (MyMiniFactory nicht, das kommt schon über `/suche` mit Lizenzfilter). Weitergegeben werden nur Modellseiten, keine Such-, Tag- oder Profilseiten, mit Plattform, Name, Urheber aus dem Titel, kurzem Text und Bild. Eine Suche kostet 1 Credit. Eigene Limits: 5 pro Minute, 15 pro Tag je Adresse, 30 pro Tag gesamt; 30 × 31 bleibt unter den 1000 kostenlosen im Monat. Der Schlüssel `TAVILY_API_KEY` geht nur im Kopf an Tavily und wird aus jeder Antwort gefiltert.
+- **App:** Nach jeder Suche steht „Auch auf MakerWorld, Printables, Thingiverse, Cults und Thangs suchen:“ mit dem Knopf „Im Web suchen“. Gesucht wird erst auf Knopfdruck, damit das Kontingent reicht. Die Treffer erscheinen als Kacheln unter „Im Web · öffnet die Modellseite – Lizenz dort prüfen, herunterladen und die Datei hierher ziehen“. Ohne Schlüssel oder mit abgelehntem Schlüssel fehlt der Knopf. Ist das Monatskontingent aufgebraucht, steht ein Hinweis da.
+- **Bewusste Abweichung:** Bisher zeigte die App nur Modelle, die man verändern darf. Für die Websuche geht das nicht, deshalb der Hinweis „Lizenz dort prüfen“.
+- **Doku:** Abschnitt im `vermittler/README.md` mit Klick-Anleitung für den Schlüssel, Ergänzung in der Spezifikation.
+
+**Probleme unterwegs:** Beim Umbenennen des Knopfs hat ein PowerShell-Skript von Claude in zwei Dateien Zeichen vertauscht: In `suche.js` wurde jedes „ zu A, in der Spezifikation jede ( zu „. Ursache war, dass PowerShell das Zeichen „ als Anführungszeichen liest und eine Liste mit nur einem Eintrag auflöst. Claude hat die Dateien Zeile für Zeile mit dem letzten Commit verglichen, die unveränderten Zeilen daraus wiederhergestellt und die eigenen neuen Zeilen von Hand korrigiert. Danach zeigte der Vergleich nur noch die gewollten Änderungen. Außerdem war der erste Knopftext „Auch im Web suchen: MakerWorld, Printables & Co.“ zu lang und brach in drei Zeilen um.
+
+**Geprüft:** Vermittler-Test alle bestanden, darunter neun neue Prüfungen mit nachgestellten Antworten von Tavily (nur Modellseiten, keine Doppel, Schlüssel nur im Kopf und nie in der Antwort, falscher Schlüssel, Kontingent leer, eigenes Limit, höchstens 30 am Tag). Oberfläche mit nachgestellten Treffern: Laptop 1280 × 800 hell, Handy 390 × 844 dunkel, 320 × 568 ohne waagrechtes Scrollen, Knopf auf dem Handy 44 px hoch. Fälle „keine Treffer“, „Kontingent aufgebraucht“ und „nicht eingerichtet“ geprüft. Konsole ohne Fehler. **Nicht geprüft:** echte Treffer von Tavily, weil der Schlüssel noch nicht eingetragen ist, und ob Tavily die Modellseiten der Plattformen gut findet.
+
+**Screenshots:** prompt-log-bilder/80-websuche-laptop-attrappe.jpg, 80-websuche-handy-dunkel-attrappe.jpg (beide mit nachgestellten Treffern)
+
+**Betroffene Dateien:** vermittler/kern.js, vermittler/README.md, js/netz/suche.js, css/style.css, tests/vermittler-test.html, index.html (v=80), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 80: Websuche über Tavily (MakerWorld, Printables & Co.)

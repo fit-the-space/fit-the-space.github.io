@@ -22,6 +22,9 @@
    LIMIT_MINUTE, LIMIT_TAG_ADRESSE, LIMIT_TAG   Zahlen
    SUCHE_MINUTE, SUCHE_TAG_ADRESSE, SUCHE_TAG   Zahlen für die Modellsuche (Weg /suche, Prompt 73)
    MMF_API_KEY           Secret: Schlüssel von MyMiniFactory für /suche (ohne ihn antwortet /suche „nicht_eingerichtet“)
+   TAVILY_API_KEY        Secret: Schlüssel von Tavily für /websuche (Prompt 80; ohne ihn „nicht_eingerichtet“)
+   WEBSUCHE_MINUTE, WEBSUCHE_TAG_ADRESSE, WEBSUCHE_TAG   Zahlen für die Websuche (Standard 5 / 15 / 30: 30 am Tag
+                         bleiben unter den 1000 kostenlosen Suchen im Monat)
    SPERRE_LIMIT_MIN, SPERRE_FEHLER_MIN          Minuten, die ein Anbieter übersprungen wird
    AUSFALL_TESTEN        nur zum Testen: "groq=limit, workersai=zeit" täuscht einen Ausfall vor (sonst leer lassen)
    TEST_EINZELN          "an" erlaubt der Testseite, einen einzelnen Anbieter zu wählen (sonst leer lassen) */
@@ -41,6 +44,7 @@ export const STANDARD = {
   ursprunge: ["https://fit-the-space.github.io", "http://localhost:8770", "http://127.0.0.1:8770"],
   limitMinute: 6, limitTagAdresse: 60, limitTag: 500,
   sucheMinute: 20, sucheTagAdresse: 300, sucheTag: 3000,   // Modellsuche (Prompt 73)
+  websucheMinute: 5, websucheTagAdresse: 15, websucheTag: 30,   // Websuche über Tavily (Prompt 80): 30 × 31 < 1000 kostenlose im Monat
   zeitGesamtMs: 20000, zeitAnbieterMs: 9000,
   sperreLimitMin: 15, sperreFehlerMin: 3, sperreSchluesselMin: 60,
   wunschMax: 600, verlaufMax: 6, koerperMax: 8000
@@ -70,6 +74,7 @@ export function einstellungen(env) {
   s.limitTagAdresse = zahl(env.LIMIT_TAG_ADRESSE, s.limitTagAdresse);
   s.limitTag = zahl(env.LIMIT_TAG, s.limitTag);
   s.sucheMinute = zahl(env.SUCHE_MINUTE, s.sucheMinute); s.sucheTagAdresse = zahl(env.SUCHE_TAG_ADRESSE, s.sucheTagAdresse); s.sucheTag = zahl(env.SUCHE_TAG, s.sucheTag);
+  s.websucheMinute = zahl(env.WEBSUCHE_MINUTE, s.websucheMinute); s.websucheTagAdresse = zahl(env.WEBSUCHE_TAG_ADRESSE, s.websucheTagAdresse); s.websucheTag = zahl(env.WEBSUCHE_TAG, s.websucheTag);
   s.sperreLimitMin = zahl(env.SPERRE_LIMIT_MIN, s.sperreLimitMin);
   s.sperreFehlerMin = zahl(env.SPERRE_FEHLER_MIN, s.sperreFehlerMin);
   if (env.ZEIT_ANBIETER_MS) s.zeitAnbieterMs = zahl(env.ZEIT_ANBIETER_MS, s.zeitAnbieterMs);   // nur für Tests
@@ -266,10 +271,10 @@ export function antwortPruefen(text, ids) {
 /* ---------- Zähler und Sperren (im Durable Object; Adressen nur im Arbeitsspeicher, nie gespeichert) ---------- */
 export class WaechterLogik {
   constructor(speicher) { this.s = speicher; this.minute = new Map(); this.tagAdresse = new Map(); this.tag = ""; }
-  // art: "" für Wünsche an das Sprachmodell, "suche:" für die Modellsuche (Prompt 73) – getrennt gezählt
+  // art: "" für Wünsche an das Sprachmodell, "suche:" für die Modellsuche (Prompt 73), "websuche:" für Tavily (Prompt 80) – getrennt gezählt
   async zulassen(adresse, lim, art = "") {
     const jetzt = Date.now(), min = Math.floor(jetzt / 60000), tag = new Date(jetzt).toISOString().slice(0, 10);
-    if (tag !== this.tag) { if (this.tag) { await this.s.delete("tag:" + this.tag); await this.s.delete("tag:suche:" + this.tag); } this.tag = tag; this.tagAdresse.clear(); }
+    if (tag !== this.tag) { if (this.tag) for (const a of ["", "suche:", "websuche:"]) await this.s.delete("tag:" + a + this.tag); this.tag = tag; this.tagAdresse.clear(); }
     for (const k of [...this.minute.keys()]) if (!k.endsWith("|" + min)) this.minute.delete(k);
     const a = art + adresse, km = a + "|" + min, nm = (this.minute.get(km) || 0) + 1, na = (this.tagAdresse.get(a) || 0) + 1;
     if (nm > lim.minute) return { ok: false, grund: "minute" };
@@ -325,7 +330,7 @@ async function frage(a, env, nachrichten, schema, ms) {
 /* ---------- Hilfen für die Antwort an den Browser ---------- */
 function geheimnisseEntfernen(text, env, s) {
   let t = text;
-  const namen = [...Object.values(s.anbieter).map(a => a.schluessel), "MMF_API_KEY"];
+  const namen = [...Object.values(s.anbieter).map(a => a.schluessel), "MMF_API_KEY", "TAVILY_API_KEY"];
   for (const n of namen) { const w = n && env[n];
     if (typeof w === "string" && w.length >= 8) t = t.split(w).join("[entfernt]"); }
   return t;
@@ -378,6 +383,55 @@ async function mmfSuchen(q, seite, schluessel, ms) {
     return { ok: true, ...mmfTreffer(d) };
   } finally { clearTimeout(uhr); }
 }
+
+/* ---------- Websuche über Tavily (Prompt 80) ----------
+   Nur der Suchbegriff geht an Tavily (Schlüssel TAVILY_API_KEY im Kopf Authorization). Gesucht wird nur auf den
+   Modellplattformen in WEB_PLATTFORMEN; zurück an die App gehen nur Modellseiten (keine Such-, Tag- oder Profilseiten)
+   mit Plattform, Name, Urheber (falls im Titel), kurzem Text und Vorschaubild. Keine Dateien, keine Lizenz: Die kennt
+   die Suchmaschine nicht, die App sagt deshalb „Lizenz auf der Modellseite prüfen“. MyMiniFactory fehlt hier, weil es
+   über /suche schon mit Lizenzfilter kommt. Eine Suche kostet 1 Credit (search_depth basic). */
+const TAVILY_API = "https://api.tavily.com/search";
+export const WEB_PLATTFORMEN = [
+  { wirt: "makerworld.com",  name: "MakerWorld",  modell: /\/models\/\d+/ },
+  { wirt: "printables.com",  name: "Printables",  modell: /\/model\/\d+/ },
+  { wirt: "thingiverse.com", name: "Thingiverse", modell: /\/thing:\d+/ },
+  { wirt: "cults3d.com",     name: "Cults",       modell: /\/3d-model\// },
+  { wirt: "thangs.com",      name: "Thangs",      modell: /\/3d-model\// }];
+// Titel wie „Cable clip by Anna | Download free STL model | Printables.com“ → Name „Cable clip“, Urheber „Anna“
+export function webTitel(t) {
+  const erst = String(t || "").replace(/[<>]/g, "").split(/\s+[|–—-]\s+/)[0].trim();
+  const m = erst.match(/^(.+?)\s+by\s+(.{1,60})$/i);
+  return m ? { name: m[1].trim().slice(0, 120), urheber: m[2].trim() } : { name: erst.slice(0, 120), urheber: "" };
+}
+export function webTreffer(d) {
+  const ergebnisse = d && Array.isArray(d.results) ? d.results : [], treffer = [], gesehen = new Set();
+  for (const o of ergebnisse.slice(0, 20)) {
+    if (!o || typeof o !== "object") continue;
+    const url = nurHttps(o.url); if (!url || gesehen.has(url)) continue;
+    const wirt = new URL(url).hostname, p = WEB_PLATTFORMEN.find(x => wirt === x.wirt || wirt.endsWith("." + x.wirt));
+    if (!p || !p.modell.test(new URL(url).pathname)) continue;   // nur Modellseiten der Plattformen
+    const { name, urheber } = webTitel(o.title); if (!name) continue;
+    const b = Array.isArray(o.images) && o.images[0], bild = nurHttps(typeof b === "string" ? b : b && b.url);
+    gesehen.add(url);
+    treffer.push({ plattform: p.name, name, urheber: kurz(urheber, 60), url, bild: bild || "", text: kurz(String(o.content || "").replace(/\s+/g, " "), 140) });
+  }
+  return { treffer };
+}
+async function tavilySuchen(q, schluessel, ms) {
+  const koerper = { query: q + " 3D print model", search_depth: "basic", max_results: 20, include_images: true,
+    include_domains: WEB_PLATTFORMEN.map(p => p.wirt), include_answer: false, include_raw_content: false };
+  const strg = new AbortController(), uhr = setTimeout(() => strg.abort(), ms);
+  try {
+    let r; try { r = await fetch(TAVILY_API, { method: "POST", signal: strg.signal, headers: { "Content-Type": "application/json", "Authorization": "Bearer " + schluessel }, body: JSON.stringify(koerper) }); }
+    catch (e) { return { fehler: e && e.name === "AbortError" ? "zeit" : "netz" }; }
+    if (r.status === 401 || r.status === 403) return { fehler: "schluessel", status: r.status };
+    if (r.status === 429) return { fehler: "limit", status: 429 };
+    if (r.status === 432 || r.status === 433) return { fehler: "kontingent", status: r.status };   // Gratis-Kontingent bzw. Ausgabenlimit erreicht
+    if (!r.ok) return { fehler: "fehler", status: r.status };
+    let d; try { d = await r.json(); } catch (e) { return { fehler: "format" }; }
+    return { ok: true, ...webTreffer(d) };
+  } finally { clearTimeout(uhr); }
+}
 function antwortJson(daten, status, kopf, env, s) {
   return new Response(geheimnisseEntfernen(JSON.stringify(daten), env, s), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...kopf } });
 }
@@ -398,7 +452,7 @@ export function erstelleVermittler({ katalogText, waechter }) {
       if (!erlaubt) return new Response(null, { status: 403 });
       return new Response(null, { status: 204, headers: { ...corsKopf(herkunft), "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400" } });
     }
-    if (url.pathname !== "/kette" && url.pathname !== "/suche") return fehler(404, "unbekannt", "Nicht gefunden.");
+    if (!["/kette", "/suche", "/websuche"].includes(url.pathname)) return fehler(404, "unbekannt", "Nicht gefunden.");
     if (!erlaubt) return fehler(403, "herkunft", "Anfragen sind nur von der App erlaubt.");
     if (request.method !== "POST") return fehler(405, "methode", "Nur POST.");
 
@@ -416,6 +470,21 @@ export function erstelleVermittler({ katalogText, waechter }) {
       const r = await mmfSuchen(q, seite, String(env.MMF_API_KEY).trim(), 9000);   // Leerzeichen/Zeilenumbruch vom Einfügen weg
       if (!r.ok) return fehler(502, r.fehler, "MyMiniFactory antwortet gerade nicht.", r.status ? { status: r.status } : undefined);
       return antwortJson({ ok: true, quelle: "MyMiniFactory", seite, gesamt: r.gesamt, treffer: r.treffer }, 200, corsKopf(herkunft), env, s);
+    }
+
+    // Websuche über Tavily (Prompt 80): nur auf Knopfdruck in der App, eigene und knappe Zähler (Gratis-Kontingent)
+    if (url.pathname === "/websuche") {
+      const text = await request.text().catch(() => ""); if (text.length > 1000) return fehler(413, "zu_gross", "Die Anfrage ist zu groß.");
+      let e; try { e = JSON.parse(text); } catch (x) { return fehler(400, "ungueltig", "Ungültige Anfrage."); }
+      const q = typeof e.q === "string" ? e.q.replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, 80) : "";
+      if (!q) return fehler(400, "leer", "Bitte einen Suchbegriff eingeben.");
+      if (!env.TAVILY_API_KEY) return fehler(503, "nicht_eingerichtet", "Die Websuche ist noch nicht eingerichtet.");
+      const w = waechter ? waechter(env) : ersatzWaechter;
+      const zu = await w.zulassen(request.headers.get("CF-Connecting-IP") || "unbekannt", { minute: s.websucheMinute, tagAdresse: s.websucheTagAdresse, tag: s.websucheTag }, "websuche:");
+      if (!zu.ok) return fehler(429, "limit", zu.grund === "minute" ? "Zu viele Websuchen in einer Minute. Bitte kurz warten." : "Für heute sind keine Websuchen mehr möglich. Die Knöpfe zu den Seiten unten gehen weiter.");
+      const r = await tavilySuchen(q, String(env.TAVILY_API_KEY).trim(), 9000);
+      if (!r.ok) return fehler(r.fehler === "kontingent" ? 503 : 502, r.fehler, r.fehler === "kontingent" ? "Die kostenlosen Websuchen für diesen Monat sind aufgebraucht. Die Knöpfe zu den Seiten unten gehen weiter." : "Die Websuche antwortet gerade nicht.", r.status ? { status: r.status } : undefined);
+      return antwortJson({ ok: true, quelle: "Tavily", treffer: r.treffer }, 200, corsKopf(herkunft), env, s);
     }
 
     // Größe und Inhalt

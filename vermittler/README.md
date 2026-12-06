@@ -92,6 +92,35 @@ deshalb öffnet die App die Modellseite in einem neuen Tab.
 Thingiverse ist nicht eingebunden: Jede Anfrage braucht dort eine Anmeldung (OAuth), und die Bedingungen verbieten,
 Inhalte weiterzugeben.
 
+## Websuche über Tavily (Prompt 80)
+
+Dritte Adresse `/websuche` (POST `{q}`). Der Vermittler fragt die Suchmaschine Tavily (`api.tavily.com/search`,
+`search_depth: basic` = 1 Credit), eingeschränkt auf MakerWorld, Printables, Thingiverse, Cults und Thangs. Zurück gehen
+nur **Modellseiten** (keine Such-, Tag- oder Profilseiten) mit Plattform, Name, Urheber (falls im Titel), kurzem Text und
+Vorschaubild. **Keine Dateien und keine Lizenz:** Die Suchmaschine kennt die Lizenz nicht; die App schreibt deshalb
+„Lizenz dort prüfen“. MyMiniFactory ist ausgenommen, weil es über `/suche` schon mit Lizenzfilter kommt.
+Die App fragt nur, wenn man auf **„Im Web suchen“** tippt – so reicht das kostenlose Kontingent.
+
+**Kosten (Stand 06.12.2026):** kostenlos 1000 Suchen im Monat, **ohne Kreditkarte**. Danach liefert Tavily einen Fehler
+(Status 432) statt einer Rechnung; die App zeigt dann „Die kostenlosen Websuchen für diesen Monat sind aufgebraucht“.
+Die Zähler unten (Standard 30 am Tag gesamt) halten die Suchen unter 1000 im Monat.
+
+**Schlüssel einrichten (Klick-Anleitung):**
+1. app.tavily.com → mit E-Mail oder GitHub registrieren (Plan „Researcher“, kostenlos). Keine Kreditkarte eintragen
+   und „Pay as you go“ **nicht** einschalten.
+2. Auf der Übersicht (Overview) steht unter **API Keys** ein Schlüssel `tvly-…` (sonst **+** → Name `fit-the-space-github-io`).
+   Mit dem Kopier-Symbol kopieren. Nirgends sonst speichern, nicht an Claude schicken.
+3. Cloudflare → Worker `fit-the-space-github-io` → **Einstellungen** → **Variablen und Geheimnisse** → **Hinzufügen** →
+   Typ **Secret** → Name `TAVILY_API_KEY` → Wert einfügen → **Bereitstellen**. Danach die Zwischenablage leeren.
+4. Ohne Schlüssel antwortet `/websuche` mit `nicht_eingerichtet`; die App zeigt dann keinen Knopf „Im Web suchen“.
+
+| Variable | Standard | Wirkung |
+|---|---|---|
+| `WEBSUCHE_MINUTE` / `WEBSUCHE_TAG_ADRESSE` / `WEBSUCHE_TAG` | `5` / `15` / `30` | Websuchen pro Minute je Adresse, pro Tag je Adresse, pro Tag gesamt (eigene Zähler). `WEBSUCHE_TAG` × 31 sollte unter 1000 bleiben |
+
+Später auf Brave wechseln (5 $ je 1000 Suchen, 5 $ Guthaben im Monat, Kreditkarte nötig): eine zweite Funktion neben
+`tavilySuchen` in `kern.js`, die dieselben Felder liefert.
+
 ## Testen
 
 1. Für den Test die Variable `TEST_EINZELN` = `an` setzen (Schritt „Einstellungen ohne Code-Änderung“).
@@ -106,7 +135,7 @@ Inhalte weiterzugeben.
 
 - Schlüssel nur als Cloudflare-Secret; nie in Code, Repository, App, Prompt-Protokoll oder auf Screenshots. `.dev.vars` steht in `.gitignore`.
 - Der Schlüssel geht nur im Kopf `Authorization` an den Anbieter (Ausnahme MyMiniFactory: dort verlangt die Schnittstelle
-  ihn als Parameter `key` in der Adresse; die Anfrage geht nur vom Vermittler aus, nie vom Browser); Fehlermeldungen der Anbieter werden nie weitergegeben;
+  ihn als Parameter `key` in der Adresse; Tavily bekommt ihn im Kopf `Authorization`; die Anfrage geht nur vom Vermittler aus, nie vom Browser); Fehlermeldungen der Anbieter werden nie weitergegeben;
   jede Antwort an den Browser wird zusätzlich nach allen Schlüsseln durchsucht.
 - CORS schützt nur vor fremden Webseiten im Browser. Gegen Skripte, die den Kopf `Origin` fälschen, helfen die Limits
   pro Minute und Tag – und dass alle Anbieter kostenlos sind bzw. ein Ausgabenlimit haben.

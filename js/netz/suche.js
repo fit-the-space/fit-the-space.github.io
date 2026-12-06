@@ -7,8 +7,11 @@
    Gesendet wird nur der Suchbegriff – nie ein Netz.
    Prompt 73: zweite Quelle MyMiniFactory über den Vermittler (Weg /suche, Schlüssel nur dort). Nur kostenlose Modelle,
    die verändert werden dürfen. Die Kacheln öffnen die Modellseite (Herunterladen dort nur mit Konto, laut API-Richtlinien),
-   darunter ein Link zum Profil des Urhebers. Ist /suche nicht eingerichtet, fehlt der Abschnitt einfach. */
-const SUCHE={begriff:"",treffer:null,laeuft:false,fehler:"",weiter:null,laedt:"",mmf:null};
+   darunter ein Link zum Profil des Urhebers. Ist /suche nicht eingerichtet, fehlt der Abschnitt einfach.
+   Prompt 80: Websuche über den Vermittler (Weg /websuche, Tavily) auf MakerWorld, Printables, Thingiverse, Cults und
+   Thangs. Nur auf Knopfdruck, weil das kostenlose Kontingent knapp ist (1000 Suchen im Monat). Die Kacheln öffnen die
+   Modellseite; die Lizenz kennt die Suchmaschine nicht, deshalb steht „Lizenz dort prüfen“ dabei. */
+const SUCHE={begriff:"",treffer:null,laeuft:false,fehler:"",weiter:null,laedt:"",mmf:null,web:null};
 const MMF_SEITE=24;
 const COMMONS_API="https://commons.wikimedia.org/w/api.php";
 const SUCHE_SEITEN=[
@@ -47,7 +50,7 @@ async function commonsSuchen(begriff,weiter){
 }
 async function sucheStarten(begriff,mehr=false){
   begriff=(begriff||"").trim().slice(0,80); if(!begriff) return;
-  if(!mehr){ SUCHE.begriff=begriff; SUCHE.treffer=null; SUCHE.weiter=null; SUCHE.mmf=null; mmfSuchen(begriff,1); }
+  if(!mehr){ const aus=SUCHE.web&&SUCHE.web.aus; SUCHE.begriff=begriff; SUCHE.treffer=null; SUCHE.weiter=null; SUCHE.mmf=null; SUCHE.web=aus?{aus:true}:null; mmfSuchen(begriff,1); }
   SUCHE.laeuft=true; SUCHE.fehler=""; renderAll();
   try{ const r=await commonsSuchen(begriff,mehr?SUCHE.weiter:null);
     SUCHE.treffer=(mehr&&SUCHE.treffer?SUCHE.treffer:[]).concat(r.treffer); SUCHE.weiter=r.weiter; }
@@ -71,6 +74,23 @@ async function mmfSuchen(begriff,seite){
   finally{ clearTimeout(uhr); }
   if(SUCHE.begriff===begriff){ m.laeuft=false; renderAll(); }
 }
+/* Websuche über den Vermittler (Prompt 80). SUCHE.web = {laeuft, treffer, fehler, aus}; aus = nicht eingerichtet oder
+   Schlüssel abgelehnt (dann fehlt der Knopf für den Rest der Sitzung) */
+async function webSuchen(begriff){
+  if(!KONFIG.vermittlerUrl||!begriff) return;
+  const m=SUCHE.web={laeuft:true,treffer:[],fehler:""}; renderAll();
+  const ctl=new AbortController(), uhr=setTimeout(()=>ctl.abort(),12000);
+  try{ const r=await fetch(KONFIG.vermittlerUrl.replace(/\/$/,"")+"/websuche",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({q:begriff}),signal:ctl.signal,cache:"no-store",credentials:"omit"});
+    const d=await r.json().catch(()=>null);
+    if(SUCHE.begriff!==begriff||SUCHE.web!==m) return;
+    if(r.ok&&d&&d.ok) m.treffer=Array.isArray(d.treffer)?d.treffer:[];
+    else if(d&&["nicht_eingerichtet","schluessel"].includes(d.fehler)) m.aus=true;
+    else m.fehler=d&&["limit","kontingent"].includes(d.fehler)?String(d.text||"Gerade keine Websuche möglich."):"Die Websuche ist gerade nicht erreichbar.";
+  }catch(err){ if(SUCHE.web===m) m.fehler="Die Websuche ist gerade nicht erreichbar."; }
+  finally{ clearTimeout(uhr); }
+  if(SUCHE.web===m){ m.laeuft=false; m.fertig=true; renderAll(); }
+}
 // Lizenz einer MyMiniFactory-Kachel in Worten (alle hier sind veränderbar und kostenlos)
 const mmfLizenz=t=>["veränderbar",t.nennung?"Namensnennung":"",t.gewerblich?"":"nicht verkaufen"].filter(Boolean).join(" · ");
 // Modell aus der Suche laden: Datei holen, wie eine eigene STL aufbereiten, Lizenz und Urheber übernehmen
@@ -87,7 +107,7 @@ const groesseText=b=>b>=1e6?`${(b/1e6).toLocaleString("de-DE",{maximumFractionDi
 function sucheBlock(e,laden){
   const w=document.createElement("div"); w.className="suche";
   const kopf=document.createElement("span"); kopf.className="seg-label"; kopf.textContent="Oder ein Modell online suchen";
-  w.append(...mitInfo(kopf,"Modell online suchen","Gesucht wird in Wikimedia Commons und bei MyMiniFactory, nur nach Modellen, die man verändern darf. Commons-Modelle lädt ein Klick direkt, mit Lizenz und Urheber. Bei MyMiniFactory öffnet ein Klick die Modellseite; dort lädt man mit einem kostenlosen Konto herunter. Englische Suchwörter finden meist mehr (z. B. „holder“, „box“, „hook“)."));
+  w.append(...mitInfo(kopf,"Modell online suchen","Gesucht wird in Wikimedia Commons und bei MyMiniFactory, nur nach Modellen, die man verändern darf. Commons-Modelle lädt ein Klick direkt, mit Lizenz und Urheber. Bei MyMiniFactory öffnet ein Klick die Modellseite; dort lädt man mit einem kostenlosen Konto herunter. „Im Web suchen“ findet Modellseiten auf MakerWorld, Printables, Thingiverse, Cults und Thangs; deren Lizenz kennt die App nicht, also auf der Seite prüfen, ob man das Modell verändern darf. Englische Suchwörter finden meist mehr (z. B. „holder“, „box“, „hook“)."));
   const f=document.createElement("form"); f.className="suche-feld"; f.setAttribute("role","search");
   const i=document.createElement("input"); i.type="search"; i.placeholder="z. B. holder, box, hook"; i.value=SUCHE.begriff; i.setAttribute("aria-label","Suchbegriff"); i.maxLength=80; i.enterKeyHint="search";
   const b=document.createElement("button"); b.type="submit"; b.className="btn small"; b.textContent=SUCHE.laeuft?"Sucht …":"Suchen"; b.disabled=SUCHE.laeuft;
@@ -131,6 +151,28 @@ function sucheBlock(e,laden){
     if(M.laeuft&&!M.treffer.length){ const p=document.createElement("p"); p.className="hint"; p.textContent="Sucht bei MyMiniFactory …"; w.appendChild(p); }
     if(M.treffer.length&&M.seite*MMF_SEITE<M.gesamt){ const mehr=document.createElement("button"); mehr.type="button"; mehr.className="btn small"; mehr.textContent=M.laeuft?"Sucht …":"Mehr von MyMiniFactory"; mehr.disabled=M.laeuft;
       mehr.addEventListener("click",()=>mmfSuchen(SUCHE.begriff,M.seite+1)); w.appendChild(mehr); }
+  }
+  // Websuche (Prompt 80): erst ein Knopf, nach dem Klick die Treffer als Kacheln, die die Modellseite öffnen
+  const W=SUCHE.web;
+  if(T&&!SUCHE.laeuft&&KONFIG.vermittlerUrl&&!(W&&W.aus)){
+    if(!W){ const p=document.createElement("p"); p.className="hint"; p.textContent="Auch auf MakerWorld, Printables, Thingiverse, Cults und Thangs suchen:"; w.appendChild(p);
+      const k=document.createElement("button"); k.type="button"; k.className="btn small suche-web-knopf"; k.textContent="Im Web suchen";
+      k.setAttribute("aria-label","Im Web suchen: MakerWorld, Printables, Thingiverse, Cults und Thangs");
+      k.addEventListener("click",()=>webSuchen(SUCHE.begriff)); w.appendChild(k); }
+    else{
+      titel("Im Web","öffnet die Modellseite – Lizenz dort prüfen, herunterladen und die Datei hierher ziehen");
+      if(W.laeuft){ const p=document.createElement("p"); p.className="hint"; p.textContent="Sucht im Web …"; w.appendChild(p); }
+      if(W.fehler){ const p=document.createElement("p"); p.className="hint"; p.setAttribute("role","alert"); p.textContent=W.fehler; w.appendChild(p); }
+      if(W.treffer.length){ const ul=document.createElement("ul"); ul.className="suche-treffer"; ul.setAttribute("aria-label",`Treffer im Web für „${SUCHE.begriff}“`);
+        for(const t of W.treffer){ const li=document.createElement("li"); li.className="treffer-mmf";
+          const a=document.createElement("a"); a.className="treffer"; a.href=t.url; a.target="_blank"; a.rel="noopener noreferrer";
+          if(t.bild){ const im=document.createElement("img"); im.src=t.bild; im.alt=""; im.loading="lazy"; im.width=120; im.height=120; im.referrerPolicy="no-referrer";
+            im.addEventListener("error",()=>im.remove()); a.appendChild(im); }
+          const n=document.createElement("b"); n.textContent=t.name+" ↗"; const s=document.createElement("small"); s.textContent=t.plattform+(t.urheber?" · von "+t.urheber:"");
+          a.append(n,s); if(t.text) a.title=t.text; a.setAttribute("aria-label",`${t.name} bei ${t.plattform} öffnen${t.urheber?", von "+t.urheber:""}. Lizenz auf der Seite prüfen.`); li.appendChild(a); ul.appendChild(li); }
+        w.appendChild(ul); }
+      else if(W.fertig&&!W.fehler){ const p=document.createElement("p"); p.className="hint"; p.textContent=`Im Web keine Modellseiten zu „${SUCHE.begriff}“ gefunden.`; w.appendChild(p); }
+    }
   }
   // Andere Seiten: immer, sobald gesucht wurde (dort gibt es mehr Modelle; Lizenz dort selbst prüfen)
   if(T&&!SUCHE.laeuft){
