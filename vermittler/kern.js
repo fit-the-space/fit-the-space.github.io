@@ -423,8 +423,8 @@ export function webTreffer(d) {
   }
   return { treffer };
 }
-async function tavilySuchen(q, schluessel, ms) {
-  const koerper = { query: q + " 3D print model", search_depth: "basic", max_results: 20, include_images: true,
+async function tavilySuchen(q, schluessel, ms, tiefe = "basic") {
+  const koerper = { query: q + " 3D print model", search_depth: tiefe, max_results: 20, include_images: true,
     include_domains: WEB_PLATTFORMEN.map(p => p.wirt), include_answer: false, include_raw_content: false };
   const strg = new AbortController(), uhr = setTimeout(() => strg.abort(), ms);
   try {
@@ -488,9 +488,11 @@ export function erstelleVermittler({ katalogText, waechter }) {
       const w = waechter ? waechter(env) : ersatzWaechter;
       const zu = await w.zulassen(request.headers.get("CF-Connecting-IP") || "unbekannt", { minute: s.websucheMinute, tagAdresse: s.websucheTagAdresse, tag: s.websucheTag }, "websuche:");
       if (!zu.ok) return fehler(429, "limit", zu.grund === "minute" ? "Zu viele Websuchen in einer Minute. Bitte kurz warten." : "Für heute sind keine Websuchen mehr möglich. Die Knöpfe zu den Seiten unten gehen weiter.");
-      const r = await tavilySuchen(q, String(env.TAVILY_API_KEY).trim(), 9000);
+      // VORÜBERGEHEND (Prompt 83): Vergleich „basic“ (1 Credit) und „advanced“ (2 Credits) – wird nach dem Test wieder entfernt
+      const tiefe = e.tiefe === "advanced" ? "advanced" : "basic";
+      const r = await tavilySuchen(q, String(env.TAVILY_API_KEY).trim(), 9000, tiefe);
       if (!r.ok) return fehler(r.fehler === "kontingent" ? 503 : 502, r.fehler, r.fehler === "kontingent" ? "Die kostenlosen Websuchen für diesen Monat sind aufgebraucht. Die Knöpfe zu den Seiten unten gehen weiter." : "Die Websuche antwortet gerade nicht.", r.status ? { status: r.status } : undefined);
-      return antwortJson({ ok: true, quelle: "Tavily", treffer: r.treffer }, 200, corsKopf(herkunft), env, s);
+      return antwortJson({ ok: true, quelle: "Tavily", tiefe, treffer: r.treffer }, 200, corsKopf(herkunft), env, s);
     }
 
     // Größe und Inhalt
