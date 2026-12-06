@@ -30,8 +30,8 @@ Teil 2 schickt die Testwünsche an den bereitgestellten Vermittler (nur, wenn do
 <table id="live"><thead><tr><th>Wunsch</th><th>Anbieter</th><th>Antwort</th><th>Kette · Grenzen · fehlt</th></tr></thead><tbody></tbody></table>
 
 <script type="module">
-import { erstelleVermittler, katalogAuswerten, katalogLesen } from "../vermittler/kern.js?v=72";
-const katalogText = await (await fetch("../js/katalog/katalog.js?v=72")).text();
+import { erstelleVermittler, katalogAuswerten, katalogLesen } from "../vermittler/kern.js?v=73";
+const katalogText = await (await fetch("../js/katalog/katalog.js?v=73")).text();
 const ids = katalogAuswerten(katalogLesen(katalogText)).ids;
 const SCHLUESSEL = { GROQ_API_KEY: "TEST-nur-vorgetaeuscht-groq-1234567890", MISTRAL_API_KEY: "TEST-nur-vorgetaeuscht-mistral-0987654321" };   // keine echten Schlüssel
 const zeile = (name, ok, details) => { const tr = document.createElement("tr");
@@ -45,10 +45,19 @@ const gut = { antwort: "Ich schlage dir eine stapelbare Box vor.", kette: { lage
   grenzen: [], fehlt: [], suchbegriff: "" };
 
 // Vorgetäuschte Anbieter: Verhalten je Adresse einstellbar; alle Anfragen werden mitgeschnitten
-let verhalten = {}, mitschnitt = [];
+let verhalten = {}, mitschnitt = [], mmfAufrufe = [];
+const L = (remix, store, mention = true, kommerz = false) => [{ type: "mention", value: mention }, { type: "remix", value: remix }, { type: "commercial-use", value: kommerz }, { type: "store", value: store }];
+const MMF_ITEMS = [
+  { id: 1, name: "Vase twisted", url: "https://www.myminifactory.com/object/3d-print-vase-1", images: [{ thumbnail: { url: "https://dl.myminifactory.com/v.jpg" } }], designer: { name: "Anna", profile_url: "https://www.myminifactory.com/users/anna" }, licenses: L(true, false), dimensions: "80 x 80 x 120 mm" },
+  { id: 2, name: "Vase gesperrt", url: "https://www.myminifactory.com/object/2", licenses: L(false, false) },
+  { id: 3, name: "Vase zu kaufen", url: "https://www.myminifactory.com/object/3", licenses: L(true, true) },
+  { id: 4, name: "Fremde Seite", url: "javascript:alert(1)", licenses: L(true, false) },
+  { id: 5, name: "<b>Vase</b> ohne Lizenzliste", url: "https://www.myminifactory.com/object/5" }];
+let mmfAntwort = async () => new Response(JSON.stringify({ total_count: 5, items: MMF_ITEMS }), { status: 200 });
 const echtFetch = window.fetch.bind(window);
 window.fetch = async (url, opt) => {
   const u = String(url); const id = u.includes("groq") ? "groq" : u.includes("mistral") ? "mistral" : u.includes("googleapis") ? "gemini" : null;
+  if (u.includes("myminifactory.com/api")) { mmfAufrufe.push(u); return mmfAntwort(u); }   // Modellsuche (Prompt 73)
   if (!id) return echtFetch(url, opt);
   mitschnitt.push({ id, kopf: opt.headers, koerper: opt.body });
   const v = verhalten[id] || "gut";
@@ -170,11 +179,34 @@ const ursprung = { ERLAUBTE_URSPRUENGE: location.origin };
 
 // 11a Reiner Suchwunsch (Prompt 71): ohne Glieder bleibt der Suchbegriff, die Kette wird „Modell ändern“ mit leerem Netz;
 // ohne Suchbegriff (z. B. Uhr mit Grenze) bleibt alles leer wie bisher
-{ const m = await import("../vermittler/kern.js?v=72"); const ids = { eingaben: ["masse", "netz", "querschnitt", "normteil"], glieder: ["box"], grenzen: ["beweglich"] };
+{ const m = await import("../vermittler/kern.js?v=73"); const ids = { eingaben: ["masse", "netz", "querschnitt", "normteil"], glieder: ["box"], grenzen: ["beweglich"] };
   const a = m.antwortPruefen(JSON.stringify({ antwort: "Ich suche in einer freien Modell-Datenbank nach Vasen.", kette: { lage: "modell", eingaben: [], glieder: [] }, grenzen: [], fehlt: [], suchbegriff: "vase" }), ids);
   zeile("Suchwunsch ohne Glieder behält den Suchbegriff", a && a.suchbegriff === "vase" && a.kette.lage === "modell" && a.fehlt.join() === "netz" && a.kette.eingaben[0].art === "netz", JSON.stringify(a));
   const b = m.antwortPruefen(JSON.stringify({ antwort: "Bewegliche Teile kann die App nicht.", kette: { lage: "keine", eingaben: [], glieder: [] }, grenzen: [{ grenze: "beweglich", glied: "ergebnis" }], fehlt: [], suchbegriff: "clock" }), ids);
   zeile("Grenze ohne Glieder: kein Suchbegriff", b && b.suchbegriff === "" && b.kette.lage === "keine", JSON.stringify(b)); }
+
+// 11d Modellsuche bei MyMiniFactory (Prompt 73): nur veränderbar und kostenlos, nur https-Seiten von MyMiniFactory,
+// Schlüssel nie zurück, ohne Schlüssel „nicht eingerichtet“, eigene Zähler
+{ const suche = (q, herkunft = location.origin) => ({ ...anfrage({ q, seite: 1 }, herkunft), url: "https://vermittler.test/suche" });
+  const MMF = "TEST-nur-vorgetaeuscht-mmf-1122334455";
+  let d = JSON.parse((await lesen(await neu().fetch(suche("vase"), env(ursprung)))).text);
+  zeile("Suche ohne MMF_API_KEY → nicht eingerichtet", d.ok === false && d.fehler === "nicht_eingerichtet", JSON.stringify(d));
+  mmfAufrufe = []; const r = await lesen(await neu().fetch(suche("vase"), env({ ...ursprung, MMF_API_KEY: MMF }))); d = JSON.parse(r.text);
+  zeile("Suche: nur veränderbare, kostenlose Modelle mit MyMiniFactory-Adresse", r.status === 200 && d.ok && d.treffer.length === 1 && d.treffer[0].name === "Vase twisted" && d.treffer[0].urheber === "Anna" && d.treffer[0].nennung === true && d.treffer[0].gewerblich === false, JSON.stringify(d));
+  const u = new URL(mmfAufrufe[0] || "https://x.invalid");
+  zeile("Suche: Anfrage mit remix=1, store=0, Schlüssel nur an MyMiniFactory", u.searchParams.get("remix") === "1" && u.searchParams.get("store") === "0" && u.searchParams.get("key") === MMF && u.searchParams.get("q") === "vase", mmfAufrufe[0] ? mmfAufrufe[0].replace(MMF, "[schlüssel]") : "kein Aufruf");
+  zeile("Suche: Schlüssel nie in der Antwort", !r.text.includes(MMF), r.text.slice(0, 200));
+  const fremd = await neu().fetch(suche("vase", "https://boese.example"), env({ ...ursprung, MMF_API_KEY: MMF }));
+  zeile("Suche: fremde Herkunft abgelehnt", fremd.status === 403, String(fremd.status));
+  const leer = await neu().fetch(suche("   "), env({ ...ursprung, MMF_API_KEY: MMF }));
+  zeile("Suche: leerer Begriff abgelehnt", leer.status === 400, String(leer.status));
+  const alt = mmfAntwort; mmfAntwort = async () => new Response("{}", { status: 401 });
+  d = JSON.parse((await lesen(await neu().fetch(suche("vase"), env({ ...ursprung, MMF_API_KEY: MMF })))).text); mmfAntwort = alt;
+  zeile("Suche: falscher Schlüssel → Fehler ohne Einzelheiten", d.ok === false && d.fehler === "schluessel" && !JSON.stringify(d).includes(MMF), JSON.stringify(d));
+  const v = neu(), e = env({ ...ursprung, MMF_API_KEY: MMF, SUCHE_MINUTE: "2", LIMIT_MINUTE: "1" }); const st = [];
+  for (let i = 0; i < 3; i++) st.push((await v.fetch(suche("vase"), e)).status);
+  const chat = (await v.fetch(anfrage(wunsch()), e)).status;
+  zeile("Suche: eigenes Limit, nimmt dem Chat nichts weg", st.join() === "200,200,429" && chat === 200, st.join() + " · Chat " + chat); }
 
 // 11b Antwort auf Englisch → gilt als falsches Format, nächster Anbieter
 { const v = neu(); const alt = gut.antwort; gut.antwort = "You need to load the scans of the two connections."; verhalten = { mistral: "gut" };
@@ -184,7 +216,7 @@ const ursprung = { ERLAUBTE_URSPRUENGE: location.origin };
   zeile("Antwort auf Englisch → nächster Anbieter", d.anbieter === "Mistral" && d.versuche[0].ergebnis === "format", JSON.stringify(d.versuche) + " · " + d.antwort); }
 
 // 11c Sie-Form → Du-Form; „sie“ als Pronomen bleibt
-{ const m = await import("../vermittler/kern.js?v=72"); const proben = [
+{ const m = await import("../vermittler/kern.js?v=73"); const proben = [
     ["Bitte beachten Sie, dass die Schraube nicht gedruckt wird.", "Beachte, dass die Schraube nicht gedruckt wird."],
     ["Laden Sie einen Scan. Sie können die Maße danach ändern.", "Lade einen Scan. Du kannst die Maße danach ändern."],
     ["Die Box ist stapelbar, sie hat einen Stapelrand.", "Die Box ist stapelbar, sie hat einen Stapelrand."],

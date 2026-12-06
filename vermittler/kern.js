@@ -20,6 +20,8 @@
    ANBIETER_EXTRA        JSON für weitere OpenAI-kompatible Anbieter, z. B. {"openrouter":{"name":"OpenRouter","url":"…","modell":"…","schluessel":"OPENROUTER_API_KEY"}}
    ERLAUBTE_URSPRUENGE   z. B. "https://fit-the-space.github.io,http://localhost:8770"
    LIMIT_MINUTE, LIMIT_TAG_ADRESSE, LIMIT_TAG   Zahlen
+   SUCHE_MINUTE, SUCHE_TAG_ADRESSE, SUCHE_TAG   Zahlen für die Modellsuche (Weg /suche, Prompt 73)
+   MMF_API_KEY           Secret: Schlüssel von MyMiniFactory für /suche (ohne ihn antwortet /suche „nicht_eingerichtet“)
    SPERRE_LIMIT_MIN, SPERRE_FEHLER_MIN          Minuten, die ein Anbieter übersprungen wird
    AUSFALL_TESTEN        nur zum Testen: "groq=limit, workersai=zeit" täuscht einen Ausfall vor (sonst leer lassen)
    TEST_EINZELN          "an" erlaubt der Testseite, einen einzelnen Anbieter zu wählen (sonst leer lassen) */
@@ -38,6 +40,7 @@ export const STANDARD = {
   },
   ursprunge: ["https://fit-the-space.github.io", "http://localhost:8770", "http://127.0.0.1:8770"],
   limitMinute: 6, limitTagAdresse: 60, limitTag: 500,
+  sucheMinute: 20, sucheTagAdresse: 300, sucheTag: 3000,   // Modellsuche (Prompt 73)
   zeitGesamtMs: 20000, zeitAnbieterMs: 9000,
   sperreLimitMin: 15, sperreFehlerMin: 3, sperreSchluesselMin: 60,
   wunschMax: 600, verlaufMax: 6, koerperMax: 8000
@@ -66,6 +69,7 @@ export function einstellungen(env) {
   s.limitMinute = zahl(env.LIMIT_MINUTE, s.limitMinute);
   s.limitTagAdresse = zahl(env.LIMIT_TAG_ADRESSE, s.limitTagAdresse);
   s.limitTag = zahl(env.LIMIT_TAG, s.limitTag);
+  s.sucheMinute = zahl(env.SUCHE_MINUTE, s.sucheMinute); s.sucheTagAdresse = zahl(env.SUCHE_TAG_ADRESSE, s.sucheTagAdresse); s.sucheTag = zahl(env.SUCHE_TAG, s.sucheTag);
   s.sperreLimitMin = zahl(env.SPERRE_LIMIT_MIN, s.sperreLimitMin);
   s.sperreFehlerMin = zahl(env.SPERRE_FEHLER_MIN, s.sperreFehlerMin);
   if (env.ZEIT_ANBIETER_MS) s.zeitAnbieterMs = zahl(env.ZEIT_ANBIETER_MS, s.zeitAnbieterMs);   // nur für Tests
@@ -262,16 +266,17 @@ export function antwortPruefen(text, ids) {
 /* ---------- Zähler und Sperren (im Durable Object; Adressen nur im Arbeitsspeicher, nie gespeichert) ---------- */
 export class WaechterLogik {
   constructor(speicher) { this.s = speicher; this.minute = new Map(); this.tagAdresse = new Map(); this.tag = ""; }
-  async zulassen(adresse, lim) {
+  // art: "" für Wünsche an das Sprachmodell, "suche:" für die Modellsuche (Prompt 73) – getrennt gezählt
+  async zulassen(adresse, lim, art = "") {
     const jetzt = Date.now(), min = Math.floor(jetzt / 60000), tag = new Date(jetzt).toISOString().slice(0, 10);
-    if (tag !== this.tag) { if (this.tag) await this.s.delete("tag:" + this.tag); this.tag = tag; this.tagAdresse.clear(); }
+    if (tag !== this.tag) { if (this.tag) { await this.s.delete("tag:" + this.tag); await this.s.delete("tag:suche:" + this.tag); } this.tag = tag; this.tagAdresse.clear(); }
     for (const k of [...this.minute.keys()]) if (!k.endsWith("|" + min)) this.minute.delete(k);
-    const km = adresse + "|" + min, nm = (this.minute.get(km) || 0) + 1, na = (this.tagAdresse.get(adresse) || 0) + 1;
+    const a = art + adresse, km = a + "|" + min, nm = (this.minute.get(km) || 0) + 1, na = (this.tagAdresse.get(a) || 0) + 1;
     if (nm > lim.minute) return { ok: false, grund: "minute" };
     if (na > lim.tagAdresse) return { ok: false, grund: "tag" };
-    const gesamt = ((await this.s.get("tag:" + tag)) || 0) + 1;
+    const gesamt = ((await this.s.get("tag:" + art + tag)) || 0) + 1;
     if (gesamt > lim.tag) return { ok: false, grund: "tag" };
-    this.minute.set(km, nm); this.tagAdresse.set(adresse, na); await this.s.put("tag:" + tag, gesamt);
+    this.minute.set(km, nm); this.tagAdresse.set(a, na); await this.s.put("tag:" + art + tag, gesamt);
     return { ok: true };
   }
   async sperren(id, bis) { const s = (await this.s.get("sperren")) || {}; s[id] = bis; await this.s.put("sperren", s); }
@@ -320,9 +325,48 @@ async function frage(a, env, nachrichten, schema, ms) {
 /* ---------- Hilfen für die Antwort an den Browser ---------- */
 function geheimnisseEntfernen(text, env, s) {
   let t = text;
-  for (const a of Object.values(s.anbieter)) { const w = a.schluessel && env[a.schluessel];
+  const namen = [...Object.values(s.anbieter).map(a => a.schluessel), "MMF_API_KEY"];
+  for (const n of namen) { const w = n && env[n];
     if (typeof w === "string" && w.length >= 8) t = t.split(w).join("[entfernt]"); }
   return t;
+}
+
+/* ---------- Modellsuche bei MyMiniFactory (Prompt 73) ----------
+   Nur der Suchbegriff geht an MyMiniFactory, mit dem Schlüssel MMF_API_KEY (Cloudflare-Secret). Gesucht wird nur nach
+   kostenlosen Modellen, die verändert werden dürfen (remix=1, store=0); die Antwort wird zusätzlich danach gefiltert.
+   Zurück an die App gehen nur Name, Bild, Seite, Urheber und Lizenzangaben – keine Dateien (Download nur mit Anmeldung
+   bei MyMiniFactory, siehe docs/design-und-uebernahme.md). */
+const MMF_API = "https://www.myminifactory.com/api/v2/search";
+const nurHttps = (u, wirt) => { try { const x = new URL(String(u)); return x.protocol === "https:" && (!wirt || x.hostname === wirt || x.hostname.endsWith("." + wirt)) ? x.href : ""; } catch (e) { return ""; } };
+const kurz = (x, n) => typeof x === "string" ? x.replace(/[<>]/g, "").trim().slice(0, n) : "";
+export function mmfTreffer(d) {
+  const items = d && Array.isArray(d.items) ? d.items : [];
+  const treffer = [];
+  for (const o of items.slice(0, 40)) {
+    if (!o || typeof o !== "object") continue;
+    const L = {}; for (const l of Array.isArray(o.licenses) ? o.licenses : []) if (l && typeof l.type === "string") L[l.type] = l.value === true;
+    if (L.remix !== true || L.store === true) continue;   // nur veränderbar und kostenlos
+    const url = nurHttps(o.url, "myminifactory.com"); if (!url) continue;
+    const bild = o.images && o.images[0] && ((o.images[0].thumbnail && o.images[0].thumbnail.url) || (o.images[0].standard && o.images[0].standard.url));
+    const dz = o.designer || {};
+    treffer.push({ id: Number.isInteger(o.id) ? o.id : 0, name: kurz(o.name, 120), url, bild: nurHttps(bild) || "",
+      urheber: kurz(dz.name || dz.username, 60), urheberUrl: nurHttps(dz.profile_url, "myminifactory.com"),
+      nennung: L.mention === true, gewerblich: L["commercial-use"] === true, masse: kurz(o.dimensions, 60) });
+  }
+  return { gesamt: Number.isInteger(d && d.total_count) ? d.total_count : treffer.length, treffer };
+}
+async function mmfSuchen(q, seite, schluessel, ms) {
+  const p = new URLSearchParams({ q, page: String(seite), per_page: "24", remix: "1", store: "0", key: schluessel });
+  const strg = new AbortController(), uhr = setTimeout(() => strg.abort(), ms);
+  try {
+    let r; try { r = await fetch(MMF_API + "?" + p, { signal: strg.signal, headers: { Accept: "application/json" } }); }
+    catch (e) { return { fehler: e && e.name === "AbortError" ? "zeit" : "netz" }; }
+    if (r.status === 401 || r.status === 403) return { fehler: "schluessel" };
+    if (r.status === 429) return { fehler: "limit" };
+    if (!r.ok) return { fehler: "fehler" };
+    let d; try { d = await r.json(); } catch (e) { return { fehler: "format" }; }
+    return { ok: true, ...mmfTreffer(d) };
+  } finally { clearTimeout(uhr); }
 }
 function antwortJson(daten, status, kopf, env, s) {
   return new Response(geheimnisseEntfernen(JSON.stringify(daten), env, s), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...kopf } });
@@ -344,9 +388,25 @@ export function erstelleVermittler({ katalogText, waechter }) {
       if (!erlaubt) return new Response(null, { status: 403 });
       return new Response(null, { status: 204, headers: { ...corsKopf(herkunft), "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400" } });
     }
-    if (url.pathname !== "/kette") return fehler(404, "unbekannt", "Nicht gefunden.");
+    if (url.pathname !== "/kette" && url.pathname !== "/suche") return fehler(404, "unbekannt", "Nicht gefunden.");
     if (!erlaubt) return fehler(403, "herkunft", "Anfragen sind nur von der App erlaubt.");
     if (request.method !== "POST") return fehler(405, "methode", "Nur POST.");
+
+    // Modellsuche (Prompt 73): eigener, kleiner Weg; eigene Zähler, damit Suchen dem Chat nichts wegnehmen
+    if (url.pathname === "/suche") {
+      const text = await request.text().catch(() => ""); if (text.length > 1000) return fehler(413, "zu_gross", "Die Anfrage ist zu groß.");
+      let e; try { e = JSON.parse(text); } catch (x) { return fehler(400, "ungueltig", "Ungültige Anfrage."); }
+      const q = typeof e.q === "string" ? e.q.replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, 80) : "";
+      if (!q) return fehler(400, "leer", "Bitte einen Suchbegriff eingeben.");
+      const seite = Number.isInteger(e.seite) && e.seite > 0 && e.seite <= 20 ? e.seite : 1;
+      if (!env.MMF_API_KEY) return fehler(503, "nicht_eingerichtet", "Die Suche bei MyMiniFactory ist noch nicht eingerichtet.");
+      const w = waechter ? waechter(env) : ersatzWaechter;
+      const zu = await w.zulassen(request.headers.get("CF-Connecting-IP") || "unbekannt", { minute: s.sucheMinute, tagAdresse: s.sucheTagAdresse, tag: s.sucheTag }, "suche:");
+      if (!zu.ok) return fehler(429, "limit", zu.grund === "minute" ? "Zu viele Suchen in einer Minute. Bitte kurz warten." : "Für heute sind keine Suchen mehr möglich.");
+      const r = await mmfSuchen(q, seite, env.MMF_API_KEY, 9000);
+      if (!r.ok) return fehler(502, r.fehler, "MyMiniFactory antwortet gerade nicht.");
+      return antwortJson({ ok: true, quelle: "MyMiniFactory", seite, gesamt: r.gesamt, treffer: r.treffer }, 200, corsKopf(herkunft), env, s);
+    }
 
     // Größe und Inhalt
     const laenge = parseInt(request.headers.get("Content-Length") || "0", 10);

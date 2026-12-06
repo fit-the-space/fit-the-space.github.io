@@ -4,8 +4,12 @@
    Urheber und Seite des Modells kommen mit und landen in der Netz-Eingabe (Export schreibt sie in die Datei).
    Findet Commons nichts, öffnen Knöpfe die Suche bei MyMiniFactory, Printables und Thingiverse in einem neuen Tab.
    Dort lädt man selbst herunter (dort ist eine Anmeldung nötig oder es gibt keine offene Schnittstelle).
-   Gesendet wird nur der Suchbegriff – nie ein Netz. */
-const SUCHE={begriff:"",treffer:null,laeuft:false,fehler:"",weiter:null,laedt:""};
+   Gesendet wird nur der Suchbegriff – nie ein Netz.
+   Prompt 73: zweite Quelle MyMiniFactory über den Vermittler (Weg /suche, Schlüssel nur dort). Nur kostenlose Modelle,
+   die verändert werden dürfen. Die Kacheln öffnen die Modellseite (Herunterladen dort nur mit Konto, laut API-Richtlinien),
+   darunter ein Link zum Profil des Urhebers. Ist /suche nicht eingerichtet, fehlt der Abschnitt einfach. */
+const SUCHE={begriff:"",treffer:null,laeuft:false,fehler:"",weiter:null,laedt:"",mmf:null};
+const MMF_SEITE=24;
 const COMMONS_API="https://commons.wikimedia.org/w/api.php";
 const SUCHE_SEITEN=[
   ["MyMiniFactory",b=>"https://www.myminifactory.com/search/?query="+encodeURIComponent(b)],
@@ -43,13 +47,32 @@ async function commonsSuchen(begriff,weiter){
 }
 async function sucheStarten(begriff,mehr=false){
   begriff=(begriff||"").trim().slice(0,80); if(!begriff) return;
-  if(!mehr){ SUCHE.begriff=begriff; SUCHE.treffer=null; SUCHE.weiter=null; }
+  if(!mehr){ SUCHE.begriff=begriff; SUCHE.treffer=null; SUCHE.weiter=null; SUCHE.mmf=null; mmfSuchen(begriff,1); }
   SUCHE.laeuft=true; SUCHE.fehler=""; renderAll();
   try{ const r=await commonsSuchen(begriff,mehr?SUCHE.weiter:null);
     SUCHE.treffer=(mehr&&SUCHE.treffer?SUCHE.treffer:[]).concat(r.treffer); SUCHE.weiter=r.weiter; }
   catch(err){ SUCHE.fehler=err.name==="AbortError"?"Die Datenbank hat zu lange gebraucht. Versuch es gleich noch einmal.":"Die Datenbank ist gerade nicht erreichbar. Prüf die Internetverbindung."; }
   SUCHE.laeuft=false; renderAll();
 }
+/* MyMiniFactory über den Vermittler. SUCHE.mmf = {laeuft, treffer, gesamt, seite, fehler, aus}; aus = nicht eingerichtet */
+async function mmfSuchen(begriff,seite){
+  if(!KONFIG.vermittlerUrl) return;
+  const alt=SUCHE.mmf&&seite>1?SUCHE.mmf.treffer:[];
+  SUCHE.mmf={laeuft:true,treffer:alt,gesamt:SUCHE.mmf?SUCHE.mmf.gesamt:0,seite,fehler:""}; if(seite>1) renderAll();
+  const ctl=new AbortController(), uhr=setTimeout(()=>ctl.abort(),12000); let m=SUCHE.mmf;
+  try{ const r=await fetch(KONFIG.vermittlerUrl.replace(/\/$/,"")+"/suche",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({q:begriff,seite}),signal:ctl.signal,cache:"no-store",credentials:"omit"});
+    const d=await r.json().catch(()=>null);
+    if(SUCHE.begriff!==begriff) return;   // inzwischen neu gesucht
+    if(r.ok&&d&&d.ok){ m.treffer=alt.concat((d.treffer||[]).filter(t=>!alt.some(a=>a.id===t.id))); m.gesamt=d.gesamt||0; }
+    else if(d&&d.fehler==="nicht_eingerichtet") m.aus=true;
+    else m.fehler=d&&d.fehler==="limit"?String(d.text||"Zu viele Suchen. Bitte kurz warten."):"MyMiniFactory ist gerade nicht erreichbar.";
+  }catch(err){ if(SUCHE.begriff===begriff) m.fehler="MyMiniFactory ist gerade nicht erreichbar."; }
+  finally{ clearTimeout(uhr); }
+  if(SUCHE.begriff===begriff){ m.laeuft=false; renderAll(); }
+}
+// Lizenz einer MyMiniFactory-Kachel in Worten (alle hier sind veränderbar und kostenlos)
+const mmfLizenz=t=>["veränderbar",t.nennung?"Namensnennung":"",t.gewerblich?"":"nicht verkaufen"].filter(Boolean).join(" · ");
 // Modell aus der Suche laden: Datei holen, wie eine eigene STL aufbereiten, Lizenz und Urheber übernehmen
 async function sucheLaden(e,t,melde){
   SUCHE.laedt=t.titel; melde(`„${t.name}“ wird heruntergeladen …`);
@@ -64,13 +87,16 @@ const groesseText=b=>b>=1e6?`${(b/1e6).toLocaleString("de-DE",{maximumFractionDi
 function sucheBlock(e,laden){
   const w=document.createElement("div"); w.className="suche";
   const kopf=document.createElement("span"); kopf.className="seg-label"; kopf.textContent="Oder ein Modell online suchen";
-  w.append(...mitInfo(kopf,"Modell online suchen","Gesucht wird in Wikimedia Commons, ohne Anmeldung. Dort stehen nur Modelle, die man ändern darf; Lizenz und Urheber übernimmt die App. Englische Suchwörter finden meist mehr (z. B. „holder“, „box“, „hook“)."));
+  w.append(...mitInfo(kopf,"Modell online suchen","Gesucht wird in Wikimedia Commons und bei MyMiniFactory, nur nach Modellen, die man verändern darf. Commons-Modelle lädt ein Klick direkt, mit Lizenz und Urheber. Bei MyMiniFactory öffnet ein Klick die Modellseite; dort lädt man mit einem kostenlosen Konto herunter. Englische Suchwörter finden meist mehr (z. B. „holder“, „box“, „hook“)."));
   const f=document.createElement("form"); f.className="suche-feld"; f.setAttribute("role","search");
   const i=document.createElement("input"); i.type="search"; i.placeholder="z. B. holder, box, hook"; i.value=SUCHE.begriff; i.setAttribute("aria-label","Suchbegriff"); i.maxLength=80; i.enterKeyHint="search";
   const b=document.createElement("button"); b.type="submit"; b.className="btn small"; b.textContent=SUCHE.laeuft?"Sucht …":"Suchen"; b.disabled=SUCHE.laeuft;
   f.append(i,b); f.addEventListener("submit",ev=>{ ev.preventDefault(); sucheStarten(i.value); }); w.appendChild(f);
   if(SUCHE.fehler){ const p=document.createElement("p"); p.className="hint"; p.setAttribute("role","alert"); p.textContent=SUCHE.fehler; w.appendChild(p); }
-  const T=SUCHE.treffer;
+  const T=SUCHE.treffer, M=SUCHE.mmf, mmfDa=M&&!M.aus;
+  const titel=(t,info)=>{ const h=document.createElement("p"); h.className="suche-quelle"; const s=document.createElement("b"); s.textContent=t; h.appendChild(s);
+    if(info){ const i2=document.createElement("span"); i2.textContent=" · "+info; h.appendChild(i2); } w.appendChild(h); };
+  if(T&&mmfDa) titel("Wikimedia Commons","ein Klick lädt das Modell");
   if(T&&T.length){
     const ul=document.createElement("ul"); ul.className="suche-treffer"; ul.setAttribute("aria-label",`Treffer für „${SUCHE.begriff}“`);
     for(const t of T){ const li=document.createElement("li");
@@ -85,10 +111,30 @@ function sucheBlock(e,laden){
     if(SUCHE.weiter){ const mehr=document.createElement("button"); mehr.type="button"; mehr.className="btn small"; mehr.textContent=SUCHE.laeuft?"Sucht …":"Mehr Treffer"; mehr.disabled=SUCHE.laeuft;
       mehr.addEventListener("click",()=>sucheStarten(SUCHE.begriff,true)); w.appendChild(mehr); }
   }
-  if(T&&!T.length&&!SUCHE.laeuft){ const p=document.createElement("p"); p.className="hint"; p.textContent=`In Commons nichts zu „${SUCHE.begriff}“ gefunden. Versuch ein einzelnes englisches Wort (z. B. „holder“) – oder such auf einer dieser Seiten, lade dort herunter und zieh die Datei hierher:`; w.appendChild(p); }
+  if(T&&!T.length&&!SUCHE.laeuft&&mmfDa){ const p=document.createElement("p"); p.className="hint"; p.textContent=`In Commons nichts zu „${SUCHE.begriff}“.`; w.appendChild(p); }
+  if(T&&!T.length&&!SUCHE.laeuft&&!mmfDa){ const p=document.createElement("p"); p.className="hint"; p.textContent=`In Commons nichts zu „${SUCHE.begriff}“ gefunden. Versuch ein einzelnes englisches Wort (z. B. „holder“) – oder such auf einer dieser Seiten, lade dort herunter und zieh die Datei hierher:`; w.appendChild(p); }
+  // MyMiniFactory (Prompt 73): Kachel öffnet die Modellseite, darunter der Urheber mit Link zum Profil
+  if(mmfDa){
+    titel("MyMiniFactory","öffnet die Modellseite – dort kostenlos mit Konto herunterladen und die Datei hierher ziehen");
+    if(M.fehler){ const p=document.createElement("p"); p.className="hint"; p.setAttribute("role","alert"); p.textContent=M.fehler; w.appendChild(p); }
+    if(M.treffer.length){ const ul=document.createElement("ul"); ul.className="suche-treffer"; ul.setAttribute("aria-label",`Treffer bei MyMiniFactory für „${SUCHE.begriff}“`);
+      for(const t of M.treffer){ const li=document.createElement("li"); li.className="treffer-mmf";
+        const a=document.createElement("a"); a.className="treffer"; a.href=t.url; a.target="_blank"; a.rel="noopener noreferrer";
+        if(t.bild){ const im=document.createElement("img"); im.src=t.bild; im.alt=""; im.loading="lazy"; im.width=120; im.height=120; im.referrerPolicy="no-referrer"; a.appendChild(im); }
+        const n=document.createElement("b"); n.textContent=t.name+" ↗"; const s=document.createElement("small"); s.textContent=mmfLizenz(t)+(t.masse?" · "+t.masse:"");
+        a.append(n,s); a.setAttribute("aria-label",`${t.name} bei MyMiniFactory öffnen, ${s.textContent}`); li.appendChild(a);
+        if(t.urheber){ const u=document.createElement(t.urheberUrl?"a":"span"); u.className="treffer-urheber"; u.textContent="von "+t.urheber;
+          if(t.urheberUrl){ u.href=t.urheberUrl; u.target="_blank"; u.rel="noopener noreferrer"; } li.appendChild(u); }
+        ul.appendChild(li); }
+      w.appendChild(ul); }
+    else if(!M.laeuft&&!M.fehler){ const p=document.createElement("p"); p.className="hint"; p.textContent=`Bei MyMiniFactory nichts Kostenloses zu „${SUCHE.begriff}“, das man verändern darf.`; w.appendChild(p); }
+    if(M.laeuft&&!M.treffer.length){ const p=document.createElement("p"); p.className="hint"; p.textContent="Sucht bei MyMiniFactory …"; w.appendChild(p); }
+    if(M.treffer.length&&M.seite*MMF_SEITE<M.gesamt){ const mehr=document.createElement("button"); mehr.type="button"; mehr.className="btn small"; mehr.textContent=M.laeuft?"Sucht …":"Mehr von MyMiniFactory"; mehr.disabled=M.laeuft;
+      mehr.addEventListener("click",()=>mmfSuchen(SUCHE.begriff,M.seite+1)); w.appendChild(mehr); }
+  }
   // Andere Seiten: immer, sobald gesucht wurde (dort gibt es mehr Modelle; Lizenz dort selbst prüfen)
   if(T&&!SUCHE.laeuft){
-    if(T.length){ const p=document.createElement("p"); p.className="hint"; p.textContent="Nichts Passendes? Auf diesen Seiten gibt es mehr. Lade dort herunter und zieh die Datei hierher:"; w.appendChild(p); }
+    if(T.length||mmfDa){ const p=document.createElement("p"); p.className="hint"; p.textContent="Nichts Passendes? Auf diesen Seiten gibt es mehr. Lade dort herunter und zieh die Datei hierher:"; w.appendChild(p); }
     const z=document.createElement("div"); z.className="chips suche-seiten";
     for(const [name,url] of SUCHE_SEITEN){ const a=document.createElement("a"); a.className="chip"; a.href=url(SUCHE.begriff); a.target="_blank"; a.rel="noopener noreferrer"; a.textContent=name+" ↗"; z.appendChild(a); }
     w.appendChild(z); }
