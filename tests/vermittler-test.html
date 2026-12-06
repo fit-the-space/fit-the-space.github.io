@@ -30,8 +30,8 @@ Teil 2 schickt die Testwünsche an den bereitgestellten Vermittler (nur, wenn do
 <table id="live"><thead><tr><th>Wunsch</th><th>Anbieter</th><th>Antwort</th><th>Kette · Grenzen · fehlt</th></tr></thead><tbody></tbody></table>
 
 <script type="module">
-import { erstelleVermittler, katalogAuswerten, katalogLesen } from "../vermittler/kern.js?v=73";
-const katalogText = await (await fetch("../js/katalog/katalog.js?v=73")).text();
+import { erstelleVermittler, katalogAuswerten, katalogLesen } from "../vermittler/kern.js?v=74";
+const katalogText = await (await fetch("../js/katalog/katalog.js?v=74")).text();
 const ids = katalogAuswerten(katalogLesen(katalogText)).ids;
 const SCHLUESSEL = { GROQ_API_KEY: "TEST-nur-vorgetaeuscht-groq-1234567890", MISTRAL_API_KEY: "TEST-nur-vorgetaeuscht-mistral-0987654321" };   // keine echten Schlüssel
 const zeile = (name, ok, details) => { const tr = document.createElement("tr");
@@ -179,7 +179,7 @@ const ursprung = { ERLAUBTE_URSPRUENGE: location.origin };
 
 // 11a Reiner Suchwunsch (Prompt 71): ohne Glieder bleibt der Suchbegriff, die Kette wird „Modell ändern“ mit leerem Netz;
 // ohne Suchbegriff (z. B. Uhr mit Grenze) bleibt alles leer wie bisher
-{ const m = await import("../vermittler/kern.js?v=73"); const ids = { eingaben: ["masse", "netz", "querschnitt", "normteil"], glieder: ["box"], grenzen: ["beweglich"] };
+{ const m = await import("../vermittler/kern.js?v=74"); const ids = { eingaben: ["masse", "netz", "querschnitt", "normteil"], glieder: ["box"], grenzen: ["beweglich"] };
   const a = m.antwortPruefen(JSON.stringify({ antwort: "Ich suche in einer freien Modell-Datenbank nach Vasen.", kette: { lage: "modell", eingaben: [], glieder: [] }, grenzen: [], fehlt: [], suchbegriff: "vase" }), ids);
   zeile("Suchwunsch ohne Glieder behält den Suchbegriff", a && a.suchbegriff === "vase" && a.kette.lage === "modell" && a.fehlt.join() === "netz" && a.kette.eingaben[0].art === "netz", JSON.stringify(a));
   const b = m.antwortPruefen(JSON.stringify({ antwort: "Bewegliche Teile kann die App nicht.", kette: { lage: "keine", eingaben: [], glieder: [] }, grenzen: [{ grenze: "beweglich", glied: "ergebnis" }], fehlt: [], suchbegriff: "clock" }), ids);
@@ -206,7 +206,10 @@ const ursprung = { ERLAUBTE_URSPRUENGE: location.origin };
   const v = neu(), e = env({ ...ursprung, MMF_API_KEY: MMF, SUCHE_MINUTE: "2", LIMIT_MINUTE: "1" }); const st = [];
   for (let i = 0; i < 3; i++) st.push((await v.fetch(suche("vase"), e)).status);
   const chat = (await v.fetch(anfrage(wunsch()), e)).status;
-  zeile("Suche: eigenes Limit, nimmt dem Chat nichts weg", st.join() === "200,200,429" && chat === 200, st.join() + " · Chat " + chat); }
+  zeile("Suche: eigenes Limit, nimmt dem Chat nichts weg", st.join() === "200,200,429" && chat === 200, st.join() + " · Chat " + chat);
+  const km = await import("../vermittler/kern.js?v=74");
+  const mm = ["63 68 63", "70x70x150", "48 x 46 x 57 mm", "121.63 x 121.63 x 81.95", "10 x 8 x 4 cm", "groß", "20 x 30"].map(km.mmfMasse);
+  zeile("Suche: Maße aus freiem Text vereinheitlicht", mm.join("|") === "63 × 68 × 63 mm|70 × 70 × 150 mm|48 × 46 × 57 mm|121,6 × 121,6 × 82 mm|10 × 8 × 4 cm||", mm.join("|")); }
 
 // 11b Antwort auf Englisch → gilt als falsches Format, nächster Anbieter
 { const v = neu(); const alt = gut.antwort; gut.antwort = "You need to load the scans of the two connections."; verhalten = { mistral: "gut" };
@@ -216,7 +219,7 @@ const ursprung = { ERLAUBTE_URSPRUENGE: location.origin };
   zeile("Antwort auf Englisch → nächster Anbieter", d.anbieter === "Mistral" && d.versuche[0].ergebnis === "format", JSON.stringify(d.versuche) + " · " + d.antwort); }
 
 // 11c Sie-Form → Du-Form; „sie“ als Pronomen bleibt
-{ const m = await import("../vermittler/kern.js?v=73"); const proben = [
+{ const m = await import("../vermittler/kern.js?v=74"); const proben = [
     ["Bitte beachten Sie, dass die Schraube nicht gedruckt wird.", "Beachte, dass die Schraube nicht gedruckt wird."],
     ["Laden Sie einen Scan. Sie können die Maße danach ändern.", "Lade einen Scan. Du kannst die Maße danach ändern."],
     ["Die Box ist stapelbar, sie hat einen Stapelrand.", "Die Box ist stapelbar, sie hat einen Stapelrand."],

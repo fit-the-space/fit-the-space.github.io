@@ -339,6 +339,14 @@ function geheimnisseEntfernen(text, env, s) {
 const MMF_API = "https://www.myminifactory.com/api/v2/search";
 const nurHttps = (u, wirt) => { try { const x = new URL(String(u)); return x.protocol === "https:" && (!wirt || x.hostname === wirt || x.hostname.endsWith("." + wirt)) ? x.href : ""; } catch (e) { return ""; } };
 const kurz = (x, n) => typeof x === "string" ? x.replace(/[<>]/g, "").trim().slice(0, n) : "";
+// Maße sind bei MyMiniFactory freier Text („63 68 63“, „70x70x150“, „48 x 46 x 57 mm“) → „63 × 68 × 63 mm“ oder leer
+export function mmfMasse(x) {
+  if (typeof x !== "string") return "";
+  const z = (x.match(/\d+(?:[.,]\d+)?/g) || []).map(v => Number(v.replace(",", ".")));
+  if (z.length !== 3 || !z.every(v => v > 0 && v < 100000)) return "";
+  const t = x.toLowerCase(), e = /\bcm\b/.test(t) ? "cm" : /(\binch|\bin\b|")/.test(t) ? "Zoll" : /\bm\b/.test(t) ? "m" : "mm";
+  return z.map(v => String(Math.round(v * 10) / 10).replace(".", ",")).join(" × ") + " " + e;
+}
 export function mmfTreffer(d) {
   const items = d && Array.isArray(d.items) ? d.items : [];
   const treffer = [];
@@ -351,7 +359,7 @@ export function mmfTreffer(d) {
     const dz = o.designer || {};
     treffer.push({ id: Number.isInteger(o.id) ? o.id : 0, name: kurz(o.name, 120), url, bild: nurHttps(bild) || "",
       urheber: kurz(dz.name || dz.username, 60), urheberUrl: nurHttps(dz.profile_url, "myminifactory.com"),
-      nennung: L.mention === true, gewerblich: L["commercial-use"] === true, masse: kurz(o.dimensions, 60) });
+      nennung: L.mention === true, gewerblich: L["commercial-use"] === true, masse: mmfMasse(o.dimensions) });
   }
   return { gesamt: Number.isInteger(d && d.total_count) ? d.total_count : treffer.length, treffer };
 }
