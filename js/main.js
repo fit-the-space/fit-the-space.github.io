@@ -59,8 +59,7 @@ function update(){
   if(state.kette.glieder.some(x=>x.op==="fase")){ const m0=polygonize(teile[0].f,teile[0].bb,h), r=faseAnwenden(teile[0].f,m0,{...model,bb:teile[0].bb},h);
     if(r.stellen){ teile[0]={...teile[0],f:r.f}; const rest=teile.slice(1); model.teile=teile; model.f=rest.length?(x,y,z)=>Math.min(r.f(x,y,z),...rest.map(t=>t.f(x,y,z))):r.f;
       mesh=teile.map(t=>polygonize(t.f,t.bb,h)).reduce((a,m)=>a?netzeVerbinden(a,m):m,null); }
-    opsInfo.push(r.nichtBoden?[false,"Fase nur bei Druck mit dem Boden unten","Dieses Teil wird anders gedruckt (z. B. seitlich wegen der Haken); dafür gibt es noch keine Fase."]:
-      r.stellen?[true,`Fase unter ${r.stellen} Überhang-Stelle${r.stellen>1?"n":""}${r.bruecken?` (${r.bruecken} Brücke${r.bruecken>1?"n":""} ohne Fase)`:""}`]:[true,r.bruecken?"Nur Brücken über Spalte – dort keine Fase":"Keine Überhänge, die eine Fase brauchen"]); }
+    opsInfo.push(...faseInfo(r)); }
   const st=meshStats(mesh);
   const tx=model.text||model.textPreview, textMesh=tx?polygonize(tx.f,tx.bb,Math.max(0.12,Math.min(0.3,tx.th/30))):null;
   werteZeigen(model,rec,st); if(model.beispiel){ for(const id of ["outDim","outG","outRec"]) $(id).textContent="–"; $("outGInfo").textContent=$("outRecInfo").textContent=""; }   // Beispiel-Tasse: keine Werte vortäuschen

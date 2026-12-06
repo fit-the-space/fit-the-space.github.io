@@ -411,7 +411,7 @@ function netzSdfOps(nd,m,sdf,info,schluessel){
         info.push(ok?[true,`Bohrung ${i+1}: ${was}, Rand ${isFinite(rand)?mmDE(Math.round(rand*10)/10)+" mm":"ausreichend"}`]
           :[false,`Bohrung ${i+1}: Rand nur ${mmDE(Math.round(rand*10)/10)} mm`,`Nach dem Vergrößern auf ${w.norm} (${mmDE(dn)} mm) sind es von der Mitte der Bohrung bis zur Außenseite ${mmDE(Math.round((rand+rn)*10)/10)} mm, empfohlen sind mindestens ${mmDE(1.5*dn)} mm (1,5 × Ø) – das Teil kann dort ausbrechen. Kleinere Schraube wählen.`]); } }
     if(x.op==="fase"){ const mm0=polygonize(f,bb,F.h), r=faseAnwenden(f,mm0,{dir:"Boden unten",bb},F.h);
-      f=r.f; info.push(r.stellen?[true,`Fase unter ${r.stellen} Überhang-Stelle${r.stellen>1?"n":""}${r.bruecken?` (${r.bruecken} Brücke${r.bruecken>1?"n":""} ohne Fase)`:""}`]:[true,r.bruecken?"Nur Brücken über Spalte – dort keine Fase":"Keine Überhänge, die eine Fase brauchen"]); }
+      f=r.f; info.push(...faseInfo(r)); }
   }
   info.push([true,`Neu berechnet mit ${mmDE(Math.round(F.h*100)/100)} mm Rasterweite – feinere Details des Netzes können dabei weicher werden`]);
   return polygonize(f,bb,F.h);

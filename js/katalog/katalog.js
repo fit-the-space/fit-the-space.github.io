@@ -45,7 +45,7 @@ const KATALOG = {
                     "p": {"nx": {"typ": "range", "l": "Teile in der Länge", "u": "", "min": 1, "max": 8, "step": 1, "dyn": true},
                           "ny": {"typ": "range", "l": "Teile in der Breite", "u": "", "min": 1, "max": 8, "step": 1, "dyn": true},
                           "fuge": {"typ": "range", "l": "Luft zwischen den Teilen", "u": "mm", "min": 0, "max": 3, "step": 0.1, "std": 0.5}}},
-    "fase":        {"name": "Fase unter Überhängen", "stufe": "muss", "bereit": true, "braucht": [], "hint": "Füllt unter jedem Überhang eine 45°-Schräge auf, damit ohne Stützmaterial gedruckt werden kann. Waagerechte Löcher werden oben spitz (Tropfenform)."},
+    "fase":        {"name": "Fase unter Überhängen", "stufe": "muss", "bereit": true, "braucht": [], "hint": "Füllt unter jedem Überhang eine 45°-Schräge auf, damit ohne Stützmaterial gedruckt werden kann. Waagerechte Löcher werden oben spitz (Tropfenform). Nicht unter Überhängen, unter denen weiteres Material liegt (z. B. Deckel einer offenen Box), oder die mehr als 30 mm frei hinausragen: Dort hilft nur Stützstruktur im Slicer."},
     "uebergang":   {"name": "Übergang", "stufe": "muss", "bereit": true, "erzeugt": true, "typ": "adapter", "braucht": [], "masse": [],
                     "querschnitte": {"a": ["aForm", "aB", "aH", "aArt", "aL"], "b": ["bForm", "bB", "bH", "bArt", "bL"]}, "felder": ["ue", "t", "s", "anschlag"],
                     "std": {"aForm": "kreis", "aB": 35, "aH": 20, "aArt": "ueber", "aL": 25, "bForm": "kreis", "bB": 32, "bH": 20, "bArt": "in", "bL": 25, "ue": 15, "t": 2, "s": 0.2, "anschlag": 1.5},

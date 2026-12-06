@@ -11,7 +11,7 @@
 function faseAnwenden(f,mesh,model,hRaster,maxTief=40){
   if(model.dir!=="Boden unten") return {f,stellen:0,bruecken:0,nichtBoden:true};
   const u=ueberhang(mesh,model,hRaster); if(!u.stellen.length) return {f,stellen:0,bruecken:0};
-  const p=mesh.pos, t=mesh.idx, keile=[]; let bruecken=0;
+  const p=mesh.pos, t=mesh.idx, keile=[], ungeeignet=[]; let bruecken=0;
   for(const s of u.stellen){
     // Raster über die Stelle (von oben gesehen), Weite h
     let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; for(const k of s.tri) for(let j=0;j<3;j++){ const A=3*t[3*k+j]; x0=Math.min(x0,p[A]); x1=Math.max(x1,p[A]); y0=Math.min(y0,p[A+1]); y1=Math.max(y1,p[A+1]); }
@@ -37,9 +37,18 @@ function faseAnwenden(f,mesh,model,hRaster,maxTief=40){
     const nb=[[-1,0,h],[0,-1,h],[-1,-1,h*Math.SQRT2],[1,-1,h*Math.SQRT2]];
     for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ const c=j*nx+i; if(isNaN(zl[c])) continue; for(const [di,dj,w] of nb){ const a=i+di,b=j+dj; if(a<0||b<0||a>=nx) continue; const n=b*nx+a; if(!isNaN(zl[n])&&dist[n]+w<dist[c]) dist[c]=dist[n]+w; } }
     for(let j=ny-1;j>=0;j--) for(let i=nx-1;i>=0;i--){ const c=j*nx+i; if(isNaN(zl[c])) continue; for(const [di,dj,w] of nb){ const a=i-di,b=j-dj; if(a<0||b>=ny||a>=nx) continue; const n=b*nx+a; if(!isNaN(zl[n])&&dist[n]+w<dist[c]) dist[c]=dist[n]+w; } }
+    // Prompt 78: Nur sinnvolle Fasen. (1) Liegt im Keil schon Material (z. B. der Boden unter dem Deckel einer offenen
+    // Kartenbox), würde die Fase den Hohlraum ausfüllen. (2) Bräuchte die Schräge mehr als maxTief, ist der Überhang zu
+    // breit – der Keil würde abgeschnitten und ein Klotz. Beides: keine Fase, die Prüfung rät zu Stützen im Slicer.
+    let dmax=0, proben=0, treffer=0; const schritt=Math.max(1,Math.round(2/h));
+    for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ const c=j*nx+i; if(isNaN(zl[c])||dist[c]>=1e8) continue; if(dist[c]>dmax) dmax=dist[c];
+      if(i%schritt||j%schritt) continue; const tief=Math.min(dist[c]*1.3,maxTief); if(tief<Math.max(3*h,2)) continue; proben++;
+      for(const a of [0.35,0.6,0.85,1]){ const z=zl[c]-tief*a; if(zl[c]-z<Math.max(2*h,1.2)) continue; if(f(ox+i*h,oy+j*h,z)<=0){ treffer++; break; } } }
+    const breite=dmax*1.3>maxTief, hohl=proben>=4&&treffer/proben>0.15;
+    if(hohl||breite){ ungeeignet.push({grund:hohl?"hohl":"breit", frei:dmax}); continue; }
     keile.push({ox,oy,h,nx,ny,zl,dist,x0:ox,x1:ox+(nx-1)*h,y0:oy,y1:oy+(ny-1)*h});
   }
-  if(!keile.length) return {f,stellen:0,bruecken};
+  if(!keile.length) return {f,stellen:0,bruecken,ungeeignet};
   // Keil als Abstandsfunktion: innen, wenn 0 ≤ (Unterseite − z) ≤ Abstand zur freien Kante (höchstens maxTief)
   const g=(x,y,z)=>{ let best=1e9;
     for(const K of keile){ if(x<K.x0||x>K.x1||y<K.y0||y>K.y1) continue; const i=Math.round((x-K.ox)/K.h), j=Math.round((y-K.oy)/K.h), c=j*K.nx+i;
@@ -47,7 +56,20 @@ function faseAnwenden(f,mesh,model,hRaster,maxTief=40){
       if(isNaN(K.zl[c])) continue; const tief=Math.min(K.dist[c]*1.3,maxTief), d=K.zl[c]-z;
       const v=Math.max(d-tief,-d-0.3)*Math.SQRT1_2; if(v<best) best=v; }
     return best; };
-  return {f:(x,y,z)=>Math.min(f(x,y,z),g(x,y,z)), stellen:keile.length, bruecken};
+  return {f:(x,y,z)=>Math.min(f(x,y,z),g(x,y,z)), stellen:keile.length, bruecken, ungeeignet};
+}
+/* Zeilen für die Prüfung zum Ergebnis von faseAnwenden (Box und Netz gleich) */
+function faseInfo(r){
+  if(r.nichtBoden) return [[false,"Fase nur bei Druck mit dem Boden unten","Dieses Teil wird anders gedruckt (z. B. seitlich wegen der Haken); dafür gibt es noch keine Fase."]];
+  const z=[], u=r.ungeeignet||[], n=x=>`${x} Überhang-Stelle${x>1?"n":""}`;
+  if(r.stellen) z.push([true,`Fase unter ${n(r.stellen)}${r.bruecken?` (${r.bruecken} Brücke${r.bruecken>1?"n":""} ohne Fase)`:""}`]);
+  else if(!u.length) z.push([true,r.bruecken?"Nur Brücken über Spalte – dort keine Fase":"Keine Überhänge, die eine Fase brauchen"]);
+  if(u.length){ const hohl=u.some(x=>x.grund==="hohl"), frei=Math.round(Math.max(...u.map(x=>x.frei)));
+    z.push([false,`Fase an ${n(u.length)} nicht möglich – Stützstruktur nötig`,
+      (hohl?"Unter dem Überhang liegt weiteres Material, z. B. der Boden einer offenen Box. Eine Schräge würde den Hohlraum dazwischen ausfüllen."
+           :`Der Überhang ragt etwa ${mmDE(frei)} mm frei hinaus. Eine Schräge darunter wäre über ${mmDE(Math.round(frei*1.3))} mm hoch und ein großer Klotz.`)
+      +" Diese Stelle bleibt deshalb ohne Fase. Schalte im Slicer die Stützstruktur ein (sie wird nach dem Druck abgebrochen) oder leg das Teil anders hin. Steht die Fase nur dafür in den Arbeitsschritten, kannst du sie entfernen."]); }
+  return z;
 }
 /* Bohrung erkennen, wo geklickt wurde (örtlich, wie in Shape the Scan, aber ohne Server):
    Dreiecke um den Klickpunkt sammeln; die Achse steht senkrecht auf ihren Normalen (kleinster Eigenwert der Normalen-

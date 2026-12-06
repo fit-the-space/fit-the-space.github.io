@@ -2070,3 +2070,35 @@ Im Bild: „card-box-1.stl“ ist geladen, darunter steht die Karte „Maße · 
 **Betroffene Dateien:** js/chat/chat.js, js/kette/kette.js, js/operationen/operationen.js, js/netz/netze.js, js/ui/eingaben.js, js/ui/kette-liste.js, js/ui/schritte.js, js/ui/anordnung.js, js/katalog/katalog.js, vermittler/kern.js, css/style.css, index.html und tests/vermittler-test.html (v=77), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 77: „Kette“ heißt in der App jetzt „Arbeitsschritte“
+
+## Prompt 78 – Fase nur, wo sie Sinn ergibt (06.12.2026)
+
+**Prompt (mit zwei Bildern):**
+> Ich habe gerade festgestellt, bei Phase anfügen, wenn es zum Beispiel sich hier um so eine Kartenbox handelt, dass der Rechner daraus einen kompletten Infill macht. Das kann ja nicht Sinn der Sache sein. Das heißt, wenn die Sachen unlogisch sind bei der Phase, dann sollten die nicht auch gemacht werden. Dann sollte da vielleicht stehen, dass das in dem Zusammenhang nicht möglich ist und dass man eine Stützstruktur einbauen muss.
+
+Im ersten Bild ist die Kartenbox „card-box-1.stl“ zu sehen: Boden, Rückwand und Deckel, vorne offen. Im zweiten Bild hat die Fase nach Strecken und Versetzen den ganzen Innenraum zu einem Klotz gefüllt.
+
+**Ursache:** Die Fase füllte unter jedem Überhang einen Keil auf (gut 50°, höchstens 40 mm hoch). Ob der Überhang 5 mm oder 70 mm frei hinausragt, prüfte sie nicht, ebenso wenig, ob darunter schon ein Boden liegt. Beim Deckel der Kartenbox wurde so der Raum zwischen Deckel und Boden aufgefüllt.
+
+**Was sich geändert hat:**
+- **Keine Fase, wo sie unsinnig ist:** Eine Überhang-Stelle bleibt ohne Fase, wenn im Keil darunter schon Material liegt (z. B. der Boden einer offenen Box) oder wenn die Schräge höher als 40 mm wäre (mehr als etwa 30 mm freier Überhang).
+- **Hinweis in der Prüfung:** „Fase an 1 Überhang-Stelle nicht möglich – Stützstruktur nötig“. Aufgeklappt steht der Grund, z. B. „Der Überhang ragt etwa 52 mm frei hinaus …“. Dazu der Rat: im Slicer die Stützstruktur einschalten oder das Teil anders hinlegen. Steht die Fase nur dafür in den Arbeitsschritten, kann man sie entfernen.
+- **Sinnvolle Fasen bleiben:** Kurze, freie Überhänge bekommen ihre Schräge wie bisher.
+- **Info-Text der Fase** im Katalog nennt die beiden Grenzen.
+
+**Geprüft:** Mit selbst erzeugten Test-STL im Browser.
+- **Offene Box wie die Kartenbox** (97 × 70 × 45 mm, vorne offen): Die Box bleibt offen. Die Prüfung meldet die Fase als nicht möglich, der Überhang bleibt als Warnung stehen.
+- **Winkel mit breitem Fuß und 15 mm freier Kante oben:** „Fase unter 1 Überhang-Stelle“, danach kein Überhang mehr.
+- **Box nach Maß mit Fase:** „Keine Überhänge, die eine Fase brauchen“ wie vorher.
+
+Der Vermittler-Test ist bestanden, die Konsole zeigt keine neuen Fehler. Auf dem Handy (390 × 844, dunkel) habe ich nur per Code geprüft, dass die Warnung erscheint und nichts seitlich verrutscht. Ein Screenshot ging nicht, weil das App-Fenster nicht sichtbar war.
+
+**Nicht geprüft:** die echte Datei card-box-1.stl (liegt Claude nicht vor). Bei einem flacheren Deckel über einem Boden, der mehr als 40 mm tiefer liegt, kann die Fase einen kleineren Keil unter den Deckel setzen. Den Boden erreicht sie dann nicht.
+
+**Hinweis:** Lioba sah in ihrem Bild noch „Kette“. Ihr Browser hatte also noch eine ältere Fassung geladen; nach dem Neuladen steht „Arbeitsschritte“.
+
+**Screenshots:** prompt-log-bilder/78-vorher-kartenbox.webp und 78-vorher-fase-fuellt-alles.webp (Bilder zum Prompt), 78-offene-box-bleibt-offen.jpg
+
+**Betroffene Dateien:** js/operationen/sdfops.js, js/operationen/operationen.js, js/main.js, js/katalog/katalog.js, index.html und tests/vermittler-test.html (v=78), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 78: Fase nur, wo sie Sinn ergibt – sonst Hinweis auf Stützstruktur
