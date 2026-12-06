@@ -10,7 +10,10 @@ const SCHRITTE=[
   {id:"anpassen", name:"Anpassen", hint:"Oben die Maße oder die STL, darunter die Arbeitsschritte mit ihren Reglern. „+ Ergänzen“ zeigt, was zu deinem Teil passt, die Prüfung läuft mit."},
   {id:"export",   name:"Export",   hint:"Klick ein Bauteil an, um es herunterzuladen – oder speichere das ganze Druckbett."}
 ];
-const schrittErreichbar=id=>id==="wunsch"||!!grundVon(state.kette)||!!netzEingabe(state.kette);
+/* Prompt 89: Gemerkte Bauteile – fertig gerechnete Bauteile aus früheren Arbeitsschritten (export.js, bauteilMerken).
+   Nur im Speicher wie die Netze: nach dem Neuladen ist die Liste leer. Mit gemerkten Bauteilen ist Export immer erreichbar. */
+const GEMERKT=[]; let zuletztGemerkt="";   // Name für die Zeile im Schritt Wunsch (renderStart)
+const schrittErreichbar=id=>id==="wunsch"||!!grundVon(state.kette)||!!netzEingabe(state.kette)||id==="export"&&GEMERKT.length>0;
 function schrittWechseln(id){
   if(!schrittErreichbar(id)||id===state.schritt) return;
   const vorher=state.schritt; state.schritt=id; $("schrittMobil").open=false;
@@ -133,6 +136,11 @@ const GRUND_KURZ={uebergang:"Adapter",formhalter:"Formhalter"};
 function renderStart(){
   const box=$("startChips"); if(!box) return; box.innerHTML="";
   const k=state.kette, lage=lageVon(k), g=grundVon(k);
+  // Prompt 89: Hinweis auf gemerkte Bauteile, mit Weg zurück zur Liste
+  const m=GEMERKT.reduce((s,t)=>s+t.anzahl,0);
+  if(m){ const p=document.createElement("p"), z=document.createElement("button"); p.className="gemerkt-zeile";
+    p.textContent=(zuletztGemerkt?`✓ „${zuletztGemerkt}“ gemerkt · `:"")+`${m} ${m>1?"Bauteile":"Bauteil"} in der Liste `;
+    z.type="button"; z.className="btn small"; z.textContent="Zur Liste"; z.addEventListener("click",()=>schrittWechseln("export")); p.appendChild(z); box.appendChild(p); }
   const knopf=(sym,text,an,titel,klick)=>{ const c=document.createElement("button"); c.type="button"; c.className="chip"; c.setAttribute("aria-pressed",String(an));
     c.innerHTML=symbol(sym); const t=document.createElement("span"); t.textContent=text; c.appendChild(t); if(titel) c.title=titel; c.addEventListener("click",klick); return c; };
   for(const L of AUSGANGSLAGEN){ if(L.start===false) continue; const offen=lage===L.id||(L.id==="mass"&&lage==="gegenstand");
@@ -158,8 +166,10 @@ function renderStart(){
    Der gewählte Drucker bleibt (gilt für alle Projekte). „↶ Rückgängig“ holt die letzte Kette zurück; eine STL muss dann neu
    geladen werden. Die Anordnung lässt sich nicht zurückholen – deshalb fragt die App vorher nach, wenn dort Teile stehen. */
 function neuBeginnen(){
-  const n=state.plan.box.items.length+state.plan.halterung.items.length;
-  if(n&&!confirm(`Neu beginnen? Die Arbeitsschritte werden geleert und ${n===1?"das Teil":`alle ${n} Teile`} in der Anordnung entfernt. Die Arbeitsschritte lassen sich mit „Rückgängig“ zurückholen, die Anordnung nicht.`)) return;
+  const n=state.plan.box.items.length+state.plan.halterung.items.length, m=GEMERKT.reduce((s,t)=>s+t.anzahl,0);
+  const weg=[n?(n===1?"das Teil in der Anordnung":`alle ${n} Teile in der Anordnung`):"",m?(m===1?"das gemerkte Bauteil":`alle ${m} gemerkten Bauteile`):""].filter(Boolean).join(" und ");
+  if(weg&&!confirm(`Neu beginnen? Die Arbeitsschritte werden geleert und ${weg} entfernt. Die Arbeitsschritte lassen sich mit „Rückgängig“ zurückholen, ${n&&m?"Anordnung und gemerkte Bauteile":n?"die Anordnung":"gemerkte Bauteile"} nicht.`)) return;
+  GEMERKT.length=0; zuletztGemerkt="";
   // Geladene Netze aus dem Speicher löschen (auch die Vorschau-Geometrie)
   for(const d of NETZE.values()){ for(const g of [d.geo,d.erg&&d.erg.d&&d.erg.d.geo]) if(g) g.dispose(); }
   NETZE.clear(); netzMeldung="";

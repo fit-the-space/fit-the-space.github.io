@@ -18,7 +18,9 @@ function werteZeigen(model,rec,st){
 function update(){
   const ne=netzEingabe(state.kette), nd=netzDaten(ne), ohneGrund=!grundVon(state.kette), leer=ohneGrund&&!nd;
   $("leer").hidden=!leer; $("tag").hidden=leer; document.body.classList.toggle("ohne-grund",ohneGrund);
-  if(leer){ current=null; if(renderer){ clearGroup(); draw(); } zeigePruefung(null,null,{}); renderFormat(); speichern(); verlaufMerken(); return; }
+  if(leer){ current=null; if(renderer){ clearGroup(); draw(); } zeigePruefung(null,null,{}); renderFormat();
+    if(state.schritt==="export"&&GEMERKT.length){ $("leer").hidden=true; exportAnsicht(); }   // nur gemerkte Bauteile (Prompt 89)
+    speichern(); verlaufMerken(); return; }
   if(ohneGrund){ netzAnzeigen(ne,nd); return; }
   const v=state.v[state.type];
   // follow: Ein Wert, der noch auf einem anderen Maß steht (Schale = Bauteilhöhe, Hakenstärke = Wandstärke), wandert mit ihm mit,

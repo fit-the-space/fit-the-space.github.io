@@ -594,7 +594,14 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
   - Fehler der Kette → „Arbeitsschritt entfernen“, „<Grundkörper> entfernen“ oder „<Baustein> ergänzen“. Dafür tragen die Fehler aus `pruefeKette` die Felder `entfernen` (Glied-ID) bzw. `zusatz` (Baustein).
 
   Ohne passendes Werkzeug gibt es keinen Knopf. Jeder Knopf ist ein Schritt im Verlauf, „Rückgängig“ nimmt ihn zurück. Auf dem Handy sind die Knöpfe mindestens 44 px hoch.
-- **Ergänzung (Prompt 88, 06.12.2026, Lioba):** Wer von „Modell ändern“ im Schritt Wunsch zu „Neu bauen“ wechselt, beginnt ein neues Bauteil. Die Arbeitsschritte der STL (Fuß darunter, Strecken, Versetzen …) werden geleert, „Rückgängig“ holt sie zurück (`lageWaehlen` in `js/ui/schritte.js`). Außerdem nimmt `ohneGegenstand` jetzt alle Operationen heraus, die ein Netz brauchen (`braucht` mit „netz…“ im Katalog), und `halteartWaehlen` die, die ein Netz „Wird verändert“ brauchen. **Offen (FRAGE an Lioba):** Eine Liste mehrerer verschiedener Bauteile (z. B. bearbeitete STL und Box) für den Export gibt es noch nicht. Die Anordnung sammelt nur Boxen und Halter ohne Arbeitsschritte.
+- **Ergänzung (Prompt 88, 06.12.2026, Lioba):** Wer von „Modell ändern“ im Schritt Wunsch zu „Neu bauen“ wechselt, beginnt ein neues Bauteil. Die Arbeitsschritte der STL (Fuß darunter, Strecken, Versetzen …) werden geleert, „Rückgängig“ holt sie zurück (`lageWaehlen` in `js/ui/schritte.js`). Außerdem nimmt `ohneGegenstand` jetzt alle Operationen heraus, die ein Netz brauchen (`braucht` mit „netz…“ im Katalog), und `halteartWaehlen` die, die ein Netz „Wird verändert“ brauchen. Die Frage nach einer Liste mehrerer verschiedener Bauteile ist mit Prompt 89 beantwortet.
+- **Ergänzung (Prompt 89, 06.12.2026, Lioba: „Ja, so bauen“):** **Gemerkte Bauteile.** Im Export steht der Knopf „Merken und weiteres Bauteil bauen“ (`bauteilMerken` in `js/ui/export.js`).
+  - **Merken:** Er hält das Bauteil aus den Arbeitsschritten mit seinem fertigen Modell fest, jedes Stück einzeln (`GEMERKT` in `js/ui/schritte.js`). Danach beginnen die Arbeitsschritte neu im Schritt Wunsch; Drucker, Anordnung und Format bleiben.
+  - **Im Schritt Wunsch** steht „✓ „…“ gemerkt · n Bauteile in der Liste“ mit dem Knopf „Zur Liste“.
+  - **Im Export** stehen gemerkte Bauteile oben in der Teileliste mit dem Zusatz „gemerkt“. Sie lassen sich einzeln herunterladen, kommen mit aufs Druckbett und gehen mit „×“ wieder heraus. Ist ein gleiches Bauteil schon gemerkt, zählt die Anzahl hoch, und „×“ nimmt eins weg.
+  - **Erreichbarkeit:** Der Export ist mit gemerkten Bauteilen auch ohne Arbeitsschritte erreichbar.
+  - **Speicher:** Die Liste liegt nur im Speicher wie die Netze und ist nach dem Neuladen leer. „Neu beginnen“ leert sie nach Rückfrage.
+  - **Unterschied zur Anordnung:** Sie sammelt weiter nur Boxen und Halter als Einstellungen.
 
 ---
 

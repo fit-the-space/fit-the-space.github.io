@@ -34,8 +34,31 @@ function exportTeile(){
   if(!grund&&nd&&ne.rolle==="modell"&&current){ const r=nd.erg, g={basis:"netz",netz:nd,eingabe:ne,v:{},anzahl:1,nrn:[],kette:true,neu:geplant}, ops=JSON.stringify(state.kette.glieder.map(x=>[x.op||x.b,x.p]));
     out.push({...g,key:"netz"+nd.name+ops,netzTeil:r?r.mesh:nd.netz,dims:r?r.dims:nd.dims});
     for(const [i,t] of (r?r.teile:[]).entries()){ const n=druckNetz(t.mesh,"Boden unten"); out.push({...g,key:`netz${nd.name}${ops}:${i}`,netzTeil:t.mesh,teilTitel:t.name,dims:[n.w,n.d,n.h]}); } }
-  return out;
+  return [...GEMERKT,...out];
 }
+/* Prompt 89: „Merken und weiteres Bauteil bauen“. Das Bauteil aus den Arbeitsschritten (auch jedes Stück davon) wird mit seinem
+   fertigen Modell festgehalten (info, vorschau) und steht danach in GEMERKT (schritte.js); die Arbeitsschritte beginnen neu.
+   Gleiches noch einmal merken zählt die Anzahl hoch. Teile aus der Anordnung bleiben, wo sie sind. */
+const merkbar=()=>exportTeile().filter(t=>t.kette&&!t.nrn.length);
+function bauteilMerken(){
+  const teile=merkbar(); if(!teile.length) return;
+  const nr=Date.now().toString(36);
+  for(const t of teile){ const alt=GEMERKT.find(g=>g.basisKey===t.key); if(alt){ alt.anzahl++; continue; }
+    const vorschau=t.modellTeil||t.netzTeil?null:{mesh:current.mesh,text:current.textMesh};
+    GEMERKT.push({...t,key:"merk"+nr+":"+t.key,basisKey:t.key,kette:false,gemerkt:true,info:teilInfo(t),titel:teilTitel(t),v:clone(t.v),
+      eingabe:t.eingabe&&{...t.eingabe},dims:teilMasse(t),anzahl:1,nrn:[],neu:false,vorschau}); }
+  const name=teilTitel(teile[0]);
+  verlaufMerken(true);
+  for(const d of NETZE.values()){ for(const g of [d.geo,d.erg&&d.erg.d&&d.erg.d.geo]) if(g) g.dispose(); }
+  NETZE.clear(); netzMeldung="";
+  state.kette=ketteLeer(); state.v=JSON.parse(JSON.stringify(DEFAULTS)); state.type="sortierkasten"; state.page="box";
+  state.schritt="wunsch"; plan().on=false; $("status").textContent=""; ketteMeldung=""; zuletztGemerkt=name;
+  planCamera(); renderAll(); verlaufMerken(true); window.scrollTo({top:0,behavior:"smooth"});
+}
+function gemerktEntfernen(t){ const i=GEMERKT.indexOf(t); if(i<0) return;
+  if(t.anzahl>1) t.anzahl--; else GEMERKT.splice(i,1);
+  if(!schrittErreichbar("export")) state.schritt="wunsch";
+  renderAll(); }
 // An welchem Stück sitzt die Beschriftung? (das Stück, das ihr am nächsten ist)
 function textStueck(m){ const x=m.text||m.textPreview; if(!x) return -1;
   const b=x.bb, weg=t=>[0,1,2].reduce((s,a)=>{ const c=(b[2*a]+b[2*a+1])/2; return s+Math.max(0,t.bb[2*a]-c,c-t.bb[2*a+1])**2; },0), W=m.teile.map(weg);
@@ -44,6 +67,7 @@ function textStueck(m){ const x=m.text||m.textPreview; if(!x) return -1;
 /* Modell und Druckempfehlung eines Teils, Vorschau-Netz eines Bauteils; nur einmal gerechnet, solange sich Teil und Drucker nicht ändern */
 const teilCache=new Map(), netzCache=new WeakMap();
 function teilInfo(t){
+  if(t.info) return t.info;   // gemerktes Bauteil (Prompt 89)
   if(t.kette) return {model:current.model,rec:current.rec};
   const k=t.basis+JSON.stringify(state.bed); let c=teilCache.get(k);
   if(!c){ if(teilCache.size>80) teilCache.clear(); const model=build(t.type,t.v); c={model,rec:recommend(t.type,t.v,model)}; teilCache.set(k,c); }
@@ -54,14 +78,14 @@ function teilNetz(t){
   if(!c){ let mesh, text=null;
     if(t.netzTeil) mesh=t.netzTeil;
     else { const x=t.modellTeil||(m.teile&&m.teile[0])||m, tx=(!t.modellTeil||t.mitText)&&(m.text||m.textPreview);
-      mesh=t.kette&&!t.modellTeil?current.mesh:polygonize(x.f,x.bb,vorschauRaster(m,t.v));
-      if(tx) text=t.kette?current.textMesh:polygonize(tx.f,tx.bb,Math.max(0.12,Math.min(0.3,tx.th/30))); }
+      mesh=t.vorschau?t.vorschau.mesh:t.kette&&!t.modellTeil?current.mesh:polygonize(x.f,x.bb,vorschauRaster(m,t.v));
+      if(tx) text=t.vorschau?t.vorschau.text:t.kette?current.textMesh:polygonize(tx.f,tx.bb,Math.max(0.12,Math.min(0.3,tx.th/30))); }
     const st=meshStats(mesh); c={mesh,text,lage:druckNetz(mesh,m.dir),vol:Math.abs(st.vol),area:st.area}; netzCache.set(schluessel,c); }
   return c;
 }
 const teilMasse=t=>t.dims||teilInfo(t).model.dims;
 const netzName=t=>t.netz.name.replace(/\.stl$/i,"");
-const teilTitel=t=>t.netz?(t.teilTitel?`${t.teilTitel} für ${netzName(t)}`:netzName(t)):t.deckel?`Deckel für ${teilName(t.type,t.v)}`+(t.mitText&&t.v.text?` „${t.v.text}“`:""):
+const teilTitel=t=>t.titel?t.titel:t.netz?(t.teilTitel?`${t.teilTitel} für ${netzName(t)}`:netzName(t)):t.deckel?`Deckel für ${teilName(t.type,t.v)}`+(t.mitText&&t.v.text?` „${t.v.text}“`:""):
   teilName(t.type,t.v)+(t.v.stack?" mit Stapelrand":"")+(t.v.txt&&t.v.text&&(!t.modellTeil||t.mitText)?` „${t.v.text}“`:"")+(t.stueck?", "+t.stueck:"");
 const druckMass=t=>{ const {w,d,h}=teilNetz(t).lage; return {t,w,d,h}; };
 const zuGross=t=>!!bettenPacken([druckMass(t)],state.bed)[0].gross;
@@ -124,6 +148,7 @@ async function speichernKlick(btn,t){
   finally{ btn.disabled=false; }
 }
 $("dl").addEventListener("click",()=>speichernKlick($("dl")));
+$("merken").addEventListener("click",bauteilMerken);
 // Teilen: nur wenn das Gerät es überhaupt kann; ob es 3D-Dateien annimmt, zeigt sich erst mit der echten Datei
 $("teilen").hidden=!navigator.share; $("teilen").innerHTML=symbol("teilen")+"<span>Teilen</span>";
 $("teilen").addEventListener("click",async()=>{
@@ -145,11 +170,12 @@ function renderFormat(){
   for(const b of document.querySelectorAll("#fmt button")) b.setAttribute("aria-pressed",String(b.dataset.fmt===state.format));
   $("dl").textContent=summe<2?"Speichern":n>1?`Alle ${n} Druckbetten speichern`:"Ganzes Druckbett speichern"; $("dl").disabled=!teile.length;
   $("teileTitel").textContent=summe>1?`Deine Bauteile (${summe})`:"Dein Bauteil";
+  $("merken").hidden=!merkbar().length;
   const ul=$("dateien"), fokus=ul.contains(document.activeElement)?document.activeElement.dataset.key:null; ul.innerHTML="";
   for(const t of teile){ const li=document.createElement("li"), b=document.createElement("button"), txt=document.createElement("span"), s=document.createElement("strong"), k=document.createElement("small"), i=document.createElement("span"), fertig=exportFertig.has(t.key);
     b.type="button"; b.className="datei"+(fertig?" fertig":""); b.dataset.key=t.key; b.title="Dieses Bauteil herunterladen";
     s.textContent=(t.anzahl>1?`${t.anzahl} × `:"")+teilTitel(t);
-    k.textContent=[teilMasse(t).map(x=>mmDE(Math.round(x*10)/10)).join(" × ")+" mm",`${Math.round(gramm(t).g)} g`,t.nrn.length?`Teil ${t.nrn.join(", ")} ${t.ort}`:t.neu&&!t.netz?"noch nicht eingeplant":"",
+    k.textContent=[teilMasse(t).map(x=>mmDE(Math.round(x*10)/10)).join(" × ")+" mm",`${Math.round(gramm(t).g)} g`,t.nrn.length?`Teil ${t.nrn.join(", ")} ${t.ort}`:t.gemerkt?"gemerkt":t.neu&&!t.netz?"noch nicht eingeplant":"",
       t.netz&&t.eingabe.lizenz!=="eigen"?LIZENZ_KURZ[t.eingabe.lizenz]+(t.eingabe.urheber?", Modell von "+t.eingabe.urheber:"")+" (steht in der Datei)":""].filter(Boolean).join(" · ");
     txt.className="datei-text"; txt.append(s,k);
     if(zuGross(t)){ const w=document.createElement("small"); w.className="datei-warnung"; w.textContent="! Zu groß für den Drucker"; txt.appendChild(w); }
@@ -157,14 +183,19 @@ function renderFormat(){
     i.className="datei-laden"; i.innerHTML=symbol("laden"); b.append(txt,i);
     b.addEventListener("click",()=>speichernKlick(b,t));
     for(const [e,an] of [["pointerenter",1],["focus",1],["pointerleave",0],["blur",0]]) b.addEventListener(e,()=>bettHervorheben(an&&summe>1?t.key:null));
-    li.appendChild(b); ul.appendChild(li); }
+    li.appendChild(b);
+    // Gemerktes Bauteil wieder aus der Liste nehmen (Prompt 89); bei Anzahl > 1 eins weniger
+    if(t.gemerkt){ const x=document.createElement("button"); x.type="button"; x.className="datei-weg"; x.textContent="×";
+      x.title=t.anzahl>1?`Ein „${teilTitel(t)}“ weniger`:`„${teilTitel(t)}“ aus der Liste nehmen`; x.setAttribute("aria-label",x.title);
+      x.addEventListener("click",()=>gemerktEntfernen(t)); li.classList.add("mit-weg"); li.appendChild(x); }
+    ul.appendChild(li); }
   if(fokus){ const el=[...ul.querySelectorAll("button")].find(x=>x.dataset.key===fokus); el&&el.focus({preventScroll:true}); }
   if(!teile.length){ const li=document.createElement("li"); li.className="datei"; li.textContent=current&&current.model&&current.model.beispiel?"Noch kein Bauteil – erst in Schritt 2 die STL laden.":"Noch kein Bauteil – erst einen Grundkörper wählen."; ul.appendChild(li); }
 }
 for(const b of document.querySelectorAll("#fmt button")) b.addEventListener("click",()=>{ state.format=b.dataset.fmt; schedule(); });
 for(const [id,k] of [["farbeTeil","teil"],["farbeText","text"]]){ const i=$(id); i.value=state.farben[k];
   i.addEventListener("input",()=>{ state.farben[k]=i.value; schedule(); }); }
-$("teileInfo").replaceWith(...mitInfo($("teileTitel"),"Deine Bauteile","Ein Klick auf ein Bauteil lädt es herunter, schon in der richtigen Lage zum Drucken. Der große Knopf speichert alle zusammen, so wie sie auf dem Druckbett liegen. Was nicht auf ein Bett passt, kommt auf ein weiteres.","teile"));
+$("teileInfo").replaceWith(...mitInfo($("teileTitel"),"Deine Bauteile","Ein Klick auf ein Bauteil lädt es herunter, schon in der richtigen Lage zum Drucken. Der große Knopf speichert alle zusammen, so wie sie auf dem Druckbett liegen. Was nicht auf ein Bett passt, kommt auf ein weiteres. „Merken und weiteres Bauteil bauen“ legt das Bauteil in die Liste und fängt ein neues an. Die Liste bleibt nur, solange die Seite offen ist.","teile"));
 
 /* Vorschau und Kennzahlen im Schritt Export: immer die gefüllten Druckbetten. false = kein Bauteil da (z. B. nur ein Gegenstand) */
 function exportAnsicht(){

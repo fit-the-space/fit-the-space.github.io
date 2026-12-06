@@ -2382,3 +2382,31 @@ Im Bild: Export mit „Box 160,4 × 110,4 × 80,4 mm“. Die Prüfung meldet „
 **Betroffene Dateien:** js/ui/schritte.js, index.html und tests/vermittler-test.html (v=88), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 88: Neues Bauteil ohne alte Arbeitsschritte
+
+## Prompt 89 – Bauteile merken und zusammen exportieren (06.12.2026)
+
+**Vorschlag (Antwort auf Prompt 88):** Im Export ein Knopf „Merken und weiteres Bauteil bauen“. Die gemerkten Bauteile stehen in der Teileliste, einzeln herunterladbar oder zusammen auf dem Druckbett. Die Liste bleibt nur, solange die Seite offen ist, wie die Netze. Die Alternative waren gespeicherte Einstellungen, die das Neuladen überstehen; bearbeitete STLs müsste man dann aber neu laden.
+
+**Prompt (Entscheidung):**
+> Ja, so bauen
+
+**Was sich geändert hat:**
+- **Export:** Der Knopf „Merken und weiteres Bauteil bauen“ hält das fertige Bauteil fest. Das gilt auch für bearbeitete STLs mit Fuß, Versetzen usw. und für jedes Stück einer unterteilten Box. Danach geht es zurück zu Wunsch mit leeren Arbeitsschritten. Drucker, Format und Anordnung bleiben.
+- **Wunsch:** Oben steht „✓ „cardholder“ gemerkt · 1 Bauteil in der Liste“ mit dem Knopf „Zur Liste“.
+- **Teileliste:** Gemerkte Bauteile stehen oben mit dem Zusatz „gemerkt“ und einem „ד zum Herausnehmen. Ein gleiches Bauteil noch einmal merken ergibt „2 × Box“, das „ד nimmt dann eins weg. Die Liste kommt mit aufs Druckbett und in Filament und Druckempfehlung.
+- **Export ohne Arbeitsschritte:** Er ist erreichbar, sobald etwas gemerkt ist.
+- **Neu beginnen:** fragt nach und leert auch die gemerkten Bauteile.
+- **Info-Knopf** der Teileliste ergänzt.
+
+**Geprüft:**
+- Testquader als „cardholder“ mit Fuß gemerkt, dann Neu bauen → Box: Die Liste zeigt „cardholder … gemerkt“ und „Box“, Titel „Deine Bauteile (2)“, „Ganzes Druckbett speichern“. Einzeldatei und Druckbett-Datei werden erzeugt, das Druckbett mit beiden Teilen.
+- Box auch gemerkt: Export nur mit gemerkten Teilen geht, der Merken-Knopf ist dann ausgeblendet. Eine gleiche Box noch einmal ergibt „2 × Box“, „ד führt zurück auf 1.
+- Maße: Laptop 1280 × 800 hell und Handy 320 × 568 dunkel ohne Überlauf, „ד und „Zur Liste“ am Handy 44 px. Konsole ohne Fehler.
+
+**Nicht geprüft / Fehler beim Testen:** Keine Screenshots. Das App-Fenster war verdeckt, und der Browser lieferte nur vergrößerte Ausschnitte. Das Layout wurde deshalb nur über die Maße der Elemente geprüft.
+
+**Bekannte Grenze:** „Rückgängig“ direkt nach dem Merken holt die Arbeitsschritte zurück, das Bauteil bleibt aber auch in der Liste. Es steht dann doppelt da, bis man es mit „ד herausnimmt.
+
+**Betroffene Dateien:** js/ui/export.js, js/ui/schritte.js, js/main.js, css/style.css, index.html und tests/vermittler-test.html (v=89), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 89: Bauteile merken und zusammen exportieren
