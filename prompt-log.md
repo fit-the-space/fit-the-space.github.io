@@ -2677,3 +2677,26 @@ Gelernt:
 **Dateien:** docs/zwischenstand/index.html, chat.png, film.png, suche.png, Fit-the-Space_Zwischenstand.pdf
 
 **Commit-Nachricht:** Prompt 97: One-Pager zum Zwischenstand
+
+## Prompt 98 – Präsentation statt One-Pager (06.12.2026)
+
+**Prompt:**
+> Lass die Handyansicht erst mal weg. Im Moment würde ich mich nur auf Was über die Desktop-Ansicht schreiben. Es soll als Präsentation gemacht werden, also wenig Text, mehr sowas, was man präsentieren und zeigen kann. Mach von mir aus 2 oder 3 Folien, wenn das dann besser drauf passt. Mit Bullet Points und Änderungen, die seit dem letzten Mal passiert sind.
+
+**Ergebnis:** Drei Folien im Stil der App, als Foliensatz auf claude.ai (privat, Lioba kann ihn teilen und daraus präsentieren). Nur Desktop-Ansichten (1280 × 800), kurze Stichpunkte, Erklärungen in den Sprechernotizen.
+1. **Chat: Wunsch in eigenen Worten:** Ansicht „Wunsch“ mit der Autofrage, vier Stichpunkte.
+2. **Modelle aus dem Netz:** links die Suche „go kart“, rechts das geladene Kart auf den Rädern. Darunter vier Schilder mit den Quellen und ihrem Zugang (API ohne Schlüssel, zweimal API mit Schlüssel, ohne API mit Link).
+3. **Erklärfilme + neu seit dem letzten Mal:** Standbild aus „So geht’s“, die fünf Filme und sechs Änderungen seit dem letzten Termin.
+
+**Ablauf und Fehler:**
+- **Unscharfe Bilder:** Die Bilder aus dem Browser-Fenster sind höchstens 800 px breit, zu unscharf für Folien. Deshalb hat Claude die Ansichten mit Edge im Hintergrund in doppelter Auflösung (2560 × 1600) aufgenommen.
+- **Kart ohne neues Bild:** Das 119 MB große Kart lud im Hintergrund-Edge zweimal nicht fertig (Zeitüberschreitung nach 200 s). Die Folie nutzt darum das Desktop-Bild aus Prompt 96 (800 px breit).
+- **Vorschau lokal:** Im Browser-Fenster war Claude nicht bei claude.ai angemeldet. Die Folien wurden deshalb lokal mit denselben Regeln gezeigt und geprüft.
+
+**Geprüft:** Alle drei Folien in 1920 × 1080: nichts läuft über, Schrift mindestens 26 px, Bilder geladen.
+
+**Bild:** 98-praesentation.jpg
+
+**Dateien:** prompt-log.md, prompt-log-bilder/98-praesentation.jpg (die Folien selbst liegen auf claude.ai, nicht im Repository)
+
+**Commit-Nachricht:** Prompt 98: Präsentation zum Zwischenstand
