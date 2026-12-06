@@ -405,7 +405,7 @@ export function erstelleVermittler({ katalogText, waechter }) {
       const w = waechter ? waechter(env) : ersatzWaechter;
       const zu = await w.zulassen(request.headers.get("CF-Connecting-IP") || "unbekannt", { minute: s.sucheMinute, tagAdresse: s.sucheTagAdresse, tag: s.sucheTag }, "suche:");
       if (!zu.ok) return fehler(429, "limit", zu.grund === "minute" ? "Zu viele Suchen in einer Minute. Bitte kurz warten." : "Für heute sind keine Suchen mehr möglich.");
-      const r = await mmfSuchen(q, seite, env.MMF_API_KEY, 9000);
+      const r = await mmfSuchen(q, seite, String(env.MMF_API_KEY).trim(), 9000);   // Leerzeichen/Zeilenumbruch vom Einfügen weg
       if (!r.ok) return fehler(502, r.fehler, "MyMiniFactory antwortet gerade nicht.", r.status ? { status: r.status } : undefined);
       return antwortJson({ ok: true, quelle: "MyMiniFactory", seite, gesamt: r.gesamt, treffer: r.treffer }, 200, corsKopf(herkunft), env, s);
     }
