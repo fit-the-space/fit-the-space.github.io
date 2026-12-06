@@ -2784,3 +2784,31 @@ Gelernt:
 **Dateien:** prompt-log.md, prompt-log-bilder/101-folie-aufbau-chat.jpg (die Folien liegen auf claude.ai)
 
 **Commit-Nachricht:** Prompt 101: Chat-Folie entfernt, Chat-KI auf Folie 1
+
+## Prompt 102 – Neu-Folie: alles seit Fill the Space (06.12.2026)
+
+**Prompt:**
+> In der Neu-Seite müssten ja noch 'n paar andere Sachen hinzukommen, zum Beispiel Verbindungsrohr, Schild und die ganzen anderen Sachen, die seit Fill the Space dazugekommen sind.
+
+**Nachgereicht während der Arbeit:**
+> Und lass die Anpassen, Wunsch und überall Sachen oben gerne weg.
+
+**Ergebnis:** Die letzte Folie „Was dazugekommen ist“ zeigt jetzt alles, was seit dem Prototyp Fill the Space neu ist. Sie hat vier Spalten im Kartenstil der App, ohne die Ort-Pillen (Überall, Wunsch, Anpassen):
+- **Neue Bauteile** (grün): Schild, Adapter als Verbindungsrohr, Fuß, Halter in Form des Gegenstands, Kiste mit Mulden, Köcher mit Mulde.
+- **Eigene STL ändern:** STL oder Scan laden, Strecken, Bohrung vergrößern, Versetzen, Abziehen, Spiegeln, Unterteilen, Fase, Standfläche wählen.
+- **Hilfe und KI:** Chat, Chat sucht Modelle, Modellsuche, 5 Erklärfilme, Ladeanzeige.
+- **Prüfen und Ablauf:** 3 Schritte, Arbeitsschritte als Kette, laufende Prüfung mit Lösung per Klick, Drucker-Vorlagen, Rückgängig, 3MF mit Lizenz.
+- **Kopf:** „NEU · seit Fill the Space“ statt „seit dem letzten Termin“.
+
+**Wie die Liste entstand:** Claude hat die Dateien von Fill the Space mit dem Katalog von Fit the Space und der Tabelle „Datei · Herkunft · Änderung“ in `docs/design-und-uebernahme.md` verglichen.
+- **Schon in Fill the Space:** Box, Schale, Köcher, Konsole und Leiste nach Maß, mit Deckel, Stapelrand, Fächern, Beschriftung und Befestigung (Schrauben, Türhaken, SKÅDIS). Diese Punkte fehlen deshalb auf der Folie.
+- **Nicht aufgenommen:** Scharnier, Verbinder und Glätten stehen im Katalog als „später, nicht bereit“.
+- **Sprechernotiz:** Sie nennt beides, was schon da war und was noch fehlt.
+
+**Geprüft:** Folie in 1920 × 1080 lokal angezeigt: Alle vier Spalten passen, nichts läuft über, Schrift 26 px.
+
+**Bild:** 102-folie-neu.jpg
+
+**Dateien:** prompt-log.md, prompt-log-bilder/102-folie-neu.jpg (die Folien liegen auf claude.ai)
+
+**Commit-Nachricht:** Prompt 102: Neu-Folie mit allem seit Fill the Space
