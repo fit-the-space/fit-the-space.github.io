@@ -2233,3 +2233,30 @@ Im Bild: Suche „Kartenhalter“. Die MyMiniFactory-Kacheln zeigen „veränder
 **Betroffene Dateien:** js/netz/suche.js, css/style.css, vermittler/kern.js, vermittler/README.md, tests/vermittler-test.html, index.html (v=82), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 82: Suchbereich mit weniger Text, Ersatzfläche für fehlende Bilder
+
+## Prompt 83 – Test: gründlichere Websuche („advanced“) für mehr Bilder (06.12.2026)
+
+**Prompt (Entscheidung):**
+> Ja, testen
+
+**Vorgehen:** Der Schlüssel liegt nur bei Cloudflare. Claude hat den Vermittler deshalb **vorübergehend** so erweitert, dass eine Anfrage die Suchtiefe wählen kann (`tiefe: "advanced"`), und die gewählte Tiefe in der Antwort mitgeschickt. Danach wurden dieselben Begriffe einmal mit „basic“ und einmal mit „advanced“ gesucht.
+
+**Ergebnis (Treffer / davon mit Bild):**
+
+| Begriff | basic (1 Credit) | advanced (2 Credits) |
+|---|---|---|
+| Kartenhalter | 6 / 0 | 10 / 5 |
+| card holder | 3 / 1 | 2 / 2 |
+| headphone holder | 12 / 1 | 5 / 4 |
+| cable clip | 11 / 8 | 6 / 5 |
+| **zusammen** | **32 / 10 (31 %)** | **23 / 16 (70 %)** |
+
+„advanced“ bringt deutlich öfter ein Bild und mehr verschiedene Plattformen (auch Printables und Thingiverse), aber meist weniger Treffer und kostet doppelt.
+
+**Probleme unterwegs:** Nach 15 Websuchen von Claudes Rechner aus griff das eigene Limit des Vermittlers (15 pro Tag je Adresse). Die letzten drei Vergleiche („drill holder“ advanced, „plant pot“) fehlen deshalb. Weil Lioba am selben Rechner arbeitet, ist die Websuche für sie heute ebenfalls gesperrt, bis der Zähler um Mitternacht (UTC, 1 Uhr deutscher Zeit) zurückgesetzt wird. Verbraucht wurden etwa 30 der 1000 kostenlosen Credits.
+
+**Stand:** Die Testmöglichkeit ist noch im Vermittler, bis entschieden ist, welche Tiefe bleibt.
+
+**Betroffene Dateien:** vermittler/kern.js
+
+**Commit-Nachrichten:** Prompt 83: Suchtiefe der Websuche vorübergehend wählbar (Test basic/advanced) · Prompt 83: Protokoll Suchtiefen-Test
