@@ -208,8 +208,11 @@ for(const b of document.querySelectorAll("#zeigen button")) b.addEventListener("
 (()=>{ let start=null; const rc=new THREE.Raycaster();
   bed.addEventListener("pointerdown",e=>{ start=[e.clientX,e.clientY]; });
   bed.addEventListener("pointerup",e=>{ if(!start||!renderer) return; const weit=Math.hypot(e.clientX-start[0],e.clientY-start[1]); start=null;
-    if(weit>4||e.target.closest("button")||typeof vorschauKlick!=="function"||!bohrungWaehlen()) return;
+    const stand=typeof standKlick!=="undefined"&&standKlick;   // Prompt 96: Standfläche anklicken
+    if(weit>4||e.target.closest("button")||typeof vorschauKlick!=="function"||!(stand||bohrungWaehlen())) return;
     const r=renderer.domElement.getBoundingClientRect(), ndc=new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
     rc.setFromCamera(ndc,camera); const ziel=group.children.find(c=>c.isMesh&&c.visible);
-    const hit=ziel&&rc.intersectObject(ziel)[0]; if(hit) vorschauKlick([hit.point.x,hit.point.y,hit.point.z]); });
+    const hit=ziel&&rc.intersectObject(ziel)[0]; if(!hit) return;
+    if(stand){ const n=hit.face.normal; standSetzen(netzEingabe(state.kette),[n.x,n.y,n.z]); }
+    else vorschauKlick([hit.point.x,hit.point.y,hit.point.z]); });
 })();

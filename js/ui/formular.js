@@ -98,8 +98,9 @@ function renderFields(){
   if(focus&&$(focus)) $(focus).focus();
 }
 function renderAll(){
+  if(typeof standAbgleichen==="function") standAbgleichen();   // Prompt 96: Lage des Netzes passend zur Eingabe
   ketteAbgleichen();
   $("legendModel").textContent="Bauteil"; $("legendGhost").hidden=state.page==="box";
   renderSchritte(); renderFields(); renderPlanPanel(); renderDrucker(); renderChat(); schedule();
-  document.body.classList.toggle("bohrung-waehlen",typeof bohrungWaehlen==="function"&&bohrungWaehlen());
+  document.body.classList.toggle("bohrung-waehlen",typeof bohrungWaehlen==="function"&&bohrungWaehlen()||typeof standKlick!=="undefined"&&standKlick);
 }

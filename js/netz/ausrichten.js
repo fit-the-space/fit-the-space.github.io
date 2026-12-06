@@ -23,7 +23,11 @@ function drehen(m,R){ const p=m.pos; for(let i=0;i<p.length;i+=3){ const x=p[i],
   p[i]=R[0][0]*x+R[0][1]*y+R[0][2]*z; p[i+1]=R[1][0]*x+R[1][1]*y+R[1][2]*z; p[i+2]=R[2][0]*x+R[2][1]*y+R[2][2]*z; } }
 
 // aufrecht (Prompt 79, Fuß darunter): nicht kippen – oben bleibt oben wie in der Datei; nur um die Hochachse drehen und in die Ecke schieben
-function ausrichten(m,aufrecht=false){
+// stand (Prompt 96): vom Nutzer gewählte Richtung in Datei-Koordinaten, die nach unten soll – geht vor allem anderen.
+// Rückgabe R: gesamte Drehung (Datei → jetzt), damit sich eine Richtung aus der Vorschau in die Datei zurückrechnen lässt.
+// unsicher: die ebene Auflage ist klein gegenüber der Grundfläche (z. B. Auto auf der Seitenwand) – die App fragt dann nach.
+const matMal=(A,B)=>[0,1,2].map(i=>[0,1,2].map(j=>A[i][0]*B[0][j]+A[i][1]*B[1][j]+A[i][2]*B[2][j]));
+function ausrichten(m,aufrecht=false,stand=null){
   const {n,fl}=netzNormalen(m), p=m.pos, t=m.idx, b=netzBox(m), groesse=Math.hypot(b[1]-b[0],b[3]-b[2],b[5]-b[4]);
   // Normalen in Fächer (je 6°) sortieren, Fläche je Fach aufsummieren
   const faecher=new Map();
@@ -50,12 +54,16 @@ function ausrichten(m,aufrecht=false){
       const A=3*t[3*i]; if(max-(p[A]*d[0]+p[A+1]*d[1]+p[A+2]*d[2])>tol) o+=fl[i]; }
     return o; };
   let wahl=null; const gesamt=fl.reduce((s,a)=>s+a,0);
-  for(const d of kand){ let r=auflage(d); if(r.a>0){ const r2=auflage(r.d); if(r2.a>=r.a*0.9) r=r2; }
-    if(!(r.a>0)) continue;
-    const wert=r.a-ueberhang(r.d);
-    if(!wahl||wert>wahl.wert+gesamt*0.01) wahl={d:r.d,aussen:r.a,wert}; }
-  let gedreht=false;
-  if(!aufrecht&&wahl&&wahl.aussen>0){ const R=drehungVonNach(wahl.d,[0,0,-1]); drehen(m,R); gedreht=Math.abs(wahl.d[2]+1)>1e-3; }
+  if(stand){ const L=Math.hypot(...stand)||1, d0=stand.map(x=>x/L), r=auflage(d0);
+    // an der Auflagefläche nachschärfen, aber nur wenn sie fast in dieselbe Richtung zeigt (sonst kippt ein Rad das Teil schief)
+    const nah=r.a>0&&r.d[0]*d0[0]+r.d[1]*d0[1]+r.d[2]*d0[2]>0.985; wahl={d:nah?r.d:d0,aussen:r.a,wert:0}; }
+  else{
+    for(const d of kand){ let r=auflage(d); if(r.a>0){ const r2=auflage(r.d); if(r2.a>=r.a*0.9) r=r2; }
+      if(!(r.a>0)) continue;
+      const wert=r.a-ueberhang(r.d);
+      if(!wahl||wert>wahl.wert+gesamt*0.01) wahl={d:r.d,aussen:r.a,wert}; } }
+  let gedreht=false, R=[[1,0,0],[0,1,0],[0,0,1]];
+  if((stand||!aufrecht)&&wahl&&(stand||wahl.aussen>0)){ R=drehungVonNach(wahl.d,[0,0,-1]); drehen(m,R); gedreht=Math.abs(wahl.d[2]+1)>1e-3; }
   // Um die Hochachse drehen: kleinste Grundfläche (Stichprobe der Punkte, 1°-Schritte)
   const schritt=Math.max(1,Math.floor(p.length/3/4000)), xs=[], ys=[];
   for(let i=0;i<p.length;i+=3*schritt){ xs.push(p[i]); ys.push(p[i+1]); }
@@ -63,11 +71,14 @@ function ausrichten(m,aufrecht=false){
   for(let g=0;g<90;g++){ const w=g*Math.PI/180, c=Math.cos(w), s=Math.sin(w); let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
     for(let i=0;i<xs.length;i++){ const x=c*xs[i]-s*ys[i], y=s*xs[i]+c*ys[i]; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
     const A=(x1-x0)*(y1-y0)+((x1-x0)<(y1-y0)?1e-6:0); if(A<bestA-1e-6){ bestA=A; best=w; } }
-  if(best){ const c=Math.cos(best), s=Math.sin(best); drehen(m,[[c,-s,0],[s,c,0],[0,0,1]]); gedreht=true; }
+  if(best){ const c=Math.cos(best), s=Math.sin(best), Rz=[[c,-s,0],[s,c,0],[0,0,1]]; drehen(m,Rz); R=matMal(Rz,R); gedreht=true; }
   // Längere Seite entlang x
-  let bb=netzBox(m); if(bb[3]-bb[2]>bb[1]-bb[0]+1e-6){ drehen(m,[[0,-1,0],[1,0,0],[0,0,1]]); bb=netzBox(m); }
+  let bb=netzBox(m); if(bb[3]-bb[2]>bb[1]-bb[0]+1e-6){ const S=[[0,-1,0],[1,0,0],[0,0,1]]; drehen(m,S); R=matMal(S,R); bb=netzBox(m); }
   for(let i=0;i<p.length;i+=3){ p[i]-=bb[0]; p[i+1]-=bb[2]; p[i+2]-=bb[4]; }
-  return {gedreht, auflage:wahl?wahl.aussen:0};
+  // Unsicher, wenn die ebene Auflage weniger als 10 % der Grundfläche ausmacht (Kart auf der Seitenwand: 5 %; Quader,
+  // Winkel, Adapter, Scans der Testdaten: 16 % und mehr). Zwei gleich gute Seiten (Quader oben/unten) sind dagegen kein Problem.
+  const unsicher=!wahl||(wahl.aussen||0)<0.1*(bb[1]-bb[0])*(bb[3]-bb[2]);
+  return {gedreht, auflage:wahl?wahl.aussen:0, R, unsicher:!stand&&!aufrecht&&unsicher, selbst:!!stand};
 }
 
 /* Ränder finden und kleine Löcher schließen. Liefert {geschlossen, offen:[{umfang, mitte}]} */

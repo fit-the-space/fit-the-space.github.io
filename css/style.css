@@ -615,6 +615,14 @@ a.treffer-urheber{color:var(--ink);text-decoration:underline}
 .netz-kurz{margin:0;font:600 13px var(--body)}
 .netz-details .erkannt{margin-top:6px}
 body.bohrung-waehlen .bed{cursor:crosshair}
+/* Standfläche wählen (Prompt 96) */
+.stand-block{border:2px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:8px}
+.stand-block summary{cursor:pointer;font:600 13px var(--body)}
+.stand-block.unsicher{border-color:var(--alert-line);background:color-mix(in srgb,var(--alert-bg) 22%,transparent)}
+.stand-block.unsicher summary{font-weight:700}
+.stand-block .hint{margin:0}
+.stand-block .chip{font-size:12px;padding:5px 10px}
+@media (max-width:820px){ .stand-block .chip,.stand-block summary{min-height:44px} .stand-block summary{display:flex;align-items:center} }
 .bohr-liste{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .bohr-liste li{display:flex;align-items:center;gap:8px;font:500 13px var(--body);border:1.5px solid var(--line);border-radius:8px;padding:4px 4px 4px 10px}
 .bohr-liste li span{flex:1}

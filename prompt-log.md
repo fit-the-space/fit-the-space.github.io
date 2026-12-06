@@ -2593,3 +2593,63 @@ Im Bild: Suche „go kart“, Pfeil auf die Kachel „SuperTuxKart – Cart text
 **Betroffene Dateien:** js/netz/suche.js, css/style.css, index.html und tests/vermittler-test.html (v=95), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 95: Ladeanzeige in der Suchkachel
+
+**Nachgefragt (ohne Änderung):** „Kannst du mir noch mal den Link schicken?“ Antwort: http://localhost:8770 (nur lokal; das Repository ist privat, GitHub Pages noch aus).
+
+## Prompt 96 – Standfläche selbst wählen, Fuß wieder abwählen (06.12.2026)
+
+**Prompt (mit Bild, kam während der Tests zu Prompt 95):**
+> Noch ein Fehler passiert. Die App hat das Bauteil nicht richtig auf die Räder gestellt, sondern auf die Seite und deshalb einen Fuß drunter gebaut. Es müsste die Möglichkeit geben, falls es Unklarheiten für die App gibt, dass der Nutzer selber die Fläche anwählen kann, auf die das Teil gestellt werden kann und natürlich auch, ob es einen Fuß bekommen soll.
+
+Im Bild: Das „SuperTuxKart – Cart“ liegt auf der Seite (49 × 24,5 × 46,6 mm), darunter eine Fußplatte. Der Arbeitsschritt „Fuß darunter“ kam vom Chat, und die Karte schlägt „Stapelbar machen“ vor, weil das liegende Kart wie ein Kasten aussieht. Das Bild liegt nicht als Datei vor.
+
+**Ursache:**
+- **Falsche Standfläche:** Das Ausrichten sucht die größte ebene Fläche. Räder haben keine ebene Fläche, die Seitenwand des Karts schon. Also wurde das Kart auf die Seite gelegt.
+- **Keine Korrektur möglich:** Eine falsche Lage ließ sich nicht korrigieren.
+- **Fuß nicht abwählbar:** „✓ Fuß darunter“ reagierte beim zweiten Klick nicht mehr.
+
+**Was sich geändert hat:**
+- **Neuer Block „Standfläche“** in der Netz-Karte:
+  - „Fläche anklicken“: Danach klickt man in der Vorschau auf die Fläche, die nach unten soll, der Mauszeiger wird zum Fadenkreuz.
+  - Kipp-Knöpfe: „Vorderseite / Rückseite / linke / rechte Seite nach unten“ und „Auf den Kopf“.
+  - „Automatisch“ stellt die Wahl der App wieder her.
+  - „Rückgängig“ funktioniert auch hier.
+- **Hinweis bei Unsicherheit:** Die App gilt als unsicher, wenn die ebene Auflage weniger als 10 % der Grundfläche ausmacht. Dann ist der Block gelb hervorgehoben und aufgeklappt: „Steht das Teil richtig? Bitte prüfen“. Sonst ist er zugeklappt.
+- **Fuß abwählbar:** Ein Klick auf „✓ Fuß darunter“ nimmt den Fuß wieder weg.
+- **Gewählte Fläche hat Vorrang:** Sie gilt auch mit Fuß; der Fuß kommt dann unter die gewählte Fläche.
+- **Schnell neu hinstellen:** Das aufbereitete Netz wird vor dem Ausrichten aufbewahrt. Eine neue Standfläche braucht deshalb kein neues Herunterladen und Ausdünnen.
+
+**Fehler unterwegs:**
+- **Erster Ansatz für „unsicher“** (eine ganz andere Lage ist fast so gut): Er schlug bei 5 von 13 Testteilen an. Quader, Winkel und Adapter haben zwei gleich gute Seiten, aber beide sind richtig.
+- **Ersetzt durch das Verhältnis Auflage zu Grundfläche:** Kart 0,05; alle Testteile, auch die großen Scans, 0,16 bis 0,98. Die Grenze liegt deshalb bei 0,1.
+
+**Geprüft:**
+- **Kart ohne Fuß:** Hinweis erscheint. „Vorderseite nach unten“ → steht auf den Rädern (49 × 46,6 × 24,6 mm, kein „Kasten“ mehr).
+- **Rückgängig und Wiederholen:** Die Lage wechselt richtig zurück und wieder vor.
+- **Fläche anklicken:** Ein Klick auf die Rückenlehne stellt das Kart auf die Rückenlehne, danach endet der Klickmodus.
+- **Fuß an:** Platte unter den Rädern, „kippt erst bei etwa 62°“.
+- **Fuß aus:** Arbeitsschritt weg, Lage bleibt.
+- **Testteile:** Keines meldet fälschlich „unsicher“.
+- **Darstellung:** Laptop hell und Handy dunkel geprüft; bei 320 px läuft nichts über; Konsole ohne Fehler.
+- **Nicht geprüft:** echtes Antippen der Vorschau auf einem Handy (getestet mit nachgestellten Zeiger-Ereignissen).
+
+**Bekannte Grenze:** Bohrungen, die schon in der Vorschau angeklickt wurden („Bohrung vergrößern“), stimmen nach einem Umstellen nicht mehr. Sie müssen neu angeklickt werden.
+
+**Screenshots:**
+- prompt-log-bilder/96-kart-unsicher-hinweis.jpg
+- 96-kart-auf-raedern.jpg
+- 96-unsicher-handy-dunkel.jpg
+
+**Betroffene Dateien:** js/netz/ausrichten.js, js/netz/netze.js, js/ui/eingaben.js, js/ui/schritte.js, js/ui/formular.js, js/ui/vorschau3d.js, css/style.css, index.html und tests/vermittler-test.html (v=96), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 96: Standfläche selbst wählen, Fuß wieder abwählen
+
+### Etappen-Zusammenfassung: Modelle aus dem Netz (Prompt 94–96)
+
+Mit Prompt 94 sucht der Chat fertige Modelle, statt abzulehnen. Damit kamen erstmals Modelle in die App, die niemand für den 3D-Druck vorbereitet hat, wie das Kart aus einem Spiel.
+- **Prompt 95:** Das Laden großer Dateien braucht eine sichtbare Rückmeldung genau dort, wo man geklickt hat.
+- **Prompt 96:** Die automatische Ausrichtung braucht eine Möglichkeit, sie zu korrigieren.
+
+Gelernt:
+- **Rückmeldung am Klickort:** Sie gehört dorthin, wo geklickt wurde, nicht an eine Stelle außer Sicht.
+- **Unsicherheit eng messen:** Eine Prüfung auf „unsicher“ an allen Testdaten nachmessen, bevor sie eingebaut wird. Der erste, naheliegende Ansatz hätte bei jedem zweiten Teil unnötig nachgefragt.

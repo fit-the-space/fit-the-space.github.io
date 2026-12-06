@@ -87,9 +87,15 @@ function fussUnterModell(){
   const e=netzEingabe(k); k.wahl=e.id; eingabeZu.clear(); state.schritt="anpassen"; renderAll(); window.scrollTo({top:0,behavior:"smooth"});
   // Aufrecht wie in der Datei (Ausrichten würde eine hohe Figur flach hinlegen); ein schon geladenes Netz neu aufbereiten
   const war=!!e.aufrecht; e.aufrecht=true; const d=NETZE.get(e.id);
-  if(d&&!war&&d.datei){ netzMeldung=""; netzLaden(e,d.datei,t=>{ netzMeldung=t; },d.faktor).then(()=>{ netzMeldung=""; renderAll(); }).catch(err=>{ netzMeldung="Fehler: "+err.message; renderAll(); }); }
+  if(d&&d.basis){ if(!war) renderAll(); }   // Prompt 96: aufrecht neu hinstellen ohne neues Laden (standAbgleichen)
+  else if(d&&!war&&d.datei){ netzMeldung=""; netzLaden(e,d.datei,t=>{ netzMeldung=t; },d.faktor).then(()=>{ netzMeldung=""; renderAll(); }).catch(err=>{ netzMeldung="Fehler: "+err.message; renderAll(); }); }
   if(!d) setTimeout(()=>{ const i=document.querySelector(".netz-datei"); if(i) i.click(); },50);
 }
+// Prompt 96: Fuß wieder wegnehmen (Klick auf „✓ Fuß darunter“); das Teil wird dann wieder automatisch oder auf die gewählte Fläche gestellt
+function fussEntfernen(){
+  verlaufMerken(true); const k=state.kette;
+  k.glieder=k.glieder.filter(x=>!(x.op==="vereinigen"&&opWerte(x).mit==="fuss"));
+  const e=netzEingabe(k); if(e) e.aufrecht=false; renderAll(); verlaufMerken(); }
 const fussAn=k=>lageVon(k)==="modell"&&k.glieder.some(x=>x.op==="vereinigen"&&opWerte(x).mit==="fuss");
 const halteartVon=k=>{ const g=grundVon(k); return g&&HALTEARTEN.find(h=>h.grund===g.b)||null; };
 function halteartWaehlen(id){

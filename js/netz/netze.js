@@ -54,15 +54,36 @@ async function netzLaden(e,datei,melde,faktor=1){
     const a=ausduennen({pos:roh,idx}); netz=a.netz; zelle=a.zelle; var abweichung=a.abweichung||0; }
   else netz=netzSchweissen(roh);
   melde("Löcher werden geschlossen und das Teil ausgerichtet …"); await zeit();
-  const loch=loecherSchliessen(netz), lage=ausrichten(netz,!!e.aufrecht), bb=netzBox(netz);
-  const d={name:datei.name, datei, faktor, netz, n0, n:netz.idx.length/3, zelle, abweichung:typeof abweichung==="number"?abweichung:0, loch, lage, bb, dims:[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]], feld:null, wand:null, feldFehler:""};
-  melde("Teil wird eingeordnet …"); await zeit();
-  try{ d.einordnung=netzEinordnen(netz); }catch(err){ d.einordnung=null; }
-  NETZE.set(e.id,d); e.name=datei.name; renderAll();
-  // Abstandsfeld im Hintergrund; danach die dünnste Wand
-  feldBerechnen(netz).then(F=>{ d.feld=F; d.wand=netzWandstaerke(netz,F); renderAll(); }).catch(err=>{ d.feldFehler=err.message; renderAll(); });
+  const loch=loecherSchliessen(netz);
+  // Prompt 96: Netz vor dem Ausrichten behalten – eine andere Standfläche braucht dann kein neues Laden und Ausdünnen
+  const basis={pos:netz.pos.slice(),idx:netz.idx};
+  const d=netzHinstellen(e,{name:datei.name, datei, faktor, n0, n:netz.idx.length/3, zelle, abweichung:typeof abweichung==="number"?abweichung:0, loch, basis},netz);
+  e.name=datei.name; renderAll();
   return d;
 }
+/* Prompt 96: Netz ausrichten (Standfläche automatisch, vom Nutzer gewählt oder aufrecht wegen Fuß), einordnen und
+   unter der Eingabe ablegen. Ein neues Objekt, damit keine Zwischenergebnisse der alten Lage (Ergebnis, Abstandsfeld …) bleiben. */
+const standSchluessel=e=>JSON.stringify([e.stand||null,!!e.aufrecht]);
+function netzHinstellen(e,fest,netz){
+  netz=netz||{pos:fest.basis.pos.slice(),idx:fest.basis.idx};
+  const lage=ausrichten(netz,!!e.aufrecht,e.stand||null), bb=netzBox(netz);
+  const d={...fest, netz, lage, lageKey:standSchluessel(e), bb, dims:[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]], feld:null, wand:null, feldFehler:""};
+  try{ d.einordnung=netzEinordnen(netz); }catch(err){ d.einordnung=null; }
+  NETZE.set(e.id,d);
+  // Abstandsfeld im Hintergrund; danach die dünnste Wand (nur, wenn inzwischen nicht neu hingestellt wurde)
+  feldBerechnen(netz).then(F=>{ if(NETZE.get(e.id)!==d) return; d.feld=F; d.wand=netzWandstaerke(netz,F); renderAll(); }).catch(err=>{ if(NETZE.get(e.id)!==d) return; d.feldFehler=err.message; renderAll(); });
+  return d;
+}
+// Passt die Lage nicht mehr zur Eingabe (Standfläche gewählt, Fuß dazu oder weg, Rückgängig), neu hinstellen. Aus renderAll.
+function standAbgleichen(){
+  for(const e of state.kette.eingaben){ if(e.art!=="netz") continue; const d=NETZE.get(e.id);
+    if(d&&d.basis&&d.lageKey!==standSchluessel(e)){ const {name,datei,faktor,n0,n,zelle,abweichung,loch,basis}=d; netzHinstellen(e,{name,datei,faktor,n0,n,zelle,abweichung,loch,basis}); } } }
+/* Richtung aus der Vorschau (jetzige Lage) in Datei-Koordinaten: R ist eine Drehung, also R⁻¹ = Rᵀ */
+function richtungInDatei(d,v){ const R=d.lage.R||[[1,0,0],[0,1,0],[0,0,1]]; return [0,1,2].map(j=>R[0][j]*v[0]+R[1][j]*v[1]+R[2][j]*v[2]); }
+function standSetzen(e,richtungJetzt){
+  const d=netzDaten(e); if(!d) return; verlaufMerken(true);
+  e.stand=richtungJetzt?richtungInDatei(d,richtungJetzt).map(x=>Math.round(x*1e4)/1e4):null; e.h="du"; standKlick=false; renderAll(); verlaufMerken(); }
+let standKlick=false;   // Fläche in der Vorschau anklicken (vorschau3d.js)
 /* Größe ändern (Prompt 72): dieselbe Datei mit neuem Faktor neu aufbereiten. zielMm = neue längste Seite in mm.
    Grenzen: 0,5 mm bis 5 m längste Seite (darüber oder darunter ist es sicher ein Tippfehler). */
 const NETZ_KLEIN=5;   // längste Seite unter 5 mm: wohl in cm, Zoll oder m gespeichert

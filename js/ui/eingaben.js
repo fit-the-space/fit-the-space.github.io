@@ -108,6 +108,28 @@ function netzGroesseBlock(e,d,karte){
   if(d.faktor!==1){ const ch=document.createElement("div"), b=document.createElement("button"); ch.className="chips"; b.type="button"; b.className="chip"; b.textContent="Originalgröße"; b.addEventListener("click",()=>tun(L/d.faktor)); ch.appendChild(b); w.appendChild(ch); }
   return w;
 }
+/* Prompt 96: Standfläche selbst wählen – in der Vorschau anklicken oder kippen. Zugeklappt, solange die App sich sicher ist;
+   offen (mit Hinweis), wenn eine ganz andere Lage fast genauso gut wäre, und solange man selbst gewählt hat. */
+let standOffen=false;
+function standBlock(e,d){
+  const w=document.createElement("details"); w.className="stand-block"+(d.lage.unsicher?" unsicher":"");
+  w.open=!!(standOffen||d.lage.unsicher||e.stand||standKlick); w.addEventListener("toggle",()=>{ standOffen=w.open; });
+  const su=document.createElement("summary"); su.textContent=d.lage.unsicher?"Steht das Teil richtig? Bitte prüfen":"Standfläche"+(e.stand?" · von dir gewählt":e.aufrecht?" · wie in der Datei":" · automatisch"); w.appendChild(su);
+  const p=document.createElement("p"); p.className="hint";
+  p.textContent=standKlick?"Klick in der Vorschau auf die Fläche, auf der das Teil stehen soll.":
+    d.lage.unsicher?"Die App ist nicht sicher, auf welcher Seite das Teil stehen soll. Steht es falsch, klick die richtige Fläche an oder kipp es.":
+    e.stand?"Steht auf der Fläche, die du gewählt hast.":e.aufrecht?"Steht wie in der Datei, weil ein Fuß darunter kommt.":"Steht auf seiner größten ebenen Fläche. Steht es falsch, wähl selbst.";
+  p.setAttribute("role","status"); w.appendChild(p);
+  const ch=document.createElement("div"); ch.className="chips";
+  const knopf=(text,tun,an)=>{ const b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent=text; if(an!=null) b.setAttribute("aria-pressed",String(an)); b.addEventListener("click",tun); ch.appendChild(b); return b; };
+  // Anklicken nur, wenn das Netz allein zu sehen ist (mit Grundkörper träfe der Klick das Bauteil)
+  if(!grundVon(state.kette)) knopf(standKlick?"Abbrechen":"Fläche anklicken",()=>{ standKlick=!standKlick; renderAll(); },standKlick);
+  for(const [t,v] of [["Vorderseite nach unten",[0,-1,0]],["Rückseite nach unten",[0,1,0]],["Linke Seite nach unten",[-1,0,0]],["Rechte Seite nach unten",[1,0,0]],["Auf den Kopf",[0,0,1]]])
+    knopf(t,()=>standSetzen(e,v));
+  if(e.stand) knopf("Automatisch",()=>standSetzen(e,null));
+  w.appendChild(ch);
+  return w;
+}
 function netzKarte(e){
   const d=netzDaten(e), g=grundVon(state.kette), c=document.createElement("div"); c.className="eingabe-karte netz-karte";
   c.appendChild(karteKopf(e,"Netz"+(d?` · ${d.name}`:""),d?"":"Die Datei bleibt in deinem Browser und wird nicht hochgeladen. Große Scans werden auf höchstens 100.000 Dreiecke ausgedünnt."));
@@ -135,6 +157,7 @@ function netzKarte(e){
     if(e.quelle){ const q=document.createElement("p"); q.className="hint"; q.append(`Aus Wikimedia Commons · ${LIZENZ_KURZ[e.lizenz]}${e.urheber?" · Modell von "+e.urheber:""} · `);
       const a=document.createElement("a"); a.href=e.quelle; a.target="_blank"; a.rel="noopener noreferrer"; a.textContent="Seite des Modells ↗"; q.appendChild(a); c.appendChild(q); }
     c.appendChild(netzGroesseBlock(e,d,c));
+    c.appendChild(standBlock(e,d));
     // Warnungen bleiben sichtbar (unsicher gescannt, zu dünne Wand)
     const warn=[]; if(d.loch.offen.length) warn.push(`${d.loch.offen.length} größere offene Stelle${d.loch.offen.length>1?"n":""} – unsicher gescannt`);
     if(d.wand&&isFinite(d.wand.mm)&&d.wand.mm<KATALOG.wandMin) warn.push(`Dünnste Wand nur etwa ${mmDE(Math.round(d.wand.mm*10)/10)} mm`);
@@ -161,6 +184,8 @@ function netzKarte(e){
       for(const [id,name,tun] of passend){
         const da=state.kette.glieder.some(x=>x.op===id||x.b===id), b=document.createElement("button"); b.type="button"; b.className="chip"; b.setAttribute("aria-pressed",String(da));
         b.innerHTML=symbol(id==="vereinigen"?"fuss":id); const sp=document.createElement("span"); sp.textContent=(da?"✓ ":"")+name; b.appendChild(sp);
+        // Prompt 96: „✓ Fuß darunter“ nimmt den Fuß wieder weg
+        if(da&&id==="vereinigen"){ b.title="Klicken nimmt den Fuß wieder weg"; b.setAttribute("aria-label","Fuß darunter ist an – klicken nimmt ihn wieder weg"); b.addEventListener("click",()=>fussEntfernen()); ch.appendChild(b); continue; }
         b.addEventListener("click",()=>{ if(!da) tun(); state.schritt="anpassen"; renderAll(); window.scrollTo({top:0,behavior:"smooth"}); }); ch.appendChild(b); }
       if(passend.length) w.appendChild(ch); else { const p=document.createElement("p"); p.className="hint"; p.textContent="Für dieses Teil passen weder Stapelrand, Deckel noch Strecken. Du kannst es so speichern."; w.appendChild(p); }
       // Warum etwas fehlt, steht zugeklappt darunter
@@ -173,7 +198,7 @@ function netzKarte(e){
     const ul=document.createElement("ul"); ul.className="erkannt";
     const zeile=(ok,t)=>{ const li=document.createElement("li"); li.className=ok?"ok":"warn"; li.textContent=t; ul.appendChild(li); };
     zeile(true,d.n0>d.n?`${d.n0.toLocaleString("de-DE")} → ${d.n.toLocaleString("de-DE")} Dreiecke (ausgedünnt, ${d.zelle?`Details unter ${mmDE(Math.round(d.zelle*10)/10)} mm gehen verloren`:`höchstens ${mmDE(d.abweichung)} mm Abweichung`})`:`${d.n.toLocaleString("de-DE")} Dreiecke`);
-    zeile(true,d.lage.gedreht?"Ausgerichtet: steht auf seiner größten ebenen Fläche":"Lage passt: steht auf seiner größten ebenen Fläche");
+    zeile(!d.lage.unsicher,d.lage.selbst?"Steht auf der Fläche, die du gewählt hast":e.aufrecht?"Steht wie in der Datei (wegen Fuß)":d.lage.unsicher?"Standfläche unsicher – bitte oben prüfen":d.lage.gedreht?"Ausgerichtet: steht auf seiner größten ebenen Fläche":"Lage passt: steht auf seiner größten ebenen Fläche");
     if(d.einordnung) zeile(true,d.einordnung.text);
     if(d.loch.geschlossen) zeile(true,`${d.loch.geschlossen} kleine${d.loch.geschlossen>1?" Löcher":"s Loch"} geschlossen`);
     if(d.wand) zeile(!isFinite(d.wand.mm)||d.wand.mm>=KATALOG.wandMin,isFinite(d.wand.mm)?`Dünnste Wand etwa ${mmDE(Math.round(d.wand.mm*10)/10)} mm`:`Wände mindestens ${mmDE(Math.round(d.wand.grenze*10)/10)} mm dick`);

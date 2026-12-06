@@ -611,6 +611,13 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
   - **Handy:** 60 % der Bildschirmhöhe (höchstens 520 px). Solange nichts geschrieben ist, steht nur das Eingabefeld da (Klasse `leer`).
 - **Ergänzung (Prompt 94, 06.12.2026, Lioba):** Wünscht man sich einen ganzen Gegenstand, den die App nicht aus Grundkörpern bauen kann, den es aber als fertiges Modell gibt (Auto, Figur, Tier, Deko …), **sucht der Chat danach statt abzulehnen**. Das regelt Regel 21 im Systemtext (`vermittler/kern.js`), mit Beispiel „Auto bauen“ → suchbegriff „toy car“. Regel 13 („keine Bauteil-Frage“) gilt nur noch für Fragen ohne Bezug zu druckbaren Teilen. Will jemand ausdrücklich Mechanik (Räder drehen), sucht die App trotzdem und meldet die Grenze „beweglich“ dazu (`antwortPruefen` und `suchwunsch` in `js/chat/chat.js` behalten die Grenze).
 - **Ergänzung (Prompt 95, 06.12.2026, Lioba):** Ein Klick auf einen Commons-Treffer zeigt **sofort in der Kachel**, dass geladen wird: grüner Rand, die anderen Kacheln grau, Text mit Prozent und Balken beim Herunterladen (stückweise gelesen), danach der jeweilige Aufbereitungsschritt mit laufendem Balken (`ladenZeigen` in `js/netz/suche.js`). Kacheln über 40 MB zeigen vorab „groß, lädt länger“.
+- **Ergänzung (Prompt 96, 06.12.2026, Lioba):** **Standfläche selbst wählen.**
+  - **Block „Standfläche“ in der Netz-Karte** (`standBlock` in `js/ui/eingaben.js`): Fläche in der Vorschau anklicken (nur wenn das Netz allein zu sehen ist), kippen (Vorderseite/Rückseite/links/rechts nach unten, auf den Kopf) oder zurück zu „Automatisch“.
+  - **Speicherung:** Die Wahl steht als Richtung in Datei-Koordinaten in der Eingabe (`e.stand`) und läuft über Rückgängig und Speichern.
+  - **Vorrang:** Sie geht vor dem automatischen Ausrichten und vor „aufrecht“ (Fuß).
+  - **Neu hinstellen ohne Neuladen:** `ausrichten` liefert die gesamte Drehung `R`, damit Richtungen aus der Vorschau zurückgerechnet werden können. Das Netz vor dem Ausrichten bleibt als `basis` erhalten; `standAbgleichen` (aus `renderAll`) stellt neu hin, sobald Eingabe und Lage nicht mehr zusammenpassen.
+  - **Unsicher:** wenn die ebene Auflage unter 10 % der Grundfläche liegt (Kart auf der Seite: 5 %; alle Testteile: 16 % und mehr). Dann ist der Block gelb und aufgeklappt.
+  - **Fuß abwählbar:** „✓ Fuß darunter“ nimmt den Fuß beim Klick wieder weg (`fussEntfernen`).
 
 ---
 
