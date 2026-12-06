@@ -359,11 +359,13 @@ async function mmfSuchen(q, seite, schluessel, ms) {
   const p = new URLSearchParams({ q, page: String(seite), per_page: "24", remix: "1", store: "0", key: schluessel });
   const strg = new AbortController(), uhr = setTimeout(() => strg.abort(), ms);
   try {
-    let r; try { r = await fetch(MMF_API + "?" + p, { signal: strg.signal, headers: { Accept: "application/json" } }); }
+    let r; try { r = await fetch(MMF_API + "?" + p, { signal: strg.signal, headers: { Accept: "application/json", "User-Agent": "FitTheSpace/1.0 (+https://fit-the-space.github.io)" } }); }
     catch (e) { return { fehler: e && e.name === "AbortError" ? "zeit" : "netz" }; }
-    if (r.status === 401 || r.status === 403) return { fehler: "schluessel" };
-    if (r.status === 429) return { fehler: "limit" };
-    if (!r.ok) return { fehler: "fehler" };
+    // Statuscode geht zur Fehlersuche mit zurück (kein Geheimnis); 403 mit HTML ist eher eine Bot-Sperre als ein falscher Schlüssel
+    const html = /html/i.test(r.headers.get("content-type") || "");
+    if (r.status === 401 || r.status === 403) return { fehler: html && r.status === 403 ? "gesperrt" : "schluessel", status: r.status };
+    if (r.status === 429) return { fehler: "limit", status: 429 };
+    if (!r.ok) return { fehler: "fehler", status: r.status };
     let d; try { d = await r.json(); } catch (e) { return { fehler: "format" }; }
     return { ok: true, ...mmfTreffer(d) };
   } finally { clearTimeout(uhr); }
@@ -404,7 +406,7 @@ export function erstelleVermittler({ katalogText, waechter }) {
       const zu = await w.zulassen(request.headers.get("CF-Connecting-IP") || "unbekannt", { minute: s.sucheMinute, tagAdresse: s.sucheTagAdresse, tag: s.sucheTag }, "suche:");
       if (!zu.ok) return fehler(429, "limit", zu.grund === "minute" ? "Zu viele Suchen in einer Minute. Bitte kurz warten." : "Für heute sind keine Suchen mehr möglich.");
       const r = await mmfSuchen(q, seite, env.MMF_API_KEY, 9000);
-      if (!r.ok) return fehler(502, r.fehler, "MyMiniFactory antwortet gerade nicht.");
+      if (!r.ok) return fehler(502, r.fehler, "MyMiniFactory antwortet gerade nicht.", r.status ? { status: r.status } : undefined);
       return antwortJson({ ok: true, quelle: "MyMiniFactory", seite, gesamt: r.gesamt, treffer: r.treffer }, 200, corsKopf(herkunft), env, s);
     }
 
