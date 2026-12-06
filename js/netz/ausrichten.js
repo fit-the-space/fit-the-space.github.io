@@ -1,6 +1,6 @@
 /* ---------- Ausrichten und kleine Löcher schließen (F6) ----------
-   Ausrichten: Die größte ebene Fläche, auf der das Teil stehen kann (alle anderen Punkte liegen darüber), kommt nach unten
-   auf z = 0. Danach wird um die senkrechte Achse so gedreht, dass die Grundfläche möglichst klein ist, und das Teil in die
+   Ausrichten: Die ebene Fläche, auf der das Teil stehen kann (alle anderen Punkte liegen darüber), kommt nach unten
+   auf z = 0 – die, bei der Auflage minus Überhang am größten ist (Prompt 91). Danach wird um die senkrechte Achse so gedreht, dass die Grundfläche möglichst klein ist, und das Teil in die
    Ecke x = 0, y = 0 geschoben (Koordinaten wie in Fill the Space).
    Löcher: Ränder (Kanten mit nur einem Dreieck) werden zu Schleifen verbunden. Schleifen bis LOCH_MAX mm Umfang werden mit
    einem Fächer geschlossen; größere bleiben offen und gelten als unsicher gescannt. */
@@ -42,9 +42,18 @@ function ausrichten(m,aufrecht=false){
       let innen=true; for(let j=0;j<3;j++){ const A=3*t[3*i+j]; if(max-(p[A]*d[0]+p[A+1]*d[1]+p[A+2]*d[2])>tol){ innen=false; break; } }
       if(innen){ a+=fl[i]; sx+=n[3*i]*fl[i]; sy+=n[3*i+1]*fl[i]; sz+=n[3*i+2]*fl[i]; } }
     const L=Math.hypot(sx,sy,sz); return {a, d:L>1e-9?[sx/L,sy/L,sz/L]:d}; };
-  let wahl=null;
+  /* Prompt 91: Nicht nur die Auflage zählt, auch der Überhang (Flächen, die steiler als 45° nach unten zeigen und nicht aufliegen).
+     Sonst legt sich eine Vase mit kleinem Fuß auf ihren Bauch: Dort ist der Streifen innerhalb der Toleranz größer als der Fuß,
+     aber die ganze Unterseite des Bauchs hängt in der Luft. Bewertung = Auflage − Überhang. */
+  const ueberhang=d=>{ let max=-1e9; for(let i=0;i<p.length;i+=3) max=Math.max(max,p[i]*d[0]+p[i+1]*d[1]+p[i+2]*d[2]);
+    let o=0; for(let i=0;i<fl.length;i++){ const nd=n[3*i]*d[0]+n[3*i+1]*d[1]+n[3*i+2]*d[2]; if(nd<0.707) continue;
+      const A=3*t[3*i]; if(max-(p[A]*d[0]+p[A+1]*d[1]+p[A+2]*d[2])>tol) o+=fl[i]; }
+    return o; };
+  let wahl=null; const gesamt=fl.reduce((s,a)=>s+a,0);
   for(const d of kand){ let r=auflage(d); if(r.a>0){ const r2=auflage(r.d); if(r2.a>=r.a*0.9) r=r2; }
-    if(!wahl||r.a>wahl.aussen*1.05) wahl={d:r.d,aussen:r.a}; }
+    if(!(r.a>0)) continue;
+    const wert=r.a-ueberhang(r.d);
+    if(!wahl||wert>wahl.wert+gesamt*0.01) wahl={d:r.d,aussen:r.a,wert}; }
   let gedreht=false;
   if(!aufrecht&&wahl&&wahl.aussen>0){ const R=drehungVonNach(wahl.d,[0,0,-1]); drehen(m,R); gedreht=Math.abs(wahl.d[2]+1)>1e-3; }
   // Um die Hochachse drehen: kleinste Grundfläche (Stichprobe der Punkte, 1°-Schritte)

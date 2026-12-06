@@ -2436,3 +2436,33 @@ Im Bild: Export mit „Box 160,4 × 110,4 × 80,4 mm“. Die Prüfung meldet „
 
 ### Zusammenfassung Etappe „Mehrere Bauteile“ (Prompts 88–90)
 Lioba baute nacheinander zwei verschiedene Bauteile und fand zwei Lücken. Die Arbeitsschritte des ersten Bauteils blieben hängen (88), und es gab keinen Ort, an dem mehrere Bauteile zusammenkommen. Lioba entschied sich für eine einfache Liste im Export, die nur so lange bleibt, wie die Seite offen ist (89). Danach gilt sie auch für Teile aus Kasten und Wand (90). Gelernt: Was ich zur Vermeidung von Dopplungen ausgenommen hatte, fehlte im Alltag. Besser ist es, alles zu übernehmen und die Quelle danach zu leeren.
+
+## Prompt 91 – Vase steht auf dem Fuß (06.12.2026)
+
+**Prompt (mit Bild):**
+> Hier stimmt die Ausrichtung nicht, die müsste eigentlich auf dem Fuß stehen, die Vase. so kann sie nicht gedruckt werden?
+
+Im Bild: Eine Vase mit Henkel aus der Online-Suche (CC BY-SA) liegt auf der Seite. Die Prüfung meldet „Überhang in 21,2 mm Höhe … und 6 weitere Stellen“.
+
+**Antwort:** Stimmt, so liegend bräuchte die ganze Unterseite Stützen. Die App legt jede STL beim Laden automatisch hin, und zwar auf die größte Fläche, die eben genug aufliegt. Beim bauchigen Körper zählte ein Streifen der Rundung mit und war größer als der kleine Fuß.
+
+**Was sich geändert hat:** Das Ausrichten zieht jetzt vom Auflage-Wert den Überhang ab. Überhang ist dabei Fläche, die steiler als 45° nach unten zeigt und nicht auf dem Druckbett liegt. Liegend hängt die halbe Vase in der Luft, stehend fast nichts. Deshalb gewinnt jetzt der Fuß.
+
+**Geprüft:**
+- **Alle 10 Testdateien** in `testdaten/` (auch die verrauschten) liegen genau wie vorher.
+- **Krug mit kleinem Fuß (lag vorher):** Steht als volle und als hohle Testform jetzt aufrecht. Über den normalen Ladeweg 55,9 × 55,9 × 128 mm, Fuß unten. Es bleibt nur der Überhang innen unter der Schulter (lässt sich nicht vermeiden).
+- **Hohle Vase:** steht auf dem Fuß.
+- **Volle, oben geschlossene Testvase:** steht auf dem flachen Deckel, weil das weniger Überhang hat. Bei echten, oben offenen Vasen kommt das nicht vor.
+- **Konsole:** ohne Fehler.
+
+**Fehler beim Testen:** Mein erstes Test-STL war falsch gebaut (Index-Fehler im Testskript), dadurch war der Krug nur 80 mm hoch. Nach der Korrektur stimmte alles.
+
+**Nicht geprüft:** Liobas echte Vase. Die Datei ist nicht bei mir, sie muss in der App neu geladen werden (Netze werden nicht gespeichert).
+
+**Nebenbei bemerkt, nicht geändert:** Die Netz-Karte fragt beim Krug „Das sieht aus wie ein Kasten – soll er stapelbar werden …“, weil er oben offen ist.
+
+**Screenshots:** prompt-log-bilder/91-vorher-vase-liegt.webp (Bild zum Prompt), 91-krug-steht.jpg
+
+**Betroffene Dateien:** js/netz/ausrichten.js, index.html und tests/vermittler-test.html (v=91), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 91: Vase steht auf dem Fuß (Ausrichten mit Überhang)
