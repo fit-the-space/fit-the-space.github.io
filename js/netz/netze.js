@@ -31,11 +31,15 @@ function netzAlsBauteil(h="du"){
     ketteMeldung=`${KAT_B[g.b].name} aus der Kette genommen, damit das Netz das Bauteil ist. „↶ Rückgängig“ holt sie zurück.`; }
   k.wahl=e.id; return e;
 }
-async function netzLaden(e,datei,melde){
+/* faktor (Prompt 72): STL kennt keine Einheit, die App liest Millimeter. War die Datei in cm, Zoll oder m gespeichert,
+   wird sie beim Laden gleichmäßig vergrößert (vor Ausdünnen und Löcherschließen, deren Grenzen in mm gelten).
+   Die Datei bleibt im Speicher (d.datei), damit sich die Größe später ändern lässt. */
+async function netzLaden(e,datei,melde,faktor=1){
   const zeit=()=>new Promise(r=>setTimeout(r,20));
   if(!/\.stl$/i.test(datei.name)) throw new Error("Bitte eine STL-Datei wählen.");
   melde("Datei wird gelesen …"); await zeit();
   const roh=stlLesen(await datei.arrayBuffer()), n0=roh.length/9;
+  if(faktor!==1) for(let i=0;i<roh.length;i++) roh[i]*=faktor;
   let netz, zelle=0;
   if(n0>AUSDUENNEN_ZIEL){ melde(`${n0.toLocaleString("de-DE")} Dreiecke – wird ausgedünnt …`); await zeit();
     const idx=new Uint32Array(roh.length/3); for(let i=0;i<idx.length;i++) idx[i]=i;
@@ -43,13 +47,22 @@ async function netzLaden(e,datei,melde){
   else netz=netzSchweissen(roh);
   melde("Löcher werden geschlossen und das Teil ausgerichtet …"); await zeit();
   const loch=loecherSchliessen(netz), lage=ausrichten(netz), bb=netzBox(netz);
-  const d={name:datei.name, netz, n0, n:netz.idx.length/3, zelle, abweichung:typeof abweichung==="number"?abweichung:0, loch, lage, bb, dims:[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]], feld:null, wand:null, feldFehler:""};
+  const d={name:datei.name, datei, faktor, netz, n0, n:netz.idx.length/3, zelle, abweichung:typeof abweichung==="number"?abweichung:0, loch, lage, bb, dims:[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]], feld:null, wand:null, feldFehler:""};
   melde("Teil wird eingeordnet …"); await zeit();
   try{ d.einordnung=netzEinordnen(netz); }catch(err){ d.einordnung=null; }
   NETZE.set(e.id,d); e.name=datei.name; renderAll();
   // Abstandsfeld im Hintergrund; danach die dünnste Wand
   feldBerechnen(netz).then(F=>{ d.feld=F; d.wand=netzWandstaerke(netz,F); renderAll(); }).catch(err=>{ d.feldFehler=err.message; renderAll(); });
   return d;
+}
+/* Größe ändern (Prompt 72): dieselbe Datei mit neuem Faktor neu aufbereiten. zielMm = neue längste Seite in mm.
+   Grenzen: 0,5 mm bis 5 m längste Seite (darüber oder darunter ist es sicher ein Tippfehler). */
+const NETZ_KLEIN=5;   // längste Seite unter 5 mm: wohl in cm, Zoll oder m gespeichert
+const netzLaengste=d=>Math.max(...d.dims);
+async function netzGroesse(e,zielMm,melde){
+  const d=netzDaten(e); if(!d||!d.datei||!(zielMm>0)) return;
+  const z=Math.min(5000,Math.max(.5,zielMm)), roh=netzLaengste(d)/d.faktor;
+  await netzLaden(e,d.datei,melde,z/roh);
 }
 // Maße eines Gegenstands in die Maße-Eingabe übernehmen (Köcher: Gegenstand steht darin; Box/Schale: Gegenstand passt hinein)
 function masseAusNetz(e){

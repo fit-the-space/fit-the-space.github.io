@@ -85,6 +85,32 @@ function segment(label,optionen,wert,on,info){
   for(const [val,lab] of optionen){ const b=document.createElement("button"); b.type="button"; b.textContent=lab; if(viele) b.className="chip"; b.setAttribute("aria-pressed",String(val===wert)); b.addEventListener("click",()=>on(val)); s.appendChild(b); }
   w.appendChild(s); return w;
 }
+/* Größe des Netzes (Prompt 72): längste Seite in mm und Schnellknöpfe für Dateien, die in cm, Zoll oder m gespeichert
+   wurden. Sehr klein (unter 5 mm) oder größer als der Bauraum: Hinweis bleibt sichtbar. */
+function netzGroesseBlock(e,d,karte){
+  const w=document.createElement("div"); w.className="netz-groesse";
+  const L=netzLaengste(d), bett=Math.max(state.bed.x,state.bed.y,state.bed.z), r=x=>mmDE(Math.round(x*10)/10);
+  const tun=async ziel=>{ if(!(ziel>0)||Math.abs(ziel-L)<.05) return; netzMeldung="";
+    try{ await netzGroesse(e,ziel,t=>{ netzMeldung=t; const s=karte.querySelector(".netz-status"); if(s) s.textContent=t; }); netzMeldung=""; }
+    catch(err){ netzMeldung="Fehler: "+err.message; }
+    renderAll(); verlaufMerken(); };
+  if(L<NETZ_KLEIN||L>bett){ const a=document.createElement("p"); a.className="netz-groesse-warn"; a.setAttribute("role","status");
+    a.textContent=L<NETZ_KLEIN?`Sehr klein (${r(L)} mm) – wurde die Datei vielleicht in cm, Zoll oder m gespeichert?`:`Größer als der Bauraum (${r(L)} mm) – wurde die Datei vielleicht in einer anderen Einheit gespeichert?`; w.appendChild(a); }
+  const z=document.createElement("div"); z.className="netz-groesse-zeile";
+  const lab=document.createElement("label"); lab.className="num"; lab.textContent="Größe · längste Seite (mm)";
+  const i=document.createElement("input"); i.type="number"; i.min="0.5"; i.max="5000"; i.step="any"; i.inputMode="decimal"; i.value=String(Math.round(L*10)/10);
+  i.addEventListener("change",()=>tun(parseFloat(String(i.value).replace(",","."))));
+  i.addEventListener("keydown",ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); i.blur(); } });
+  lab.appendChild(i); z.append(...mitInfo(lab,"Größe","Eine STL-Datei speichert keine Einheit; die App liest Millimeter. Ändert sich die Größe, wird das Teil in alle Richtungen gleich vergrößert oder verkleinert. Die Datei selbst bleibt, wie sie ist."));
+  w.appendChild(z);
+  const ch=document.createElement("div"); ch.className="chips";
+  const knopf=(t,f,aria)=>{ const b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent=t; b.setAttribute("aria-label",aria); b.addEventListener("click",()=>tun(L*f)); ch.appendChild(b); };
+  knopf("war in cm · × 10",10,"Datei war in Zentimetern: zehnmal so groß");
+  knopf("war in Zoll · × 25,4",25.4,"Datei war in Zoll: 25,4-mal so groß");
+  knopf("war in m · × 1000",1000,"Datei war in Metern: tausendmal so groß");
+  if(d.faktor!==1){ const b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent="Originalgröße"; b.addEventListener("click",()=>tun(L/d.faktor)); ch.appendChild(b); }
+  w.appendChild(ch); return w;
+}
 function netzKarte(e){
   const d=netzDaten(e), g=grundVon(state.kette), c=document.createElement("div"); c.className="eingabe-karte netz-karte";
   c.appendChild(karteKopf(e,"Netz"+(d?` · ${d.name}`:""),d?"":"Die Datei bleibt in deinem Browser und wird nicht hochgeladen. Große Scans werden auf höchstens 100.000 Dreiecke ausgedünnt."));
@@ -111,6 +137,7 @@ function netzKarte(e){
     const kurz=document.createElement("p"); kurz.className="netz-kurz"; kurz.textContent=`${d.dims.map(x=>mmDE(Math.round(x*10)/10)).join(" × ")} mm · aufbereitet ✓`; c.appendChild(kurz);
     if(e.quelle){ const q=document.createElement("p"); q.className="hint"; q.append(`Aus Wikimedia Commons · ${LIZENZ_KURZ[e.lizenz]}${e.urheber?" · Modell von "+e.urheber:""} · `);
       const a=document.createElement("a"); a.href=e.quelle; a.target="_blank"; a.rel="noopener noreferrer"; a.textContent="Seite des Modells ↗"; q.appendChild(a); c.appendChild(q); }
+    c.appendChild(netzGroesseBlock(e,d,c));
     // Warnungen bleiben sichtbar (unsicher gescannt, zu dünne Wand)
     const warn=[]; if(d.loch.offen.length) warn.push(`${d.loch.offen.length} größere offene Stelle${d.loch.offen.length>1?"n":""} – unsicher gescannt`);
     if(d.wand&&isFinite(d.wand.mm)&&d.wand.mm<KATALOG.wandMin) warn.push(`Dünnste Wand nur etwa ${mmDE(Math.round(d.wand.mm*10)/10)} mm`);

@@ -1903,3 +1903,38 @@ Antwort: Ja. „Modell ändern“ führt zu Anpassen, dort steht die Suche in de
 **Betroffene Dateien:** vermittler/kern.js, js/chat/chat.js, js/ui/schritte.js, tests/vermittler-test.html, index.html (v=71), docs/design-und-uebernahme.md
 
 **Commit-Nachrichten:** Prompt 71: Chat sucht bei reinem Suchwunsch, Startkarte nennt die Suche · Prompt 71: Protokoll
+
+## Prompt 72 – Größe eines Netzes ändern (cm, Zoll, m) (06.12.2026)
+
+**Prompt 0 (vorher):**
+> Du kannst ja den Host starten.
+
+(Claude hat den Testserver gestartet und die App im Browser-Bereich geöffnet. Keine Änderung.)
+
+**Prompt 1 (mit Bild):**
+> Ich habe jetzt hier einen Ball gesucht und In das Modell eingesetzt. Der Ball ist aber viel zu klein. Der kommt aus der Suche in den Datenbanken. Kann ich den jetzt noch vergrößern da?
+
+Im Bild: „Fußball 20230523 001.stl“ aus Wikimedia Commons in einer Kiste, nur 2 × 1,9 × 1,9 mm groß.
+
+**Antwort:** Das ging bisher nicht. Eine STL-Datei kennt keine Einheit, die App liest Millimeter, wie Slicer auch. Wer den Ball hochgeladen hat, hat in einer anderen Einheit gespeichert. Claude hat vorgeschlagen: ein Feld „Größe“, Schnellknöpfe für cm, Zoll und m, und eine Warnung bei sehr kleinen oder zu großen Teilen.
+
+**Prompt 2 (Entscheidung):**
+> Ja, einbauen
+
+**Was sich geändert hat:**
+- **Netz-Karte, neues Feld „Größe · längste Seite (mm)“:** Das Teil wird in alle Richtungen gleich vergrößert oder verkleinert, der Ball bleibt rund. Die Datei bleibt im Speicher des Browsers und wird mit dem neuen Maßstab neu aufbereitet: ausdünnen, Löcher schließen, ausrichten, Form berechnen.
+- **Schnellknöpfe:** „war in cm · × 10“, „war in Zoll · × 25,4“, „war in m · × 1000“. Nach einer Änderung kommt „Originalgröße“ dazu.
+- **Warnung:** Ist die längste Seite unter 5 mm oder größer als der Bauraum, steht über dem Feld ein gelb umrandeter Hinweis.
+- **Für alle Netze:** eigene STL-Dateien und Treffer aus der Suche, als Modell oder als Gegenstand. Lizenz und Urheber bleiben erhalten. Kiste, Köcher und Fuß passen sich an.
+
+**Beim Testen aufgefallen:** Nach dem Vergrößern wächst die Kiste erst, wenn die Form des Gegenstands im Hintergrund fertig berechnet ist. Beim 22-cm-Ball dauerte das ein paar Sekunden. Außerdem zeigte der Browser zuerst noch die alten Dateien aus dem Zwischenspeicher, obwohl die Versionsnummer hochgesetzt war. Erst ein Neuladen ohne Zwischenspeicher half.
+
+**Grenze (ehrlich):** „Rückgängig“ setzt die Größe nicht zurück, weil Netze nicht im Verlauf gespeichert werden. Dafür gibt es den Knopf „Originalgröße“.
+
+**Geprüft:** Fußball aus Commons in einer Kiste (passend), wie im Bild: Warnung „Sehr klein (2 mm)“; „× 10“ ergab 19,7 mm; Feld auf 220 ergab 220 × 218,3 × 204 mm, die Kiste wuchs auf 237 × 236 × 127 mm. „Originalgröße“ ergab wieder 2 mm, die Warnung erschien wieder. Lizenz CC0 und Urheber blieben. Laptop 1280 × 800 hell, Handy 320 × 568 dunkel ohne waagrechtes Scrollen, Konsole ohne Fehler. Nicht geprüft: „Zoll“-Knopf einzeln, ein Netz als Modell (Strecken, Stapelrand) nach dem Vergrößern, echtes Smartphone.
+
+**Screenshots:** prompt-log-bilder/72-vorher-ball-2-mm.webp (Bild zum Prompt), 72-ball-auf-220-mm.jpg, 72-kiste-waechst-mit.jpg, 72-warnung-handy-dunkel.jpg
+
+**Betroffene Dateien:** js/netz/netze.js, js/ui/eingaben.js, css/style.css, index.html und tests/vermittler-test.html (v=72), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 72: Größe eines Netzes ändern (cm, Zoll, m)
