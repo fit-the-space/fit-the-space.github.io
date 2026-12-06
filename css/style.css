@@ -73,6 +73,9 @@ label.num input{font:600 15px var(--mono);font-variant-numeric:tabular-nums;colo
 .bed{position:relative;background:var(--bed);border:2px solid var(--line);border-radius:14px;aspect-ratio:4/3;max-width:100%;overflow:hidden;touch-action:none;cursor:grab}
 .bed canvas{display:block;width:100%;height:100%}
 .bed .tag{position:absolute;left:12px;top:10px;font:500 12px var(--mono);color:var(--muted);pointer-events:none}
+/* Prompt 92: Maße am Bauteil (Schilder über der 3D-Vorschau, von vorschau3d.js gesetzt) */
+.masse-ebene{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.mass-schild{position:absolute;left:0;top:0;white-space:nowrap;font:600 11px var(--body);color:var(--ink);background:var(--bed);border:1.5px solid var(--line);border-radius:999px;padding:2px 7px;font-variant-numeric:tabular-nums}
 .legend{position:absolute;right:12px;top:10px;display:flex;gap:12px;font-size:12px;color:var(--muted);pointer-events:none}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .specs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--line);border:2px solid var(--line);border-radius:14px;overflow:hidden}

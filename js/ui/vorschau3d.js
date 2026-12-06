@@ -25,7 +25,28 @@ function resize(){ if(!renderer)return; const w=bed.clientWidth,h=bed.clientHeig
 // Abstand so, dass auch hohe oder breite Halterungen ganz ins Bild passen
 function draw(){ if(!renderer)return; const r=radius/Math.sin(camera.fov*Math.PI/360)*1.1*view.zoom;
   camera.position.set(center.x+r*Math.sin(view.phi)*Math.sin(view.theta), center.y-r*Math.sin(view.phi)*Math.cos(view.theta), center.z+r*Math.cos(view.phi));
-  camera.lookAt(center); renderer.render(scene,camera); }
+  camera.lookAt(center); renderer.render(scene,camera); masseZeichnen(); }
+
+/* Prompt 92: Grundmaße am Bauteil – Breite (x), Tiefe (y), Höhe (z) als Linien neben dem umgebenden Quader, die Zahl als
+   kleines Schild in der Mitte der Linie. Die Schilder sind HTML über der Vorschau und wandern bei jedem draw() mit.
+   Linien vorne-unten (Breite), links-unten (Tiefe) und vorne-rechts (Höhe), passend zum Blick von vorne links. */
+let masse=null, masseEbene=null;
+function masseSetzen(box){
+  if(!masseEbene){ masseEbene=document.createElement("div"); masseEbene.className="masse-ebene"; masseEbene.setAttribute("aria-hidden","true"); bed.appendChild(masseEbene); }
+  masseEbene.innerHTML=""; masse=null; if(!box||box.isEmpty()) return;
+  const a=box.min, b=box.max, s=box.getSize(new THREE.Vector3()), off=Math.max(s.x,s.y,s.z)*0.06+2, z0=a.z+0.2;
+  const L=[["B",s.x,[a.x,a.y-off,z0],[b.x,a.y-off,z0]],["T",s.y,[a.x-off,a.y,z0],[a.x-off,b.y,z0]],["H",s.z,[b.x+off,a.y-off,a.z],[b.x+off,a.y-off,b.z]]];
+  const mat=new THREE.LineBasicMaterial({color:new THREE.Color(cssColor("--ink")),depthTest:false,transparent:true,opacity:0.7});
+  masse=L.map(([k,wert,p,q])=>{ const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute([...p,...q],3));
+    const lin=new THREE.Line(g,mat); lin.renderOrder=5; group.add(lin);
+    const el=document.createElement("span"); el.className="mass-schild"; el.textContent=`${k} ${mmDE(Math.round(wert*10)/10)} mm`; masseEbene.appendChild(el);
+    return {el, mitte:new THREE.Vector3((p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2)}; });
+  // Für Screenreader steht dasselbe in der Legende (siehe .legend)
+  const t=$("masseText"); if(t) t.textContent=`Maße: Breite ${mmDE(Math.round(s.x*10)/10)}, Tiefe ${mmDE(Math.round(s.y*10)/10)}, Höhe ${mmDE(Math.round(s.z*10)/10)} mm`;
+}
+function masseZeichnen(){ if(!masse) return; const w=bed.clientWidth, h=bed.clientHeight;
+  for(const m of masse){ const v=m.mitte.clone().project(camera);
+    m.el.hidden=v.z>1; m.el.style.transform=`translate(${((v.x+1)/2*w).toFixed(1)}px,${((1-v.y)/2*h).toFixed(1)}px) translate(-50%,-50%)`; } }
 function ghostMesh(gs,mat){
   const out=[];
   for(const g of gs){ let geo;
@@ -52,7 +73,7 @@ function ghostMesh(gs,mat){
   return out;
 }
 // Alte Darstellung entfernen; Netze aus dem Zwischenspeicher der Anordnung (keep) bleiben erhalten
-function clearGroup(){ licht.intensity=0.65; while(group.children.length){const c=group.children.pop(); if(!c.userData.keep) c.geometry&&c.geometry.dispose(); c.material&&c.material.dispose();} }
+function clearGroup(){ licht.intensity=0.65; masse=null; if(masseEbene) masseEbene.innerHTML=""; { const t=$("masseText"); if(t) t.textContent=""; } while(group.children.length){const c=group.children.pop(); if(!c.userData.keep) c.geometry&&c.geometry.dispose(); c.material&&c.material.dispose();} }
 function meshGeo(mesh){ const geo=new THREE.BufferGeometry(); geo.setAttribute("position",new THREE.BufferAttribute(mesh.pos,3)); geo.setIndex(new THREE.BufferAttribute(mesh.idx,1)); geo.computeVertexNormals(); return geo; }
 /* Fit the Space: Liegt ein geladener Gegenstand im Bauteil (z. B. im Kasten), wählt der Umschalter auf der Vorschau,
    was zu sehen ist: beides (Bauteil durchscheinend), nur das Bauteil oder nur der Gegenstand. */
@@ -92,6 +113,8 @@ function show(model,mesh,textMesh,ueberTri){
   if(model.wand){ const s=box.getSize(new THREE.Vector3()), c=box.getCenter(new THREE.Vector3()), r=Math.max(s.x,s.z)*0.22+12, g=new THREE.PlaneGeometry(s.x+2*r,s.z+2*r); g.rotateX(-Math.PI/2); g.translate(c.x,b[2]-0.3,c.z);
     group.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--wall")).multiplyScalar(0.93),roughness:0.95}))); }
   box.getCenter(center); radius=box.getSize(new THREE.Vector3()).length()/2;
+  // Maße aus dem Modell (genau wie eingegeben), nicht aus dem Vorschau-Netz, das durch das Raster minimal kleiner ist
+  masseSetzen(nurGegenstand?null:new THREE.Box3(new THREE.Vector3(b[0],b[2],b[4]),new THREE.Vector3(b[1],b[3],b[5])));
   draw();
 }
 
@@ -119,6 +142,7 @@ function showNetz(d,bauteil,ueberTri,ebene){
     const rand=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:new THREE.Color(cssColor("--schnitt"))})); rand.position.copy(pl.position); group.add(rand); }
   document.querySelector(".legend i").style.background=bauteil?"var(--model)":"var(--ghost)";
   $("legendModel").textContent=bauteil?"Bauteil":"Gegenstand"; $("legendGhost").hidden=true;
+  masseSetzen(new THREE.Box3().setFromObject(o));
   draw();
 }
 

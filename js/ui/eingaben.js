@@ -86,8 +86,8 @@ function segment(label,optionen,wert,on,info){
   for(const [val,lab] of optionen){ const b=document.createElement("button"); b.type="button"; b.textContent=lab; if(viele) b.className="chip"; b.setAttribute("aria-pressed",String(val===wert)); b.addEventListener("click",()=>on(val)); s.appendChild(b); }
   w.appendChild(s); return w;
 }
-/* Größe des Netzes (Prompt 72): längste Seite in mm und Schnellknöpfe für Dateien, die in cm, Zoll oder m gespeichert
-   wurden. Sehr klein (unter 5 mm) oder größer als der Bauraum: Hinweis bleibt sichtbar. */
+/* Größe des Netzes (Prompt 72): längste Seite in mm. Sehr klein (unter 5 mm) oder größer als der Bauraum: Hinweis bleibt
+   sichtbar. Die Schnellknöpfe für cm, Zoll und m sind seit Prompt 92 weg; „Originalgröße“ bleibt nach einer Änderung. */
 function netzGroesseBlock(e,d,karte){
   const w=document.createElement("div"); w.className="netz-groesse";
   const L=netzLaengste(d), bett=Math.max(state.bed.x,state.bed.y,state.bed.z), r=x=>mmDE(Math.round(x*10)/10);
@@ -96,7 +96,7 @@ function netzGroesseBlock(e,d,karte){
     catch(err){ netzMeldung="Fehler: "+err.message; }
     renderAll(); verlaufMerken(); };
   if(L<NETZ_KLEIN||L>bett){ const a=document.createElement("p"); a.className="netz-groesse-warn"; a.setAttribute("role","status");
-    a.textContent=L<NETZ_KLEIN?`Sehr klein (${r(L)} mm) – wurde die Datei vielleicht in cm, Zoll oder m gespeichert?`:`Größer als der Bauraum (${r(L)} mm) – wurde die Datei vielleicht in einer anderen Einheit gespeichert?`; w.appendChild(a); }
+    a.textContent=L<NETZ_KLEIN?`Sehr klein (${r(L)} mm) – trag unten die gewünschte Größe ein.`:`Größer als der Bauraum (${r(L)} mm) – trag unten eine kleinere Größe ein.`; w.appendChild(a); }
   const z=document.createElement("div"); z.className="netz-groesse-zeile";
   const lab=document.createElement("label"); lab.className="num"; lab.textContent="Größe · längste Seite (mm)";
   const i=document.createElement("input"); i.type="number"; i.min="0.5"; i.max="5000"; i.step="any"; i.inputMode="decimal"; i.value=String(Math.round(L*10)/10);
@@ -104,13 +104,9 @@ function netzGroesseBlock(e,d,karte){
   i.addEventListener("keydown",ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); i.blur(); } });
   lab.appendChild(i); z.append(...mitInfo(lab,"Größe","Eine STL-Datei speichert keine Einheit; die App liest Millimeter. Ändert sich die Größe, wird das Teil in alle Richtungen gleich vergrößert oder verkleinert. Die Datei selbst bleibt, wie sie ist."));
   w.appendChild(z);
-  const ch=document.createElement("div"); ch.className="chips";
-  const knopf=(t,f,aria)=>{ const b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent=t; b.setAttribute("aria-label",aria); b.addEventListener("click",()=>tun(L*f)); ch.appendChild(b); };
-  knopf("war in cm · × 10",10,"Datei war in Zentimetern: zehnmal so groß");
-  knopf("war in Zoll · × 25,4",25.4,"Datei war in Zoll: 25,4-mal so groß");
-  knopf("war in m · × 1000",1000,"Datei war in Metern: tausendmal so groß");
-  if(d.faktor!==1){ const b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent="Originalgröße"; b.addEventListener("click",()=>tun(L/d.faktor)); ch.appendChild(b); }
-  w.appendChild(ch); return w;
+  // Prompt 92: keine Knöpfe „war in cm / Zoll / m“ mehr (verwirrend) – alles in mm, die Maße stehen in der Vorschau am Bauteil
+  if(d.faktor!==1){ const ch=document.createElement("div"), b=document.createElement("button"); ch.className="chips"; b.type="button"; b.className="chip"; b.textContent="Originalgröße"; b.addEventListener("click",()=>tun(L/d.faktor)); ch.appendChild(b); w.appendChild(ch); }
+  return w;
 }
 function netzKarte(e){
   const d=netzDaten(e), g=grundVon(state.kette), c=document.createElement("div"); c.className="eingabe-karte netz-karte";

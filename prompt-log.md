@@ -2466,3 +2466,33 @@ Im Bild: Eine Vase mit Henkel aus der Online-Suche (CC BY-SA) liegt auf der Seit
 **Betroffene Dateien:** js/netz/ausrichten.js, index.html und tests/vermittler-test.html (v=91), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 91: Vase steht auf dem Fuß (Ausrichten mit Überhang)
+
+## Prompt 92 – Maße am Bauteil statt Einheiten-Knöpfe (06.12.2026)
+
+**Prompt (mit Bild):**
+> Was ich auch noch sehr unschön finde, ist die Angabe zu Zoll und Zentimeter beziehungsweise Millimeter oben unter dem Eingabefeld. Die würde ich eher weglassen, weil ich finde die auch verwirrend. Eine andere Option, die ich sehe, wir lassen alles im metrischen System, aber am Bauteil könnte man Grundmaße wie Höhe, Breite, Tiefe einblenden. Wäre das eine Möglichkeit?
+
+Im Bild: Die Vase aus Wikimedia Commons steht jetzt auf dem Fuß (Prompt 91 wirkt). Unter „Größe · längste Seite (mm)“ stehen die Knöpfe „war in cm · × 10“, „war in Zoll · × 25,4“ und „war in m · × 1000“.
+
+**Was sich geändert hat:**
+- **Netz-Karte:** Die drei Einheiten-Knöpfe sind weg. Es bleibt das Feld „Größe · längste Seite (mm)“ und nach einer Änderung „Originalgröße“. Ist eine Datei winzig oder zu groß, heißt der Hinweis jetzt „trag unten die gewünschte Größe ein“ statt nach Einheiten zu fragen.
+- **Vorschau:** Am Bauteil stehen die Grundmaße als dünne Linien mit kleinem Schild: „B 160 mm“ vorne unten, „T 110 mm“ links unten, „H 80 mm“ senkrecht rechts. Die Schilder wandern beim Drehen mit.
+- **Herkunft der Zahlen:** Beim Grundkörper kommen sie aus dem Modell, also genau wie eingegeben. Beim Netz kommen sie aus der geladenen Datei.
+- **Wo keine Maße stehen:** in der Anordnung (Kasten, Wand) und im Export. Dort zeigt die Vorschau mehrere Teile.
+
+**Fehler beim Testen:** Zuerst kamen die Maße aus dem Vorschaunetz. Das ist durch das Rechenraster etwas kleiner, deshalb stand bei der Box „T 109,9 mm“ und „H 79,6 mm“ statt 110 und 80. Jetzt kommen die Maße aus dem Modell.
+
+**Geprüft:**
+- **Krug als Netz (dunkel, Laptop):** B 55,9 · T 55,9 · H 128 mm.
+- **Box 160 × 110 × 80 (hell, Laptop):** B 160 · T 110 · H 80 mm.
+- **Köcher:** richtige Maße.
+- **Handy 390 × 844 dunkel:** Alle Schilder liegen innerhalb der Vorschau.
+- **Anordnung und Export:** keine Schilder; zurück in Anpassen sind sie wieder da.
+- **Konsole:** ohne Fehler.
+- **Nicht geprüft:** 320 px Breite.
+
+**Screenshots:** prompt-log-bilder/92-vorher-einheiten-knoepfe.webp (Bild zum Prompt), 92-masse-krug-dunkel.jpg, 92-masse-box-hell.jpg, 92-masse-handy-dunkel.jpg
+
+**Betroffene Dateien:** js/ui/vorschau3d.js, js/ui/eingaben.js, css/style.css, index.html und tests/vermittler-test.html (v=92), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 92: Maße am Bauteil statt Einheiten-Knöpfe
