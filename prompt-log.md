@@ -2653,3 +2653,27 @@ Mit Prompt 94 sucht der Chat fertige Modelle, statt abzulehnen. Damit kamen erst
 Gelernt:
 - **Rückmeldung am Klickort:** Sie gehört dorthin, wo geklickt wurde, nicht an eine Stelle außer Sicht.
 - **Unsicherheit eng messen:** Eine Prüfung auf „unsicher“ an allen Testdaten nachmessen, bevor sie eingebaut wird. Der erste, naheliegende Ansatz hätte bei jedem zweiten Teil unnötig nachgefragt.
+
+## Prompt 97 – One-Pager zum Zwischenstand (06.12.2026)
+
+**Prompt:**
+> Ich muss am nächsten Vorlesungstag eine Art kurzen Zwischenstand zeigen in einem One-Pager. Ich würde in dem One-Pager zeigen, dass ich jetzt den Chatbot drin habe, dass ich Erklärvideos drin habe, dass ich die unterschiedlichen Datenbanken mit den APIs drin habe oder halt auch ohne die APIs und vielleicht so 2 Ansichten, die dazu passen. Wenn das nicht auf eine Seite passt, sind 2 auch okay. Kannst du mir das erstellen?
+
+**Ergebnis:** Eine A4-Seite im Stil der App (`docs/zwischenstand/index.html`, dazu `Fit-the-Space_Zwischenstand.pdf`), außerdem als Seite auf claude.ai veröffentlicht (privat, Lioba kann sie teilen).
+- **Kopf:** Kurzbeschreibung und die drei Schritte Wunsch → Anpassen → Export.
+- **Chat:** Ansicht „Wunsch“ mit echter Antwort auf die Autofrage (live über Cloudflare Workers AI, Suchbegriff „toy car“). Dazu Technik (Vermittler, Llama 3.3 70B, Ersatz Groq) und Datenschutz.
+- **Erklärfilme:** Standbild aus „So geht’s“ und die fünf Filme.
+- **Modelle aus dem Netz:** Ansicht der Suche „go kart“ mit Treffern aus Wikimedia Commons, MyMiniFactory und der Websuche. Darunter die vier Wege mit Zugang: offene API ohne Schlüssel, API mit Schlüssel (zweimal), ohne API (Links zu Printables, Thingiverse, MyMiniFactory).
+- **Fußzeile:** zuletzt dazugekommen (Prompt 94–96) und Bauweise.
+
+**Ablauf und Fehler:**
+- **Server weg:** Der Server auf Port 8770 aus einem anderen Chat lief nicht mehr; für die Aufnahmen wurde der eigene Server `fit-windows` gestartet.
+- **Suchansicht bearbeitet:** Commons fand zu „toy car“ nichts, deshalb zeigt die Suchansicht „go kart“. Für das Bild wurden die echten Trefferlisten auf je zwei Kacheln gekürzt und die leere Vorschau ausgeblendet; die Bildunterschrift sagt „Ausschnitt“.
+- **Erster PDF-Druck:** Er stapelte alles untereinander. Die Handy-Regel (bis 820 px) griff auch beim Drucken, weil A4 nur etwa 794 px breit ist; sie gilt jetzt nur auf dem Bildschirm.
+- **Danach** lief die Seite noch zweimal unten über; Schrift, Kopf und Bildgrößen wurden verdichtet, bis alles auf eine Seite passte.
+
+**Geprüft:** PDF aus Edge: 1 Seite, nichts abgeschnitten. Auf dem Handy (390 px) kein seitliches Scrollen, alle Bilder geladen.
+
+**Dateien:** docs/zwischenstand/index.html, chat.png, film.png, suche.png, Fit-the-Space_Zwischenstand.pdf
+
+**Commit-Nachricht:** Prompt 97: One-Pager zum Zwischenstand
