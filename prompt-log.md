@@ -1938,3 +1938,45 @@ Im Bild: „Fußball 20230523 001.stl“ aus Wikimedia Commons in einer Kiste, n
 **Betroffene Dateien:** js/netz/netze.js, js/ui/eingaben.js, css/style.css, index.html und tests/vermittler-test.html (v=72), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 72: Größe eines Netzes ändern (cm, Zoll, m)
+
+## Prompt 73 – Zweite Datenbank: MyMiniFactory (06.12.2026)
+
+**Prompt 1:**
+> Die Datenbank, die eingebunden ist, ist wirklich sehr gering. Nur gibt es wirklich keine weitere Möglichkeit, eine Datenbank einzurichten.
+
+**Antwort:** Claude nannte die Möglichkeiten: MyMiniFactory (offene Schnittstelle mit Schlüssel), Thingiverse (Schnittstelle nur mit Anmeldung) und Printables (keine offene Schnittstelle). Vor dem Bauen sollten die Bedingungen geprüft werden.
+
+**Prompt 2 (Entscheidung):**
+> Erst Doku prüfen
+
+**Prompt 3:**
+> Also bei Thingywers wohl auch nochmal nachrecherchieren.
+
+**Ergebnis der Recherche:**
+- **MyMiniFactory:** Die Suche geht mit einem eigenen API-Schlüssel. Man kann auf kostenlose (`store=0`) und veränderbare (`remix=1`) Modelle einschränken. Die Download-Adresse gibt es nur mit Anmeldung des Nutzers (OAuth). Die Richtlinien verlangen einen Link zur Modellseite und zum Urheber.
+- **Thingiverse:** Jede Anfrage braucht eine Anmeldung (OAuth). Nicht freigeschaltete Apps sind auf 10 Nutzer begrenzt. Die Bedingungen verbieten, Inhalte weiterzugeben. Thingiverse gehört seit Februar 2026 zu MyMiniFactory, läuft aber getrennt. Nicht eingebaut.
+- **Vorschlag „Stufe 1“:** MyMiniFactory-Treffer erscheinen in der App, ein Klick öffnet die Modellseite. Dort lädt man mit eigenem Konto herunter und zieht die Datei in die App. Der Schlüssel liegt nur im Vermittler.
+
+**Prompt 4 (Entscheidung):**
+> Ja, Anleitung
+
+Claude gab eine Klick-Anleitung: Anwendung bei MyMiniFactory registrieren, API-Schlüssel erzeugen, als Secret `MMF_API_KEY` bei Cloudflare eintragen. Lioba schickte drei Screenshots, vom Formular, von der Seite „API Keys“ und von Cloudflare mit `MMF_API_KEY` als Geheimnis. Sie sind nicht im Protokoll, weil darauf eine E-Mail-Adresse bzw. Kontodaten zu sehen sind.
+
+**Was sich geändert hat:**
+- **Vermittler:** neue Adresse `/suche`. Sie fragt MyMiniFactory nach kostenlosen, veränderbaren Modellen und gibt nur Name, Bild, Link, Urheber, Maße und Lizenz weiter. Eigene Limits gelten (20 pro Minute, 300 pro Tag je Adresse, 3000 pro Tag gesamt), getrennt von den Chat-Wünschen. Der Schlüssel wird aus jeder Antwort herausgefiltert.
+- **App:** Unter den Commons-Treffern steht ein zweiter Bereich „MyMiniFactory · öffnet die Modellseite – dort kostenlos mit Konto herunterladen und die Datei hierher ziehen“. Jede Kachel zeigt Bild, Name mit ↗, Lizenz („veränderbar · Namensnennung · nicht verkaufen“) und Maße. Darunter steht „von …“ mit Link zum Profil. Es gibt einen Knopf „Mehr von MyMiniFactory“. Ohne Schlüssel oder mit abgelehntem Schlüssel wird der Bereich ausgeblendet, Commons läuft weiter.
+- **Test:** acht neue Prüfungen im Vermittler-Test mit nachgestellten Antworten von MyMiniFactory, alle 34 bestanden.
+- **Doku:** Abschnitt im `vermittler/README.md` mit Klick-Anleitung und Variablen.
+
+**Probleme unterwegs (offen):** MyMiniFactory lehnt den eingetragenen Schlüssel ab (Status 401). Claude hat zuerst einen eigenen Programmnamen (User-Agent) mitgeschickt und dann Leerzeichen am Rand des Schlüssels entfernt. Beides half nicht. Eine Sperre gegen Programme ist es nicht, die käme als Webseite mit Status 403. Wahrscheinlich ist der Schlüssel noch nicht freigeschaltet oder beim Einfügen unvollständig. Bis das geklärt ist, sieht man in der App nur die Commons-Treffer.
+
+**Geprüft:** Vermittler-Test alle bestanden. Die Oberfläche wurde mit nachgestellten Treffern geprüft: Laptop 1280 × 800 hell, Handy 390 × 844 dunkel, 320 × 568 ohne waagrechtes Scrollen. Bei abgelehntem Schlüssel ist der Bereich ausgeblendet. Die Konsole zeigt dann nur die Antwort 502 des Vermittlers. Nicht geprüft: echte Treffer von MyMiniFactory, echtes Smartphone.
+
+**Screenshots:** prompt-log-bilder/73-mmf-treffer-laptop-attrappe.jpg, 73-mmf-treffer-handy-dunkel.jpg (beide mit nachgestellten Treffern)
+
+**Betroffene Dateien:** vermittler/kern.js, vermittler/worker.js, vermittler/README.md, js/netz/suche.js, css/style.css, tests/vermittler-test.html, index.html (v=73), docs/design-und-uebernahme.md
+
+**Commit-Nachrichten:** Prompt 73: Suche bei MyMiniFactory über den Vermittler · Prompt 73: Statuscode und Programmname · Prompt 73: Schlüssel ohne Leerzeichen · Prompt 73: Bereich bei abgelehntem Schlüssel ausblenden, Doku und Protokoll
+
+### Zusammenfassung Etappe „Modelle aus dem Internet“ (Prompts 68–73)
+Der Chat baut ein Schild mit dem genannten Namen selbst (68). Danach ging es um fertige Modelle aus dem Internet. Wikimedia Commons ist ohne Anmeldung durchsuchbar, ein Klick lädt das Modell mit Lizenz und Urheber (69). Der Chat liefert dafür englische Suchbegriffe (70) und sucht auch bei einem reinen Suchwunsch (71). Das musste nachgebessert werden, weil der Vermittler den Suchbegriff ohne Bauteil löschte. Modelle in falscher Einheit lassen sich vergrößern (72). Commons hat für Alltagsteile wenig, deshalb kam MyMiniFactory als zweite Quelle dazu (73). Die Treffer öffnen dort nur die Modellseite, weil das Herunterladen eine Anmeldung braucht. Offen ist noch der abgelehnte Schlüssel. Geholfen hat, vor dem Bauen die Bedingungen der Anbieter zu lesen: Thingiverse fiel dadurch heraus, bevor Arbeit hineinfloss.

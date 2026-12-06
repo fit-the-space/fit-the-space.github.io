@@ -69,6 +69,29 @@ Sicherheit / Security). Keine Zahlungsdaten hinterlegen, solange nur kostenlose 
 **Schlüssel tauschen oder sperren:** beim Anbieter den alten Schlüssel löschen, neuen anlegen und in Schritt 5 ersetzen.
 Ein falscher Schlüssel fällt nicht auf die App zurück: Der Anbieter wird 60 Minuten übersprungen, die anderen antworten.
 
+## Modellsuche bei MyMiniFactory (Prompt 73)
+
+Der Vermittler hat eine zweite Adresse `/suche` (POST `{q, seite}`). Er fragt die Such-Schnittstelle von MyMiniFactory
+(`/api/v2/search`) mit `remix=1` und `store=0` und gibt nur Modelle weiter, die kostenlos und veränderbar sind
+(Lizenz „remix“ erlaubt, kein Shop-Modell). Zurück gehen nur Name, Bild, Link zur Modellseite, Urheber, Maße und zwei
+Lizenzangaben (Namensnennung, gewerblich). **Keine Dateien:** Das Herunterladen braucht eine Anmeldung bei MyMiniFactory,
+deshalb öffnet die App die Modellseite in einem neuen Tab.
+
+**Schlüssel einrichten (Klick-Anleitung):**
+1. myminifactory.com → anmelden → Profil → **Settings** → **Developer** → eigene Anwendung registrieren → **API Keys** →
+   **Generate new API key**. Den Wert kopieren, nirgends sonst speichern, nicht an Claude schicken.
+2. Cloudflare → Worker `fit-the-space-github-io` → **Einstellungen** → **Variablen und Geheimnisse** → **Hinzufügen** →
+   Typ **Secret** → Name `MMF_API_KEY` → Wert einfügen → **Bereitstellen**.
+3. Ohne Schlüssel antwortet `/suche` mit `nicht_eingerichtet`; die App blendet den Bereich dann aus und zeigt nur Commons.
+   Lehnt MyMiniFactory den Schlüssel ab (`schluessel`, Status 401/403), ebenso.
+
+| Variable | Standard | Wirkung |
+|---|---|---|
+| `SUCHE_MINUTE` / `SUCHE_TAG_ADRESSE` / `SUCHE_TAG` | `20` / `300` / `3000` | Suchen pro Minute je Adresse, pro Tag je Adresse, pro Tag gesamt (eigene Zähler, unabhängig von den Chat-Wünschen) |
+
+Thingiverse ist nicht eingebunden: Jede Anfrage braucht dort eine Anmeldung (OAuth), und die Bedingungen verbieten,
+Inhalte weiterzugeben.
+
 ## Testen
 
 1. Für den Test die Variable `TEST_EINZELN` = `an` setzen (Schritt „Einstellungen ohne Code-Änderung“).
@@ -82,7 +105,8 @@ Ein falscher Schlüssel fällt nicht auf die App zurück: Der Anbieter wird 60 M
 ## Sicherheit
 
 - Schlüssel nur als Cloudflare-Secret; nie in Code, Repository, App, Prompt-Protokoll oder auf Screenshots. `.dev.vars` steht in `.gitignore`.
-- Der Schlüssel geht nur im Kopf `Authorization` an den Anbieter; Fehlermeldungen der Anbieter werden nie weitergegeben;
+- Der Schlüssel geht nur im Kopf `Authorization` an den Anbieter (Ausnahme MyMiniFactory: dort verlangt die Schnittstelle
+  ihn als Parameter `key` in der Adresse; die Anfrage geht nur vom Vermittler aus, nie vom Browser); Fehlermeldungen der Anbieter werden nie weitergegeben;
   jede Antwort an den Browser wird zusätzlich nach allen Schlüsseln durchsucht.
 - CORS schützt nur vor fremden Webseiten im Browser. Gegen Skripte, die den Kopf `Origin` fälschen, helfen die Limits
   pro Minute und Tag – und dass alle Anbieter kostenlos sind bzw. ein Ausgabenlimit haben.

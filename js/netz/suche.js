@@ -65,7 +65,7 @@ async function mmfSuchen(begriff,seite){
     const d=await r.json().catch(()=>null);
     if(SUCHE.begriff!==begriff) return;   // inzwischen neu gesucht
     if(r.ok&&d&&d.ok){ m.treffer=alt.concat((d.treffer||[]).filter(t=>!alt.some(a=>a.id===t.id))); m.gesamt=d.gesamt||0; }
-    else if(d&&d.fehler==="nicht_eingerichtet") m.aus=true;
+    else if(d&&["nicht_eingerichtet","schluessel","gesperrt"].includes(d.fehler)) m.aus=true;   // Einrichtung fehlt oder Schlüssel ungültig: Abschnitt ausblenden
     else m.fehler=d&&d.fehler==="limit"?String(d.text||"Zu viele Suchen. Bitte kurz warten."):"MyMiniFactory ist gerade nicht erreichbar.";
   }catch(err){ if(SUCHE.begriff===begriff) m.fehler="MyMiniFactory ist gerade nicht erreichbar."; }
   finally{ clearTimeout(uhr); }
