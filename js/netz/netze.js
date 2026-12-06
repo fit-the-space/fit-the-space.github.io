@@ -31,6 +31,14 @@ function netzAlsBauteil(h="du"){
     ketteMeldung=`${KAT_B[g.b].name} aus der Kette genommen, damit das Netz das Bauteil ist. „↶ Rückgängig“ holt sie zurück.`; }
   k.wahl=e.id; return e;
 }
+/* Prompt 75: Wird eine STL in ein Netz „Wird verändert“ geladen, während noch ein Grundkörper in der Kette steht (z. B. Box
+   aus einem früheren Chat-Vorschlag oder versehentlich gewählt), soll die geladene Datei das Bauteil sein: der Grundkörper
+   geht aus der Kette, die Meldung nennt ihn, „↶ Rückgängig“ holt ihn zurück. */
+function netzVorGrund(e){
+  if(!e||e.rolle!=="modell"||!grundVon(state.kette)) return;
+  verlaufMerken(true);   // Stand mit Grundkörper sichern
+  const k=state.kette; k.eingaben=[e,...k.eingaben.filter(x=>x!==e&&x.art==="netz"&&x.rolle!=="modell")]; const h=e.h;   // e zuerst: netzAlsBauteil nimmt das erste Netz
+  netzAlsBauteil(h); e.h=h; }
 /* faktor (Prompt 72): STL kennt keine Einheit, die App liest Millimeter. War die Datei in cm, Zoll oder m gespeichert,
    wird sie beim Laden gleichmäßig vergrößert (vor Ausdünnen und Löcherschließen, deren Grenzen in mm gelten).
    Die Datei bleibt im Speicher (d.datei), damit sich die Größe später ändern lässt. */

@@ -88,7 +88,8 @@ function vorschlagUebernehmen(d){
 }
 function weglassen(erg,glied,grund){ erg.weggelassen=erg.weggelassen||[]; if(!erg.weggelassen.some(w=>w.glied===glied)) erg.weggelassen.push({glied,grund}); }
 // Ein Netz, das noch geladen werden muss, ist kein Grund zur Ablehnung – es steht unter „fehlt“
-function nurNetzFehlt(f){ const e=state.kette.eingaben.find(x=>x.id===f.id); return !!(e&&e.art==="netz"&&!NETZE.get(e.id)&&!e.name); }
+function nurNetzFehlt(f){ if(f.glied==="operation") return false;   // Netz „Wird verändert“ und Grundkörper zugleich: nie durchlassen (Prompt 75)
+  const e=state.kette.eingaben.find(x=>x.id===f.id); return !!(e&&e.art==="netz"&&!NETZE.get(e.id)&&!e.name); }
 
 function ketteAufbauen(kv,erg,ablehnen){
   const alt=state.kette, k=ketteLeer(); k.n=alt.n; ketteMeldung="";
@@ -107,6 +108,11 @@ function ketteAufbauen(kv,erg,ablehnen){
   // Grundkörper zuerst, dann Zusätze und Operationen in der vorgeschlagenen Reihenfolge
   const grund=kv.glieder.filter(g=>KAT_B[g.id]&&KAT_B[g.id].art==="grundkoerper");
   if(grund.length>1) return ablehnen(KAT_B[grund[1].id].name,"Der Vorschlag hat mehr als einen Grundkörper.","Einen Grundkörper wählen.");
+  // Prompt 75: Ein Netz, das selbst das Bauteil ist, und ein Grundkörper schließen sich aus (bis es „Vereinigen“ gibt).
+  // „Modell ändern“: der Grundkörper fällt weg. Sonst wird das Netz zum Gegenstand, der Grundkörper bleibt.
+  if(grund.length&&k.eingaben.some(e=>e.art==="netz"&&e.rolle==="modell")){
+    if(kv.lage==="modell"){ weglassen(erg,KAT_B[grund[0].id].name,"Das Netz aus der STL ist selbst das Bauteil."); kv.glieder=kv.glieder.filter(g=>g!==grund[0]); grund.length=0; }
+    else for(const e of k.eingaben) if(e.art==="netz") e.rolle="gegenstand"; }
   // Der Grundkörper muss zur Ausgangslage passen (z. B. keine Konsole für einen geladenen Gegenstand)
   if(grund.length&&LAGE_GRUND[kv.lage]&&!LAGE_GRUND[kv.lage].includes(grund[0].id)){ const L=AUSGANGSLAGEN.find(x=>x.id===kv.lage);
     return ablehnen(KAT_B[grund[0].id].name,`${KAT_B[grund[0].id].name} passt nicht zur Ausgangslage „${L?L.name:kv.lage}“.`,`Stattdessen: ${LAGE_GRUND[kv.lage].map(id=>KAT_B[id].name).join(", ")}.`); }

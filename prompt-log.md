@@ -2001,3 +2001,27 @@ Der Chat baut ein Schild mit dem genannten Namen selbst (68). Danach ging es um 
 **Betroffene Dateien:** vermittler/kern.js, tests/vermittler-test.html, index.html (v=74)
 
 **Commit-Nachrichten:** Prompt 74: Maße der MyMiniFactory-Treffer vereinheitlichen · Prompt 74: Protokoll
+
+## Prompt 75 – Netz und Box geraten nicht mehr durcheinander (06.12.2026)
+
+**Prompt (mit Bild):**
+> Mir ist gerade ein Problem aufgefallen, was ich jetzt schon öfter in der App hatte. Ich habe mit dem Chatbot diskutiert Er hat mir eine Lösung gegeben. Aus Versehen bin ich unten vorher auf Weiter gekommen und Box war angeklickt. Ich bin zurückgegangen, habe den Chat beendet mit dem Chatbot und er hat mir eine STL vorgeschlagen, die ich runterladen kann. Die habe ich dann hochgeladen, kann sie jetzt aber nicht sehen, weil ich im Box-Modus bin. Manchmal verwirren sich die verschiedenen Abläufe. Das muss irgendwie abgegrenzt werden.
+
+Im Bild: „card-box-1.stl“ ist geladen, darunter steht die Karte „Maße · Box vom Chat“ und die Grenze „Ein Netz, das verändert wird, und ein Grundkörper lassen sich erst mit der Operation „Vereinigen“ verbinden“.
+
+**Ursache:** Für „Modell ändern“ gab es keine Liste erlaubter Grundkörper. Der Chat konnte deshalb eine Box und ein noch leeres Netz „Wird verändert“ zugleich in die Kette legen. Die Prüfung meldete den Widerspruch zwar, die App übersah ihn aber, solange die STL noch fehlte: Ein fehlendes Netz gilt beim Übernehmen nicht als Grund zur Ablehnung. Erst nach dem Laden der Datei stand die Grenze da, und die Vorschau zeigte weiter die Box. Beim Laden von Hand prüfte die App nicht, ob noch ein Grundkörper in der Kette steht.
+
+**Was sich geändert hat:**
+- **Chat-Vorschlag:** Schlägt der Chat „Modell ändern“ zusammen mit einem Grundkörper vor, lässt die App den Grundkörper weg. Die Blase sagt das: „Weggelassen: Box – Das Netz aus der STL ist selbst das Bauteil.“ Zusätze wie „Stapelbar“ bleiben. In anderen Lagen (z. B. „Neu bauen“) wird das Netz stattdessen zum Gegenstand und der Grundkörper bleibt.
+- **Prüfung beim Übernehmen:** Der Widerspruch zwischen Netz und Grundkörper wird nicht mehr als „Netz fehlt nur noch“ durchgelassen.
+- **STL laden:** Kommt eine STL in ein Netz „Wird verändert“, während noch ein Grundkörper in der Kette steht, wird die Datei das Bauteil. Die Box geht aus der Kette, darunter steht „Box aus der Kette genommen, damit das Netz das Bauteil ist. „↶ Rückgängig“ holt sie zurück.“ Das gilt für eigene Dateien und für Treffer aus der Suche.
+
+**Geprüft:** Nachgestellt mit einer Antwort wie im Bild (Box, dann Chat mit „Modell ändern“ und Box): Die Box wurde weggelassen, der Stapelrand blieb, die Blase nannte den Grund. Zustand wie im Bild hergestellt (Box vom Chat und leeres Netz „Wird verändert“), dann eine STL aus den Testdaten hineingezogen: Die Box ging aus der Kette, die Vorschau zeigte die STL, die Prüfung hatte keine Fehler. „Rückgängig“ holte die Box zurück. Vermittler-Test alle bestanden. Laptop 1280 × 800 hell, Handy 390 × 844 dunkel ohne waagrechtes Scrollen, Konsole ohne neue Fehler. Nicht geprüft: mit dem echten Chat, weil sich die Antwort aus dem Bild nicht gezielt wiederholen lässt.
+
+**Grenze (ehrlich):** „Rückgängig“ holt genau den alten Zustand zurück, also auch den Widerspruch mit Grenze. Ein Netz und eine Box zusammen geht erst mit „Vereinigen“.
+
+**Screenshots:** prompt-log-bilder/75-vorher-netz-und-box.webp (Bild zum Prompt), 75-stl-ist-bauteil-box-weg.jpg, 75-chat-laesst-box-weg-handy-dunkel.jpg
+
+**Betroffene Dateien:** js/chat/chat.js, js/netz/netze.js, js/ui/eingaben.js, index.html und tests/vermittler-test.html (v=75), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 75: Netz „Wird verändert“ und Grundkörper sauber trennen

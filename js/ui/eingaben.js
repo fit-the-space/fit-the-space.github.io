@@ -116,7 +116,7 @@ function netzKarte(e){
   c.appendChild(karteKopf(e,"Netz"+(d?` · ${d.name}`:""),d?"":"Die Datei bleibt in deinem Browser und wird nicht hochgeladen. Große Scans werden auf höchstens 100.000 Dreiecke ausgedünnt."));
   const inp=document.createElement("input"); inp.type="file"; inp.accept=".stl,model/stl"; inp.hidden=true; inp.className="netz-datei";
   const laden=async datei=>{ if(!datei) return; netzMeldung="";
-    try{ await netzLaden(e,datei,t=>{ netzMeldung=t; const m=c.querySelector(".netz-status"); if(m) m.textContent=t; }); netzMeldung=""; e.h="du"; }
+    try{ await netzLaden(e,datei,t=>{ netzMeldung=t; const m=c.querySelector(".netz-status"); if(m) m.textContent=t; }); netzMeldung=""; e.h="du"; netzVorGrund(e); }
     catch(err){ netzMeldung="Fehler: "+err.message; }
     renderAll(); verlaufMerken(); };
   inp.addEventListener("change",()=>laden(inp.files[0]));
@@ -128,7 +128,7 @@ function netzKarte(e){
   if(!d){ const z=document.createElement("label"); z.className="ablage"; z.textContent=e.name?`„${e.name}“ neu laden: STL hier ablegen oder auswählen`:"STL hier ablegen oder auswählen"; z.addEventListener("click",()=>inp.click()); c.appendChild(z);
     // Prompt 69: Modell aus der Online-Datenbank (Wikimedia Commons) – Lizenz und Urheber kommen mit
     c.appendChild(sucheBlock(e,async t=>{ netzMeldung="";
-      try{ await sucheLaden(e,t,m=>{ netzMeldung=m; const s=c.querySelector(".netz-status"); if(s) s.textContent=m; }); netzMeldung=""; }
+      try{ await sucheLaden(e,t,m=>{ netzMeldung=m; const s=c.querySelector(".netz-status"); if(s) s.textContent=m; }); netzMeldung=""; netzVorGrund(e); }
       catch(err){ netzMeldung="Fehler: "+err.message; }
       renderAll(); verlaufMerken(); })); }
   const st=document.createElement("p"); st.className="netz-status"; st.setAttribute("role","status"); st.textContent=netzMeldung; c.appendChild(st);
