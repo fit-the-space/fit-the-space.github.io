@@ -2763,3 +2763,24 @@ Gelernt:
 - **Folien zeigen, nicht erzählen:** Stichpunkte allein wirkten zusammengewürfelt. Klarer wurde es durch echte Ansichten mit kurzen Schildern und durch dasselbe Raster auf jeder Folie.
 - **Schilder aus der echten Seite:** Die Lage der Rahmen kommt aus der gemessenen Lage der Bereiche auf der Seite. So sitzen sie genau, ohne Nacharbeit von Hand.
 - **Testdaten nach Ladezeit wählen:** Für Vorführungen eignen sich kleine Modelle besser als große, die lange laden.
+
+## Prompt 101 – Chat-Folie weg, Chat-KI auf die erste Folie (06.12.2026)
+
+**Prompt:**
+> Aus meiner Sicht kannst du die zweite Seite löschen und bei Chats halt noch ein paar Basisinfos dazu schreiben. Vor allem, welche Chats genutzt werden, welcher mit API.
+
+**Ergebnis:** Die Präsentation hat jetzt vier Folien: Aufbau, Modelle aus dem Netz, Erklärfilme, Was dazugekommen ist.
+- **Chat-Folie gelöscht:** Die zweite Folie „Chat: Wunsch in eigenen Worten“ ist entfernt.
+- **Chat-KI auf Folie 1:** Unter den Stichpunkten steht jetzt ein Block „Chat-KI · über eigenen Vermittler“, aufgebaut wie die Quellenliste der Modellsuche:
+  - **Llama 3.3 70B · Cloudflare:** „zuerst · ohne Schlüssel“. Workers AI läuft im Cloudflare-Konto des Vermittlers und braucht keinen eigenen API-Schlüssel.
+  - **GPT-OSS 120B · Groq:** „Ersatz · API mit Schlüssel“.
+- **Sprechernotiz zum Chat:** wann Groq einspringt (keine Antwort, Kontingent aufgebraucht oder unbrauchbare Antwort), beide kostenlos ohne Kreditkarte, Schlüssel nur im Vermittler, nur Text geht hinaus, Modellsuche bei Dingen, die die App nicht baut.
+- **Woher die Angaben stammen:** Reihenfolge und Modelle hat Claude im Code des Vermittlers nachgelesen, nicht aus dem Gedächtnis übernommen: Standard `workersai,groq` in `vermittler/kern.js` und `vermittler/README.md`. Mistral und Gemini sind vorbereitet, werden aber nie gefragt (Prompt-Entscheidung zu FRAGE 12a).
+
+**Geprüft:** Folie 1 in 1920 × 1080 lokal angezeigt: der neue Block passt über die Fußzeile, nichts läuft über. Die Chat-Folie ist im Foliensatz nicht mehr vorhanden.
+
+**Bild:** 101-folie-aufbau-chat.jpg
+
+**Dateien:** prompt-log.md, prompt-log-bilder/101-folie-aufbau-chat.jpg (die Folien liegen auf claude.ai)
+
+**Commit-Nachricht:** Prompt 101: Chat-Folie entfernt, Chat-KI auf Folie 1
