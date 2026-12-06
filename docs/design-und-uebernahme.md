@@ -602,6 +602,7 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
   - **Erreichbarkeit:** Der Export ist mit gemerkten Bauteilen auch ohne Arbeitsschritte erreichbar.
   - **Speicher:** Die Liste liegt nur im Speicher wie die Netze und ist nach dem Neuladen leer. „Neu beginnen“ leert sie nach Rückfrage.
   - **Unterschied zur Anordnung:** Sie sammelt weiter nur Boxen und Halter als Einstellungen.
+- **Ergänzung (Prompt 90, 06.12.2026, Lioba):** „Merken und weiteres Bauteil bauen“ steht immer da, sobald etwas in der Teileliste noch nicht gemerkt ist. Das gilt auch, wenn die Teile in der Anordnung im Kasten oder an der Wand stehen. Der Knopf merkt alle diese Teile mit ihrer Anzahl. In der Liste stehen sie dann z. B. als „3 × Box … gemerkt, im Kasten“. Danach ist die Anordnung leer, damit nichts doppelt in der Liste steht. Im Schritt Wunsch steht dann „✓ 3 Bauteile gemerkt“.
 
 ---
 

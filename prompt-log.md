@@ -2410,3 +2410,29 @@ Im Bild: Export mit „Box 160,4 × 110,4 × 80,4 mm“. Die Prüfung meldet „
 **Betroffene Dateien:** js/ui/export.js, js/ui/schritte.js, js/main.js, css/style.css, index.html und tests/vermittler-test.html (v=89), docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 89: Bauteile merken und zusammen exportieren
+
+## Prompt 90 – Merken auch für Kasten und Wand (06.12.2026)
+
+**Prompt:**
+> Der Button Merken und weitere Bauteile hinzufügen sollte immer kommen, auch wenn ich zum Beispiel im Kasten verschiedene Sachen organisiere oder an der Wand.
+
+**Ursache:** In Prompt 89 merkte der Knopf nur das Bauteil aus den Arbeitsschritten. Stand es schon in der Anordnung („Teil 1, 2 im Kasten“), fehlte der Knopf. Ich hatte die Anordnung bewusst ausgenommen, damit nichts doppelt in der Liste steht.
+
+**Was sich geändert hat:**
+- Der Knopf erscheint, sobald in der Teileliste etwas steht, das noch nicht gemerkt ist.
+- Er merkt alles: das Bauteil aus den Arbeitsschritten und alle Teile der Anordnung im Kasten und an der Wand, jeweils mit Anzahl.
+- Danach ist die Anordnung leer, die Teile stehen in der Liste, z. B. „3 × Box … gemerkt, im Kasten“ oder „2 × Köcher … gemerkt, an der Wand“.
+- Die Zeile in Wunsch heißt bei mehreren Teilen „✓ 3 Bauteile gemerkt“, sonst „✓ „Köcher“ gemerkt · 3 Bauteile in der Liste“.
+
+**Geprüft:**
+- 3 Boxen im Kasten: Der Knopf ist da, nach dem Merken ist die Anordnung leer und die Liste zeigt „3 × Box … gemerkt, im Kasten“.
+- 2 Köcher an der Wand dazu gemerkt: Die Liste zeigt beide Gruppen, der Merken-Knopf ist dann weg, „Alle 2 Druckbetten speichern“.
+- Konsole ohne Fehler.
+- Nicht geprüft: Handy (nur Text und Logik geändert, keine neuen Elemente).
+
+**Betroffene Dateien:** js/ui/export.js, js/ui/schritte.js, index.html und tests/vermittler-test.html (v=90), docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 90: Merken auch für Kasten und Wand
+
+### Zusammenfassung Etappe „Mehrere Bauteile“ (Prompts 88–90)
+Lioba baute nacheinander zwei verschiedene Bauteile und fand zwei Lücken. Die Arbeitsschritte des ersten Bauteils blieben hängen (88), und es gab keinen Ort, an dem mehrere Bauteile zusammenkommen. Lioba entschied sich für eine einfache Liste im Export, die nur so lange bleibt, wie die Seite offen ist (89). Danach gilt sie auch für Teile aus Kasten und Wand (90). Gelernt: Was ich zur Vermeidung von Dopplungen ausgenommen hatte, fehlte im Alltag. Besser ist es, alles zu übernehmen und die Quelle danach zu leeren.

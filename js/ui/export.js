@@ -38,16 +38,19 @@ function exportTeile(){
 }
 /* Prompt 89: „Merken und weiteres Bauteil bauen“. Das Bauteil aus den Arbeitsschritten (auch jedes Stück davon) wird mit seinem
    fertigen Modell festgehalten (info, vorschau) und steht danach in GEMERKT (schritte.js); die Arbeitsschritte beginnen neu.
-   Gleiches noch einmal merken zählt die Anzahl hoch. Teile aus der Anordnung bleiben, wo sie sind. */
-const merkbar=()=>exportTeile().filter(t=>t.kette&&!t.nrn.length);
+   Gleiches noch einmal merken zählt die Anzahl hoch.
+   Prompt 90: Gemerkt wird alles, was noch nicht gemerkt ist – auch die Teile der Anordnung im Kasten und an der Wand (mit ihrer
+   Anzahl). Danach ist auch die Anordnung leer, damit nichts doppelt in der Liste steht. */
+const merkbar=()=>exportTeile().filter(t=>!t.gemerkt);
 function bauteilMerken(){
   const teile=merkbar(); if(!teile.length) return;
   const nr=Date.now().toString(36);
-  for(const t of teile){ const alt=GEMERKT.find(g=>g.basisKey===t.key); if(alt){ alt.anzahl++; continue; }
-    const vorschau=t.modellTeil||t.netzTeil?null:{mesh:current.mesh,text:current.textMesh};
+  for(const t of teile){ const alt=GEMERKT.find(g=>g.basisKey===t.key); if(alt){ alt.anzahl+=t.anzahl; continue; }
+    const vorschau=t.kette&&!t.modellTeil&&!t.netzTeil?{mesh:current.mesh,text:current.textMesh}:null;
     GEMERKT.push({...t,key:"merk"+nr+":"+t.key,basisKey:t.key,kette:false,gemerkt:true,info:teilInfo(t),titel:teilTitel(t),v:clone(t.v),
-      eingabe:t.eingabe&&{...t.eingabe},dims:teilMasse(t),anzahl:1,nrn:[],neu:false,vorschau}); }
-  const name=teilTitel(teile[0]);
+      eingabe:t.eingabe&&{...t.eingabe},dims:teilMasse(t),anzahl:t.anzahl,nrn:[],neu:false,vorschau}); }
+  for(const P of Object.values(state.plan)){ P.items=[]; P.sel=null; P.edit=null; P.on=false; }
+  const n=teile.reduce((s,t)=>s+t.anzahl,0), name=n>1?`✓ ${n} Bauteile gemerkt`:`✓ „${teilTitel(teile[0])}“ gemerkt`;
   verlaufMerken(true);
   for(const d of NETZE.values()){ for(const g of [d.geo,d.erg&&d.erg.d&&d.erg.d.geo]) if(g) g.dispose(); }
   NETZE.clear(); netzMeldung="";
@@ -175,7 +178,7 @@ function renderFormat(){
   for(const t of teile){ const li=document.createElement("li"), b=document.createElement("button"), txt=document.createElement("span"), s=document.createElement("strong"), k=document.createElement("small"), i=document.createElement("span"), fertig=exportFertig.has(t.key);
     b.type="button"; b.className="datei"+(fertig?" fertig":""); b.dataset.key=t.key; b.title="Dieses Bauteil herunterladen";
     s.textContent=(t.anzahl>1?`${t.anzahl} × `:"")+teilTitel(t);
-    k.textContent=[teilMasse(t).map(x=>mmDE(Math.round(x*10)/10)).join(" × ")+" mm",`${Math.round(gramm(t).g)} g`,t.nrn.length?`Teil ${t.nrn.join(", ")} ${t.ort}`:t.gemerkt?"gemerkt":t.neu&&!t.netz?"noch nicht eingeplant":"",
+    k.textContent=[teilMasse(t).map(x=>mmDE(Math.round(x*10)/10)).join(" × ")+" mm",`${Math.round(gramm(t).g)} g`,t.nrn.length?`Teil ${t.nrn.join(", ")} ${t.ort}`:t.gemerkt?(t.ort?`gemerkt, ${t.ort}`:"gemerkt"):t.neu&&!t.netz?"noch nicht eingeplant":"",
       t.netz&&t.eingabe.lizenz!=="eigen"?LIZENZ_KURZ[t.eingabe.lizenz]+(t.eingabe.urheber?", Modell von "+t.eingabe.urheber:"")+" (steht in der Datei)":""].filter(Boolean).join(" · ");
     txt.className="datei-text"; txt.append(s,k);
     if(zuGross(t)){ const w=document.createElement("small"); w.className="datei-warnung"; w.textContent="! Zu groß für den Drucker"; txt.appendChild(w); }

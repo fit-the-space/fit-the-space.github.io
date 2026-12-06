@@ -139,7 +139,8 @@ function renderStart(){
   // Prompt 89: Hinweis auf gemerkte Bauteile, mit Weg zurück zur Liste
   const m=GEMERKT.reduce((s,t)=>s+t.anzahl,0);
   if(m){ const p=document.createElement("p"), z=document.createElement("button"); p.className="gemerkt-zeile";
-    p.textContent=(zuletztGemerkt?`✓ „${zuletztGemerkt}“ gemerkt · `:"")+`${m} ${m>1?"Bauteile":"Bauteil"} in der Liste `;
+    const liste=`${m} ${m>1?"Bauteile":"Bauteil"} in der Liste`;
+    p.textContent=(zuletztGemerkt&&!zuletztGemerkt.startsWith(`✓ ${m} `)?zuletztGemerkt+" · "+liste:zuletztGemerkt||liste)+" ";
     z.type="button"; z.className="btn small"; z.textContent="Zur Liste"; z.addEventListener("click",()=>schrittWechseln("export")); p.appendChild(z); box.appendChild(p); }
   const knopf=(sym,text,an,titel,klick)=>{ const c=document.createElement("button"); c.type="button"; c.className="chip"; c.setAttribute("aria-pressed",String(an));
     c.innerHTML=symbol(sym); const t=document.createElement("span"); t.textContent=text; c.appendChild(t); if(titel) c.title=titel; c.addEventListener("click",klick); return c; };
