@@ -1980,3 +1980,24 @@ Claude gab eine Klick-Anleitung: Anwendung bei MyMiniFactory registrieren, API-S
 
 ### Zusammenfassung Etappe „Modelle aus dem Internet“ (Prompts 68–73)
 Der Chat baut ein Schild mit dem genannten Namen selbst (68). Danach ging es um fertige Modelle aus dem Internet. Wikimedia Commons ist ohne Anmeldung durchsuchbar, ein Klick lädt das Modell mit Lizenz und Urheber (69). Der Chat liefert dafür englische Suchbegriffe (70) und sucht auch bei einem reinen Suchwunsch (71). Das musste nachgebessert werden, weil der Vermittler den Suchbegriff ohne Bauteil löschte. Modelle in falscher Einheit lassen sich vergrößern (72). Commons hat für Alltagsteile wenig, deshalb kam MyMiniFactory als zweite Quelle dazu (73). Die Treffer öffnen dort nur die Modellseite, weil das Herunterladen eine Anmeldung braucht. Offen ist noch der abgelehnte Schlüssel. Geholfen hat, vor dem Bauen die Bedingungen der Anbieter zu lesen: Thingiverse fiel dadurch heraus, bevor Arbeit hineinfloss.
+
+## Prompt 74 – MyMiniFactory liefert echte Treffer (06.12.2026)
+
+**Prompt:**
+> Schlüssel sollte jetzt freigegeben sein.
+
+**Ergebnis:** Der Schlüssel wird jetzt angenommen (der offene Punkt aus Prompt 73 ist erledigt). „vase“ liefert 2352 Treffer, „holder“ 6966, davon kommen je 24 auf einmal in die App. „Mehr von MyMiniFactory“ lädt die nächsten 24. Eine Kachel öffnet die Modellseite in einem neuen Tab.
+
+**Beim Testen aufgefallen:** Die Maße sind bei MyMiniFactory freier Text der Urheber, z. B. „63 68 63“, „70x70x150“ oder „121.63 x 121.63 x 81.95“. In der App stand deshalb „63 68 63“ ohne Einheit. Die Bilder wirkten zuerst schwarz, sie brauchten aber nur länger zum Laden.
+
+**Was sich geändert hat:**
+- **Vermittler:** Die Maße werden vereinheitlicht, z. B. zu „63 × 68 × 63 mm“ oder „121,6 × 121,6 × 82 mm“. Steht „cm“ oder „inch“ dabei, wird die Einheit übernommen. Sind es nicht genau drei Zahlen, bleiben die Maße weg.
+- **Test:** eine neue Prüfung mit sieben echten Schreibweisen, alle bestanden.
+
+**Geprüft:** Echte Suche „holder“ über das Suchfeld: 29 Treffer aus Commons, 24 aus MyMiniFactory mit Bildern, Lizenz und einheitlichen Maßen, „Mehr“ ergab 48. Laptop 1280 × 800 hell, Handy 390 × 844 dunkel ohne waagrechtes Scrollen, Konsole ohne neue Fehler. Nicht geprüft: Herunterladen auf der Seite von MyMiniFactory mit Konto und Hineinziehen in die App, echtes Smartphone.
+
+**Screenshots:** prompt-log-bilder/74-mmf-echte-treffer-holder.jpg, 74-mmf-echte-treffer-handy-dunkel.jpg
+
+**Betroffene Dateien:** vermittler/kern.js, tests/vermittler-test.html, index.html (v=74)
+
+**Commit-Nachrichten:** Prompt 74: Maße der MyMiniFactory-Treffer vereinheitlichen · Prompt 74: Protokoll
