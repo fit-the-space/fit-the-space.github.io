@@ -2812,3 +2812,28 @@ Gelernt:
 **Dateien:** prompt-log.md, prompt-log-bilder/102-folie-neu.jpg (die Folien liegen auf claude.ai)
 
 **Commit-Nachricht:** Prompt 102: Neu-Folie mit allem seit Fill the Space
+
+## Prompt 103 – „Deine Teile“ statt Kette, Prüfung klarer benannt (06.12.2026)
+
+**Prompt:**
+> Bei Prüfen und Ablauf würde ich zum Beispiel Arbeitsschritte als Kette weglassen, aber dafür Liste von Bauteilen hinschreiben. Und was meinst du mit laufende Prüfung mit Lösung per Klick?
+
+**Ergebnis:** In der Spalte „Prüfen und Ablauf“ der Neu-Folie:
+- **Kette raus:** „Arbeitsschritte als Kette“ ist entfernt.
+- **Liste rein:** Neu steht dort „Liste ‚Deine Teile‘: mehrere Bauteile merken“. So heißt die Liste in der App; man füllt sie mit „Merken und weiteres Bauteil bauen“.
+- **Neuer Name für die Prüfung:** „Laufende Prüfung mit Lösung per Klick“ heißt jetzt „Prüfung warnt, Knopf behebt“.
+
+**Antwort auf die Frage:** Gemeint ist die „Laufende Prüfung“ unter der 3D-Vorschau. Sie prüft bei jeder Änderung, zum Beispiel:
+- zu dünne Wände
+- Überhänge ohne Stütze
+- ob das Teil in den Bauraum des Druckers passt
+
+Bei vielen Warnungen steht gleich ein Knopf dabei, der das Problem behebt, etwa „Fase einfügen“ bei einem Überhang. Der alte Wortlaut war zu technisch. Die Sprechernotiz erklärt das jetzt ausführlich.
+
+**Geprüft:** Folie in 1920 × 1080 lokal angezeigt: Die Spalte passt, nichts läuft über.
+
+**Bild:** 103-folie-neu.jpg
+
+**Dateien:** prompt-log.md, prompt-log-bilder/103-folie-neu.jpg (die Folien liegen auf claude.ai)
+
+**Commit-Nachricht:** Prompt 103: Neu-Folie mit Liste „Deine Teile“
