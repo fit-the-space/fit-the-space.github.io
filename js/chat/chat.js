@@ -18,8 +18,18 @@ function chatSenden(ort,feld){
   vermittlerFragen(text,verlauf,ort).then(r=>{
     chatWartet=false;
     const m=r.ok?antwortVerarbeiten(r.d,ort,text):{von:"app",ort,ausfall:r.art==="ausfall",text:r.art==="ausfall"?AUSFALL_TEXT:r.text,versuche:r.versuche};
+    // Prompt 106: Hat der Chat im Schritt Wunsch etwas gebaut, geht es gleich dorthin, wo man es bearbeitet (Schritt Anpassen).
+    // Die Antwort steht dann dort unter „Änderung per Chat“.
+    const springen=ort==="wunsch"&&m.uebernommen&&!m.abgelehnt&&state.schritt==="wunsch"&&schrittErreichbar("anpassen");
+    if(springen) m.gesprungen=true;
     state.chat.push(m); if(state.chat.length>CHAT_MAX) state.chat=state.chat.slice(-CHAT_MAX);
-    renderAll(); speichern();
+    if(springen){ schrittWechseln("anpassen");
+      // Am Handy steht die Vorschau oben: gleich zu den Arbeitsschritten (Maße und Zusätze) scrollen
+      // (abzüglich der mitlaufenden Vorschau #bed, sonst liegt sie über den Maßen)
+      if(matchMedia("(max-width: 820px)").matches) setTimeout(()=>{ const z=$("ketteAnpassen"), bed=$("bed"); if(!z) return;
+        const oben=bed&&getComputedStyle(bed).position==="sticky"?bed.getBoundingClientRect().height+12:8;
+        window.scrollTo({top:z.getBoundingClientRect().top+scrollY-oben,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); },50); }
+    else renderAll(); speichern();
   });
 }
 
@@ -244,7 +254,7 @@ function blaseApp(m){
     s.textContent="Dafür fehlt noch ein Netz (STL oder Scan). Du lädst es im Schritt Anpassen unter „Eingaben“."; b.appendChild(s); }
   if(m.fehlt&&m.fehlt.includes("querschnitt")&&m.uebernommen){ const s=document.createElement("p"); s.className="chat-status";
     s.textContent="Lade im Schritt Anpassen die Scans der beiden Anschlüsse (STL) – oder trag die gemessenen Maße ein."; b.appendChild(s); }
-  if(m.uebernommen){ const s=document.createElement("p"); s.className="chat-status"; s.textContent="✓ In die Arbeitsschritte übernommen. Weiter geht es unten mit „Weiter“ – oder ändere sie mit „Bearbeiten“."; b.appendChild(s);
+  if(m.uebernommen){ const s=document.createElement("p"); s.className="chat-status"; s.textContent=m.gesprungen?"✓ In die Arbeitsschritte übernommen. Hier im Schritt Anpassen änderst du Maße und Zusätze.":"✓ In die Arbeitsschritte übernommen. Weiter geht es unten mit „Weiter“ – oder ändere sie mit „Bearbeiten“."; b.appendChild(s);
     for(const a of m.abweichungen||[]){ const z=document.createElement("p"); z.className="chat-status"; z.textContent="Abweichung: "+a; b.appendChild(z); } }
   for(const w of m.weggelassen||[]){ const p=document.createElement("p"); p.className="chat-status weg"; p.textContent=`Weggelassen: ${w.glied} – ${w.grund}`; b.appendChild(p); }
   if(m.abgelehnt){ b.appendChild(grenzeKasten({kopf:`Nicht übernommen · ${m.abgelehnt.glied}`,text:m.abgelehnt.text,alternative:m.abgelehnt.alternative}));
@@ -269,8 +279,8 @@ function renderChat(){
   box.innerHTML="";
   for(const m of state.chat) box.appendChild(m.von==="du"?blaseDu(m):blaseApp(m));
   if(chatWartet&&state.chat.length&&state.chat[state.chat.length-1].ort!=="anpassen") box.appendChild(blaseWarten());
-  // Anpassen: nur der letzte Austausch von dort
-  if(klein){ klein.innerHTML=""; const L=state.chat, i=L.map(m=>m.von==="du"&&m.ort==="anpassen").lastIndexOf(true);
+  // Anpassen: nur der letzte Austausch von dort – oder der aus dem Wunsch, der hierher gesprungen ist (Prompt 106)
+  if(klein){ klein.innerHTML=""; const L=state.chat, i=L.map((m,j)=>m.von==="du"&&(m.ort==="anpassen"||(L[j+1]&&L[j+1].gesprungen))).lastIndexOf(true);
     if(i>=0){ for(const m of L.slice(i,i+2)) klein.appendChild(m.von==="du"?blaseDu(m):blaseApp(m)); if(chatWartet&&i===L.length-1) klein.appendChild(blaseWarten()); } }
   for(const f of document.querySelectorAll(".chat-eingabe .senden")) f.disabled=chatWartet;
   // Bei neuer Nachricht ans Ende scrollen

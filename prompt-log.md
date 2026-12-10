@@ -2899,3 +2899,41 @@ Bei vielen Warnungen steht gleich ein Knopf dabei, der das Problem behebt, etwa 
 **Dateien:** js/chat/chat.js, index.html und tests/vermittler-test.html (v=105), prompt-log.md, prompt-log-bilder/105-drei-bauteile.jpg
 
 **Commit-Nachricht:** Prompt 105: Chat erkennt „3 bauteile“ und baut, was die Antwort verspricht
+
+
+## Prompt 106 – Nach dem Bauen im Wunsch gleich zum Bearbeiten (10.12.2026)
+
+**Prompt:**
+> bei so einer anfrage sollte die app auch direkt an den ort springen wo in dem fall die box bearbeitet werden so
+
+(dazu ein Screenshot: Schritt Wunsch, „bau mir eine kiste 20 20 20 mm“. Der Chat antwortete „Hier ist deine Kiste …“ mit „✓ In die Arbeitsschritte übernommen. Weiter geht es unten mit ‚Weiter‘ …“. Die App blieb im Wunsch.)
+
+**Ergebnis:**
+- **Sprung zu Anpassen:** Hat der Chat im Schritt Wunsch ein Bauteil übernommen, wechselt die App gleich zu Anpassen. Dort stehen oben links die Maße der Box und die Zusätze.
+- **Am Handy:** Die Seite rollt direkt zu den Maßen. Dabei zieht sie die Höhe der mitlaufenden 3D-Vorschau ab, damit die Vorschau die Felder nicht verdeckt.
+- **Antwort im Blick:** Die Antwort des Chats steht nach dem Sprung unter „Änderung per Chat“. Der Satz heißt dann: „✓ In die Arbeitsschritte übernommen. Hier im Schritt Anpassen änderst du Maße und Zusätze.“
+- **Kein Sprung bei:** reinen Fragen („was kann die app?“), abgelehnten Vorschlägen und einem Ausfall des Chats. Dort bleibt die App im Wunsch.
+
+**Geprüft:**
+- Echter Chat: „bau mir eine kiste 20 20 20 mm“ springt zu Anpassen, die Antwort steht unter „Änderung per Chat“.
+- „was kann die app?“ bleibt im Wunsch.
+- Laptop 1280 × 800 hell: Maße oben links sichtbar.
+- Handy 390 × 844 dunkel: Maße-Karte (Länge 60, Breite 40, Höhe 30, Stapelrand ✓) direkt unter der Vorschau.
+- Handy 320 × 568 hell: Karte sichtbar, nichts läuft über.
+- Konsole ohne Fehler.
+- Fehler beim Testen: Beim ersten Versuch am Handy lag die mitlaufende Vorschau über den Maßen; das ist behoben.
+
+**Nebenbei:** Die Abweichung „Länge: 20 → 30 mm“ auf dem Screenshot ist richtig: Eine Box ist mindestens 30 mm lang (Grenze des Reglers).
+
+**Bilder:** 106-sprung-laptop.jpg, 106-sprung-handy.jpg
+
+**Dateien:** js/chat/chat.js, index.html und tests/vermittler-test.html (v=106), prompt-log.md, prompt-log-bilder/106-sprung-laptop.jpg, prompt-log-bilder/106-sprung-handy.jpg
+
+**Commit-Nachricht:** Prompt 106: Nach dem Bauen im Wunsch direkt zu Anpassen
+
+## Etappe: Präsentation fertig, Chat verlässlicher (Prompt 101–106)
+
+- **Präsentation (101–103):** Die Chat-Folie wurde gestrichen, die Folie zu den Chats bekam die Basisinfos. Auf der Neu-Folie steht alles, was seit Fill the Space dazugekommen ist. Statt „Kette“ heißt es jetzt „Liste der Bauteile“.
+- **Chat hält, was er sagt (104–105):** Die Antwort des Chats versprach Stapelrand und 3 Stück, gebaut wurde beides nicht. Die App gleicht jetzt deinen Wunsch und die Antwort mit den Arbeitsschritten ab und ergänzt Fehlendes. Neu ist eine Stückzahl unter „Ergebnis“, die auch der Export nutzt.
+- **Lehre:** Ein Sprachmodell schreibt in seiner Antwort oft mehr, als es in die strukturierte Liste einträgt. Die App darf „übernommen“ nur melden, wenn es wirklich gebaut ist. Gleich beim ersten Mal hätte ich die naheliegenden Wörter („Bauteile“) mittesten sollen.
+- **Weg durch die App (106):** Nach dem Bauen im Wunsch geht es direkt dorthin, wo man das Bauteil bearbeitet.
