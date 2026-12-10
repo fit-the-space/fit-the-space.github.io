@@ -3022,3 +3022,28 @@ Bei vielen Warnungen steht gleich ein Knopf dabei, der das Problem behebt, etwa 
 **Dateien:** js/chat/chat.js, js/zustand.js, index.html und tests/vermittler-test.html (v=109), prompt-log.md, prompt-log-bilder/109-ohne-bauraum-meldung.jpg
 
 **Commit-Nachricht:** Prompt 109: Keine Bauraum-Grenze mehr vom Chat, „bau mir 4“ setzt die Stückzahl
+
+
+## Prompt 110 – Bauraum gilt für jedes Stück einzeln (10.12.2026)
+
+**Prompt:**
+> der bauraum des druckers ist 250 250 250 und er meckert immer noch bei 49 warum
+
+**Ursache (ehrlich):** Nachgestellt mit dem echten Chat. Auf „4 boxen 49 x 49 x 49“ antwortete das Sprachmodell: „Vier Boxen mit den Maßen 49 × 49 × 49 mm passen nicht in den Bauraum. Ich habe die Größe auf 49 × 49 × 40 mm begrenzt …“ und setzte die Höhe tatsächlich auf 40 mm. Es rechnet alle Stücke zusammen. Gedruckt wird aber jedes Stück einzeln, und die App verteilt sie selbst auf Druckbetten. In Prompt 109 hatte ich nur die Grenze „größer als der Bauraum“ entfernt; dieselbe falsche Aussage im Antworttext und die verkleinerten Maße hatte ich übersehen. Die App selbst (Laufende Prüfung) meldet bei 40, 49, 50 und 60 mm richtig „✓ Bauraum“.
+
+**Ergebnis:**
+- **Anleitung für das Sprachmodell (Regel 22 in vermittler/kern.js):** Der Bauraum gilt immer für EIN Stück. Die Stücke werden nie zusammengerechnet, wegen der Stückzahl werden nie Maße verkleinert. „Größer als der Bauraum“ gibt es nur, wenn ein einzelnes Teil zu groß ist.
+- **App rechnet nach:** Nennt dein Satz Maße wie „49 x 49 x 49“ oder „3 x 2 x 1,5 cm“ und passen sie in den Bauraum, gelten genau diese Maße, auch wenn das Sprachmodell andere vorschlägt.
+- **Antwort wird ersetzt:** Behauptet die Antwort etwas über den Bauraum, obwohl das Teil passt, schreibt die App stattdessen: „4 × Box mit 49 × 49 × 49 mm. Jedes Stück passt in den Bauraum (250 × 250 × 250 mm); die App verteilt sie auf Druckbetten.“ Ist ein Teil wirklich zu groß (z. B. 300 mm hoch), bleibt der Hinweis stehen.
+
+**Geprüft:**
+- Echter Chat: Box 40 × 40 × 40 mm, dann „4 boxen 49 x 49 x 49“. Ergebnis: 4 × Box mit 49 × 49 × 49 mm, keine falsche Bauraum-Meldung.
+- Gegenprobe mit 300 mm Höhe: Hinweis bleibt.
+- Handy 390 × 844 dunkel, Konsole ohne Fehler.
+- Nicht geprüft: ob der Vermittler mit der neuen Regel 22 schon läuft. Cloudflare stellt ihn laut vermittler/README.md nach dem Push selbst neu bereit; bis dahin fängt die App den Fehler ab.
+
+**Bild:** 110-49er-boxen.jpg
+
+**Dateien:** js/chat/chat.js, vermittler/kern.js, index.html und tests/vermittler-test.html (v=110), prompt-log.md, prompt-log-bilder/110-49er-boxen.jpg
+
+**Commit-Nachricht:** Prompt 110: Bauraum gilt für jedes Stück einzeln

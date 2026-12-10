@@ -100,13 +100,30 @@ function wunschAbgleichen(text,erg,sichern,antwort){
 }
 /* Prompt 109: Grenzen, die die App selbst nachrechnet, kommen nicht vom Chat. Das Sprachmodell meldete „größer als der Bauraum“
    bei einer Box 40 × 40 × 40 mm (es dachte an alle Stücke zusammen). Ob ein Teil passt, zeigt die Laufende Prüfung mit echten Maßen. */
-const GRENZEN_APP_PRUEFT=["ueber_bauraum"];function antwortVerarbeiten(d,ort,text){
+const GRENZEN_APP_PRUEFT=["ueber_bauraum"];
+// „49 x 49 x 49“, „40 × 30 × 20 mm“, „4 x 3 x 2 cm“ → [L,B,H] in mm (sonst null)
+function masseAusText(t){ const z="(\\d{1,4}(?:[.,]\\d+)?)", m=new RegExp(`${z}\\s*(?:mm|cm)?\\s*[x×]\\s*${z}\\s*(?:mm|cm)?\\s*[x×]\\s*${z}\\s*(mm|cm)?`,"i").exec(String(t||""));
+  if(!m) return null; const f=m[4]&&m[4].toLowerCase()==="cm"?10:1; return [m[1],m[2],m[3]].map(x=>parseFloat(x.replace(",","."))*f); }
+function bauraumNachrechnen(text,d,erg){
+  const k=state.kette, g=grundVon(k), v=state.v[state.type], bed=[state.bed.x,state.bed.y,state.bed.z];
+  if(!g||!v||!["L","B","H"].every(x=>typeof v[x]==="number")) return;
+  const gew=masseAusText(text), passt=a=>((a[0]<=bed[0]&&a[1]<=bed[1])||(a[0]<=bed[1]&&a[1]<=bed[0]))&&a[2]<=bed[2];
+  if(gew&&passt(gew)&&["L","B","H"].some((x,i)=>Math.abs(v[x]-gew[i])>0.05)){
+    werteSetzen({id:g.b,werte:["L","B","H"].map((name,i)=>({name,zahl:gew[i],text:""}))},erg); }
+  const jetzt=[v.L,v.B,v.H];
+  if(/bauraum/i.test(d.antwort||"")&&passt(jetzt)){ const name=KAT_B[g.b]?KAT_B[g.b].name:"Bauteil", n=ketteAnzahl(k);
+    d.antwort=`${n>1?`${n} × ${name}`:name} mit ${jetzt.map(x=>mmDE(x)).join(" × ")} mm. ${n>1?"Jedes Stück passt":"Das passt"} in den Bauraum (${bed.map(x=>mmDE(x)).join(" × ")} mm)${n>1?"; die App verteilt sie auf Druckbetten":""}.`; }
+}function antwortVerarbeiten(d,ort,text){
   d.grenzen=(d.grenzen||[]).filter(g=>!GRENZEN_APP_PRUEFT.includes(g.grenze));
   const such=suchwunsch(d,ort); if(such) return such;
   const schild=schildVorbereiten(d), leer=!((d.kette||{}).glieder||[]).length;
   const erg=vorschlagUebernehmen(d);
   // Bei einem leeren Vorschlag (nur Antwort) hat vorschlagUebernehmen nichts gesichert – dann sichert der Abgleich selbst
   if(!erg.abgelehnt&&(erg.uebernommen||leer)&&wunschAbgleichen(text,erg,leer,d.antwort)) erg.uebernommen=true;
+  // Prompt 110: Das Sprachmodell rechnet manchmal alle Stücke zusammen und verkleinert dann die Maße („Vier Boxen mit 49 × 49 × 49 mm
+  // passen nicht in den Bauraum … auf 49 × 49 × 40 mm begrenzt“). Jedes Stück wird einzeln gedruckt: genannte Maße, die in den
+  // Bauraum passen, gelten wie gewünscht; eine Bauraum-Behauptung in der Antwort wird nur stehen gelassen, wenn das Teil wirklich nicht passt.
+  if(!erg.abgelehnt) bauraumNachrechnen(text,d,erg);
   // Prompt 109: Hat die App die Stückzahl selbst gesetzt, das Sprachmodell aber nachgefragt („Möchtest du 4 Boxen …?“): keine Rückfrage stehen lassen
   if(erg.anzahlNeu&&/\?/.test(d.antwort||"")){ const g=grundVon(state.kette), name=g&&KAT_B[g.b]?KAT_B[g.b].name:"Bauteil";
     d.antwort=`Gern: ${ketteAnzahl(state.kette)} × ${name}, alle gleich. Die Stückzahl kannst du unter „Ergebnis“ ändern.`; }
