@@ -3099,3 +3099,25 @@ Bei vielen Warnungen steht gleich ein Knopf dabei, der das Problem behebt, etwa 
 **Dateien:** prompt-log.md, prompt-log-bilder/112-folie-online.png (die Folien liegen auf claude.ai)
 
 **Commit-Nachricht:** Prompt 112: Folie „Online“ mit Link und QR-Code
+
+
+## Prompt 113 – Folie „Online“ an den Anfang, Hinweis zur Handy-Version (10.12.2026)
+
+**Prompt:**
+> setzt die seite an den anfang mit dem hinweis hansy version der app noch nicht getester
+
+**Ergebnis:**
+- Die Folie „Online“ ist jetzt die **erste** Folie und das Titelbild der Präsentation.
+- Neues gelbes Schild unter den Punkten: **„! Handy-Version noch nicht getestet“**.
+- Der erste Punkt lautet jetzt „Getestet am Laptop“ statt „Am Handy und am Laptop“, damit die Folie nichts verspricht, was noch nicht geprüft ist.
+- Die Sprechernotiz sagt dasselbe: Bisher ist nur die Laptop-Version getestet.
+
+**Fehler unterwegs:** In der ersten Vorschau verdeckte das gelbe Schild die Fußzeile „Zwischenstand · 10. Dezember 2026“. Deshalb steht „Zwischenstand“ auf dieser Folie jetzt oben neben der Marke „ONLINE“, und die Fußzeile entfällt.
+
+**Geprüft:** Die Folie lokal in 1920 × 1080 angesehen: Jetzt überlappt nichts mehr.
+
+**Bild:** 113-folie-online-vorn.png
+
+**Dateien:** prompt-log.md, prompt-log-bilder/113-folie-online-vorn.png (die Folien liegen auf claude.ai)
+
+**Commit-Nachricht:** Prompt 113: Folie „Online“ an den Anfang, Hinweis Handy-Version
