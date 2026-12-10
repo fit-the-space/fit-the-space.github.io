@@ -67,6 +67,9 @@ function stueckzahlAusText(t){
   // „in 4 Teile unterteilen“ oder „4 Fächer“ ist keine Stückzahl
   const unterteilt=/unterteil|aufteil|fach|fäch|trenn/i.test(t);
   for(const m of t.matchAll(new RegExp(STUECK_RE.source,"gi"))){ if(unterteilt&&/teil/i.test(m[0])) continue; return zahlVon(m[1]); }
+  // Prompt 107: Zahl hinter dem Wort – „anzahl der boxen 3“, „Stückzahl: 4“, „kisten 3“ (nicht „Kisten 40 mm“)
+  const nach=new RegExp(`\\b(?:anzahl|stückzahl|menge|stück|stk|boxen|kisten|kästen|bauteile|teile|schalen|exemplare)\\b[^\\d]{0,20}?${ZAHL_RE}\\b(?!\\s*(?:mm|cm|m\\b|x|×|%|grad))`,"i").exec(t);
+  if(nach&&!(unterteilt&&/teile/i.test(nach[0]))) return zahlVon(nach[1]);
   return 0; }
 /* Prompt 105: Was die Antwort des Chats verspricht („Sie sind stapelbar“, „3 Kisten“), muss auch gebaut werden. Die Stückzahl aus
    der Antwort gilt nur, wenn dieselbe Zahl auch im Wunsch steht (sonst könnte eine erfundene Zahl durchrutschen). */

@@ -4,13 +4,13 @@
     {
       "name": "fit",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8770"],
+      "runtimeArgs": ["server.py", "8770"],
       "port": 8770
     },
     {
       "name": "fit-windows",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8770"],
+      "runtimeArgs": ["server.py", "8770"],
       "port": 8770
     }
   ]

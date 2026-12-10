@@ -2937,3 +2937,32 @@ Bei vielen Warnungen steht gleich ein Knopf dabei, der das Problem behebt, etwa 
 - **Chat hält, was er sagt (104–105):** Die Antwort des Chats versprach Stapelrand und 3 Stück, gebaut wurde beides nicht. Die App gleicht jetzt deinen Wunsch und die Antwort mit den Arbeitsschritten ab und ergänzt Fehlendes. Neu ist eine Stückzahl unter „Ergebnis“, die auch der Export nutzt.
 - **Lehre:** Ein Sprachmodell schreibt in seiner Antwort oft mehr, als es in die strukturierte Liste einträgt. Die App darf „übernommen“ nur melden, wenn es wirklich gebaut ist. Gleich beim ersten Mal hätte ich die naheliegenden Wörter („Bauteile“) mittesten sollen.
 - **Weg durch die App (106):** Nach dem Bauen im Wunsch geht es direkt dorthin, wo man das Bauteil bearbeitet.
+
+
+## Prompt 107 – „anzahl der boxen 3“ und alte Seite im Browser-Speicher (10.12.2026)
+
+**Prompt:**
+> klappt immer noch nicht mit den 3 boxen er macht immer nur eine auch in der liste am ende ist nur eine
+
+(dazu ein Screenshot: Anpassen, Ansicht Kasten, eingegeben „anzahl der boxen 3“. Der Chat antwortete „Ich habe deine Box … vervielfacht. Du hast jetzt drei Boxen.“, unter Ergebnis stand „1 Teil“.)
+
+**Ursache (ehrlich):** Es waren wieder zwei Gründe.
+- **Alte Seite:** Auf dem Screenshot fehlt die Zeile „Stückzahl“ (seit Prompt 104), und die Antwort hat noch den alten Satz. Der Browser hat eine alte index.html aus seinem Speicher gezeigt und damit die alten Skripte geladen. Das `?v=…` hilft nur, wenn die index.html selbst neu geladen wird. Der Prüf-Server (`python -m http.server`) erlaubt dem Browser, sie eine Weile aufzuheben.
+- **Zahl hinter dem Wort:** Auch der neue Stand hätte „anzahl der boxen 3“ nicht erkannt. Er suchte nur die Zahl vor dem Wort („3 Boxen“).
+
+**Ergebnis:**
+- **Zahl hinter dem Wort:** „anzahl der boxen 3“, „Stückzahl: 4“, „kisten 3“ und „anzahl drei“ setzen jetzt die Stückzahl. „Kisten 40 mm hoch“ und „mach die wand 2 mm“ setzen keine.
+- **Neuer Prüf-Server `server.py`:** Er arbeitet wie bisher, sagt dem Browser aber, dass er bei jedem Laden nachfragen soll, ob es neue Dateien gibt (`Cache-Control: no-cache`). `.claude/launch.json` startet jetzt diesen Server.
+
+**Geprüft:**
+- Neun Testsätze gehen richtig aus.
+- Echter Chat: „bau mir eine box 30 30 30 mm“, dann in Anpassen mit der Ansicht Kasten „anzahl der boxen 3“. Ergebnis: Stückzahl 3; im Export „Deine Bauteile (3)“ und „3 × Box“.
+- Der Server schickt `Cache-Control: no-cache`, die Seite lädt chat.js mit `?v=107`. Konsole ohne Fehler.
+
+**Hinweis:** Im Kasten legt „Teil hinzufügen“ weiter ein Teil nach dem anderen ab; die Stückzahl gilt für den Export.
+
+**Bild:** 107-export-drei-boxen.jpg
+
+**Dateien:** js/chat/chat.js, server.py (neu), .claude/launch.json, index.html und tests/vermittler-test.html (v=107), prompt-log.md, prompt-log-bilder/107-export-drei-boxen.jpg
+
+**Commit-Nachricht:** Prompt 107: Stückzahl auch mit Zahl hinter dem Wort, Prüf-Server ohne Browser-Speicher
