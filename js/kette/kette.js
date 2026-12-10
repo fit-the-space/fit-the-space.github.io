@@ -15,6 +15,9 @@ const eigeneFelder=B=>[...(B.art==="grundkoerper"?(B.masse||[]):[]),...Object.va
 // Katalogeintrag eines Glieds: Baustein (b) oder Operation (op, Etappe 3)
 const KG=x=>x.op?(KATALOG.operationen[x.op]?{...KATALOG.operationen[x.op],art:"operation"}:null):KAT_B[x.b];
 const ketteLeer=()=>({eingaben:[],glieder:[],wahl:null,n:0});
+// Prompt 104: Stückzahl des Bauteils (state.kette.anzahl, fehlt = 1) – unter „Ergebnis“ einstellbar, im Export so oft auf dem Druckbett
+const KETTE_ANZAHL_MAX=20;
+const ketteAnzahl=k=>Math.max(1,Math.min(KETTE_ANZAHL_MAX,Math.round(k.anzahl||1)));
 const grundVon=k=>k.glieder.find(g=>KAT_B[g.b]&&KAT_B[g.b].art==="grundkoerper")||null;
 const hatZusatz=(k,b)=>k.glieder.some(g=>g.b===b);
 const BOX_GRUND=["box","schale"];

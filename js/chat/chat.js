@@ -17,7 +17,7 @@ function chatSenden(ort,feld){
   state.chat.push({von:"du",text,ort}); feld.value=""; feldHoehe(feld); chatWartet=true; renderChat(); speichern();
   vermittlerFragen(text,verlauf,ort).then(r=>{
     chatWartet=false;
-    const m=r.ok?antwortVerarbeiten(r.d,ort):{von:"app",ort,ausfall:r.art==="ausfall",text:r.art==="ausfall"?AUSFALL_TEXT:r.text,versuche:r.versuche};
+    const m=r.ok?antwortVerarbeiten(r.d,ort,text):{von:"app",ort,ausfall:r.art==="ausfall",text:r.art==="ausfall"?AUSFALL_TEXT:r.text,versuche:r.versuche};
     state.chat.push(m); if(state.chat.length>CHAT_MAX) state.chat=state.chat.slice(-CHAT_MAX);
     renderAll(); speichern();
   });
@@ -42,9 +42,36 @@ function suchwunsch(d,ort){
   // Prompt 94: Eine Grenze (z. B. Räder drehen sich nicht) steht trotzdem in der Blase
   return {von:"app",ort,text:d.antwort,anbieter:d.anbieter,modell:d.modell,grenzen:d.grenzen||[],fehlt:[],suchbegriff:d.suchbegriff,gesucht:true,versuche:d.versuche};
 }
-function antwortVerarbeiten(d,ort){
+/* Prompt 104: Was im Wunsch ausdrücklich steht, aber im Vorschlag fehlt, ergänzt die App selbst – das Sprachmodell schreibt
+   manchmal „Stapelrand hinzugefügt“, lässt ihn in der Kette aber weg. Nur eindeutige Wörter, nicht bei „ohne“, „kein“, „nicht“.
+   Die Stückzahl („3 Stück“, „drei Kisten“) kennt die Kette selbst (state.kette.anzahl); das Sprachmodell liefert sie nicht. */
+const WUNSCH_ZUSATZ=[["stapelrand",/stapelbar|stapeln|stapelrand/i],["deckel",/\b(mit|einen?|und)\s+(\S+\s+)?deckel\b|\bdeckel\s+(dazu|drauf|hinzu|obendrauf)/i]];
+const verneint=(t,re)=>new RegExp(`\\b(ohne|keine?n?|nicht)\\s+(\\S+\\s+){0,2}\\S*(${re.source})`,"i").test(t);
+const ZAHLWORT={ein:1,eine:1,einen:1,zwei:2,drei:3,vier:4,"fünf":5,sechs:6,sieben:7,acht:8,neun:9,zehn:10,elf:11,"zwölf":12};
+function stueckzahlAusText(t){
+  const m=String(t||"").match(/(?:^|[^\d,.])(\d{1,2}|eine?n?|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf)\s*(?:[x×](?!\s*\d)|stück\b|stk\b|exemplare?\b|kisten\b|boxen\b|schalen\b|davon\b|mal\s+(?:drucken|bauen|haben)\b)/i);
+  if(!m) return 0; const w=m[1].toLowerCase(), n=ZAHLWORT[w]||parseInt(w,10); return n>=1&&n<=KETTE_ANZAHL_MAX?n:0; }
+function wunschAbgleichen(text,erg,sichern){
+  const t=String(text||""), dazu=[]; let geaendert=false;
+  const vorAenderung=()=>{ if(sichern){ verlaufMerken(true); sichern=false; } };   // Rückgängig: Stand vor der Ergänzung
+  for(const [b,re] of WUNSCH_ZUSATZ){ const k=state.kette, g=grundVon(k), Z=KAT_B[b];
+    if(!re.test(t)||verneint(t,re)||hatZusatz(k,b)||!Z||!Z.bereit) continue;
+    if(g?(Z.nurFuer&&!Z.nurFuer.includes(g.b)):!(Z.auchNetz&&netzEingabe(k))) continue;
+    vorAenderung(); ketteMeldung=""; zusatzHinzufuegen(b,"chat");
+    if(ketteMeldung){ weglassen(erg,Z.name,ketteMeldung.replace(/^[^:]+:\s*/,"")); ketteMeldung=""; }
+    else if(hatZusatz(state.kette,b)){ dazu.push(Z.name); geaendert=true; } }
+  if(dazu.length) erg.abweichungen.push(`${dazu.join(" und ")} ergänzt – stand in deinem Wunsch`);
+  const n=stueckzahlAusText(t), k=state.kette;
+  if(n&&(grundVon(k)||netzEingabe(k))&&n!==(k.anzahl||1)){ vorAenderung(); k.anzahl=n; geaendert=true; erg.abweichungen.push(`Stückzahl ${n} – steht unter „Ergebnis“`); }
+  if(geaendert){ const neu=state.kette.glieder.filter(x=>x.h==="chat"&&dazu.includes((KG(x)||{}).name)).map(x=>x.id); for(const id of neu) chatNeu.add(id); }
+  return geaendert;
+}
+function antwortVerarbeiten(d,ort,text){
   const such=suchwunsch(d,ort); if(such) return such;
-  const schild=schildVorbereiten(d), erg=vorschlagUebernehmen(d);
+  const schild=schildVorbereiten(d), leer=!((d.kette||{}).glieder||[]).length;
+  const erg=vorschlagUebernehmen(d);
+  // Bei einem leeren Vorschlag (nur Antwort) hat vorschlagUebernehmen nichts gesichert – dann sichert der Abgleich selbst
+  if(!erg.abgelehnt&&(erg.uebernommen||leer)&&wunschAbgleichen(text,erg,leer)) erg.uebernommen=true;
   if(schild&&erg.uebernommen&&/\b(Scan|STL|Netz|Modell|Datei)/i.test(d.antwort||"")){ const t=state.v.wandplatte.text;
     d.antwort=`Hier ist dein Schild${t&&t!==SCHILD_TEXT?` mit „${t}“`:""}. Text, Größe und Schrift kannst du im Schritt Anpassen ändern.`; }
   return {von:"app",ort,text:d.antwort,anbieter:d.anbieter,modell:d.modell,grenzen:d.grenzen||[],fehlt:d.fehlt||[],suchbegriff:d.suchbegriff||"",
@@ -93,7 +120,7 @@ function nurNetzFehlt(f){ if(f.glied==="operation") return false;   // Netz „W
   const e=state.kette.eingaben.find(x=>x.id===f.id); return !!(e&&e.art==="netz"&&!NETZE.get(e.id)&&!e.name); }
 
 function ketteAufbauen(kv,erg,ablehnen){
-  const alt=state.kette, k=ketteLeer(); k.n=alt.n; ketteMeldung="";
+  const alt=state.kette, k=ketteLeer(); k.n=alt.n; if(alt.anzahl) k.anzahl=alt.anzahl; ketteMeldung="";
   // Prompt 79: Ein Ständer für einen Gegenstand ist die STL mit Fuß darunter (nicht mehr Fuß mit Mulde)
   if(kv.lage==="gegenstand"&&kv.glieder.some(g=>g.id==="fuss")){ kv.lage="modell";
     kv.glieder=[...kv.glieder.filter(g=>g.id!=="fuss"&&g.id!=="gegenstueck"),...(kv.glieder.some(g=>g.id==="vereinigen")?[]:[{id:"vereinigen",werte:[{name:"mit",zahl:0,text:"fuss"}]}])];

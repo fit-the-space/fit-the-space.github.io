@@ -66,8 +66,17 @@ function ketteZeichnen(box,voll){
   // Ergebnis
   gruppe("Ergebnis"); const lr=liste(), li=document.createElement("li"); li.className="glied ergebnis";
   const v=state.v[state.type]||{};
-  li.textContent=!g?"–":hatZusatz(k,"deckel")?"1 Datei · Box und Deckel nebeneinander":v.txt&&v.relief!=="vertieft"?"1 Teil, Beschriftung als eigenes Teil (3MF)":"1 Teil";
+  const ne=netzEingabe(k), mitTeil=!!g||!!(ne&&ne.rolle==="modell"), anz=ketteAnzahl(k);
+  li.textContent=!g?(mitTeil?"1 Teil":"–"):hatZusatz(k,"deckel")?"1 Datei · Box und Deckel nebeneinander":v.txt&&v.relief!=="vertieft"?"1 Teil, Beschriftung als eigenes Teil (3MF)":"1 Teil";
+  if(anz>1) li.textContent=li.textContent.replace(/^1 Teil\b/,`${anz} Teile`).replace(/^1 Datei · Box und Deckel nebeneinander/,`${anz} × Box und Deckel`);
   lr.appendChild(li);
+  // Prompt 104: Stückzahl – so oft kommt das Bauteil im Export aufs Druckbett
+  if(voll&&mitTeil){ const z=document.createElement("div"); z.className="stueckzahl"; z.setAttribute("role","group"); z.setAttribute("aria-label","Stückzahl");
+    const l=document.createElement("span"); l.textContent="Stückzahl";
+    const o=document.createElement("output"); o.textContent=String(anz); o.setAttribute("aria-live","polite");
+    const knopf=(t,d,lab)=>{ const b=document.createElement("button"); b.type="button"; b.className="btn small"; b.textContent=t; b.setAttribute("aria-label",lab);
+      b.disabled=d<0?anz<=1:anz>=KETTE_ANZAHL_MAX; b.addEventListener("click",()=>{ verlaufMerken(true); k.anzahl=anz+d; if(k.anzahl<=1) delete k.anzahl; renderAll(); verlaufMerken(); }); return b; };
+    z.append(l,knopf("−",-1,"Ein Stück weniger"),o,knopf("+",1,"Ein Stück mehr")); box.appendChild(z); }
   chatGrenzen("ergebnis");
   // Fehler ohne eigenes Glied (z. B. fehlender Grundkörper) stehen am Ergebnis
   if(k.eingaben.length||k.glieder.length) for(const f of pk.fehler.filter(f=>!f.id)) box.appendChild(grenzeKasten(f));   // ganz am Anfang noch keine Grenze zeigen

@@ -2837,3 +2837,34 @@ Bei vielen Warnungen steht gleich ein Knopf dabei, der das Problem behebt, etwa 
 **Dateien:** prompt-log.md, prompt-log-bilder/103-folie-neu.jpg (die Folien liegen auf claude.ai)
 
 **Commit-Nachricht:** Prompt 103: Neu-Folie mit Liste „Deine Teile“
+
+
+## Prompt 104 – Chat in Anpassen: Stapelrand und Stückzahl kommen wirklich an (10.12.2026)
+
+**Prompt:**
+> die zwischen chat hat nicht geklapp. die 3 boxen mit staplefunktion sind nicht gebaut woeden. im ersten chat auf der wunsch seite wurde die gezeigte box gebaut
+
+(dazu ein Screenshot: Box 50 × 30 × 20 mm. Der Chat schrieb „Hier sind deine 3 Kisten. Ich habe einen Stapelrand hinzugefügt …“ und „✓ In die Arbeitsschritte übernommen“. Unter Operationen stand aber nur die Box, unter Ergebnis „1 Teil“.)
+
+**Ursache (ehrlich):** Es waren zwei Fehler.
+- **Stapelrand:** Das Sprachmodell hat in seiner Antwort „Stapelrand hinzugefügt“ geschrieben, ihn in die Liste der Arbeitsschritte aber nicht eingetragen. Die App hat nur die Liste übernommen und trotzdem „übernommen“ gemeldet. Beim Nachstellen hat das Modell den Stapelrand einmal mitgeschickt; es ist also Zufall, ob er ankommt.
+- **Stückzahl:** Die App kannte für ein einzelnes Bauteil gar keine Stückzahl. Das Sprachmodell konnte „3 Stück“ deshalb nirgends eintragen. Die Antwort „Hier sind deine 3 Kisten“ war falsch.
+
+**Ergebnis:**
+- **Wunsch wird abgeglichen:** Steht im Wunsch ausdrücklich „stapelbar“ oder „mit Deckel“, ergänzt die App den Baustein selbst, wenn das Sprachmodell ihn vergessen hat. Bei „ohne“, „kein“ oder „nicht“ passiert nichts. Die Blase sagt dann: „Stapelrand ergänzt – stand in deinem Wunsch“.
+- **Neue Stückzahl:** Unter „Ergebnis“ gibt es jetzt „Stückzahl − 3 +“ (1 bis 20). Das Ergebnis heißt dann „3 Teile“. Im Export steht „3 × Box mit Stapelrand“, und alle drei kommen aufs Druckbett.
+- **Stückzahl aus dem Chat:** „3 Stück“, „drei Kisten“, „4x“ oder „5 Stk.“ setzt die Stückzahl. Maße wie „50 x 30“ zählen nicht. Die Blase sagt: „Stückzahl 3 – steht unter ‚Ergebnis‘“.
+- Rückgängig holt den Stand vor der Chat-Änderung zurück, auch die Stückzahl.
+
+**Geprüft:**
+- Echter Chat (Workers AI): Box im Wunsch, dann in Anpassen „mach die kiste stapelbar und ich brauche 3 stück“ → Box, Stapelrand, Stückzahl 3.
+- Fehlerfall nachgestellt (Antwort ohne Stapelrand) → Stapelrand wird ergänzt.
+- Nur Antwort ohne Arbeitsschritte, „ich brauche doch 5 stück“ → Stückzahl 5; Rückgängig → 3.
+- Export: „Deine Bauteile (5)“, „5 × Box mit Stapelrand“.
+- Laptop 1280 × 800 hell, Handy 390 × 844 hell und 320 × 568 dunkel: nichts läuft über, Knöpfe am Handy 44 × 44 px, Konsole ohne Fehler.
+
+**Bild:** 104-stueckzahl.jpg
+
+**Dateien:** js/chat/chat.js, js/kette/kette.js, js/ui/kette-liste.js, js/ui/export.js, css/style.css, index.html und tests/vermittler-test.html (v=104), prompt-log.md, prompt-log-bilder/104-stueckzahl.jpg
+
+**Commit-Nachricht:** Prompt 104: Chat in Anpassen übernimmt Stapelrand und Stückzahl

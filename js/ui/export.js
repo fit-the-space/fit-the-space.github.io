@@ -23,7 +23,7 @@ function exportTeile(){
     g.anzahl++; g.nrn.push(i+1); });
   const geplant=gruppen.size>0;
   if(grund&&current&&!current.netz){ const k=teilKey(state.type,state.v[state.type]), ops=state.kette.glieder.filter(x=>x.op); let g=gruppen.get(k);
-    if(!g){ g={basis:k,type:state.type,v:state.v[state.type],anzahl:1,nrn:[],neu:geplant}; gruppen.set(k,g); }
+    if(!g){ g={basis:k,type:state.type,v:state.v[state.type],anzahl:ketteAnzahl(state.kette),nrn:[],neu:geplant}; gruppen.set(k,g); }
     g.kette=true; g.key=k+(ops.length?JSON.stringify(ops.map(x=>[x.op,x.p])):""); }
   const out=[...gruppen.values()].flatMap(g=>{ const m=teilInfo(g).model, T=m.teile||[], ut=m.unterteilt; if(m.beispiel) return []; if(T.length<2) return [g];   // Beispiel ohne geladene STL wird nicht gedruckt
     const mitText=ut?-1:textStueck(m);
@@ -31,7 +31,7 @@ function exportTeile(){
       dims:ut?[ut.lx,ut.ly,m.dims[2]]:i?[t.bb[1]-t.bb[0],t.bb[3]-t.bb[2],t.bb[5]-t.bb[4]]:m.dims})); });
   // Aufbereitetes Netz ohne Grundkörper (Rolle „wird verändert“)
   const ne=netzEingabe(state.kette), nd=netzDaten(ne);
-  if(!grund&&nd&&ne.rolle==="modell"&&current){ const r=nd.erg, g={basis:"netz",netz:nd,eingabe:ne,v:{},anzahl:1,nrn:[],kette:true,neu:geplant}, ops=JSON.stringify(state.kette.glieder.map(x=>[x.op||x.b,x.p]));
+  if(!grund&&nd&&ne.rolle==="modell"&&current){ const r=nd.erg, g={basis:"netz",netz:nd,eingabe:ne,v:{},anzahl:ketteAnzahl(state.kette),nrn:[],kette:true,neu:geplant}, ops=JSON.stringify(state.kette.glieder.map(x=>[x.op||x.b,x.p]));
     out.push({...g,key:"netz"+nd.name+ops,netzTeil:r?r.mesh:nd.netz,dims:r?r.dims:nd.dims});
     for(const [i,t] of (r?r.teile:[]).entries()){ const n=druckNetz(t.mesh,"Boden unten"); out.push({...g,key:`netz${nd.name}${ops}:${i}`,netzTeil:t.mesh,teilTitel:t.name,dims:[n.w,n.d,n.h]}); } }
   return [...GEMERKT,...out];
