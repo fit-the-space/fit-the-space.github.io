@@ -3075,3 +3075,27 @@ Bei vielen Warnungen steht gleich ein Knopf dabei, der das Problem behebt, etwa 
 **Dateien:** CLAUDE.md, prompt-log.md, prompt-log-bilder/111-online.jpg
 
 **Commit-Nachricht:** Prompt 111: App online unter fit-the-space.github.io
+
+
+## Prompt 112 – Folie „Online“ mit Link und QR-Code (10.12.2026)
+
+**Prompt:**
+> kannst du mir eine weiter folie erzeigen im selben sti mit link und qr code
+
+**Ergebnis:** Die Präsentation „Fit the Space – Zwischenstand“ hat als fünfte Folie „Online“, im selben Stil wie die anderen:
+- **Kopf:** Marke „ONLINE“ als schräger limettengrüner Aufkleber, daneben „seit 10. Dezember 2026“.
+- **Links:** der Titel „Selbst ausprobieren“, die Adresse **fit-the-space.github.io** als großer grüner Aufkleber (anklickbar) und vier Punkte: am Handy und am Laptop, kostenlos ohne Anmeldung, Chat mit KI inklusive, STL und Scans bleiben auf dem Gerät.
+- **Rechts:** der QR-Code als weiße Karte mit schwarzem Rand und versetztem Schatten, darunter das gelbe Schild „Mit der Handy-Kamera scannen“.
+- **Sprechernotiz:** erklärt die Adresse, die Datenschutz-Punkte und dass jede neue Fassung wenige Minuten nach dem Push online ist.
+
+**Technik:**
+- Der QR-Code führt auf https://fit-the-space.github.io/. Er wurde mit der Python-Bibliothek segno erzeugt (Fehlerkorrektur Q, Ruhezone 4 Module) und steckt als SVG direkt in der Folie, ohne Bilddatei, damit er gestochen scharf bleibt.
+- segno liegt nur im Arbeitsordner, nicht im Repository.
+
+**Geprüft:** Die Folie in 1920 × 1080 lokal mit Edge angezeigt: alles passt, nichts überlappt. Den QR-Code mit einem Handy scannen konnte ich nicht; das bitte einmal selbst ausprobieren.
+
+**Bild:** 112-folie-online.png
+
+**Dateien:** prompt-log.md, prompt-log-bilder/112-folie-online.png (die Folien liegen auf claude.ai)
+
+**Commit-Nachricht:** Prompt 112: Folie „Online“ mit Link und QR-Code
