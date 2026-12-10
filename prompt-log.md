@@ -2868,3 +2868,34 @@ Bei vielen Warnungen steht gleich ein Knopf dabei, der das Problem behebt, etwa 
 **Dateien:** js/chat/chat.js, js/kette/kette.js, js/ui/kette-liste.js, js/ui/export.js, css/style.css, index.html und tests/vermittler-test.html (v=104), prompt-log.md, prompt-log-bilder/104-stueckzahl.jpg
 
 **Commit-Nachricht:** Prompt 104: Chat in Anpassen übernimmt Stapelrand und Stückzahl
+
+## Prompt 105 – „3 bauteile“ wird erkannt, Antwort und Bauteil passen zusammen (10.12.2026)
+
+**Prompt:**
+> er baut immer noch keine 3 bauteile
+
+(dazu ein Screenshot: Anpassen mit der Ansicht Kasten. Eingegeben war „3 bauteile“. Der Chat antwortete „Ich baue dir 3 Kisten … Sie sind stapelbar.“ und „✓ In die Arbeitsschritte übernommen“. Unter Operationen stand nur die Box, unter Ergebnis „1 Teil“. Die Zeile „Stückzahl“ aus Prompt 104 fehlte; die Seite hatte also noch die alten Dateien geladen.)
+
+**Ursache (ehrlich):** Auch mit Prompt 104 wäre es schiefgegangen:
+- **„Bauteile“ fehlte:** Die Erkennung der Stückzahl kannte „Stück“, „Kisten“, „Boxen“ und „x“, aber nicht „Bauteile“ oder „Teile“. Das Wort, das am nächsten liegt, hatte ich nicht bedacht.
+- **„stapelbar“ nur in der Antwort:** Das Wort stand nicht in deinem Satz, sondern nur in der Antwort des Chats. Die App hat nur deinen Satz geprüft. So konnte die Antwort wieder etwas versprechen, das nicht gebaut wurde.
+
+**Ergebnis:**
+- **Mehr Wörter für die Stückzahl:** „Bauteile“, „Teile“, „Kiste(n)“, „Kästen“, „Behälter“, „Halter“, „Schilder“ und „Stücke“. Auch eine Zahl allein, z. B. „3“, gilt als Stückzahl. „In 4 Teile unterteilen“ oder „4 Fächer“ setzen keine Stückzahl.
+- **Was die Antwort verspricht, wird gebaut:** Schreibt der Chat „stapelbar“ oder „mit Deckel“, kommt der Baustein dazu. Die Blase sagt dann „Stapelrand ergänzt – stand in der Antwort“.
+- **Zahl aus der Antwort:** Nennt die Antwort eine Stückzahl, gilt sie nur, wenn dieselbe Zahl auch in deinem Satz steht. Beispiel: „ich brauche vier“ und die Antwort „4 Kisten“ ergibt 4. Bei „mach sie höher“ und der Antwort „7 Kisten“ ändert sich nichts.
+
+**Geprüft:**
+- Echter Chat: im Wunsch „Ich brauche stapelbare Kisten, 40 mm hoch“, dann in Anpassen (Ansicht Kasten) „3 bauteile“. Ergebnis: Box, Stapelrand, Stückzahl 3, Ergebnis „3 Teile“.
+- Dein Fall nachgestellt mit der Antwort aus dem Screenshot: Stapelrand und Stückzahl 3 kommen dazu.
+- Neun Testsätze für die Stückzahl gehen richtig aus.
+- Laptop 1280 × 800 hell, Konsole ohne Fehler. Am Handy hat sich nichts an der Darstellung geändert (geprüft in Prompt 104).
+- Fehler beim Committen: Die „“ in der Commit-Nachricht hat PowerShell wieder als Anführungszeichen gelesen; Nachricht dann über eine Datei übergeben.
+
+**Hinweis:** Die Stückzahl gilt für den Export: Alle 3 kommen aufs Druckbett. Im Kasten legt „Teil hinzufügen“ weiter ein Teil nach dem anderen ab.
+
+**Bild:** 105-drei-bauteile.jpg
+
+**Dateien:** js/chat/chat.js, index.html und tests/vermittler-test.html (v=105), prompt-log.md, prompt-log-bilder/105-drei-bauteile.jpg
+
+**Commit-Nachricht:** Prompt 105: Chat erkennt „3 bauteile“ und baut, was die Antwort verspricht

@@ -30,8 +30,8 @@ Teil 2 schickt die Testwünsche an den bereitgestellten Vermittler (nur, wenn do
 <table id="live"><thead><tr><th>Wunsch</th><th>Anbieter</th><th>Antwort</th><th>Kette · Grenzen · fehlt</th></tr></thead><tbody></tbody></table>
 
 <script type="module">
-import { erstelleVermittler, katalogAuswerten, katalogLesen } from "../vermittler/kern.js?v=104";
-const katalogText = await (await fetch("../js/katalog/katalog.js?v=104")).text();
+import { erstelleVermittler, katalogAuswerten, katalogLesen } from "../vermittler/kern.js?v=105";
+const katalogText = await (await fetch("../js/katalog/katalog.js?v=105")).text();
 const ids = katalogAuswerten(katalogLesen(katalogText)).ids;
 const SCHLUESSEL = { GROQ_API_KEY: "TEST-nur-vorgetaeuscht-groq-1234567890", MISTRAL_API_KEY: "TEST-nur-vorgetaeuscht-mistral-0987654321" };   // keine echten Schlüssel
 const zeile = (name, ok, details) => { const tr = document.createElement("tr");
@@ -190,7 +190,7 @@ const ursprung = { ERLAUBTE_URSPRUENGE: location.origin };
 
 // 11a Reiner Suchwunsch (Prompt 71): ohne Glieder bleibt der Suchbegriff, die Kette wird „Modell ändern“ mit leerem Netz;
 // ohne Suchbegriff (z. B. Uhr mit Grenze) bleibt alles leer wie bisher
-{ const m = await import("../vermittler/kern.js?v=104"); const ids = { eingaben: ["masse", "netz", "querschnitt", "normteil"], glieder: ["box"], grenzen: ["beweglich"] };
+{ const m = await import("../vermittler/kern.js?v=105"); const ids = { eingaben: ["masse", "netz", "querschnitt", "normteil"], glieder: ["box"], grenzen: ["beweglich"] };
   const a = m.antwortPruefen(JSON.stringify({ antwort: "Ich suche in einer freien Modell-Datenbank nach Vasen.", kette: { lage: "modell", eingaben: [], glieder: [] }, grenzen: [], fehlt: [], suchbegriff: "vase" }), ids);
   zeile("Suchwunsch ohne Glieder behält den Suchbegriff", a && a.suchbegriff === "vase" && a.kette.lage === "modell" && a.fehlt.join() === "netz" && a.kette.eingaben[0].art === "netz", JSON.stringify(a));
   const b = m.antwortPruefen(JSON.stringify({ antwort: "Bewegliche Teile kann die App nicht.", kette: { lage: "keine", eingaben: [], glieder: [] }, grenzen: [{ grenze: "beweglich", glied: "ergebnis" }], fehlt: [], suchbegriff: "clock" }), ids);
@@ -221,7 +221,7 @@ const ursprung = { ERLAUBTE_URSPRUENGE: location.origin };
   for (let i = 0; i < 3; i++) st.push((await v.fetch(suche("vase"), e)).status);
   const chat = (await v.fetch(anfrage(wunsch()), e)).status;
   zeile("Suche: eigenes Limit, nimmt dem Chat nichts weg", st.join() === "200,200,429" && chat === 200, st.join() + " · Chat " + chat);
-  const km = await import("../vermittler/kern.js?v=104");
+  const km = await import("../vermittler/kern.js?v=105");
   const mm = ["63 68 63", "70x70x150", "48 x 46 x 57 mm", "121.63 x 121.63 x 81.95", "10 x 8 x 4 cm", "groß", "20 x 30"].map(km.mmfMasse);
   zeile("Suche: Maße aus freiem Text vereinheitlicht", mm.join("|") === "63 × 68 × 63 mm|70 × 70 × 150 mm|48 × 46 × 57 mm|121,6 × 121,6 × 82 mm|10 × 8 × 4 cm||", mm.join("|")); }
 
@@ -233,7 +233,7 @@ const ursprung = { ERLAUBTE_URSPRUENGE: location.origin };
   zeile("Websuche ohne TAVILY_API_KEY → nicht eingerichtet", d.ok === false && d.fehler === "nicht_eingerichtet", JSON.stringify(d));
   tavilyAufrufe = []; const r = await lesen(await neu().fetch(web("cable clip"), env({ ...ursprung, TAVILY_API_KEY: TAV }))); d = JSON.parse(r.text);
   const t0 = d.treffer && d.treffer[0], t1 = d.treffer && d.treffer[1], t2 = d.treffer && d.treffer[2];
-  { const kt = await import("../vermittler/kern.js?v=104"), c = kt.webTitel("🚙 Audi Q8 Organizer, Kartenhalter · STL File for 3D printing · Cults");
+  { const kt = await import("../vermittler/kern.js?v=105"), c = kt.webTitel("🚙 Audi Q8 Organizer, Kartenhalter · STL File for 3D printing · Cults");
     zeile("Websuche: Cults-Titel ohne „STL File for 3D printing · Cults“", c.name === "🚙 Audi Q8 Organizer, Kartenhalter", JSON.stringify(c)); }
   zeile("Websuche: Thangs-Urheber aus der Adresse, MakerWorld-Bild klein", t2 && t2.plattform === "Thangs" && t2.urheber === "iamfiredragon3d" && /resize,w_300\//.test(t2.bild), JSON.stringify(t2));
   zeile("Websuche: nur Modellseiten, ohne Doppel, Name und Urheber aus dem Titel", r.status === 200 && d.ok && d.treffer.length === 3
@@ -257,7 +257,7 @@ const ursprung = { ERLAUBTE_URSPRUENGE: location.origin };
   for (let i = 0; i < 3; i++) st.push((await v.fetch(web("clip"), e)).status);
   const mmf = (await v.fetch({ ...anfrage({ q: "vase", seite: 1 }), url: "https://vermittler.test/suche" }, e)).status;
   zeile("Websuche: eigenes Limit, nimmt der MyMiniFactory-Suche nichts weg", st.join() === "200,200,429" && mmf === 200, st.join() + " · Suche " + mmf);
-  const km0 = await import("../vermittler/kern.js?v=104");
+  const km0 = await import("../vermittler/kern.js?v=105");
   const g = new km0.WaechterLogik(new km0.SpeicherImArbeitsspeicher()); let n = 0;
   const S = km0.STANDARD;
   for (let i = 0; i < 40; i++) if ((await g.zulassen("a" + (i % 2), { minute: 99, tagAdresse: S.websucheTagAdresse, tag: S.websucheTag }, "websuche:")).ok) n++;
@@ -271,7 +271,7 @@ const ursprung = { ERLAUBTE_URSPRUENGE: location.origin };
   zeile("Antwort auf Englisch → nächster Anbieter", d.anbieter === "Mistral" && d.versuche[0].ergebnis === "format", JSON.stringify(d.versuche) + " · " + d.antwort); }
 
 // 11c Sie-Form → Du-Form; „sie“ als Pronomen bleibt
-{ const m = await import("../vermittler/kern.js?v=104"); const proben = [
+{ const m = await import("../vermittler/kern.js?v=105"); const proben = [
     ["Bitte beachten Sie, dass die Schraube nicht gedruckt wird.", "Beachte, dass die Schraube nicht gedruckt wird."],
     ["Laden Sie einen Scan. Sie können die Maße danach ändern.", "Lade einen Scan. Du kannst die Maße danach ändern."],
     ["Die Box ist stapelbar, sie hat einen Stapelrand.", "Die Box ist stapelbar, sie hat einen Stapelrand."],

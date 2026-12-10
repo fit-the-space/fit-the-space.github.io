@@ -48,20 +48,34 @@ function suchwunsch(d,ort){
 const WUNSCH_ZUSATZ=[["stapelrand",/stapelbar|stapeln|stapelrand/i],["deckel",/\b(mit|einen?|und)\s+(\S+\s+)?deckel\b|\bdeckel\s+(dazu|drauf|hinzu|obendrauf)/i]];
 const verneint=(t,re)=>new RegExp(`\\b(ohne|keine?n?|nicht)\\s+(\\S+\\s+){0,2}\\S*(${re.source})`,"i").test(t);
 const ZAHLWORT={ein:1,eine:1,einen:1,zwei:2,drei:3,vier:4,"fünf":5,sechs:6,sieben:7,acht:8,neun:9,zehn:10,elf:11,"zwölf":12};
+/* Prompt 105: auch „3 bauteile“, „3 teile“, „drei Behälter“; eine Zahl allein („3“) gilt ebenfalls als Stückzahl */
+const ZAHL_RE="(\\d{1,2}|eine?n?|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf)";
+const STUECK_RE=new RegExp(`(?:^|[^\\d,.])${ZAHL_RE}\\s*(?:[x×](?!\\s*\\d)|stücke?\\b|stk\\b|exemplare?\\b|(?:bau)?teile?\\b|kisten?\\b|kästen\\b|boxe?n?\\b|schalen?\\b|behälter\\b|halter\\b|schilder\\b|davon\\b|mal\\s+(?:drucken|bauen|haben)\\b)`,"i");
+const zahlVon=w=>{ w=w.toLowerCase(); const n=ZAHLWORT[w]||parseInt(w,10); return n>=1&&n<=KETTE_ANZAHL_MAX?n:0; };
 function stueckzahlAusText(t){
-  const m=String(t||"").match(/(?:^|[^\d,.])(\d{1,2}|eine?n?|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf)\s*(?:[x×](?!\s*\d)|stück\b|stk\b|exemplare?\b|kisten\b|boxen\b|schalen\b|davon\b|mal\s+(?:drucken|bauen|haben)\b)/i);
-  if(!m) return 0; const w=m[1].toLowerCase(), n=ZAHLWORT[w]||parseInt(w,10); return n>=1&&n<=KETTE_ANZAHL_MAX?n:0; }
-function wunschAbgleichen(text,erg,sichern){
-  const t=String(text||""), dazu=[]; let geaendert=false;
+  t=String(t||""); const allein=t.match(/^\s*(\d{1,2})\s*[.!]?\s*$/); if(allein) return zahlVon(allein[1]);
+  // „in 4 Teile unterteilen“ oder „4 Fächer“ ist keine Stückzahl
+  const unterteilt=/unterteil|aufteil|fach|fäch|trenn/i.test(t);
+  for(const m of t.matchAll(new RegExp(STUECK_RE.source,"gi"))){ if(unterteilt&&/teil/i.test(m[0])) continue; return zahlVon(m[1]); }
+  return 0; }
+/* Prompt 105: Was die Antwort des Chats verspricht („Sie sind stapelbar“, „3 Kisten“), muss auch gebaut werden. Die Stückzahl aus
+   der Antwort gilt nur, wenn dieselbe Zahl auch im Wunsch steht (sonst könnte eine erfundene Zahl durchrutschen). */
+function wunschAbgleichen(text,erg,sichern,antwort){
+  const t=String(text||""), a=String(antwort||""), dazu=[], ausAntwort=[]; let geaendert=false;
   const vorAenderung=()=>{ if(sichern){ verlaufMerken(true); sichern=false; } };   // Rückgängig: Stand vor der Ergänzung
   for(const [b,re] of WUNSCH_ZUSATZ){ const k=state.kette, g=grundVon(k), Z=KAT_B[b];
-    if(!re.test(t)||verneint(t,re)||hatZusatz(k,b)||!Z||!Z.bereit) continue;
+    const imWunsch=re.test(t)&&!verneint(t,re), inAntwort=!imWunsch&&!re.test(t)&&re.test(a)&&!verneint(a,re);
+    if(!(imWunsch||inAntwort)||hatZusatz(k,b)||!Z||!Z.bereit) continue;
+    if(inAntwort) ausAntwort.push(Z.name);
     if(g?(Z.nurFuer&&!Z.nurFuer.includes(g.b)):!(Z.auchNetz&&netzEingabe(k))) continue;
     vorAenderung(); ketteMeldung=""; zusatzHinzufuegen(b,"chat");
     if(ketteMeldung){ weglassen(erg,Z.name,ketteMeldung.replace(/^[^:]+:\s*/,"")); ketteMeldung=""; }
     else if(hatZusatz(state.kette,b)){ dazu.push(Z.name); geaendert=true; } }
-  if(dazu.length) erg.abweichungen.push(`${dazu.join(" und ")} ergänzt – stand in deinem Wunsch`);
-  const n=stueckzahlAusText(t), k=state.kette;
+  const ausW=dazu.filter(x=>!ausAntwort.includes(x)), ausA=dazu.filter(x=>ausAntwort.includes(x));
+  if(ausW.length) erg.abweichungen.push(`${ausW.join(" und ")} ergänzt – stand in deinem Wunsch`);
+  if(ausA.length) erg.abweichungen.push(`${ausA.join(" und ")} ergänzt – stand in der Antwort`);
+  let n=stueckzahlAusText(t); const k=state.kette;
+  if(!n){ const na=stueckzahlAusText(a); if(na>1&&new RegExp(`(^|\\D)${na}(\\D|$)|\\b${Object.keys(ZAHLWORT).find(w=>ZAHLWORT[w]===na&&w.length>3)||"#"}\\b`,"i").test(t)) n=na; }
   if(n&&(grundVon(k)||netzEingabe(k))&&n!==(k.anzahl||1)){ vorAenderung(); k.anzahl=n; geaendert=true; erg.abweichungen.push(`Stückzahl ${n} – steht unter „Ergebnis“`); }
   if(geaendert){ const neu=state.kette.glieder.filter(x=>x.h==="chat"&&dazu.includes((KG(x)||{}).name)).map(x=>x.id); for(const id of neu) chatNeu.add(id); }
   return geaendert;
@@ -71,7 +85,7 @@ function antwortVerarbeiten(d,ort,text){
   const schild=schildVorbereiten(d), leer=!((d.kette||{}).glieder||[]).length;
   const erg=vorschlagUebernehmen(d);
   // Bei einem leeren Vorschlag (nur Antwort) hat vorschlagUebernehmen nichts gesichert – dann sichert der Abgleich selbst
-  if(!erg.abgelehnt&&(erg.uebernommen||leer)&&wunschAbgleichen(text,erg,leer)) erg.uebernommen=true;
+  if(!erg.abgelehnt&&(erg.uebernommen||leer)&&wunschAbgleichen(text,erg,leer,d.antwort)) erg.uebernommen=true;
   if(schild&&erg.uebernommen&&/\b(Scan|STL|Netz|Modell|Datei)/i.test(d.antwort||"")){ const t=state.v.wandplatte.text;
     d.antwort=`Hier ist dein Schild${t&&t!==SCHILD_TEXT?` mit „${t}“`:""}. Text, Größe und Schrift kannst du im Schritt Anpassen ändern.`; }
   return {von:"app",ort,text:d.antwort,anbieter:d.anbieter,modell:d.modell,grenzen:d.grenzen||[],fehlt:d.fehlt||[],suchbegriff:d.suchbegriff||"",
