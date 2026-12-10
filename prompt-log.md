@@ -3047,3 +3047,31 @@ Bei vielen Warnungen steht gleich ein Knopf dabei, der das Problem behebt, etwa 
 **Dateien:** js/chat/chat.js, vermittler/kern.js, index.html und tests/vermittler-test.html (v=110), prompt-log.md, prompt-log-bilder/110-49er-boxen.jpg
 
 **Commit-Nachricht:** Prompt 110: Bauraum gilt für jedes Stück einzeln
+
+
+## Prompt 111 – Die App ist online: https://fit-the-space.github.io/ (10.12.2026)
+
+**Prompts:**
+> habe wir schon eine web adresse?
+
+> kannst du mir einen genaue klikanleitung smat githab link geben
+
+> geht noch nicht dauert das was?
+
+**Entscheidung:** Das Repository wird öffentlich, damit GitHub Pages die App kostenlos ausliefert. Vorher geprüft:
+- Im Repository liegen keine Schlüssel; die stehen nur als Cloudflare-Secrets.
+- Das PDF der Aufgabe 6 steht in `.gitignore`.
+
+**Ergebnis:**
+- **Klickanleitung:** Lioba hat das Repository nach der Anleitung öffentlich gemacht. Weg: Settings → Danger Zone → Change visibility → Change to public. Danach hat sie GitHub Pages eingeschaltet: Settings → Pages → Deploy from a branch → `main` / `(root)` → Save.
+- **Adresse:** Die App läuft unter **https://fit-the-space.github.io/**, in der aktuellen Fassung (Skripte mit `?v=110`).
+- **Chat online:** Der Chat funktioniert dort. „bau mir eine box 40 40 40 mm“ baut die Box und springt zu Anpassen; die Konsole zeigt keine Fehler.
+- **CLAUDE.md angepasst:** Dort stand noch „vorerst privat“. Jetzt steht dort: öffentlich, mit der Adresse. Jeder Push ist nach wenigen Minuten online.
+
+**Zu „geht noch nicht“:** Als ich nachgesehen habe, lief die Seite schon. GitHub braucht nach dem Einschalten ein paar Minuten. Hat der Browser vorher „Nicht gefunden“ gesehen, kann er das noch kurz anzeigen; Neuladen mit Strg + F5 hilft.
+
+**Bild:** 111-online.jpg
+
+**Dateien:** CLAUDE.md, prompt-log.md, prompt-log-bilder/111-online.jpg
+
+**Commit-Nachricht:** Prompt 111: App online unter fit-the-space.github.io
