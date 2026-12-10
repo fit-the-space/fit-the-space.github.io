@@ -2993,3 +2993,32 @@ Bei vielen Warnungen steht gleich ein Knopf dabei, der das Problem behebt, etwa 
 **Dateien:** js/ui/anordnung.js, js/chat/chat.js, index.html und tests/vermittler-test.html (v=108), prompt-log.md, prompt-log-bilder/108-kasten-laptop-dunkel.jpg, prompt-log-bilder/108-kasten-handy.jpg
 
 **Commit-Nachricht:** Prompt 108: Stückzahl legt die Boxen auch in den Kasten
+
+
+## Prompt 109 – Falsche Bauraum-Meldung vom Chat (10.12.2026)
+
+**Prompt:**
+> die bauraumfehlermeldung stimmt nicht
+
+(dazu ein Screenshot: Box 40 × 40 × 40 mm, Stückzahl 3, eingegeben „bau mir 4“. Unter Ergebnis stand „! Grenze vom Chat · Ergebnis – Das Bauteil ist größer als der Bauraum des Druckers. Stattdessen: Höhe 40 mm“. Der Drucker hat 250 × 250 × 250 mm.)
+
+**Ursache (ehrlich):** Die Meldung hat nicht die App berechnet, sie kam vom Sprachmodell. Es hat zu „bau mir 4“ die Grenze „ueber_bauraum“ mitgeschickt, vermutlich weil es an alle Boxen zusammen dachte. Die App hat sie ungeprüft unter Ergebnis gestellt. Dabei prüft die App den Bauraum ohnehin selbst, mit den echten Maßen, in der „Laufenden Prüfung“. Nebenbei fiel auf: „bau mir 4“ hat die Stückzahl nicht gesetzt, sie stand weiter bei 3.
+
+**Ergebnis:**
+- **Keine Bauraum-Grenze vom Chat:** Die App übernimmt die Grenze „größer als der Bauraum“ nicht mehr vom Chat, weder in der Antwort noch in den Arbeitsschritten. Ob ein Teil passt, sagt nur die Laufende Prüfung.
+- **Alter Stand bereinigt:** Eine schon gespeicherte Meldung dieser Art wird beim Laden entfernt.
+- **„bau mir 4“:** Das setzt jetzt die Stückzahl 4, ebenso „mach 2 bitte“ und „druck mir noch drei“. „mach den rand 5“ setzt keine Stückzahl.
+- **Keine Rückfrage mehr:** Fragt das Sprachmodell trotzdem nach („Möchtest du 4 Boxen …?“), obwohl die App die Stückzahl schon gesetzt hat, ersetzt die App die Rückfrage. Dann steht dort: „Gern: 4 × Box, alle gleich. Die Stückzahl kannst du unter ‚Ergebnis‘ ändern.“
+
+**Geprüft:**
+- Echter Chat: Box 40 × 40 × 40 mm, dann „bau mir 4“. Ergebnis: Stückzahl 4, keine Bauraum-Meldung. Das Sprachmodell fragte dabei nach; deshalb die neue Bestätigung.
+- Nachgestellt mit der Grenze aus dem Screenshot: Sie erscheint nicht mehr, andere Grenzen (z. B. „beweglich“) bleiben.
+- Gespeicherte alte Meldung: nach dem Neuladen weg.
+- Laptop 1280 × 800 hell, Konsole ohne Fehler; die Darstellung am Handy ist unverändert.
+- Fehler unterwegs: Das Aufräumen alter Meldungen stand zuerst in chat.js und griff nicht, weil der gespeicherte Stand erst danach geladen wird. Jetzt steht es in zustand.js.
+
+**Bild:** 109-ohne-bauraum-meldung.jpg
+
+**Dateien:** js/chat/chat.js, js/zustand.js, index.html und tests/vermittler-test.html (v=109), prompt-log.md, prompt-log-bilder/109-ohne-bauraum-meldung.jpg
+
+**Commit-Nachricht:** Prompt 109: Keine Bauraum-Grenze mehr vom Chat, „bau mir 4“ setzt die Stückzahl

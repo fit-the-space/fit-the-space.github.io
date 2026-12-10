@@ -67,6 +67,8 @@ const STUECK_RE=new RegExp(`(?:^|[^\\d,.])${ZAHL_RE}\\s*(?:[x×](?!\\s*\\d)|stü
 const zahlVon=w=>{ w=w.toLowerCase(); const n=ZAHLWORT[w]||parseInt(w,10); return n>=1&&n<=KETTE_ANZAHL_MAX?n:0; };
 function stueckzahlAusText(t){
   t=String(t||""); const allein=t.match(/^\s*(\d{1,2})\s*[.!]?\s*$/); if(allein) return zahlVon(allein[1]);
+  // Prompt 109: „bau mir 4“, „mach 2“, „druck mir noch drei“ – nur Verb und Zahl, sonst nichts (nicht „mach den rand 5“)
+  const kurz=new RegExp(`^\\s*(?:bau|mach|druck|gib)\\w*\\s+(?:mir\\s+)?(?:noch\\s+|bitte\\s+)?${ZAHL_RE}\\s*(?:bitte)?\\s*[.!]?\\s*$`,"i").exec(t); if(kurz) return zahlVon(kurz[1]);
   // „in 4 Teile unterteilen“ oder „4 Fächer“ ist keine Stückzahl
   const unterteilt=/unterteil|aufteil|fach|fäch|trenn/i.test(t);
   for(const m of t.matchAll(new RegExp(STUECK_RE.source,"gi"))){ if(unterteilt&&/teil/i.test(m[0])) continue; return zahlVon(m[1]); }
@@ -96,12 +98,18 @@ function wunschAbgleichen(text,erg,sichern,antwort){
   if(geaendert){ const neu=state.kette.glieder.filter(x=>x.h==="chat"&&dazu.includes((KG(x)||{}).name)).map(x=>x.id); for(const id of neu) chatNeu.add(id); }
   return geaendert;
 }
-function antwortVerarbeiten(d,ort,text){
+/* Prompt 109: Grenzen, die die App selbst nachrechnet, kommen nicht vom Chat. Das Sprachmodell meldete „größer als der Bauraum“
+   bei einer Box 40 × 40 × 40 mm (es dachte an alle Stücke zusammen). Ob ein Teil passt, zeigt die Laufende Prüfung mit echten Maßen. */
+const GRENZEN_APP_PRUEFT=["ueber_bauraum"];function antwortVerarbeiten(d,ort,text){
+  d.grenzen=(d.grenzen||[]).filter(g=>!GRENZEN_APP_PRUEFT.includes(g.grenze));
   const such=suchwunsch(d,ort); if(such) return such;
   const schild=schildVorbereiten(d), leer=!((d.kette||{}).glieder||[]).length;
   const erg=vorschlagUebernehmen(d);
   // Bei einem leeren Vorschlag (nur Antwort) hat vorschlagUebernehmen nichts gesichert – dann sichert der Abgleich selbst
   if(!erg.abgelehnt&&(erg.uebernommen||leer)&&wunschAbgleichen(text,erg,leer,d.antwort)) erg.uebernommen=true;
+  // Prompt 109: Hat die App die Stückzahl selbst gesetzt, das Sprachmodell aber nachgefragt („Möchtest du 4 Boxen …?“): keine Rückfrage stehen lassen
+  if(erg.anzahlNeu&&/\?/.test(d.antwort||"")){ const g=grundVon(state.kette), name=g&&KAT_B[g.b]?KAT_B[g.b].name:"Bauteil";
+    d.antwort=`Gern: ${ketteAnzahl(state.kette)} × ${name}, alle gleich. Die Stückzahl kannst du unter „Ergebnis“ ändern.`; }
   if(schild&&erg.uebernommen&&/\b(Scan|STL|Netz|Modell|Datei)/i.test(d.antwort||"")){ const t=state.v.wandplatte.text;
     d.antwort=`Hier ist dein Schild${t&&t!==SCHILD_TEXT?` mit „${t}“`:""}. Text, Größe und Schrift kannst du im Schritt Anpassen ändern.`; }
   return {von:"app",ort,text:d.antwort,anbieter:d.anbieter,modell:d.modell,grenzen:d.grenzen||[],fehlt:d.fehlt||[],suchbegriff:d.suchbegriff||"",
@@ -269,7 +277,7 @@ function blaseApp(m){
     const k=document.createElement("button"); k.type="button"; k.className="btn small"; k.textContent="Ohne Chat weiter";
     k.addEventListener("click",()=>{ if(state.schritt!=="wunsch") schrittWechseln("wunsch"); const s=$("startChips"); if(s){ s.scrollIntoView({behavior:"smooth",block:"center"}); const c=s.querySelector(".lage"); if(c) c.focus(); } });
     z.appendChild(k); b.appendChild(z); }
-  for(const g of m.grenzen||[]) b.appendChild(grenzeKasten(grenzeAusChat(g)));
+  for(const g of (m.grenzen||[]).filter(g=>!GRENZEN_APP_PRUEFT.includes(g.grenze))) b.appendChild(grenzeKasten(grenzeAusChat(g)));
   if(m.anbieter){ const s=document.createElement("small"); s.className="chat-anbieter"; s.textContent=`über ${m.anbieter}${m.modell?" · "+m.modell:""}`; b.appendChild(s); }
   return b;
 }
