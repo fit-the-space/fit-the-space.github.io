@@ -134,7 +134,16 @@ function addItem(it){
   const rects=P.items.map(planRect).filter(o=>!o.it.stack), r=planRect({...it,a:0,b:0}), s=placeFree(r,rects);
   it.id=++P.n; it.a=s.a; it.b=s.b; P.items.push(it); selectItem(it.id);
 }
-$("planAdd").addEventListener("click",()=>addItem({type:state.type,v:clone(state.v[state.type]),rot:0}));
+/* Prompt 108: „Teil hinzufügen“ legt so viele Teile hinein, wie unter „Stückzahl“ stehen (state.kette.anzahl).
+   Jedes bekommt einen eigenen freien Platz; ausgewählt ist danach das letzte. */
+const neuAnzahl=()=>ketteAnzahl(state.kette);
+function kettenTeileHinzufuegen(nur){ const n=nur??neuAnzahl(), P=plan(), vorher=P.items.length;
+  for(let i=0;i<n;i++){ addItem({type:state.type,v:clone(state.v[state.type]),rot:0}); if(P.items.length===vorher+i) break; } }   // passt nicht (Wand): aufhören
+$("planAdd").addEventListener("click",()=>kettenTeileHinzufuegen());
+// Chat setzt die Stückzahl, während Kasten oder Wand offen ist: fehlende gleiche Teile gleich hineinlegen. Liefert die Zahl der neuen Teile.
+function stueckzahlInAnordnung(){ const P=plan(); if(!planAn()||P.sel!=null||bereichVon(state.type)!==state.page) return 0;
+  const k=teilKey(state.type,state.v[state.type]), da=P.items.filter(i=>teilKey(i.type,i.v)===k).length, fehlt=neuAnzahl()-da;
+  if(fehlt<=0) return 0; const vorher=P.items.length; kettenTeileHinzufuegen(fehlt); return P.items.length-vorher; }
 $("planDup").addEventListener("click",()=>{ const P=plan(), it=P.items.find(i=>i.id===P.sel); if(it) addItem({type:it.type,v:clone(it.v),rot:it.rot||0,stack:false}); });
 $("planRot").addEventListener("click",()=>{ const P=plan(), it=P.items.find(i=>i.id===P.sel); if(!it) return; it.rot=it.rot?0:1; clampItem(it); drawPlan(); savePlan(); });
 // Stapeln: auf eine Box stellen, auf der noch nichts steht (gleich große zuerst); zurück: auf einen freien Platz am Boden
@@ -160,7 +169,7 @@ $("planDel").addEventListener("click",()=>{ const P=plan(); P.items=P.items.filt
 $("toPlan").addEventListener("click",()=>{ const P=plan(); P.on=true; planCamera(); $("bed").scrollIntoView({behavior:"smooth",block:"start"});
   // Nach „Teil bearbeiten“: zurück in die Anordnung, das Teil bleibt ausgewählt
   if(P.edit!=null){ P.sel=P.edit; P.edit=null; renderAll(); return; }
-  addItem({type:state.type,v:clone(state.v[state.type]),rot:0}); });
+  kettenTeileHinzufuegen(); });
 $("planEdit").addEventListener("click",()=>{ const P=plan(); if(P.sel==null) return; const id=P.sel; P.edit=id; P.on=false; werkzeug="masse"; planCamera(); selectItem(id); });
 for(const b of document.querySelectorAll("#viewMode button")) b.addEventListener("click",()=>{ const P=plan(), on=b.dataset.mode==="plan"; if(P.on===on) return;
   P.on=on; if(!on){ P.sel=null; } else if(P.edit!=null){ P.sel=P.edit; P.edit=null; } planCamera(); renderAll(); });
@@ -242,9 +251,11 @@ function drawPlan(){
        `<text class="pl-nr" x="${r.a+r.w/2}" y="${y+r.h/2}" font-size="${fs}">${nr(r.it)}${up?"▲":""}</text>`; }
   // Ohne Auswahl: das Teil aus der Kette gestrichelt dort zeigen, wo „Teil hinzufügen“ es hinlegen würde
   const it0=P.items.find(i=>i.id===P.sel);
-  let neu=null;
-  if(!it0&&bereichVon(state.type)===state.page&&(!wand||mountOf(state.v[state.type])===A.art)){ const r=planRect({type:state.type,v:state.v[state.type],a:0,b:0,rot:0}), s=placeFree(r,rects.filter(o=>!o.it.stack)); neu={...r,a:s.a,b:s.b};
-    const y=CH-neu.b-neu.h; h+=`<rect class="pl-new" x="${neu.a}" y="${y}" width="${neu.w}" height="${neu.h}" rx="${Math.min(4,neu.w/4)}"/><text class="pl-nr" x="${neu.a+neu.w/2}" y="${y+neu.h/2}" font-size="${Math.min(fs0,Math.min(neu.w,neu.h)*0.6)}">+</text>`; }
+  const neue=[];
+  if(!it0&&bereichVon(state.type)===state.page&&(!wand||mountOf(state.v[state.type])===A.art)){ const r=planRect({type:state.type,v:state.v[state.type],a:0,b:0,rot:0}), belegt=rects.filter(o=>!o.it.stack);
+    // Prompt 108: so viele gestrichelte Teile, wie „Teil hinzufügen“ hineinlegt (Stückzahl)
+    for(let i=0;i<neuAnzahl();i++){ const s=placeFree(r,belegt), q={...r,a:s.a,b:s.b}; neue.push(q); belegt.push(q);
+      const y=CH-q.b-q.h; h+=`<rect class="pl-new" x="${q.a}" y="${y}" width="${q.w}" height="${q.h}" rx="${Math.min(4,q.w/4)}"/><text class="pl-nr" x="${q.a+q.w/2}" y="${y+q.h/2}" font-size="${Math.min(fs0,Math.min(q.w,q.h)*0.6)}">+</text>`; } }
   svg.innerHTML=h;
 
   // Liste der Teile: antippen wählt aus
@@ -259,6 +270,7 @@ function drawPlan(){
   // Auswahl: Knöpfe, Position und Hinweis in der Kette
   const it=P.items.find(i=>i.id===P.sel);
   for(const id of ["planDup","planRot","planStack","planEdit","planDel"]) $(id).disabled=!it;
+  $("planAdd").textContent=neuAnzahl()>1?`${neuAnzahl()} Teile hinzufügen`:"Teil hinzufügen";
   $("planReset").disabled=!P.items.length;
   const meR=it&&rects.find(r=>r.it===it);
   // Fit the Space: „Stapeln“ bleibt auch ohne Stapelrand anklickbar und erklärt dann, was fehlt (vorher nur ausgegraut)
@@ -266,10 +278,10 @@ function drawPlan(){
   $("planPos").hidden=!it;
   if(it){ const ins=$("planPos").querySelectorAll("input"); [it.a,it.b].forEach((x,k)=>{ if(document.activeElement!==ins[k]) ins[k].value=Math.round(x); }); ins[1].disabled=A.art==="tuer"; }
   const nichtStapelbar = it&&!wand&&!stapelbar(meR) ? (HALTERUNGEN[it.type].fields.some(f=>f.k==="stack") ? " Zum Stapeln in den Arbeitsschritten den Baustein „Stapelrand“ ergänzen." : "") : "";
-  $("planSel").textContent = planMsg ? planMsg : it ? `Teil ${nr(it)} ist ausgewählt. Änderungen in den Arbeitsschritten gelten nur für dieses Teil. Zum Verschieben ziehen.${nichtStapelbar}` : P.items.length ? "Kein Teil ausgewählt. Gestrichelt: das Teil aus den Arbeitsschritten, das „Teil hinzufügen“ dort hinlegt. Ein Teil antippen, um es zu verschieben oder zu ändern." : `Noch leer. Gestrichelt siehst du, wo das Teil aus den Arbeitsschritten hinkäme. Stell in den Arbeitsschritten ${wand?"eine Halterung":"eine Box"} ein und drück „Teil hinzufügen“. Oder unter „Einzelteil“ das Teil ansehen und dort „${A.dazu}“ drücken.`;
+  $("planSel").textContent = planMsg ? planMsg : it ? `Teil ${nr(it)} ist ausgewählt. Änderungen in den Arbeitsschritten gelten nur für dieses Teil. Zum Verschieben ziehen.${nichtStapelbar}` : P.items.length ? `Kein Teil ausgewählt. Gestrichelt: was „${$("planAdd").textContent}“ aus den Arbeitsschritten dort hinlegt. Ein Teil antippen, um es zu verschieben oder zu ändern.` : `Noch leer. Gestrichelt siehst du, wo das Teil aus den Arbeitsschritten hinkäme. Stell in den Arbeitsschritten ${wand?"eine Halterung":"eine Box"} ein und drück „${$("planAdd").textContent}“. Oder unter „Einzelteil“ das Teil ansehen und dort „${A.dazu}“ drücken.`;
   planMsg="";
   const fs=$("formSel"); fs.hidden=false;
-  fs.textContent = it ? `Du bearbeitest Teil ${nr(it)} ${A.ort}.` : `Neues Teil: ${A.ort} gestrichelt zu sehen, bis du „Teil hinzufügen“ drückst.`;
+  fs.textContent = it ? `Du bearbeitest Teil ${nr(it)} ${A.ort}.` : `Neues Teil: ${A.ort} gestrichelt zu sehen, bis du „${$("planAdd").textContent}“ drückst.`;
 
   // 3D: Netze aus dem Zwischenspeicher an ihre Stelle setzen
   const parts=rects.map(r=>{ const b=r.e.bb; if(!r.e.geo&&renderer) r.e.geo=meshGeo(r.e.mesh);
@@ -280,8 +292,8 @@ function drawPlan(){
     else if(r.it.rot) Object.assign(p,{x:r.a+b[3],y:r.b-b[0],z:Z(r).z-b[4],rot:1});
     else Object.assign(p,{x:r.a-b[0],y:r.b-b[2],z:Z(r).z-b[4]});
     return p; });
-  if(neu){ const b=neu.e.bb; if(!neu.e.geo&&renderer) neu.e.geo=meshGeo(neu.e.mesh);
-    parts.push(wand?{geo:neu.e.geo,ghost:true,x:CW-neu.a-neu.w-b[0],y:0,z:neu.b-b[4]}:{geo:neu.e.geo,ghost:true,x:neu.a-b[0],y:neu.b-b[2],z:-b[4]}); }
+  for(const q of neue){ const b=q.e.bb; if(!q.e.geo&&renderer) q.e.geo=meshGeo(q.e.mesh);
+    parts.push(wand?{geo:q.e.geo,ghost:true,x:CW-q.a-q.w-b[0],y:0,z:q.b-b[4]}:{geo:q.e.geo,ghost:true,x:q.a-b[0],y:q.b-b[2],z:-b[4]}); }
   const tuerDicke=(P.items.find(i=>mountOf(i.v)==="tuer")||{v:state.v[state.type]}).v.door||19;
   showPlan({kind:A.kind, art:A.art, W:CW, H:wand?CH:P.H, L:P.L, B:P.B, slots, door:tuerDicke, parts});
 

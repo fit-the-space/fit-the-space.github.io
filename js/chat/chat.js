@@ -22,6 +22,9 @@ function chatSenden(ort,feld){
     // Die Antwort steht dann dort unter „Änderung per Chat“.
     const springen=ort==="wunsch"&&m.uebernommen&&!m.abgelehnt&&state.schritt==="wunsch"&&schrittErreichbar("anpassen");
     if(springen) m.gesprungen=true;
+    // Prompt 108: Neue Stückzahl bei offenem Kasten (oder Wand): die Teile gleich hineinlegen
+    if(m.anzahlNeu&&!springen){ renderAll(); const n=stueckzahlInAnordnung(); if(n){ const A=planArt();
+      m.abweichungen=[...(m.abweichungen||[]),`${n} ${n>1?"Teile":"Teil"} ${A.kind==="wand"?"an die Wand gehängt":"in den Kasten gelegt"}`]; } }
     state.chat.push(m); if(state.chat.length>CHAT_MAX) state.chat=state.chat.slice(-CHAT_MAX);
     if(springen){ schrittWechseln("anpassen");
       // Am Handy steht die Vorschau oben: gleich zu den Arbeitsschritten (Maße und Zusätze) scrollen
@@ -89,7 +92,7 @@ function wunschAbgleichen(text,erg,sichern,antwort){
   if(ausA.length) erg.abweichungen.push(`${ausA.join(" und ")} ergänzt – stand in der Antwort`);
   let n=stueckzahlAusText(t); const k=state.kette;
   if(!n){ const na=stueckzahlAusText(a); if(na>1&&new RegExp(`(^|\\D)${na}(\\D|$)|\\b${Object.keys(ZAHLWORT).find(w=>ZAHLWORT[w]===na&&w.length>3)||"#"}\\b`,"i").test(t)) n=na; }
-  if(n&&(grundVon(k)||netzEingabe(k))&&n!==(k.anzahl||1)){ vorAenderung(); k.anzahl=n; geaendert=true; erg.abweichungen.push(`Stückzahl ${n} – steht unter „Ergebnis“`); }
+  if(n&&(grundVon(k)||netzEingabe(k))&&n!==(k.anzahl||1)){ vorAenderung(); k.anzahl=n; geaendert=true; erg.anzahlNeu=true; erg.abweichungen.push(`Stückzahl ${n} – steht unter „Ergebnis“`); }
   if(geaendert){ const neu=state.kette.glieder.filter(x=>x.h==="chat"&&dazu.includes((KG(x)||{}).name)).map(x=>x.id); for(const id of neu) chatNeu.add(id); }
   return geaendert;
 }
@@ -102,7 +105,7 @@ function antwortVerarbeiten(d,ort,text){
   if(schild&&erg.uebernommen&&/\b(Scan|STL|Netz|Modell|Datei)/i.test(d.antwort||"")){ const t=state.v.wandplatte.text;
     d.antwort=`Hier ist dein Schild${t&&t!==SCHILD_TEXT?` mit „${t}“`:""}. Text, Größe und Schrift kannst du im Schritt Anpassen ändern.`; }
   return {von:"app",ort,text:d.antwort,anbieter:d.anbieter,modell:d.modell,grenzen:d.grenzen||[],fehlt:d.fehlt||[],suchbegriff:d.suchbegriff||"",
-    uebernommen:erg.uebernommen,abgelehnt:erg.abgelehnt,abweichungen:erg.abweichungen,weggelassen:erg.weggelassen||[],versuche:d.versuche};   // versuche: nur für Test und Protokoll, nicht angezeigt
+    uebernommen:erg.uebernommen,abgelehnt:erg.abgelehnt,anzahlNeu:!!erg.anzahlNeu,abweichungen:erg.abweichungen,weggelassen:erg.weggelassen||[],versuche:d.versuche};   // versuche: nur für Test und Protokoll, nicht angezeigt
 }
 
 /* ---------- Vorschlag übernehmen oder ablehnen ---------- */

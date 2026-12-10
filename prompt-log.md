@@ -2966,3 +2966,30 @@ Bei vielen Warnungen steht gleich ein Knopf dabei, der das Problem behebt, etwa 
 **Dateien:** js/chat/chat.js, server.py (neu), .claude/launch.json, index.html und tests/vermittler-test.html (v=107), prompt-log.md, prompt-log-bilder/107-export-drei-boxen.jpg
 
 **Commit-Nachricht:** Prompt 107: Stückzahl auch mit Zahl hinter dem Wort, Prüf-Server ohne Browser-Speicher
+
+
+## Prompt 108 – Die Stückzahl kommt auch in den Kasten (10.12.2026)
+
+**Prompt:**
+> die liste am ende funktioniert jetzt aber in der box liegen die kisten noch nicht
+
+(Antwort auf meine Frage aus Prompt 107: „Soll ‚Teil hinzufügen‘ im Kasten gleich so viele Boxen hineinlegen, wie unter Stückzahl stehen?“)
+
+**Ergebnis:**
+- **Knopf mit Stückzahl:** „Teil hinzufügen“ legt jetzt so viele Teile hinein, wie unter „Stückzahl“ stehen. Bei 3 heißt der Knopf „3 Teile hinzufügen“. Jedes Teil bekommt einen eigenen freien Platz. Das gilt auch für „In den Kasten legen“ in der Ansicht Einzelteil und für die Wand.
+- **Vorschau:** Gestrichelt sind so viele Teile zu sehen, wie der Knopf hineinlegt; die Hinweistexte nennen den neuen Knopfnamen.
+- **Per Chat:** Setzt der Chat die Stückzahl, während der Kasten offen ist, legt die App die fehlenden gleichen Boxen gleich hinein. In der Blase steht: „3 Teile in den Kasten gelegt“. Liegen schon welche drin, kommen nur die fehlenden dazu. Wird dieselbe Zahl noch einmal genannt, kommt nichts doppelt hinein.
+
+**Geprüft:**
+- Echter Chat: „bau mir eine stapelbare box 100 80 40 mm“, dann in Anpassen mit offenem Kasten „anzahl der boxen 3“. Es liegen 3 Boxen nebeneinander im Kasten („3 Teile · 12 % der Bodenfläche belegt“).
+- „ich brauche 3 stück“ danach legt keine weiteren dazu.
+- Export: „Deine Bauteile (3)“, „3 × Box mit Stapelrand“.
+- Von Hand: Stückzahl 2, „2 Teile hinzufügen“ legt 2 Boxen hinein.
+- Laptop 1280 × 800 dunkel, Handy 320 × 568 hell: der Knopf passt in eine Zeile, nichts läuft über. Konsole ohne Fehler.
+- Fehler unterwegs: Ein Hinweistext stand in normalen Anführungszeichen statt in Backticks. Dann wäre der Knopfname nicht eingesetzt worden, sondern `${…}` erschienen; vor dem Commit bemerkt und behoben.
+
+**Bilder:** 108-kasten-laptop-dunkel.jpg, 108-kasten-handy.jpg
+
+**Dateien:** js/ui/anordnung.js, js/chat/chat.js, index.html und tests/vermittler-test.html (v=108), prompt-log.md, prompt-log-bilder/108-kasten-laptop-dunkel.jpg, prompt-log-bilder/108-kasten-handy.jpg
+
+**Commit-Nachricht:** Prompt 108: Stückzahl legt die Boxen auch in den Kasten
