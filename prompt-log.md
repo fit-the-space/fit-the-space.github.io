@@ -3121,3 +3121,63 @@ Bei vielen Warnungen steht gleich ein Knopf dabei, der das Problem behebt, etwa 
 **Dateien:** prompt-log.md, prompt-log-bilder/113-folie-online-vorn.png (die Folien liegen auf claude.ai)
 
 **Commit-Nachricht:** Prompt 113: Folie „Online“ an den Anfang, Hinweis Handy-Version
+
+
+## Prompt 114 – Kurzer Chat-Film statt langem Hauptfilm (16.12.2026)
+
+**Prompts:**
+> Ich würde das Hauptvideo, so geht's, eigentlich weglassen. Ich finde die anderen Videos viel verständlicher. Das Einzige, was das Hauptvideo hat, ist der Chatbot. Hättest du einen Vorschlag, wie man eine Sache mit einem Chatbot einmal durcharbeiten könnte, ohne zu viele Themen gleichzeitig abzugreifen und dann so geht's zu machen? Dabei sollte dann darauf hingewiesen werden, dass man mit dem Chatbot direkt in das Tool reinkommt.
+
+> Ja, so bauen
+
+(Antwort auf meinen Vorschlag: ein kurzer Film mit einem Türschild als einzigem Beispiel, der das Hauptvideo ersetzt.)
+
+**Entscheidung:** Der lange Film mit acht Szenen (66 Sekunden) entfällt. Das Beispiel ist ein Türschild mit Namen: Ein Satz reicht, man muss nichts messen, und kein anderer Film zeigt es.
+
+**Ergebnis:**
+- **Neuer Film „Chat“** (sechs Szenen, 47,5 Sekunden): Da fehlt etwas → Wunsch schreiben → Direkt ins Tool → Ändern → Speichern und drucken → Aufhängen.
+- **Direkt ins Tool:** In der dritten Szene springt die Schrittleiste von „1 · Wunsch“ auf „2 · Anpassen“, und das Schild ist schon da. So macht es auch die App.
+- **Knopf „Selbst ausprobieren“:** Er steht unter dem Chat-Film statt „Los geht’s“ und öffnet den Chat mit dem Satz aus dem Film. Gesendet wird erst von Hand. Wer schon an einem Teil arbeitet, sieht weiter „Los geht’s“ und bleibt bei seinem Teil.
+
+**Geprüft:**
+- Echter Chat, beide Sätze je zweimal, vor dem Zeichnen: „Türschild mit dem Namen Mia“ baut ein Schild mit 120 × 80 mm und springt zu Anpassen; „Mach es 20 cm breit“ setzt die Breite auf 200 mm.
+- „Selbst ausprobieren“ und dann Senden: Das Schild „Mia“ steht in Anpassen.
+- Laptop 1280 × 800 hell, Handy 390 × 844 dunkel und 320 × 568 hell, Konsole ohne Fehler.
+- Fehler unterwegs: Der Filmname „Mit dem Chat“ war bei 390 px abgeschnitten, er heißt jetzt „Chat“. „Selbst ausprobieren“ stieß bei 320 px an den Rand des Knopfs; dort ist die Schrift jetzt kleiner.
+
+**Hinweis:** Ich hatte etwa 40 Sekunden angekündigt. Mit der Szene „Aufhängen“ sind es 47,5 geworden.
+
+**Bilder:** 114-chat-film-laptop.jpg, 114-chat-film-handy-dunkel.jpg
+
+**Dateien:** js/start/film.js, js/start/startbild.js, js/start/zeichnen.js, css/startbild.css, index.html, tests/vermittler-test.html, docs/design-und-uebernahme.md, prompt-log.md
+
+**Commit-Nachricht:** gemeinsam mit Prompt 115
+
+
+## Prompt 115 – Der Boxen-Film ist jetzt „So geht’s“ (16.12.2026)
+
+**Prompt:**
+> Außerdem würde ich das Box-Video als So geht's Video nehmen. Und nochmal mit der Startsequenz aus dem Originalvideo starten, dass eine Box voll mit Zeug ist und dass man da versucht, etwas zu organisieren.
+
+(Kam während der Arbeit an Prompt 114 und ändert den Vorschlag: „So geht’s“ ist damit nicht der Chat-Film.)
+
+**Ergebnis:**
+- **„So geht’s“:** Der Boxen-Film heißt jetzt so. „So geht’s“ in der unteren Leiste, „Film ansehen“ und das große Bild im Startbild öffnen ihn. Er hat sieben Szenen und dauert 57,5 Sekunden.
+- **Anfang aus dem alten Film:** Zwei Hände wühlen in einer unordentlichen Schublade, dazu „So finde ich doch nie was!“. Danach geht es mit dem Ausmessen der Schublade weiter. Der Text ist neu: „Alles durcheinander? Druck dir Boxen, die genau in deine Schublade passen. So geht’s.“
+- **Startbild:** Das große Bild zeigt die aufgeräumte Schublade („Ordnung nach Maß“). Auf dem frei gewordenen kleinen Platz steht der Chat-Film („Mit dem Chat“).
+- **Weggefallen:** „Gegenstand einlegen“ und „Prüfung“ kommen in keinem Film mehr vor.
+
+**Geprüft:** „So geht’s“ öffnet den Boxen-Film mit der Schublade. Alle fünf Filme in Schritten von einer halben Sekunde durchlaufen, ohne Fehler. Laptop 1280 × 800 hell, Handy 390 × 844 dunkel und 320 × 568 hell, Konsole ohne Fehler.
+
+**Bilder:** 115-startbild-laptop.jpg, 115-so-gehts-laptop.jpg
+
+**Dateien:** js/start/filme.js, js/start/startbild.js, index.html und tests/vermittler-test.html (v=115), docs/design-und-uebernahme.md, prompt-log.md
+
+**Commit-Nachricht:** Prompt 114 und 115: Kurzer Chat-Film, Boxen-Film als „So geht’s“
+
+### Etappen-Zusammenfassung: App online, Filme klarer (Prompt 107–115)
+
+- **Stückzahl und Bauraum (107–110):** Der Chat versteht die Stückzahl in mehr Schreibweisen und legt die Teile auch in den Kasten. Falsche Bauraum-Meldungen des Sprachmodells fängt die App ab.
+- **Online (111–113):** Die App läuft unter https://fit-the-space.github.io/, die Präsentation beginnt mit Link und QR-Code.
+- **Filme (114–115):** Statt eines langen Films über alles gibt es fünf kurze mit je einem Thema.
+- **Lehre:** Ein Film, der alles zeigt, erklärt weniger als einer mit einem einzigen Beispiel.

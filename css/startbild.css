@@ -58,7 +58,7 @@
 }
 @media (max-width:620px){ .start-kopf p{max-width:calc(100% - 92px);margin-top:20px;text-wrap:balance} }
 @media (max-width:480px){ .start-knoepfe .btn{flex:1 1 0;min-width:0;padding:10px 8px;font-size:12px} #filmPause{min-width:0} .film-bild{font-size:10px} .film-bild span{padding:5px 1px;letter-spacing:-.02em} }
-@media (max-width:360px){ .start-kopf p{font-size:14px} .gross .comic-text{font-size:13px;padding:7px 10px} .gross .comic-play{top:44px;width:52px;height:52px;font-size:20px} .film-bild span{white-space:normal} .film-bild{display:flex;flex-direction:column} .film-bild span{flex:1;width:100%;box-sizing:border-box;display:grid;place-items:center} }
+@media (max-width:360px){ .start-film .start-knoepfe .btn{padding:10px 4px;font-size:11px} #filmLos{flex-grow:1.3} .start-kopf p{font-size:14px} .gross .comic-text{font-size:13px;padding:7px 10px} .gross .comic-play{top:44px;width:52px;height:52px;font-size:20px} .film-bild span{white-space:normal} .film-bild{display:flex;flex-direction:column} .film-bild span{flex:1;width:100%;box-sizing:border-box;display:grid;place-items:center} }
 @media (max-height:480px){ .film-wahl{display:none} .film-rahmen{width:min(100%,calc((100dvh - 150px)*16/9))} .film-text{min-height:0} }
 
 /* Bewegungen der Comic-Teile. Sie stehen still; film.js stellt ihre Zeit. */

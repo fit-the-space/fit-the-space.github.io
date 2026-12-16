@@ -618,6 +618,11 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
   - **Neu hinstellen ohne Neuladen:** `ausrichten` liefert die gesamte Drehung `R`, damit Richtungen aus der Vorschau zurückgerechnet werden können. Das Netz vor dem Ausrichten bleibt als `basis` erhalten; `standAbgleichen` (aus `renderAll`) stellt neu hin, sobald Eingabe und Lage nicht mehr zusammenpassen.
   - **Unsicher:** wenn die ebene Auflage unter 10 % der Grundfläche liegt (Kart auf der Seite: 5 %; alle Testteile: 16 % und mehr). Dann ist der Block gelb und aufgeklappt.
   - **Fuß abwählbar:** „✓ Fuß darunter“ nimmt den Fuß beim Klick wieder weg (`fussEntfernen`).
+- **Ergänzung (Prompt 114 und 115, 16.12.2026, Lioba):** Der lange Hauptfilm mit allen Themen (Prompt 41) entfällt.
+  - **„So geht’s“ ist der Boxen-Film** (`FILME.box` in `js/start/filme.js`). Er beginnt mit der unordentlichen Schublade aus dem alten Hauptfilm. Das große Bild im Startbild, „Film ansehen“ und „So geht’s“ in der unteren Leiste öffnen ihn.
+  - **Neuer Film „Chat“** (`FILM_CHAT` in `js/start/film.js`): ein einziges Beispiel, ein Türschild, von der Nachricht bis zur Tür. Er zeigt, dass der Chat direkt zu Schritt 2 · Anpassen führt. Beide Sätze im Film müssen im echten Chat funktionieren.
+  - **„Selbst ausprobieren“** steht unter dem Chat-Film statt „Los geht’s“ (Ausnahme zu Prompt 46) und öffnet den Chat mit dem Beispielsatz. Gesendet wird erst von Hand. Wer schon an einem Teil arbeitet, sieht weiter „Los geht’s“ und bleibt bei seinem Teil.
+  - „Gegenstand einlegen“ und „Prüfung“ kommen in keinem Film mehr vor.
 
 ---
 

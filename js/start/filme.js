@@ -1,5 +1,5 @@
 /* ---------- Vier kurze Comic-Filme (Prompt 42) ----------
-   Zu jedem kleinen Bild des Startbilds einer: Boxen, Wandhalter, Adapter, STL ändern. Aufbau der Szenen wie in film.js.
+   Boxen (= „So geht’s“, großes Bild im Startbild), Wandhalter, Adapter, STL ändern. Aufbau der Szenen wie in film.js.
    Beschriftungen (Maße · Köcher, Außen drüber, Strecken …) stehen so auch in der App; ändern sie sich dort, hier mitziehen. */
 {
   const grund=f=>`<rect width="960" height="540" fill="${f}"/>`;
@@ -31,7 +31,13 @@
 
   /* ---------- Boxen ---------- */
   const EXTRA={x:690,L:190,B:140,H:84};
-  FILME.box={name:"Boxen", szenen:[
+  // Seit Prompt 115 zugleich der Film „So geht’s“; die erste Szene stammt aus dem früheren Hauptfilm
+  FILME.box={name:"So geht’s", szenen:[
+    {name:"Das Problem", dauer:6, text:"Alles durcheinander? Druck dir Boxen, die genau in deine Schublade passen. So geht’s.",
+      bild:()=>grund(CF.gelb)+cRaster(860,60,260)
+        +cAn("pop",.1,.5,cGruppe(310,262,1.22,cSchubladeRahmen()+cDinge(false),-3))
+        +cVon(.7,.7,-60,420,0,0,cVon(1.6,.5,0,0,90,-30,cVon(2.4,.5,0,0,-150,20,cVon(3.3,.5,0,0,110,0,cHand(330,330,"offen",{s:1.05,dreh:8,links:true})))))
+        +cVon(2,.6,120,420,0,0,cHand(800,400,"offen",{s:1.1,dreh:10}))+cAn("pop",2.3,.4,cNotiz(632,60,290,116,["So finde ich","doch nie was!"],34))},
     {name:"Platz ausmessen", dauer:6.5, text:"Miss zuerst den Platz aus, in den die Box passen soll. Zum Beispiel ein Fach in deiner Schublade.",
       bild:()=>grund(CF.gelb)+cRaster(90,470,280)
         +cGruppe(100,0,1,cAn("pop",.1,.5,cGruppe(330,262,1.3,cSchubladeRahmen()))

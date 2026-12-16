@@ -94,7 +94,8 @@ const cAdapter=()=>`<path d="M-76 -56H-34L34 -38H76V38H34L-34 56H-76Z" fill="${C
 const cFernbedienung=()=>`<rect x="-30" y="-112" width="60" height="150" rx="14" fill="${CF.schwarz}" ${cStrich(5)}/><circle cx="0" cy="-88" r="9" fill="${CF.gelb}"/>${[-60,-38,-16].map(y=>`<circle cx="-12" cy="${y}" r="6" fill="${CF.papier}"/><circle cx="12" cy="${y}" r="6" fill="${CF.papier}"/>`).join("")}`;
 const cHalterTeil=()=>`<path d="M-64 -46H-44V2H44V-46H64V78Q64 88 54 88H-54Q-64 88 -64 78Z" fill="${CF.gruen}" ${cStrich(6)}/><path d="M-44 2H44" ${cStrich(5)}/><circle cx="-54" cy="-30" r="4" fill="${CF.schwarz}"/><circle cx="54" cy="-30" r="4" fill="${CF.schwarz}"/>`;
 const cHalter=()=>cFernbedienung()+cHalterTeil();
-const cHaken=(x,y,s=1)=>cGruppe(x,y,s,`<circle r="20" fill="${CF.gruen}" ${cStrich(5)}/><path d="M-9 0L-2 8L10 -8" fill="none" ${cStrich(6)}/>`);
+// Schild mit Schraublöchern (Prompt 114), Ursprung = Mitte
+const cSchild=(b,h,gr=54,text="Mia")=>`<rect x="${-b/2+6}" y="${-h/2+7}" width="${b}" height="${h}" rx="12" fill="${CF.schwarz}"/><rect x="${-b/2}" y="${-h/2}" width="${b}" height="${h}" rx="12" fill="${CF.gruen}" ${cStrich(5)}/>${[[-1,-1],[1,-1],[-1,1],[1,1]].map(([i,j])=>`<circle cx="${i*(b/2-14)}" cy="${j*(h/2-14)}" r="5" fill="${CF.schwarz}"/>`).join("")}${cText(0,gr*.36,text,gr,{titel:true,mitte:true})}`;
 // Knopf wie in der App
 const cKnopf=(x,y,b,h,t,gr,farbe=CF.gruen)=>`<rect x="${x+5}" y="${y+6}" width="${b}" height="${h}" rx="${h/2}" fill="${CF.schwarz}"/><rect x="${x}" y="${y}" width="${b}" height="${h}" rx="${h/2}" fill="${farbe}" ${cStrich(5)}/>${cText(x+b/2,y+h/2+gr*.36,t,gr,{titel:true,mitte:true})}`;
 const cKarte=(x,y,b,h,farbe=CF.papier)=>`<rect x="${x+8}" y="${y+9}" width="${b}" height="${h}" rx="20" fill="${CF.schwarz}"/><rect x="${x}" y="${y}" width="${b}" height="${h}" rx="20" fill="${farbe}" ${cStrich(6)}/>`;
