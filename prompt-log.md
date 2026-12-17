@@ -3483,3 +3483,26 @@ Der Code für Prompt 119 entstand in einem anderen Chat und kam als ZIP-Datei in
 **Dateien:** icons/ (alle sechs), manifest.webmanifest, index.html und Testseiten (v=121), prompt-log.md
 
 **Commit-Nachricht:** Prompt 121: App-Symbol mit Namen in den Kreisen
+
+---
+
+## Prompt 122 – Hinweis zur Kamera in der Wandansicht (17.12.2026)
+
+**Prompts:**
+> Was mir noch aufgefallen ist, dass das Handy einfach auf meine Kamera zugreift. Muss es nicht erst fragen, ob es das darf.
+
+> Hinweis ergänzen
+
+**Antwort auf die Frage:** Die App greift nicht selbst auf die Kamera zu. Beim Fotografieren öffnet sich die Kamera des Handys, und die App bekommt nur das bestätigte Foto. Die Wandansicht ist auf dem iPhone ein Programm von Apple, dem die App nur das Modell übergibt. Deshalb fragt das iPhone nicht nach einer Erlaubnis.
+
+**Ergebnis:**
+- Im Fenster „An meiner Wand“ steht jetzt vor dem Öffnen der Kamera: „Die App sieht dein Kamerabild nicht und speichert nichts davon.“
+- Die Datenschutzseite erklärt dasselbe für die Wandansicht.
+
+**Geprüft:** 390 × 844 hell angesehen, 320 × 568 nur auf seitliches Schieben gemessen; Text der Datenschutzseite. **Nicht geprüft:** auf dem iPhone selbst.
+
+**Bild:** 122-kamera-hinweis-handy.jpg
+
+**Dateien:** index.html, datenschutz.html, manifest.webmanifest und Testseiten (v=122), prompt-log.md
+
+**Commit-Nachricht:** Prompt 122: Hinweis zum Kamerabild in der Wandansicht
