@@ -158,7 +158,7 @@ function sucheBlock(e,laden){
         if(t.bild){ const im=document.createElement("img"); im.src=t.bild; im.alt=""; im.loading="lazy"; im.width=120; im.height=120; im.referrerPolicy="no-referrer"; a.appendChild(im); }
         else platz(a,"MyMiniFactory");
         // Kachel knapp: Name und Maße; die Lizenz steht im Tooltip und für Screenreader (Prompt 82)
-        const n=document.createElement("b"); n.textContent=t.name+" ↗"; a.appendChild(n);
+        const n=document.createElement("b"); n.textContent=t.name+" ↗\uFE0E"; a.appendChild(n);
         if(t.masse){ const s=document.createElement("small"); s.textContent=t.masse; a.appendChild(s); }
         a.title=t.name+" – "+mmfLizenz(t); a.setAttribute("aria-label",`${t.name} bei MyMiniFactory öffnen, ${mmfLizenz(t)}${t.masse?", "+t.masse:""}`); li.appendChild(a);
         if(t.urheber){ const u=document.createElement(t.urheberUrl?"a":"span"); u.className="treffer-urheber"; u.textContent="von "+t.urheber;
@@ -186,7 +186,7 @@ function sucheBlock(e,laden){
           if(t.bild){ const im=document.createElement("img"); im.src=t.bild; im.alt=""; im.loading="lazy"; im.width=120; im.height=120; im.referrerPolicy="no-referrer";
             im.addEventListener("error",()=>{ im.remove(); platz(a,t.plattform); a.prepend(a.lastChild); }); a.appendChild(im); }
           else platz(a,t.plattform);
-          const n=document.createElement("b"); n.textContent=t.name+" ↗"; const s=document.createElement("small"); s.textContent=t.plattform;
+          const n=document.createElement("b"); n.textContent=t.name+" ↗\uFE0E"; const s=document.createElement("small"); s.textContent=t.plattform;
           a.append(n,s); a.title=t.name+(t.urheber?" – von "+t.urheber:""); a.setAttribute("aria-label",`${t.name} bei ${t.plattform} öffnen${t.urheber?", von "+t.urheber:""}. Lizenz auf der Seite prüfen.`); li.appendChild(a); ul.appendChild(li); }
         w.appendChild(ul); }
       else if(W.fertig&&!W.fehler){ const p=document.createElement("p"); p.className="hint"; p.textContent=`Im Web keine Modellseiten zu „${SUCHE.begriff}“ gefunden.`; w.appendChild(p); }
@@ -196,7 +196,7 @@ function sucheBlock(e,laden){
   if(T&&!SUCHE.laeuft){
     if(T.length||mmfDa){ const p=document.createElement("p"); p.className="hint"; p.textContent="Selbst suchen auf:"; w.appendChild(p); }
     const z=document.createElement("div"); z.className="chips suche-seiten";
-    for(const [name,url] of SUCHE_SEITEN){ const a=document.createElement("a"); a.className="chip"; a.href=url(SUCHE.begriff); a.target="_blank"; a.rel="noopener noreferrer"; a.textContent=name+" ↗"; z.appendChild(a); }
+    for(const [name,url] of SUCHE_SEITEN){ const a=document.createElement("a"); a.className="chip"; a.href=url(SUCHE.begriff); a.target="_blank"; a.rel="noopener noreferrer"; a.textContent=name+" ↗\uFE0E"; z.appendChild(a); }
     w.appendChild(z); }
   return w;
 }

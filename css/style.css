@@ -220,12 +220,14 @@ label.num input[type=text]{font:500 15px var(--body)}
   .viewmode button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
   .viewmode button{white-space:nowrap}
   .bed .tag{display:none}
-  .bed .legend{top:auto;bottom:8px}
+  .bed .legend{top:auto;bottom:8px;flex-direction:column;align-items:flex-end;gap:1px;line-height:1.35}   /* untereinander: neben dem Umschalter ist wenig Platz */
 }
 /* Sehr kleine Handys (iPhone SE, 320 px): Titel in einer Zeile, lange Feldnamen dürfen umbrechen */
 @media (max-width:360px){
   header h1{font-size:7.4vw}
   label.num{white-space:normal}
+  .viewmode button{padding:0 8px}
+  .bed .legend{font-size:11px;right:8px}
 }
 /* Druckfarben für 3MF neben dem Speichern-Knopf */
 .farben{display:flex;gap:12px;align-items:center;font-size:12px;color:var(--muted)}
@@ -635,3 +637,8 @@ body.bohrung-waehlen .bed{cursor:crosshair}
 .stueckzahl output{min-width:2.5ch;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 .stueckzahl .btn.small{min-width:40px;padding-left:0;padding-right:0;justify-content:center}
 @media (max-width:820px){ .stueckzahl .btn.small{min-width:44px;min-height:44px} }
+/* Prompt 120: gezeichnete Symbole statt Schriftzeichen (auf dem iPhone wurden daraus Emojis) */
+.comic-feld .comic-play .sym{position:static;width:1.15em;height:1.15em}
+.btn .sym{width:1em;height:1em;vertical-align:-.12em}
+.fuss-knopf .sym{width:20px;height:20px}
+#soGehts .sym{width:15px;height:15px}

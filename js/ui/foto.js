@@ -17,7 +17,7 @@ function fotoZeichnen(){
   const f=$("fotoFelder"); f.innerHTML="";
   f.append(segment("Papier",Object.entries(BLAETTER).map(([id,[name]])=>[id,name]),D.format,v=>{ D.format=v; D.laenge=D.breite=0; fotoZeichnen(); fotoRechnen(); }));
   f.append(segment("Form",[["frei","Wie erkannt"],["rechteck","Rechteck, runde Ecken"]],D.form,v=>{ D.form=v; D.laenge=D.breite=0; fotoZeichnen(); fotoUmriss(); }));
-  const r=document.createElement("label"), s=document.createElement("span"), i=document.createElement("input"); r.className="slider"; s.textContent="Umriss: weniger ↔ mehr erkennen"; i.type="range"; i.min=-10; i.max=10; i.step=1; i.value=D.plus; i.id="fotoPlus";
+  const r=document.createElement("label"), s=document.createElement("span"), i=document.createElement("input"); r.className="slider"; s.textContent="Umriss: weniger ↔\uFE0E mehr erkennen"; i.type="range"; i.min=-10; i.max=10; i.step=1; i.value=D.plus; i.id="fotoPlus";
   i.addEventListener("input",()=>{ D.plus=+i.value; D.laenge=D.breite=0; fotoUmriss(); }); r.append(s,i); if(D.form==="frei") f.append(r);
   const z=document.createElement("div"); z.className="nums two"; z.append(fotoFeld("fotoTiefe","Tiefe (mm)",D.tiefe,v=>{ D.tiefe=v; fotoZiel(); fotoBereit(); }),fotoFeld("fotoLaenge","Länge (mm)","",v=>{ D.laenge=zahlLesen(v)||0; fotoZiel(); })); if(D.form==="rechteck") z.append(fotoFeld("fotoBreite","Breite (mm)","",v=>{ D.breite=zahlLesen(v)||0; fotoZiel(); })); f.append(z);
   const h=document.createElement("p"); h.className="hint"; h.textContent="Tiefe: wie hoch der Gegenstand auf dem Papier ist. Miss auch die Länge nach – bei hohen Gegenständen wirkt sie im Foto größer."+(D.form==="rechteck"?" Länge und Breite kannst du hier beide eintragen, dann zählen nur deine Maße.":""); f.append(h);

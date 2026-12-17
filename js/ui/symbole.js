@@ -35,4 +35,6 @@ const SYMBOLE={
   laden:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
   teilen:'<path d="M5 11v9h14v-9"/><path d="M12 3v12M8 7l4-4 4 4"/>'
 };
+// Gefüllt gezeichnet: Als Schriftzeichen (▶) macht das iPhone daraus ein blaues Emoji (Prompt 120)
+const SYMBOL_PLAY='<svg class="sym" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5v15l12-7.5z"/></svg>';
 const symbol=id=>SYMBOLE[id]?`<svg class="sym" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${SYMBOLE[id]}</svg>`:"";

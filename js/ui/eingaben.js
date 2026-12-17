@@ -157,7 +157,7 @@ function netzKarte(e){
     // Oben nur das Wichtigste; Einzelheiten der Aufbereitung zugeklappt (unten)
     const kurz=document.createElement("p"); kurz.className="netz-kurz"; kurz.textContent=`${d.dims.map(x=>mmDE(Math.round(x*10)/10)).join(" × ")} mm${e.umriss?"":" · aufbereitet ✓"}`; c.appendChild(kurz);
     if(e.quelle){ const q=document.createElement("p"); q.className="hint"; q.append(`Aus Wikimedia Commons · ${LIZENZ_KURZ[e.lizenz]}${e.urheber?" · Modell von "+e.urheber:""} · `);
-      const a=document.createElement("a"); a.href=e.quelle; a.target="_blank"; a.rel="noopener noreferrer"; a.textContent="Seite des Modells ↗"; q.appendChild(a); c.appendChild(q); }
+      const a=document.createElement("a"); a.href=e.quelle; a.target="_blank"; a.rel="noopener noreferrer"; a.textContent="Seite des Modells ↗\uFE0E"; q.appendChild(a); c.appendChild(q); }
     if(e.umriss) c.appendChild(umrissFelder(e)); else c.append(netzGroesseBlock(e,d,c),standBlock(e,d));
     // Warnungen bleiben sichtbar (unsicher gescannt, zu dünne Wand)
     const warn=[]; if(d.loch.offen.length) warn.push(`${d.loch.offen.length} größere offene Stelle${d.loch.offen.length>1?"n":""} – unsicher gescannt`);

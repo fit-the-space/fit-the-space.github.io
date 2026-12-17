@@ -22,8 +22,14 @@ function initGL(){
   new MutationObserver(()=>schedule()).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 }
 function resize(){ if(!renderer)return; const w=bed.clientWidth,h=bed.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); draw(); }
+/* Prompt 120: Auf der Vorschau liegen Umschalter – „Einzelteil / Wand“ (nur Handy, oben) und „Beides / Bauteil / Gegenstand“ (unten).
+   freiraum liefert, wie viel sie oben und unten verdecken; das Teil wird in die Mitte des freien Bereichs gerückt und passend verkleinert. */
+const schmal=matchMedia("(max-width:820px)");
+function freiraum(){ const o=schmal.matches?$("viewMode").offsetHeight:0, u=$("zeigen").offsetHeight; return [o?o+12:0,u?u+(schmal.matches?10:14):0]; }
 // Abstand so, dass auch hohe oder breite Halterungen ganz ins Bild passen
-function draw(){ if(!renderer)return; const r=radius/Math.sin(camera.fov*Math.PI/360)*1.1*view.zoom;
+function draw(){ if(!renderer)return; const w=bed.clientWidth, h=bed.clientHeight, [oben,unten]=freiraum(), frei=Math.max(h/2,h-oben-unten); if(!w||!h) return;
+  if(oben||unten) camera.setViewOffset(w,h,0,(unten-oben)/2,w,h); else if(camera.view&&camera.view.enabled) camera.clearViewOffset();
+  const r=radius/Math.sin(camera.fov*Math.PI/360)*1.1*view.zoom*h/frei;
   camera.position.set(center.x+r*Math.sin(view.phi)*Math.sin(view.theta), center.y-r*Math.sin(view.phi)*Math.cos(view.theta), center.z+r*Math.cos(view.phi));
   camera.lookAt(center); renderer.render(scene,camera); masseZeichnen(); }
 
@@ -44,9 +50,12 @@ function masseSetzen(box){
   // Für Screenreader steht dasselbe in der Legende (siehe .legend)
   const t=$("masseText"); if(t) t.textContent=`Maße: Breite ${mmDE(Math.round(s.x*10)/10)}, Tiefe ${mmDE(Math.round(s.y*10)/10)}, Höhe ${mmDE(Math.round(s.z*10)/10)} mm`;
 }
-function masseZeichnen(){ if(!masse) return; const w=bed.clientWidth, h=bed.clientHeight;
-  for(const m of masse){ const v=m.mitte.clone().project(camera);
-    m.el.hidden=v.z>1; m.el.style.transform=`translate(${((v.x+1)/2*w).toFixed(1)}px,${((1-v.y)/2*h).toFixed(1)}px) translate(-50%,-50%)`; } }
+function masseZeichnen(){ if(!masse) return; const w=bed.clientWidth, h=bed.clientHeight, [oben,unten]=freiraum(), klemme=(v,a,b)=>Math.max(a,Math.min(b,v));
+  // Schilder bleiben ganz im Bild und neben den Umschaltern; liegt die Linie weit außerhalb (stark vergrößert), verschwinden sie
+  const L=[]; for(const m of masse){ const v=m.mitte.clone().project(camera), x=(v.x+1)/2*w, y=(1-v.y)/2*h; m.el.hidden=v.z>1||x<-20||x>w+20||y<-20||y>h+20; if(m.el.hidden) continue;
+    const bw=m.el.offsetWidth/2+5, bh=m.el.offsetHeight/2+4; L.push({el:m.el,x:klemme(x,bw,w-bw),y:klemme(y,oben+bh,h-unten-bh),bw,bh}); }
+  // Liegen zwei Schilder übereinander, rückt das obere nach oben
+  L.sort((p,q)=>q.y-p.y); L.forEach((p,i)=>{ for(const q of L.slice(0,i)) if(Math.abs(p.x-q.x)<p.bw+q.bw-6&&q.y-p.y<p.bh+q.bh-5) p.y=q.y-(p.bh+q.bh-5); p.el.style.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%)`; }); }
 function ghostMesh(gs,mat){
   const out=[];
   for(const g of gs){ let geo;

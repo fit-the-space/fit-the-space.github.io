@@ -44,7 +44,7 @@ function chatAusprobieren(){
   const bildKnopf=(b,klasse,innen)=>{ const k=document.createElement("button"); k.type="button"; k.className=klasse; k.dataset.film=b.film;
     k.innerHTML=`<svg viewBox="${b.vb}" preserveAspectRatio="xMidY${b.gross?"Max":"Mid"} meet" aria-hidden="true">${b.bild()}</svg>${innen}`; k.addEventListener("click",()=>filmZeigen(b.film)); return k; };
   for(const b of START_BILDER){
-    const gross=bildKnopf(b,"comic-feld"+(b.gross?" gross":""),`<span class="comic-text">${b.text}</span><span class="comic-play" aria-hidden="true">▶</span>`); gross.setAttribute("aria-label",`${b.text} – Film ansehen`);
+    const gross=bildKnopf(b,"comic-feld"+(b.gross?" gross":""),`<span class="comic-text">${b.text}</span><span class="comic-play" aria-hidden="true">${SYMBOL_PLAY}</span>`); gross.setAttribute("aria-label",`${b.text} – Film ansehen`);
     $("startComic").appendChild(gross); $("filmWahl").appendChild(bildKnopf(b,"film-bild",`<span>${FILME[b.film].name}</span>`)); }
   $("startFilm").addEventListener("click",()=>filmZeigen("box"));
   $("startLos").addEventListener("click",startSchliessen);

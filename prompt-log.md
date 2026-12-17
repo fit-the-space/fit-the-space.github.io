@@ -3431,3 +3431,30 @@ Der Code für Prompt 119 entstand in einem anderen Chat und kam als ZIP-Datei in
 **Bilder:** 119-zollstock-wand-iphone.jpg (Ausschnitt), 119-zollstock-app-iphone.jpg
 
 **Commit-Nachricht:** Prompt 119, Nachtrag: Test mit Zollstock auf dem iPhone
+
+---
+
+## Prompt 120 – Drei Anzeigefehler vom iPhone behoben (17.12.2026)
+
+**Prompt:**
+> Fehler beheben
+
+(Antwort auf die Frage, ob die drei Fehler aus den iPhone-Screenshots behoben werden sollen.)
+
+**Ergebnis:**
+- **Vorschau:** Das Teil rückt in den freien Bereich zwischen den beiden Umschaltern und wird dafür etwas kleiner. Die Spitze des Gegenstands ist wieder zu sehen.
+- **Legende:** Auf dem Handy stehen „Bauteil“ und „Gegenstand“ untereinander neben dem Umschalter.
+- **Maße:** Breite, Tiefe und Höhe bleiben im Bild, liegen nicht mehr unter den Knöpfen und nicht übereinander.
+- **Symbole:** Abspielen, Rückgängig und Wiederholen sind jetzt gezeichnet. Vorher waren es Schriftzeichen, die in unserer Schrift fehlen; das iPhone nahm dafür ein blaues Emoji und dünne Pfeile. Das gilt auch für die Filmkacheln.
+
+**Geprüft:** Halterung und Box bei 390 × 844 aus vier Blickrichtungen, 320 × 568 hell und dunkel, 1280 × 800 hell; Wandansicht, Export, Filme, Antippen einer Aussparung. Konsole ohne Fehler.
+
+**Nicht geprüft:** auf dem iPhone selbst.
+
+**Fehler unterwegs:** In den Filmkacheln saß das neue Dreieck zuerst oben links statt in der Mitte. Auf 320 Pixel Breite überlappten noch die Legende und zwei Maße.
+
+**Bilder:** 120-vorschau-handy-dunkel.jpg, 120-vorschau-320.jpg (vorher: 119-zollstock-app-iphone.jpg)
+
+**Dateien:** js/ui/vorschau3d.js, js/ui/symbole.js, js/start/film.js, js/start/startbild.js, js/netz/netze.js, js/netz/suche.js, js/ui/eingaben.js, js/ui/foto.js, js/operationen/operationen.js, js/katalog/katalog.js, css/style.css, index.html und Testseiten (v=120), prompt-log.md
+
+**Commit-Nachricht:** Prompt 120: Vorschau und Symbole auf dem iPhone korrigiert

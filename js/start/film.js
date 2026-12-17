@@ -78,7 +78,7 @@ const film={id:"chat",szenen:FILM_CHAT,dauer:0,t:0,szene:-1,laeuft:false,letzte:
     for(const a of svg.getAnimations({subtree:true})) a.currentTime=lokal*1000;
     document.querySelectorAll("#filmLeiste button").forEach((b,j)=>{ b.style.setProperty("--voll",j<i?1:j>i?0:r/F.dauer); if(j===i) b.setAttribute("aria-current","true"); else b.removeAttribute("aria-current"); });
     const ende=film.t>=film.dauer; $("startbild").classList.toggle("film-ende",ende);
-    $("filmPause").textContent=ende?"↻ Nochmal":film.laeuft?"❚❚ Pause":"▶ Weiter"; },
+    const k=$("filmPause"), z=ende?"ende":film.laeuft?"pause":"weiter"; if(k.dataset.zustand!==z){ k.dataset.zustand=z; k.innerHTML=ende?"↻ Nochmal":film.laeuft?"❚❚ Pause":SYMBOL_PLAY+" Weiter"; } },
   tick(jetzt){ if(!film.laeuft) return; const dt=Math.min(.25,(jetzt-film.letzte)/1000); film.letzte=jetzt;
     if(film.t+dt>=film.dauer) film.laeuft=false; film.setze(film.t+dt); if(film.laeuft) requestAnimationFrame(film.tick); },
   start(t=film.t){ const lief=film.laeuft; film.laeuft=true; film.setze(t>=film.dauer?0:t); if(!lief){ film.letzte=performance.now(); requestAnimationFrame(film.tick); } },

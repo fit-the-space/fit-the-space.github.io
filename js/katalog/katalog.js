@@ -35,8 +35,8 @@ const KATALOG = {
     "abziehen":    {"name": "Abziehen", "stufe": "muss", "bereit": true, "braucht": ["teil"], "normteil": "bohrung", "hint": "Eine Bohrung (für die Schraube aus der Eingabe Normteil), eine Mulde oder einen Kanal aus dem Teil abziehen – von oben oder von vorne.",
                     "p": {"form": {"typ": "seg", "l": "Was abziehen", "o": [["bohrung", "Bohrung"], ["mulde", "Mulde"], ["kanal", "Kanal"]], "std": "bohrung"},
                           "richtung": {"typ": "seg", "l": "Von", "o": [["oben", "oben"], ["vorne", "vorne"]], "std": "oben"},
-                          "x": {"typ": "range", "l": "Lage links ↔ rechts", "u": "%", "min": -45, "max": 45, "step": 1, "std": 0, "hilfe": "0 % = Mitte des Teils."},
-                          "y": {"typ": "range", "l": "Lage vorne ↔ hinten bzw. unten ↔ oben", "u": "%", "min": -45, "max": 45, "step": 1, "std": 0},
+                          "x": {"typ": "range", "l": "Lage links ↔\uFE0E rechts", "u": "%", "min": -45, "max": 45, "step": 1, "std": 0, "hilfe": "0 % = Mitte des Teils."},
+                          "y": {"typ": "range", "l": "Lage vorne ↔\uFE0E hinten bzw. unten ↔\uFE0E oben", "u": "%", "min": -45, "max": 45, "step": 1, "std": 0},
                           "breite": {"typ": "range", "l": "Breite", "u": "mm", "min": 2, "max": 100, "step": 0.5, "std": 10, "nur": {"form": ["mulde", "kanal"]}},
                           "laenge": {"typ": "range", "l": "Länge", "u": "mm", "min": 2, "max": 200, "step": 1, "std": 30, "nur": {"form": ["mulde"]}},
                           "tiefe": {"typ": "range", "l": "Tiefe", "u": "mm", "min": 0.5, "max": 100, "step": 0.5, "std": 5, "nur": {"form": ["mulde", "kanal"]}}}},
@@ -53,7 +53,7 @@ const KATALOG = {
                     "hint": "Adapter: Rohrstück zwischen zwei Anschlüssen mit verschiedenem Querschnitt, z. B. alte Düse Ø 32 mm an neuen Sauger Ø 35 mm. Länge, Wandstärke und Spiel einstellbar; die Schräge bleibt höchstens 45°."},
     "glaetten":    {"name": "Glätten", "stufe": "spaeter", "bereit": false, "braucht": ["netz"], "hint": "Kleine Unebenheiten entfernen."},
     "spiegeln":    {"name": "Spiegeln", "stufe": "muss", "bereit": true, "braucht": ["teil", "ohneGegenstand"], "hint": "Linke und rechte Variante: das Teil spiegeln. Eine Beschriftung bleibt lesbar.",
-                    "p": {"achse": {"typ": "seg", "l": "Spiegeln", "o": [["x", "Links ↔ rechts"], ["y", "Vorne ↔ hinten"]], "std": "x"}}}
+                    "p": {"achse": {"typ": "seg", "l": "Spiegeln", "o": [["x", "Links ↔\uFE0E rechts"], ["y", "Vorne ↔\uFE0E hinten"]], "std": "x"}}}
   },
   "bausteine": {
     "box":    {"name": "Box", "art": "grundkoerper", "stufe": "muss", "bereit": true, "typ": "sortierkasten", "typMitDeckel": "deckelbox",

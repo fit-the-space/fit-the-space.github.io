@@ -54,7 +54,7 @@ function opText(x){ const O=KATALOG.operationen[x.op]; if(!O) return x.op; const
   if(x.op==="abziehen") return `Abziehen · ${({bohrung:`Bohrung ${normVon(state.kette)}`,mulde:`Mulde ${n(w.laenge)} × ${n(w.breite)} × ${n(w.tiefe)} mm`,kanal:`Kanal ${n(w.breite)} mm breit, ${n(w.tiefe)} mm tief`})[w.form]} von ${w.richtung}`;
   if(x.op==="versetzen") return `Versetzen · ${w.betrag>0?"+":""}${n(w.betrag)} mm`;
   if(x.op==="grundformen"){ const b=((x.p&&x.p.bohrungen)||[]).length; return `Grundformen finden · Auflage, Rand, Schnittebene${b?`, ${b} Bohrung${b>1?"en":""}`:""}`; }
-  if(x.op==="spiegeln") return `Spiegeln · ${w.achse==="y"?"vorne ↔ hinten":"links ↔ rechts"}`;
+  if(x.op==="spiegeln") return `Spiegeln · ${w.achse==="y"?"vorne ↔\uFE0E hinten":"links ↔\uFE0E rechts"}`;
   if(x.op==="vereinigen") return w.mit==="fuss"?"Fuß darunter":"Wandplatte dahinter";
   if(x.op==="fase") return "Fase unter Überhängen";
   return O.name; }
@@ -132,7 +132,7 @@ function netzErgebnis(nd,glieder){
     else if(x.op==="spiegeln"){ const w=opWerte(x), i=w.achse==="y"?1:0, b=netzBox(m), s=b[2*i]+b[2*i+1], p=new Float32Array(m.pos), idx=new Uint32Array(m.idx);
       for(let j=i;j<p.length;j+=3) p[j]=s-p[j];
       for(let j=0;j<idx.length;j+=3){ const t=idx[j+1]; idx[j+1]=idx[j+2]; idx[j+2]=t; }   // Umlaufsinn umdrehen, sonst zeigen die Flächen nach innen
-      m={pos:p,idx}; info.push([true,`Gespiegelt (${w.achse==="y"?"vorne ↔ hinten":"links ↔ rechts"})`]); }
+      m={pos:p,idx}; info.push([true,`Gespiegelt (${w.achse==="y"?"vorne ↔\uFE0E hinten":"links ↔\uFE0E rechts"})`]); }
     else if(!x.op&&x.b==="stapelrand"){ const w=opWerte(x), r=randOben(m);
       if(!r||!r.innen){ info.push([false,"Stapelrand: kein oberer Rand mit Öffnung gefunden","Der Fuß wird aus der Öffnung oben abgeleitet. Das geht bei Kästen und Schalen, die oben offen sind."]); continue; }
       const innen=versetzePolygon(r.innen,-w.spiel), H=w.hoehe;
@@ -262,7 +262,7 @@ function modellOps(model,v,glieder,ne,nd,vor){
       if(model.minWand) model.minWand=Math.max(0,model.minWand+2*d); model.versetzt=(model.versetzt||0)+d;
       info.push(model.minWand!=null&&model.minWand<KATALOG.wandMin?[false,`Versetzen um ${mmDE(d)} mm macht die Wände zu dünn`,`Die dünnste Wand wäre etwa ${mmDE(Math.round(model.minWand*10)/10)} mm. Weniger versetzen oder die Wandstärke erhöhen.`]
         :[true,`Versetzt um ${d>0?"+":""}${mmDE(d)} mm – ${d>0?"Wände dicker, Öffnungen enger":"Wände dünner, Öffnungen weiter"}`]); }
-    if(x.op==="spiegeln"){ modellSpiegeln(model,w.achse); info.push([true,`Gespiegelt (${w.achse==="y"?"vorne ↔ hinten":"links ↔ rechts"})${model.text?", Beschriftung bleibt lesbar":""}`]); }
+    if(x.op==="spiegeln"){ modellSpiegeln(model,w.achse); info.push([true,`Gespiegelt (${w.achse==="y"?"vorne ↔\uFE0E hinten":"links ↔\uFE0E rechts"})${model.text?", Beschriftung bleibt lesbar":""}`]); }
     if(x.op==="gegenstueck"){
       if(!nd||!nd.feld){ info.push([true,"Gegenstück wartet auf das Abstandsfeld des Gegenstands …"]); continue; }
       const S2=feldSilhouette(nd.feld), sp=w.spiel;
