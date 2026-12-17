@@ -3345,3 +3345,65 @@ Dritter Punkt aus der Reihenfolge in Prompt 118, kein neuer Prompt.
 - **Kamera als Eingang (118, Teil 2):** Ein Foto auf einem Blatt Papier ersetzt den Scan, wenn der Umriss reicht.
 - **Fremde Modelle (118, Teil 3):** Einfache Aussparungen lassen sich ändern.
 - **Lehre:** Ein großer Wunsch wurde in drei kleine Schritte geteilt, jeder für sich fertig, geprüft und online.
+
+---
+
+## Prompt 119 – Foto: scharfe Kanten statt Schatten (17.12.2026)
+
+**Prompt:**
+> Ich hab für fit the Space als Test eine Fernbedienung von Apple TV fotografiert. Leider ist dabei das rausgekommen. Die Kanten sind abgerundet worden. Ich weiß nicht so genau warum das passiert ist.
+
+Nachgeschoben:
+> Das ist ja in der App Space. Der Code wurde ja gerade erst geschrieben. Kannst du mir einen Code schreiben, um die Aufnahme von der Kamera zu verbessern? Für die App?
+
+**Vorgeschichte:** Aus der Fernbedienung wurde ein Oval von etwa 145 × 60 mm. Vermutete Ursache: Die App suchte alles, was sich vom Papier abhebt. Silber auf Weiß hebt sich kaum ab, ein weicher Schatten schon. Mit künstlichen Bildern ließ sich das nachstellen.
+
+**Was sich geändert hat:**
+- **Kanten statt nur Helligkeit:** Ein Schatten läuft weich aus, ein Gegenstand hat scharfe Kanten. Die App probiert beide Verfahren und nimmt den Umriss, der auf scharfen Kanten liegt.
+- **Rechteck mit runden Ecken:** Fehlt ein Stück Kante, ergänzt die App die Form. Man kann sie auch selbst wählen und Länge und Breite eintragen.
+- **Warnung „Unsicher“**, wenn der Umriss nicht auf scharfen Kanten liegt oder außerhalb noch Kanten übrig sind.
+- **Hinweis zum Licht** in der Anleitung.
+- **Fehler aus Prompt 118 beim Testen gefunden:** Bei dunklem Tisch und hellem Gegenstand wurde das Blatt manchmal nicht gefunden. Behoben.
+- **Geprüft:** 9 künstliche Fotos (tests/umriss-test.html); silberne Fernbedienung mit weichem Schatten 136,1 × 35,1 mm statt 136 × 35 mm. Ablauf bis zum Übernehmen bei 390 × 844.
+- **Noch offen / nicht geprüft:** das echte Foto der Fernbedienung, ein echtes Handy, Laptop-Ansicht und dunkle Ansicht. Ist der Gegenstand genauso hell wie das Papier, findet die App ihn nicht und warnt nur. Ein harter, dunkler Schatten direkt am Gegenstand kann ihn einige Millimeter zu groß machen.
+
+**Betroffene Dateien:** js/foto/blatt.js, js/ui/foto.js, index.html und Testseiten (v=119), prompt-log.md
+
+**Screenshot:** prompt-log-bilder/119-vorher-fernbedienung-oval.webp / 119-erkannt-handy.jpg / 119-warnung-handy.jpg
+
+**Commit-Nachricht:** Prompt 119: Foto: scharfe Kanten statt Schatten
+
+### Prompt 119, Übernahme ins Projekt (17.12.2026)
+
+Der Code für Prompt 119 entstand in einem anderen Chat und kam als ZIP-Datei ins Projekt.
+
+**Prompt:** (Datei Fit-the-Space_Prompt-119.zip, dazu die Antwort aus dem anderen Chat)
+> Genau daran sitze ich: Der Code für die bessere Fotoerkennung ist geschrieben, ich prüfe ihn nur noch kurz. Danach bekommst du ihn als Datei.
+> Der Code für Fit the Space ist fertig: `Fit-the-Space_Prompt-119.zip`. Online ist noch nichts geändert.
+> Was sich verbessert:
+>
+> * Schatten: Die App sucht jetzt nach scharfen Kanten. Eine künstliche silberne Fernbedienung mit weichem Schatten wurde mit 136,1 × 35,1 mm erkannt (echt: 136 × 35 mm).
+> * Form „Rechteck, runde Ecken“: Die App wählt sie, wenn ein Stück Kante fehlt. Du kannst sie auch selbst wählen und Länge und Breite eintragen. Damit klappt deine Fernbedienung auch, wenn das Foto schlecht ist.
+> * Warnung „Unsicher“: Sie erscheint, wenn der Umriss wahrscheinlich nicht stimmt.
+> * Blatt Papier: Beim Testen fiel auf, dass es manchmal nicht gefunden wurde. Das ist behoben.
+>
+> Grenzen: Getestet habe ich nur mit künstlichen Fotos, nicht mit deinem echten und nicht auf einem echten Handy. Ist ein Gegenstand genauso hell wie das Papier, warnt die App nur. Dann hilft farbiges Papier. Ein harter, dunkler Schatten direkt am Gegenstand kann ihn ein paar Millimeter zu groß machen.
+> So kommt der Code in die App:
+>
+> 1. ZIP entpacken und den Inhalt in deinen Projektordner von Fit the Space kopieren. Die vorhandenen Dateien ersetzen. Auf dem Mac dabei die Ordner „Zusammenführen“, nicht „Ersetzen“, sonst fehlen danach Dateien.
+> 2. In GitHub Desktop committen mit: `Prompt 119: Foto: scharfe Kanten statt Schatten`
+> 3. Auf „Push origin“ klicken. Nach ein paar Minuten ist es online.
+>
+> Der Eintrag im Prompt-Protokoll ist schon dabei. Ich kann dir Schritt 1 bis 3 auch abnehmen, dann ist die Änderung gleich für alle sichtbar.
+> Soll ich die Änderung direkt auf GitHub in `fit-the-space.github.io` hochladen und damit online stellen?
+
+**Ergebnis:**
+- Die Dateien wurden vor dem Kopieren mit dem Projekt verglichen und durchgelesen. Sie bauen auf Prompt 118, Teil 3 auf, es ging nichts verloren.
+- **Nachgeholt geprüft:** tests/umriss-test.html 9 von 9; neun weitere künstliche Fotos der Fernbedienung (gedreht, quer, anderer Schatten, schwarz, weiß, heller Tisch). Sechs wurden auf etwa 0,2 mm genau erkannt, bei den drei anderen kam die Warnung „Unsicher“.
+- „Rechteck, runde Ecken“ mit 136 × 35 × 9,2 mm von Hand bis zur Halterung, Einlage für die Schublade; 1280 × 800 hell, 390 × 844 und 320 × 568 dunkel, Konsole ohne Fehler.
+
+**Nicht geprüft:** das echte Foto der Fernbedienung und ein echtes Handy. Das Erkennen dauert jetzt am Rechner 1 bis 2 Sekunden statt unter einer Viertelsekunde, auf dem Handy wohl länger.
+
+**Dateien:** wie oben, dazu docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 119: Foto: scharfe Kanten statt Schatten
