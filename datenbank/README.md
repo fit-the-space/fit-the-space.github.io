@@ -1,0 +1,48 @@
+# Datenbank einrichten (Supabase, Frankfurt)
+
+Alles im Browser, ohne Terminal. Bis zu Schritt 7 ist in der App nichts von der Datenbank zu sehen.
+
+## 1. Konto und Projekt anlegen
+1. Auf https://supabase.com ein Konto anlegen. Danach in den Kontoeinstellungen die Zwei-Faktor-Anmeldung einschalten: Wer in dieses Konto kommt, sieht alle Daten.
+2. „New project“: Name `fit-the-space`, Plan **Free**, ein langes Datenbank-Passwort (im Passwortmanager speichern).
+3. Bei der Region genau **Central EU (Frankfurt)** wählen, nicht nur „Europe“. Das lässt sich später nicht ändern.
+
+## 2. Tabellen und Regeln anlegen
+Links „SQL Editor“ öffnen, den ganzen Inhalt von `datenbank/schema.sql` einfügen und „Run“ klicken. Es muss „Success“ erscheinen.
+
+## 3. Anmeldung einstellen („Authentication“)
+1. „URL Configuration“: Site URL `https://fit-the-space.github.io/`, dieselbe Adresse auch unter „Redirect URLs“ eintragen.
+2. Beim Anbieter „Email“: „Confirm email“ eingeschaltet lassen, Mindestlänge des Passworts auf **10** stellen.
+
+## 4. Dein Administratorkonto
+1. „Authentication“ → „Users“ → „Add user“: deine E-Mail und ein eigenes Passwort eintragen, „Auto Confirm User“ anhaken.
+2. Im „SQL Editor“ ausführen, mit deiner E-Mail-Adresse:
+
+```sql
+update public.profile set rolle='admin'
+where id=(select id from auth.users where email='DEINE-E-MAIL');
+```
+
+Alle anderen Konten sind automatisch einfache Nutzerkonten. Ändern lässt sich die Rolle nur hier, nie in der App.
+
+## 5. Mails für neue Nutzer
+Ohne eigenen Mail-Dienst schickt Supabase Mails nur an Mitglieder deines Supabase-Teams. Damit sich andere selbst registrieren können, braucht es einen Mail-Dienst, z. B. Brevo (Firma in Frankreich). Brevo verlangt eine bestätigte Absender-Adresse, für zuverlässige Zustellung eine eigene Domain.
+Eintragen unter „Authentication“ → „Emails“ → „SMTP Settings“: Host `smtp-relay.brevo.com`, Port `587`, Benutzername = Brevo-Login, Passwort = SMTP-Schlüssel (nicht der API-Schlüssel).
+Bis dahin: „Allow new users to sign up“ ausschalten und Testkonten wie in Schritt 4 selbst anlegen (ohne das SQL).
+
+## 6. Datenschutz
+- In `datenschutz.html` die Angaben in eckigen Klammern ergänzen (Name, Anschrift, E-Mail, Vertragspartner, Mail-Dienst).
+- Den Vertrag zur Auftragsverarbeitung (DPA) von Supabase speichern: https://supabase.com/legal/dpa. Mit dem Mail-Dienst ebenso.
+- Den Text von der Datenschutzstelle der FH prüfen lassen.
+
+## 7. Mit der App verbinden
+Claude die Projekt-Adresse (`https://….supabase.co`) und den **Publishable key** (`sb_publishable_…`, unter „Settings“ → „API Keys“) geben. Beide sind öffentlich und kommen in `js/konfig.js`.
+**Nie weitergeben:** den „secret key“ (`sb_secret_…`), „service_role“ und das Datenbank-Passwort.
+
+## 8. Startteile hochladen
+In der App als Administratorin anmelden → „Teile“ → „Teile hinzufügen“ → alle 9 Dateien aus dem Ordner `datenbank/startteile` auf einmal auswählen (8 STL und `teile.json`). Der Ordner liegt nur auf deinem Rechner.
+
+## Gut zu wissen
+- Kostenlos sind 0,5 GB Datenbank und 1 GB Dateien. Je Konto sind 20 Projekte und 30 STL-Dateien möglich.
+- Nach einer Woche ohne Nutzung pausiert Supabase das Projekt. Im Dashboard lässt es sich wieder starten; vor einer Vorführung prüfen.
+- Tests: `tests/datenbank-test.html` (Zugriffsregeln), `tests/konto-mock.js` (Konto-Fenster ohne echte Datenbank).

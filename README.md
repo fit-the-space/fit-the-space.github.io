@@ -22,6 +22,7 @@ js/operationen/operationen.js   Operationen der Kette: Strecken, Stapelrand/Deck
 testdaten/                 Test-STLs mit Sollmaßen aus Shape the Scan (große Scans nur lokal in testdaten-gross/)
 js/ui/…                    Schrittleiste, Ketten-Liste mit Katalog, Eingaben, Prüfung, Drucker, Export, Symbole
 js/geometrie, halterungen, boxen, export   aus Fill the Space übernommen (Rechnen, Bauteilarten, STL/3MF)
+js/konto, datenbank/       Anmeldung, Teile-Datenbank und eigene Projekte (Supabase); Einrichtung: datenbank/README.md
 docs/design-und-uebernahme.md   verbindliche Spezifikation
 ```
 

@@ -18,7 +18,8 @@ Neue Web-App aus zwei eigenen Prototypen: Fill the Space (`../fill-the-space.git
 - Pushen: `git push claude main`, danach `git update-ref refs/remotes/origin/main refs/remotes/claude/main`, damit GitHub Desktop den Stand kennt (`git fetch origin` geht nicht, HTTPS braucht die Anmeldung von GitHub Desktop). `origin` (HTTPS) bleibt für GitHub Desktop, nicht umstellen.
 - Schlägt der Push fehl: Lioba bitten, in GitHub Desktop auf „Push origin“ zu klicken.
 - Das PDF der Aufgabe 6 steht in `.gitignore` und darf nie ins Repository.
-- Kein Framework, kein Build-Schritt, Geometrie nur im Browser, Netze nie hochladen; einziger Server ist der Vermittler für das Sprachmodell.
+- Kein Framework, kein Build-Schritt, Geometrie nur im Browser. Netze nie hochladen – einzige Ausnahme (Prompt 116): Ein angemeldeter Nutzer speichert ein Projekt ausdrücklich in seinem Konto. Server sind der Vermittler für das Sprachmodell und die Datenbank bei Supabase (Frankfurt).
+- **Datenbank:** Wer was darf, steht nur in `datenbank/schema.sql` (Row Level Security); nach jeder Änderung `tests/datenbank-test.html` öffnen, alles muss bestehen. In `js/konfig.js` nur den „publishable key“, nie einen „secret key“. Liobas Scans und verrauschte Teile kommen nicht in die Datenbank; die Startteile (`datenbank/startteile/`) nicht ins Repository.
 - **Versionsnummer:** Alle eigenen Dateien werden in `index.html` mit `?v=<Prompt-Nr.>` geladen; bei jeder Änderung an CSS oder JS überall hochsetzen.
 - **Testen:** Server `fit-windows` aus `.claude/launch.json` (Port 8770; 8766 ist Fill the Space). Immer Laptop (1280 × 800) und Handy (390 × 844, kleinste 320 × 568), hell und dunkel, Konsole ohne Fehler.
 - `js/katalog/katalog.js` muss reines JSON nach `const KATALOG =` bleiben (keine Funktionen, keine Kommentare) – der Vermittler liest dieselbe Datei.

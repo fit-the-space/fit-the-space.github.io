@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Test: Zugriffsregeln der Datenbank</title>
+<style>body{font:15px/1.5 system-ui;max-width:800px;margin:24px auto;padding:0 16px}li.gut::marker{content:"✓ "}li.schlecht{color:#b00020;font-weight:700}li.schlecht::marker{content:"✗ "}</style>
+</head>
+<body>
+<h1>Zugriffsregeln der Datenbank</h1>
+<!-- Nur Entwicklung (Prompt 116): führt datenbank/schema.sql in einem echten Postgres im Browser aus (PGlite) und prüft mit
+     vier Rollen, wer was darf. auth.* und storage.* von Supabase sind hier nur so weit nachgebaut, wie die Regeln sie brauchen. -->
+<p id="stand">läuft …</p><ol id="liste"></ol>
+<script type="module">
+import {PGlite} from "https://cdn.jsdelivr.net/npm/@electric-sql/pglite@0.3.14/dist/index.js";
+const A="aaaaaaaa-0000-4000-8000-000000000001", B="bbbbbbbb-0000-4000-8000-000000000002", C="cccccccc-0000-4000-8000-000000000003";
+const ergebnisse=[]; window.ergebnisse=ergebnisse;
+const melde=(ok,t)=>{ ergebnisse.push({ok,t}); const li=document.createElement("li"); li.className=ok?"gut":"schlecht"; li.textContent=t; document.getElementById("liste").append(li); };
+try{
+  const db=new PGlite();
+  // Nachbau von Supabase, auch mit den großzügigen Standardrechten, die Supabase neuen Tabellen und Funktionen gibt
+  await db.exec(`create role anon; create role authenticated;
+    create schema auth; create schema storage;
+    create table auth.users(id uuid primary key, email text, raw_user_meta_data jsonb);
+    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid',true),'')::uuid $$;
+    create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint);
+    create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text,unique(bucket_id,name));
+    alter table storage.objects enable row level security;
+    grant usage on schema auth,storage,public to anon,authenticated; grant execute on function auth.uid() to anon,authenticated;
+    grant all on storage.objects to anon,authenticated;
+    alter default privileges in schema public grant all on tables to anon,authenticated;
+    alter default privileges in schema public grant execute on functions to anon,authenticated;
+    insert into auth.users values('${C}','vorher@example.test','{}');`);
+  const sql=await (await fetch("../datenbank/schema.sql",{cache:"no-store"})).text();
+  await db.exec(sql); await db.exec(sql); melde(true,"schema.sql läuft, auch zweimal hintereinander");
+  await db.query(`insert into auth.users values($1,'a@example.test','{"rolle":"admin"}'),($2,'b@example.test','{}')`,[A,B]);
+  const als=async(rolle,uid,q,p=[])=>{ await db.exec("begin"); try{ await db.exec(`set local role ${rolle}; select set_config('test.uid','${uid||""}',true)`); const r=await db.query(q,p); await db.exec("commit"); return r; }catch(e){ await db.exec("rollback"); throw e; } };
+  const geht=async(t,f,pruef=()=>true)=>{ try{ const r=await f(); melde(!!pruef(r),t); }catch(e){ melde(false,t+" – "+e.message); } };
+  const gesperrt=async(t,f)=>{ try{ const r=await f(); const n=r.affectedRows||r.rows.length; melde(!n,t+(n?" – war erlaubt!":"")); }catch(e){ melde(/permission denied|row-level security|projekte_voll|violates check/.test(e.message),t+(/permission denied|row-level|projekte_voll|violates check/.test(e.message)?"":" – anderer Fehler: "+e.message)); } };
+  const u=(uid,q,p)=>als("authenticated",uid,q,p), g=(q,p)=>als("anon","",q,p);
+
+  const rollen=(await db.query("select id,rolle from public.profile")).rows;
+  melde(rollen.length===3&&rollen.every(r=>r.rolle==="nutzer"),"Neue und ältere Konten sind einfache Nutzer, auch wenn die Anmeldung „admin“ mitschickt");
+  await db.query("update public.profile set rolle='admin' where id=$1",[C]);   // wie im SQL Editor
+  await db.exec(sql); melde((await db.query("select rolle from public.profile where id=$1",[C])).rows[0].rolle==="admin","Die Administratorin bleibt es nach erneutem schema.sql");
+
+  await geht("Administratorin legt ein Teil an",()=>u(C,"insert into public.teile(name,datei) values('Winkel','winkel.stl') returning id"),r=>r.rows.length===1);
+  await geht("Administratorin lädt die Datei dazu hoch",()=>u(C,"insert into storage.objects(bucket_id,name) values('teile','winkel.stl') returning id"),r=>r.rows.length===1);
+  await geht("Nutzer liest Teile",()=>u(A,"select * from public.teile"),r=>r.rows.length===1);
+  await geht("Nutzer liest die Datei eines Teils",()=>u(A,"select * from storage.objects where bucket_id='teile'"),r=>r.rows.length===1);
+  await gesperrt("Nicht angemeldet: keine Teile",()=>g("select * from public.teile"));
+  await gesperrt("Nicht angemeldet: keine Dateien",()=>g("select * from storage.objects"));
+  await gesperrt("Nicht angemeldet: keine Projekte",()=>g("select * from public.projekte"));
+  await gesperrt("Nicht angemeldet: keine Profile",()=>g("select * from public.profile"));
+  await gesperrt("Nicht angemeldet: Konto löschen",()=>g("select public.konto_loeschen()"));
+  await gesperrt("Nutzer legt kein Teil an",()=>u(A,"insert into public.teile(name,datei) values('X','x.stl') returning id"));
+  await gesperrt("Nutzer ändert kein Teil",()=>u(A,"update public.teile set name='X' returning id"));
+  await gesperrt("Nutzer löscht kein Teil",()=>u(A,"delete from public.teile returning id"));
+  await gesperrt("Nutzer lädt nichts in die Teile hoch",()=>u(A,"insert into storage.objects(bucket_id,name) values('teile','x.stl') returning id"));
+  await gesperrt("Nutzer löscht keine Teile-Datei",()=>u(A,"delete from storage.objects where bucket_id='teile' returning id"));
+  await gesperrt("Nutzer macht sich nicht selbst zum Admin",()=>u(A,"update public.profile set rolle='admin' returning id"));
+  await gesperrt("Nutzer legt kein Admin-Profil an",()=>u(A,"insert into public.profile(id,rolle) values(gen_random_uuid(),'admin') returning id"));
+  await geht("Nutzer sieht nur das eigene Profil",()=>u(A,"select * from public.profile"),r=>r.rows.length===1&&r.rows[0].id===A);
+
+  await geht("Nutzer A speichert ein Projekt",()=>u(A,`insert into public.projekte(name,inhalt) values('Box','{"a":1}') returning id,nutzer`),r=>r.rows[0].nutzer===A);
+  await geht("Nutzer A ändert das eigene Projekt",()=>u(A,"update public.projekte set name='Box 2' returning id"),r=>r.rows.length===1);
+  await gesperrt("Nutzer B sieht es nicht",()=>u(B,"select * from public.projekte"));
+  await gesperrt("Nutzer B ändert es nicht",()=>u(B,"update public.projekte set name='B' returning id"));
+  await gesperrt("Nutzer B löscht es nicht",()=>u(B,"delete from public.projekte returning id"));
+  await gesperrt("Auch die Administratorin sieht es nicht",()=>u(C,"select * from public.projekte"));
+  await gesperrt("Nutzer B speichert nicht unter dem Namen von A",()=>u(B,"insert into public.projekte(nutzer,name,inhalt) values($1,'x','{}') returning id",[A]));
+  await gesperrt("Nutzer A verschenkt kein Projekt an B",()=>u(A,"update public.projekte set nutzer=$1 returning id",[B]));
+  await gesperrt("Projekt über 500 KB wird abgelehnt",()=>u(A,"insert into public.projekte(name,inhalt) values('groß',jsonb_build_object('x',repeat('a',600000))) returning id"));
+  await geht("Nutzer A lädt eine eigene Datei hoch",()=>u(A,`insert into storage.objects(bucket_id,name) values('eigene','${A}/p1_n1.stl') returning id`),r=>r.rows.length===1);
+  await gesperrt("Nutzer B sieht die Datei nicht",()=>u(B,"select * from storage.objects where bucket_id='eigene'"));
+  await gesperrt("Nutzer B löscht die Datei nicht",()=>u(B,"delete from storage.objects where bucket_id='eigene' returning id"));
+  await gesperrt("Nutzer B lädt nicht in den Ordner von A",()=>u(B,`insert into storage.objects(bucket_id,name) values('eigene','${A}/b.stl') returning id`));
+  await gesperrt("Nutzer A verschiebt die Datei nicht zu B",()=>u(A,`update storage.objects set name='${B}/b.stl' where bucket_id='eigene' returning id`));
+  await gesperrt("Nur STL-Dateien",()=>u(A,`insert into storage.objects(bucket_id,name) values('eigene','${A}/x.html') returning id`));
+  for(let i=2;i<=30;i++) await u(A,`insert into storage.objects(bucket_id,name) values('eigene','${A}/p_${i}.stl')`);
+  await gesperrt("Nach 30 Dateien ist Schluss",()=>u(A,`insert into storage.objects(bucket_id,name) values('eigene','${A}/p_31.stl') returning id`));
+  for(let i=2;i<=20;i++) await u(A,"insert into public.projekte(name,inhalt) values('P','{}')");
+  await gesperrt("Nach 20 Projekten ist Schluss",()=>u(A,"insert into public.projekte(name,inhalt) values('P','{}') returning id"));
+
+  let meldung=""; try{ await u(A,"select public.konto_loeschen()"); }catch(e){ meldung=e.message; }
+  melde(/dateien_vorhanden/.test(meldung),"Konto löschen wartet, bis die Dateien weg sind");
+  await u(A,"delete from storage.objects where bucket_id='eigene'");
+  await u(B,"insert into public.projekte(name,inhalt) values('von B','{}')");
+  await geht("Nutzer A löscht das eigene Konto",()=>u(A,"select public.konto_loeschen()"));
+  const rest=(await db.query("select (select count(*)::int from auth.users) u,(select count(*)::int from public.profile) p,(select count(*)::int from public.projekte) pr")).rows[0];
+  melde(rest.u===2&&rest.p===2&&rest.pr===1,"Danach sind Konto, Profil und Projekte von A weg, die von B bleiben");
+}catch(e){ melde(false,"Abbruch: "+e.message); }
+const schlecht=ergebnisse.filter(e=>!e.ok).length;
+document.getElementById("stand").textContent=`Fertig: ${ergebnisse.length-schlecht} von ${ergebnisse.length} bestanden`;
+</script>
+</body>
+</html>

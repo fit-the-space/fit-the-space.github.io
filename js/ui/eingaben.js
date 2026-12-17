@@ -132,7 +132,7 @@ function standBlock(e,d){
 }
 function netzKarte(e){
   const d=netzDaten(e), g=grundVon(state.kette), c=document.createElement("div"); c.className="eingabe-karte netz-karte";
-  c.appendChild(karteKopf(e,"Netz"+(d?` · ${d.name}`:""),d?"":"Die Datei bleibt in deinem Browser und wird nicht hochgeladen. Große Scans werden auf höchstens 100.000 Dreiecke ausgedünnt."));
+  c.appendChild(karteKopf(e,"Netz"+(d?` · ${d.name}`:""),d?"":(KONFIG.datenbankUrl?"Die Datei bleibt in deinem Browser. Hochgeladen wird sie nur, wenn du das Teil selbst in deinem Konto speicherst.":"Die Datei bleibt in deinem Browser und wird nicht hochgeladen.")+" Große Scans werden auf höchstens 100.000 Dreiecke ausgedünnt."));
   const inp=document.createElement("input"); inp.type="file"; inp.accept=".stl,model/stl"; inp.hidden=true; inp.className="netz-datei";
   const laden=async datei=>{ if(!datei) return; netzMeldung="";
     try{ await netzLaden(e,datei,t=>{ netzMeldung=t; const m=c.querySelector(".netz-status"); if(m) m.textContent=t; }); netzMeldung=""; e.h="du"; netzVorGrund(e); }

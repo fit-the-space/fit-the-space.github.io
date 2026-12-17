@@ -20,7 +20,8 @@ stehen im Katalog, sind aber als „später“ markiert und nicht wählbar.
 2. **Kein Framework, kein Build-Schritt.** Klassische `<script>`-Tags in fester Reihenfolge, globale Funktionen,
    three.js **r128** von cdnjs wie bisher. Aus Shape the Scan (three 0.170 als ES-Module) wird nur Logik portiert, kein
    Modul-Code übernommen. Ein Web Worker (`js/netz/feld-worker.js`, per `importScripts`) ist erlaubt – er braucht keinen Build.
-3. **Geometrie nur im Browser.** Netze verlassen den Browser nie. Einziger Server ist der Vermittler `vermittler/`
+3. **Geometrie nur im Browser.** Netze verlassen den Browser nie (Ausnahme seit Prompt 116: eigenes Projekt ausdrücklich im
+   Konto speichern, siehe Abschnitt 5). Einziger Server neben der Datenbank ist der Vermittler `vermittler/`
    für das Sprachmodell; er bekommt nur Wunschtext und Eckdaten der Kette.
 4. **Der Katalog ist die einzige Quelle.** `js/katalog/katalog.js` beschreibt Eingaben, Operationen, Bausteine,
    Grenzen und Normteile. Chat-Vorschläge, Katalog-Auswahl, Regler-Grenzen und Prüfung lesen nur daraus.
@@ -482,6 +483,10 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
 | `js/operationen/uebergang.js` | neu | neu (Prompt 28, F23): Bauteilart `adapter` – Rohr zwischen zwei Querschnitten (Kreis, Rechteck, Langloch), Schräge höchstens 45°; in der Kette ist der Übergang der Grundkörper (`KAT_B` übernimmt Operationen mit `"erzeugt": true`), die Querschnitte A und B sind Eingaben |
 | `tests/vermittler-test.html` | neu | neu (Prompt 23, nur Entwicklung): Vermittler mit vorgetäuschten und mit echten Anbietern testen |
 | `testdaten/` | StS `testdaten/` | Auswahl kopiert: `winkel`, `quader_bohrungen`, `testdaten_praxis/kasten_gehaeuse`, `platte_tasche_nut`, `halter_schraege`, je mit `_rauschen` und `.txt`-Sollmaßen; `Mattes_Nuss.stl` (1,7 MB); Erzeuger-`.py` nicht |
+| `js/konto/verbindung.js`, `js/konto/konto.js`, `css/konto.css` | neu | neu (Prompt 116): Verbindung zu Supabase ohne Bibliothek; Fenster mit Anmeldung, Teilen, Projekten und Konto |
+| `datenbank/` | neu | neu (Prompt 116): `schema.sql` (Tabellen, Rollen, Zugriffsregeln), `README.md` (Klickanleitung), `startteile/` (nur lokal, in `.gitignore`) |
+| `datenschutz.html` | neu | neu (Prompt 116): Entwurf, Angaben in eckigen Klammern fehlen noch |
+| `tests/datenbank-test.html`, `tests/konto-mock.js` | neu | neu (Prompt 116, nur Entwicklung): Zugriffsregeln in echtem Postgres prüfen; Supabase vortäuschen |
 | `testdaten-gross/` | StS `reale_daten_scan/` | nur lokal, in `.gitignore`: `Merge_03_mesh.stl` (43 MB, ≈ 870.000 Dreiecke – Abnahme F4/F5 „über 500.000“) und `Merge_04_mesh.stl` (16 MB) |
 | `tests/pruefseite.html` | neu | neu (nur Entwicklung): lädt Testdaten im Browser und vergleicht mit den Sollmaßen |
 | StS `backend/` (außer Vorlage oben), `frontend/index.html`, `style.css`, `tests/`, `exports/`, `versuche/` | StS | nicht übernommen (Python-Server, build123d, STEP) |
@@ -623,6 +628,13 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
   - **Neuer Film „Chat“** (`FILM_CHAT` in `js/start/film.js`): ein einziges Beispiel, ein Türschild, von der Nachricht bis zur Tür. Er zeigt, dass der Chat direkt zu Schritt 2 · Anpassen führt. Beide Sätze im Film müssen im echten Chat funktionieren.
   - **„Selbst ausprobieren“** steht unter dem Chat-Film statt „Los geht’s“ (Ausnahme zu Prompt 46) und öffnet den Chat mit dem Beispielsatz. Gesendet wird erst von Hand. Wer schon an einem Teil arbeitet, sieht weiter „Los geht’s“ und bleibt bei seinem Teil.
   - „Gegenstand einlegen“ und „Prüfung“ kommen in keinem Film mehr vor.
+- **Ergänzung (Prompt 116, 17.12.2026, Lioba): Datenbank mit Anmeldung.**
+  - **Dienst:** Supabase, kostenlose Stufe, Standort Frankfurt. Die App bleibt ohne Konto vollständig nutzbar.
+  - **Rollen:** Neue Konten sind immer einfache Nutzer. Lioba ist Administratorin; die Rolle lässt sich nur im SQL Editor von Supabase ändern.
+  - **Teile:** acht saubere, erzeugte Teile. Keine verrauschten Netze, keine eigenen Scans. Nicht aufgenommen: die Quader (reine Testkörper), die Schraube (Gewinde zu grob) und `winkel_rippe_rund` (unsaubere Kanten, dem Winkel mit Rippe sehr ähnlich).
+  - **Eigene Projekte:** Arbeitsschritte, Werte, Anordnung und aufbereitete STL; nur das eigene Konto sieht sie. Ohne Chat-Verlauf. Grenzen je Konto: 20 Projekte, 30 STL-Dateien.
+  - **DSGVO:** Auskunft als ZIP und Konto löschen direkt in der App. Vor dem Öffnen des Fensters geht nichts an Supabase.
+  - **Noch offen:** Supabase-Konto und Mail-Dienst einrichten, Angaben in `datenschutz.html`, Schriften und three.js selbst ausliefern statt von Google und cdnjs. Solange `datenbankUrl` in `js/konfig.js` leer ist, ist in der App nichts davon zu sehen.
 
 ---
 

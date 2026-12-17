@@ -8,7 +8,8 @@ const SCHRITT_IDS=["wunsch","anpassen","export"];   // Prompt 40: „eingaben“
 const state={schritt:"wunsch", kette:ketteLeer(), chat:[], page:"box", type:"sortierkasten", format:"stl", farben:{teil:"#a4d63a",text:"#111111"}, last:{halterung:"koecher", box:"sortierkasten"}, bed:{x:DRUCKBETT,y:DRUCKBETT,z:DRUCKBETT},
   // Anordnung: Wand (Halterungen) und Kasten (Boxen) mit den platzierten Teilen; on = Ansicht eingeschaltet, sel = ausgewähltes Teil
   plan:{halterung:{on:false,dims:{wand:{W:1000,H:600},skadis:{W:560,H:560},tuer:{W:450,H:700}},items:[],sel:null,n:0}, box:{on:false,L:500,B:400,H:200,items:[],sel:null,n:0}}, v:JSON.parse(JSON.stringify(DEFAULTS))};
-try{ const sv=JSON.parse(localStorage.getItem(STORE)||"null"); if(sv&&sv.v){ if(HALTERUNGEN[sv.type]){ state.type=sv.type; state.page=bereichVon(sv.type); }
+// Gespeicherten Stand prüfen und übernehmen: aus dem Browser oder aus einem Projekt im Konto (Prompt 116)
+function zustandLesen(sv){ if(sv&&sv.v){ if(HALTERUNGEN[sv.type]){ state.type=sv.type; state.page=bereichVon(sv.type); }
   if(SCHRITT_IDS.includes(sv.schritt)) state.schritt=sv.schritt; else if(sv.schritt==="eingaben") state.schritt="anpassen";
   if(sv.kette&&Array.isArray(sv.kette.glieder)&&Array.isArray(sv.kette.eingaben)){
     // Nur Glieder, die es im Katalog gibt: Bausteine (auch der Übergang, siehe KAT_B) und Operationen
@@ -24,6 +25,8 @@ try{ const sv=JSON.parse(localStorage.getItem(STORE)||"null"); if(sv&&sv.v){ if(
     if(state.plan[p].dims) P.dims={...state.plan[p].dims,...(sv.plan[p].dims||{})};
     P.items=(P.items||[]).filter(i=>HALTERUNGEN[i.type]&&bereichVon(i.type)===p).map(i=>({...i,v:{...DEFAULTS[i.type],...i.v}}));
     if(!P.items.some(i=>i.id===P.sel)) P.sel=null; if(!P.items.some(i=>i.id===P.edit)) P.edit=null; state.plan[p]=P; }
-  for(const k in DEFAULTS) state.v[k]={...DEFAULTS[k],...(sv.v[k]||{})}; } }catch(e){}
+  for(const k in DEFAULTS) state.v[k]={...DEFAULTS[k],...(sv.v[k]||{})};
+  if(sv.projekt&&/^[0-9a-f-]{36}$/.test(sv.projekt.id||"")) state.projekt={id:sv.projekt.id}; } }   // zuletzt geöffnetes Projekt im Konto
+try{ zustandLesen(JSON.parse(localStorage.getItem(STORE)||"null")); }catch(e){}
 // Ohne Grundkörper gibt es nichts zum Eingeben oder Anpassen
 if(!grundVon(state.kette)&&!state.kette.eingaben.some(e=>e.art==="netz")) state.schritt="wunsch";

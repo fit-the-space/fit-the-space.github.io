@@ -1,0 +1,36 @@
+/* ---------- Konto-Fenster: Anmeldung, Teile, Projekte (Prompt 116) ---------- */
+.konto-start{width:100%;margin-top:10px;align-items:center;box-sizing:border-box}
+.konto-start small{overflow-wrap:anywhere}
+.seitenende{margin:0;font-size:13px;color:var(--muted)}
+.seitenende a{display:inline-block;padding:6px 0;color:inherit}
+.konto{box-sizing:border-box;width:min(560px,calc(100vw - 24px));max-height:min(720px,calc(100dvh - 24px));padding:0;border:2px solid var(--line);border-radius:14px;box-shadow:5px 5px 0 var(--shadow);background:var(--bg);color:var(--ink);overflow:hidden auto}
+.konto::backdrop{background:rgb(0 0 0/.55)}
+.konto-kopf{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 12px 18px;background:var(--bg);border-bottom:2px solid var(--line)}
+.konto-kopf h2{margin:0;font:800 16px var(--display);text-transform:uppercase}
+.konto-zu{width:44px;height:44px;border:2px solid var(--line);border-radius:50%;background:none;color:var(--ink);font-size:15px;cursor:pointer}
+.konto-zu:hover{background:var(--soft)}
+.konto-inhalt{display:flex;flex-direction:column;gap:14px;padding:16px 18px 20px}
+.konto .hint{font-size:13px}
+.konto a{color:var(--ink)}
+.konto-form{display:flex;flex-direction:column;gap:12px}
+.konto-form>.btn{align-self:flex-start}
+.konto-feld{display:flex;flex-direction:column;gap:4px;font:600 13px var(--body)}
+.konto-feld input,.konto-feld select{box-sizing:border-box;width:100%;min-height:44px;font:500 16px var(--body);color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:8px 12px}
+.konto-wege{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.konto-link{min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:600 14px var(--body);text-decoration:underline;cursor:pointer}
+.konto-meldung{margin:0;font:600 14px var(--body)}
+.konto-meldung:empty{display:none}
+.konto-meldung.fehler{background:var(--alert-bg);color:#111;border:2px solid #111;border-radius:10px;padding:8px 12px}
+.konto-wahl button{min-height:44px}
+.konto-liste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.konto-liste li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:2px solid var(--line);border-radius:10px;padding:10px 12px}
+.konto-text{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.konto-text small,.konto-wer small{color:var(--muted);font-size:12px}
+.konto .btn.small{min-height:44px;box-shadow:none;border-color:var(--line)}
+.konto .sicher{background:var(--alert-bg);color:#111}
+.konto-speichern{padding-bottom:14px;border-bottom:1px solid var(--line)}
+.konto-neu{border:2px solid var(--line);border-radius:10px;padding:4px 12px}
+.konto-neu summary{min-height:36px;display:flex;align-items:center;cursor:pointer;font:600 13px var(--body)}
+.konto-neu[open]{padding-bottom:12px}
+.konto-neu>*+*{margin-top:10px}
+.konto-wer{margin:0;font:600 15px var(--body);overflow-wrap:anywhere}

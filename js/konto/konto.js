@@ -1,0 +1,187 @@
+/* ---------- Konto-Fenster: Anmeldung, Teile-Datenbank, eigene Projekte (Prompt 116) ----------
+   Die App bleibt ohne Konto vollständig nutzbar. Mit Konto: geprüfte Teile laden und eigene Projekte speichern.
+   Ein Projekt enthält Arbeitsschritte, Werte, Anordnung und die aufbereiteten STL-Netze – nicht den Chat und nicht den Drucker.
+   Ohne Adresse in konfig.js erscheint nichts davon. */
+const KONTO={bereich:"teile", form:"anmelden", teile:null, projekte:null, meldung:"", fehler:false, laeuft:false, wiederher:null, loeschen:"", email:""};
+const el=(tag,klasse,text)=>{ const e=document.createElement(tag); if(klasse) e.className=klasse; if(text!=null) e.textContent=text; return e; };
+const kontoKnopf=(text,klick,klasse="btn small")=>{ const b=el("button",klasse,text); b.type="button"; b.disabled=KONTO.laeuft; b.addEventListener("click",klick); return b; };
+// Eine Aufgabe ausführen: Meldung zeigen, Knöpfe sperren, Fehler in Worten
+async function kontoTun(text,f){
+  if(KONTO.laeuft) return; KONTO.laeuft=true; KONTO.meldung=text; KONTO.fehler=false; kontoZeichnen();
+  try{ const m=await f(); KONTO.meldung=typeof m==="string"?m:""; }
+  catch(e){ KONTO.meldung=e.message; KONTO.fehler=true; }
+  KONTO.laeuft=false; kontoZeichnen(); kontoStartKnopf();
+}
+const kontoMelden=t=>{ KONTO.meldung=t; const m=document.querySelector("#konto .konto-meldung"); if(m) m.textContent=t; };
+async function kontoLaden(){
+  if(!DB.sitzung) return;
+  await dbRolle();
+  [KONTO.teile,KONTO.projekte]=await Promise.all([dbLesen("teile","select=*&order=kategorie,name"),dbLesen("projekte","select=id,name,geaendert&order=geaendert.desc")]);
+}
+function kontoOeffnen(bereich){
+  if(bereich) KONTO.bereich=bereich; KONTO.meldung=""; KONTO.loeschen="";
+  if(!$("konto").open) $("konto").showModal(); kontoZeichnen();
+  if(DB.sitzung&&!KONTO.wiederher) kontoTun("Wird geladen …",kontoLaden);
+}
+function kontoZeichnen(){
+  const w=$("kontoInhalt"); w.innerHTML="";
+  $("kontoTitel").textContent=KONTO.wiederher?"Neues Passwort":DB.sitzung?"Datenbank":"Anmelden";
+  const m=el("p","konto-meldung"+(KONTO.fehler?" fehler":""),KONTO.meldung); m.setAttribute("role",KONTO.fehler?"alert":"status");
+  if(KONTO.wiederher) return w.append(kontoPasswortForm(),m);
+  if(!DB.sitzung) return w.append(...kontoAnmeldung(),m);
+  const t=el("div","seg konto-wahl"); t.setAttribute("role","group"); t.setAttribute("aria-label","Bereich");
+  for(const [id,name] of [["teile","Teile"],["projekte","Projekte"],["konto","Konto"]]){ const b=el("button","",name); b.type="button"; b.setAttribute("aria-pressed",String(KONTO.bereich===id)); b.addEventListener("click",()=>{ KONTO.bereich=id; KONTO.loeschen=""; if(!KONTO.laeuft) KONTO.meldung=""; kontoZeichnen(); }); t.appendChild(b); }
+  w.append(t,m,...(KONTO.bereich==="teile"?kontoTeile():KONTO.bereich==="projekte"?kontoProjekte():kontoEinstellungen()));
+}
+
+/* ---------- Anmelden, Registrieren, Passwort ---------- */
+const kontoPasswortGut=p=>{ if(p.length<10) throw new Error("Das Passwort ist zu kurz. Nimm mindestens 10 Zeichen."); };
+function kontoFeld(name,typ,auto,wert=""){ const l=el("label","konto-feld",name), i=el("input"); i.type=typ; i.autocomplete=auto; i.required=true; i.value=wert; i.maxLength=typ==="password"?72:254; if(auto==="new-password") i.minLength=10; l.appendChild(i); return [l,i]; }
+function kontoAnmeldung(){
+  const neu=KONTO.form==="neu", mail=KONTO.form==="mail", f=el("form","konto-form");
+  const [le,ie]=kontoFeld("E-Mail","email","username",KONTO.email), [lp,ip]=kontoFeld(neu?"Passwort (mindestens 10 Zeichen)":"Passwort","password",neu?"new-password":"current-password");
+  ie.addEventListener("input",()=>{ KONTO.email=ie.value; });
+  f.append(le); if(!mail) f.append(lp);
+  if(neu){ const p=el("p","hint","Gespeichert werden deine E-Mail-Adresse, dein verschlüsseltes Passwort und was du selbst speicherst – in Frankfurt. Du kannst alles jederzeit löschen. "); p.appendChild(datenschutzLink()); f.append(p); }
+  const s=el("button","btn primary",mail?"Link schicken":neu?"Konto anlegen":"Anmelden"); s.type="submit"; s.disabled=KONTO.laeuft; f.append(s);
+  f.addEventListener("submit",ev=>{ ev.preventDefault(); const e=ie.value.trim(), p=ip.value; KONTO.email=e;
+    if(mail) return kontoTun("Wird geschickt …",async()=>{ await dbPasswortMail(e); KONTO.form="anmelden"; return "Gibt es zu dieser Adresse ein Konto, ist jetzt eine Mail mit einem Link unterwegs."; });
+    if(neu) return kontoTun("Konto wird angelegt …",async()=>{ kontoPasswortGut(p); const a=await dbRegistrieren(e,p); KONTO.form="anmelden"; if(a&&a.access_token){ dbSitzung(a); await kontoLaden(); return "Dein Konto ist angelegt."; } return "Fast fertig: Klick auf den Link in der Mail, die wir dir geschickt haben. Danach kannst du dich anmelden."; });
+    kontoTun("Wird angemeldet …",async()=>{ await dbAnmelden(e,p); await kontoLaden(); }); });
+  const wahl=el("div","konto-wege"), weg=(text,form)=>wahl.appendChild(kontoKnopf(text,()=>{ KONTO.form=form; KONTO.meldung=""; kontoZeichnen(); },"konto-link"));
+  if(KONTO.form!=="anmelden") weg("Zur Anmeldung","anmelden"); else { weg("Neues Konto anlegen","neu"); weg("Passwort vergessen","mail"); }
+  return [el("p","hint",mail?"Wir schicken dir einen Link für ein neues Passwort.":"Mit Konto kannst du fertige Teile laden und eigene Projekte speichern. Alles andere geht auch ohne."),f,wahl];
+}
+const datenschutzLink=()=>{ const a=el("a","","Datenschutz"); a.href="datenschutz.html"; a.target="_blank"; a.rel="noopener"; return a; };
+function kontoPasswortForm(){
+  const f=el("form","konto-form"), [l,i]=kontoFeld("Neues Passwort (mindestens 10 Zeichen)","password","new-password"), s=el("button","btn primary","Passwort speichern"); s.type="submit"; s.disabled=KONTO.laeuft; f.append(l,s);
+  f.addEventListener("submit",ev=>{ ev.preventDefault(); const p=i.value; kontoTun("Wird gespeichert …",async()=>{ kontoPasswortGut(p); await dbPasswortSetzen(p,KONTO.wiederher); KONTO.wiederher=null; KONTO.form="anmelden"; return "Gespeichert. Melde dich jetzt mit dem neuen Passwort an."; }); });
+  return f;
+}
+/* Links aus den Mails kommen mit Angaben hinter „#“ zurück. Eine Bestätigung meldet nicht automatisch an: Sonst könnte ein
+   untergeschobener Link jemanden unbemerkt in ein fremdes Konto bringen. */
+function kontoRuecksprung(){
+  const h=new URLSearchParams(location.hash.slice(1)), typ=h.get("type"), fehler=h.get("error_code")||h.get("error"); if(!typ&&!fehler) return;
+  history.replaceState(null,"",location.pathname+location.search); if(!dbBereit()) return;
+  if(startOffen()) startSchliessen();
+  if(typ==="recovery"&&h.get("access_token")){ dbSitzung(null); KONTO.wiederher=h.get("access_token"); kontoOeffnen(); }
+  else { kontoOeffnen(); KONTO.fehler=!!fehler; KONTO.meldung=fehler?"Der Link ist abgelaufen oder wurde schon benutzt. Fordere einen neuen an.":"Deine E-Mail-Adresse ist bestätigt. Du kannst dich jetzt anmelden."; kontoZeichnen(); }
+}
+
+/* ---------- Teile ---------- */
+const kontoMasse=m=>Array.isArray(m)&&m.length===3?m.map(x=>mmDE(Math.round(x*10)/10)).join(" × ")+" mm":"";
+function kontoTeile(){
+  const aus=[], T=KONTO.teile; if(!T) return aus;
+  if(!T.length) aus.push(el("p","hint","Noch keine Teile in der Datenbank."));
+  const ul=el("ul","konto-liste");
+  for(const t of T){ const li=el("li"), s=el("div","konto-text"); s.append(el("strong","",t.name),el("small","",[t.kategorie,kontoMasse(t.masse)].filter(Boolean).join(" · ")),el("small","",t.beschreibung));
+    li.append(s,kontoKnopf("Laden",()=>teilLaden(t)));
+    if(DB.rolle==="admin") li.append(kontoLoeschKnopf("t"+t.id,t.name,async()=>{ await dbLoeschen("teile",t.id); await dbDateienLoeschen("teile",[t.datei]); await kontoLaden(); return `„${t.name}“ ist gelöscht.`; }));
+    ul.appendChild(li); }
+  aus.push(ul); if(DB.rolle==="admin") aus.push(kontoTeilNeu()); return aus;
+}
+// Löschen immer in zwei Schritten: erst „Löschen“, dann „Wirklich löschen?“
+function kontoLoeschKnopf(key,name,tun){ const frage=KONTO.loeschen===key, b=kontoKnopf(frage?"Wirklich löschen?":"Löschen",()=>{ if(!frage){ KONTO.loeschen=key; kontoZeichnen(); const n=document.querySelector("#konto .sicher"); if(n) n.focus(); return; } KONTO.loeschen=""; kontoTun("Wird gelöscht …",tun); },"btn small"+(frage?" sicher":"")); b.setAttribute("aria-label",frage?`${name} wirklich löschen`:`${name} löschen`); return b; }
+function teilLaden(t){ kontoTun(`„${t.name}“ wird geladen …`,async()=>{
+  const b=await dbDateiLaden("teile",t.datei); verlaufMerken(true); kontoMelden("Teil wird aufbereitet …");
+  // Immer ein neues Netz: Ein schon geladenes bleibt für „Rückgängig“ erhalten
+  state.kette.eingaben=state.kette.eingaben.filter(e=>e.art!=="netz"); const e=netzAlsBauteil(); state.projekt=null;
+  await netzLaden(e,new File([b],t.name.replace(/[\\/:*?"<>|]/g,"")+".stl"),kontoMelden);
+  e.lizenz=t.lizenz; e.urheber=t.urheber; e.h="du"; ketteMeldung=""; eingabeZu.clear(); state.schritt="anpassen"; renderAll(); verlaufMerken(); $("konto").close(); window.scrollTo({top:0}); }); }
+/* Nur Administratorin: ein Teil anlegen – oder alle Startteile auf einmal (teile.json zusammen mit den STL-Dateien wählen) */
+function kontoTeilNeu(){
+  const d=el("details","konto-neu"), i=el("input"); d.append(el("summary","","Teile hinzufügen (nur Administratorin)"));
+  d.append(el("p","hint","Einzelnes Teil: eine STL wählen. Mehrere auf einmal: die STL-Dateien zusammen mit ihrer teile.json wählen. Die STL wird unverändert gespeichert (höchstens 10 MB)."));
+  i.type="file"; i.multiple=true; i.accept=".stl,.json"; i.setAttribute("aria-label","Dateien wählen"); d.append(i);
+  const f=el("form","konto-form"); f.hidden=true; d.append(f);
+  i.addEventListener("change",async()=>{ const dateien=[...i.files], j=dateien.find(x=>/\.json$/i.test(x.name)), stls=dateien.filter(x=>/\.stl$/i.test(x.name));
+    if(j) return kontoTun("Teile werden hochgeladen …",async()=>{ let liste; try{ liste=JSON.parse(await j.text()); if(!Array.isArray(liste)) throw 0; }catch(e){ throw new Error("Die teile.json ist nicht lesbar."); }
+      const da=new Set(KONTO.teile.map(t=>t.datei)); let n=0; const fehlt=[];
+      for(const t of liste){ if(da.has(t.datei)) continue; const s=stls.find(x=>x.name===t.datei); if(!s){ fehlt.push(t.datei); continue; } kontoMelden(`${t.name} wird hochgeladen …`); await teilSpeichern(s,t); n++; }
+      await kontoLaden(); return `${n} Teile hochgeladen.${fehlt.length?" Nicht dabei: "+fehlt.join(", "):""}`; });
+    f.innerHTML=""; f.hidden=stls.length!==1; if(stls.length!==1) return; const s=stls[0];
+    const feld=(name,wert,max)=>{ const [l,x]=kontoFeld(name,"text","off",wert); x.maxLength=max; f.append(l); return x; };
+    const n=feld("Name",s.name.replace(/\.stl$/i,"").replace(/_/g," "),80), k=feld("Kategorie","",40), b=feld("Beschreibung","",600), u=feld("Urheber","",80), l=el("label","konto-feld","Lizenz"), w=el("select");
+    for(const x of ["cc-by","cc0","cc-by-sa","cc-by-nc"]){ const o=el("option","",LIZENZ_KURZ[x]); o.value=x; w.append(o); } l.append(w); const ok=el("button","btn small primary","Hochladen"); ok.type="submit"; f.append(l,ok);
+    f.onsubmit=ev=>{ ev.preventDefault(); const t={name:n.value.trim(),kategorie:k.value.trim(),beschreibung:b.value.trim(),urheber:u.value.trim(),lizenz:w.value,
+        datei:(n.value.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"").slice(0,60)||"teil")+"_"+Date.now().toString(36)+".stl"};
+      kontoTun("Teil wird hochgeladen …",async()=>{ await teilSpeichern(s,t); await kontoLaden(); return `„${t.name}“ ist in der Datenbank.`; }); }; });
+  return d;
+}
+async function teilSpeichern(datei,t){
+  if(datei.size>10485760) throw new Error(`${datei.name} ist größer als 10 MB.`);
+  const puffer=await datei.arrayBuffer(), bb=netzBox({pos:stlLesen(puffer)});   // liest die STL und prüft sie damit zugleich
+  await dbDateiSpeichern("teile",t.datei,puffer);
+  try{ await dbAnlegen("teile",{name:t.name,beschreibung:t.beschreibung||"",kategorie:t.kategorie||"Sonstiges",lizenz:t.lizenz||"cc-by",urheber:t.urheber||"",datei:t.datei,groesse:datei.size,masse:[0,2,4].map(i=>Math.round((bb[i+1]-bb[i])*10)/10)}); }
+  catch(e){ try{ await dbDateienLoeschen("teile",[t.datei]); }catch(x){} throw e; }
+}
+
+/* ---------- Eigene Projekte ---------- */
+const projektVorhanden=()=>!!grundVon(state.kette)||!!netzEingabe(state.kette);
+function kontoProjekte(){
+  const aus=[], P=KONTO.projekte; if(!P) return aus;
+  if(projektVorhanden()){ const f=el("form","konto-form konto-speichern"), offen=state.projekt&&P.find(p=>p.id===state.projekt.id), [l,i]=kontoFeld("Aktuelles Teil speichern als","text","off",offen?offen.name:projektName()); i.maxLength=80;
+    const z=el("div","konto-wege"), s=el("button","btn small primary",offen?"Speichern":"Im Konto speichern"); s.type="submit"; s.disabled=KONTO.laeuft; z.append(s);
+    if(offen) z.append(kontoKnopf("Als neues Projekt",()=>{ if(f.reportValidity()) projektSpeichern(i.value.trim(),null); }));
+    f.append(l); if(state.kette.eingaben.some(e=>e.art==="netz"&&NETZE.has(e.id))) f.append(el("p","hint","Deine STL wird dabei in dein Konto hochgeladen. Nur du kannst sie in der App sehen."));
+    f.append(z); f.addEventListener("submit",ev=>{ ev.preventDefault(); projektSpeichern(i.value.trim(),offen?offen.id:null); }); aus.push(f); }
+  else aus.push(el("p","hint","Sobald du ein Teil angefangen hast, kannst du es hier speichern."));
+  const ul=el("ul","konto-liste");
+  for(const p of P){ const li=el("li"), s=el("div","konto-text"); s.append(el("strong","",p.name),el("small","","Gespeichert am "+new Date(p.geaendert).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"})));
+    li.append(s,kontoKnopf("Öffnen",()=>projektOeffnen(p.id)),kontoLoeschKnopf("p"+p.id,p.name,async()=>{ await projektDateienWeg(p.id,[]); await dbLoeschen("projekte",p.id); if(state.projekt&&state.projekt.id===p.id) state.projekt=null; await kontoLaden(); return `„${p.name}“ ist gelöscht.`; })); ul.appendChild(li); }
+  if(P.length) aus.push(ul); return aus;
+}
+function projektName(){ const g=grundVon(state.kette), e=netzEingabe(state.kette); return (g?KAT_B[g.b].name:e&&e.name?e.name.replace(/\.stl$/i,""):"Mein Teil").slice(0,80); }
+const projektPfad=(id,netz)=>`${DB.sitzung.user.id}/${id}_${netz.replace(/[^A-Za-z0-9_-]/g,"")}.stl`;
+async function projektDateienWeg(id,behalten){ const weg=(await dbEigeneDateien()).filter(p=>p.includes("/"+id+"_")&&!behalten.includes(p)); await dbDateienLoeschen("eigene",weg); }
+function projektSpeichern(name,id){ if(!name) return; kontoTun("Wird gespeichert …",async()=>{
+  const netze=state.kette.eingaben.filter(e=>e.art==="netz"&&e.name), ohne=netze.find(e=>!NETZE.has(e.id));
+  if(ohne) throw new Error(`Die STL „${ohne.name}“ ist nach dem Neuladen nicht mehr da. Lade sie zuerst neu.`);
+  const {schritt,kette,page,type,format,farben,last,plan,v}=state, inhalt=clone({version:1,schritt,kette,page,type,format,farben,last,plan,v});
+  delete inhalt.kette.chatGrenzen; delete inhalt.kette.chat;   // Texte aus dem Chat bleiben im Browser
+  const laden=async(pid,pfade)=>{ for(const e of netze){ kontoMelden(`„${e.name}“ wird hochgeladen …`); const pf=projektPfad(pid,e.id); await dbDateiSpeichern("eigene",pf,stl(NETZE.get(e.id).basis)); pfade.push(pf); } return pfade; };
+  // Vorhandenes Projekt: erst die Dateien, dann die Zeile – bricht es dazwischen ab, bleibt der alte Stand nutzbar
+  let p=null;
+  if(id&&(await dbLesen("projekte","select=id&id=eq."+id)).length){ const pfade=await laden(id,[]); p=await dbAendern("projekte",id,{name,inhalt}); if(p) await projektDateienWeg(id,pfade); }
+  // Neues Projekt: klappt es nicht ganz, bleibt nichts Halbes zurück
+  if(!p){ p=await dbAnlegen("projekte",{name,inhalt}); const pfade=[];
+    try{ await laden(p.id,pfade); }catch(err){ try{ await dbDateienLoeschen("eigene",pfade); await dbLoeschen("projekte",p.id); }catch(x){} throw err; } }
+  state.projekt={id:p.id}; speichern(); await kontoLaden(); return `„${name}“ ist gespeichert.`; }); }
+function projektOeffnen(id){ kontoTun("Projekt wird geöffnet …",async()=>{
+  const p=(await dbLesen("projekte","select=id,name,inhalt&id=eq."+id))[0]; if(!p) throw new Error("Das Projekt gibt es nicht mehr.");
+  // Erst alle Dateien holen, dann das aktuelle Teil ersetzen
+  const netze=((p.inhalt.kette||{}).eingaben||[]).filter(e=>e.art==="netz"&&e.name), dateien=[];
+  for(const e of netze){ kontoMelden(`„${e.name}“ wird geladen …`); dateien.push(await dbDateiLaden("eigene",projektPfad(p.id,e.id))); }
+  verlaufMerken(true);
+  for(const q in state.plan) state.plan[q]={...state.plan[q],items:[],sel:null,edit:null,on:false};
+  state.v=clone(DEFAULTS); state.kette=ketteLeer(); state.chat=[]; zustandLesen(p.inhalt); state.projekt={id:p.id}; ketteMeldung=""; netzMeldung=""; eingabeZu.clear();
+  for(let i=0;i<netze.length;i++){ const e=state.kette.eingaben.find(x=>x.id===netze[i].id); if(e) await netzLaden(e,new File([dateien[i]],/\.stl$/i.test(e.name)?e.name:e.name+".stl"),kontoMelden); }
+  if(!schrittErreichbar(state.schritt)) state.schritt="wunsch"; else if(state.schritt==="wunsch") state.schritt="anpassen";
+  planCamera(); renderAll(); verlaufMerken(true); $("konto").close(); window.scrollTo({top:0}); }); }
+
+/* ---------- Konto: Auskunft, Abmelden, Löschen ---------- */
+function kontoEinstellungen(){
+  const p=el("p","konto-wer",DB.sitzung.user.email), r=el("small","",DB.rolle==="admin"?"Administratorkonto":"Nutzerkonto"); p.append(el("br"),r);
+  const z=el("div","konto-wege"); z.append(kontoKnopf("Abmelden",()=>kontoTun("Wird abgemeldet …",async()=>{ await dbAbmelden(); KONTO.teile=KONTO.projekte=null; KONTO.email=""; return "Du bist abgemeldet."; })),kontoKnopf("Meine Daten herunterladen",kontoAuskunft));
+  const d=el("details","konto-neu"); d.append(el("summary","","Konto löschen"),el("p","hint","Löscht dein Konto, alle deine Projekte und STL-Dateien sofort und endgültig. Das lässt sich nicht rückgängig machen."));
+  const frage=KONTO.loeschen==="konto"; if(frage) d.open=true;
+  d.append(kontoLoeschKnopf("konto","Konto",async()=>{ await dbKontoLoeschen(); KONTO.teile=KONTO.projekte=null; KONTO.email=""; state.projekt=null; return "Dein Konto und alle deine Daten sind gelöscht."; }));
+  const h=el("p","hint"); h.append(datenschutzLink()); return [p,z,d,h];
+}
+// Alle eigenen Daten als ZIP: daten.json und die STL-Dateien
+function kontoAuskunft(){ kontoTun("Daten werden zusammengestellt …",async()=>{
+  const [profil,projekte,dateien]=await Promise.all([dbLesen("profile","select=*"),dbLesen("projekte","select=*"),dbEigeneDateien()]), enc=new TextEncoder();
+  const files=[{name:"daten.json",data:enc.encode(JSON.stringify({email:DB.sitzung.user.email,profil:profil[0],projekte},null,2))}];
+  for(const d of dateien) files.push({name:d.split("/")[1],data:new Uint8Array(await (await dbDateiLaden("eigene",d)).arrayBuffer())});
+  saveFile("fit-the-space-meine-daten.zip",new Blob([zipOhneKompression(files)],{type:"application/zip"})); return "Deine Daten sind heruntergeladen."; }); }
+
+/* ---------- Einstieg ---------- */
+function kontoStartKnopf(){ const b=$("kontoStart"); if(!b) return; b.hidden=$("kontoSpeichern").hidden=$("seitenende").hidden=!dbBereit();
+  b.querySelector("small").textContent=DB.sitzung?`Angemeldet als ${DB.sitzung.user.email}`:"Fertige Teile laden, eigene Projekte speichern – mit Konto"; }
+$("kontoStart").addEventListener("click",()=>kontoOeffnen("teile"));
+$("kontoSpeichern").addEventListener("click",()=>kontoOeffnen("projekte"));
+$("kontoZu").addEventListener("click",()=>$("konto").close());
+$("konto").addEventListener("click",e=>{ if(e.target===$("konto")) $("konto").close(); });
+// Tasten im Fenster (z. B. Strg+Z) sollen das Teil dahinter nicht verändern
+$("konto").addEventListener("keydown",e=>e.stopPropagation());
+kontoStartKnopf(); kontoRuecksprung();

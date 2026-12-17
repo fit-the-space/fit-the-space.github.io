@@ -31,3 +31,6 @@ node_modules/
 *.pem
 *.key
 *.log
+
+# Startteile der Datenbank: nur mit Anmeldung, deshalb nicht im öffentlichen Repository (Prompt 116)
+/datenbank/startteile/

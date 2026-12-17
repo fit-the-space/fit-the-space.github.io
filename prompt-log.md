@@ -3181,3 +3181,40 @@ Bei vielen Warnungen steht gleich ein Knopf dabei, der das Problem behebt, etwa 
 - **Online (111–113):** Die App läuft unter https://fit-the-space.github.io/, die Präsentation beginnt mit Link und QR-Code.
 - **Filme (114–115):** Statt eines langen Films über alles gibt es fünf kurze mit je einem Thema.
 - **Lehre:** Ein Film, der alles zeigt, erklärt weniger als einer mit einem einzigen Beispiel.
+
+## Prompt 116 – Datenbank mit Anmeldung und eigenen Projekten (17.12.2026)
+
+**Prompts:**
+> du hast ja schon ganz viel daten gebaut die wir für scan the shape gebraucht haben. könnte man diese daten als datenbank anlegen und eventuell erweitern. diese datenbank müsste dann durch ein login geschützt sein. das heit ein nutzer kann die app nutzen aber die datenbank kann er nur nutzen wenn er sich selber in der app anmeldet. mit welchen kostenlosen tools könnte man das umsetzen server und daten sollten in deutschland leigen
+
+> ich würde es so machen das du eine datenbank anlegst nur mit sinfollen daten. also starkverauschte daten oder meine scans sollten da nicht rein. und der nutzer der sich später anmeldet kann auch auf seinem konto eigenangelegte daten  speichern. das sind aber dann nur seine daten. wir könne gerne mit superbase arbeiten. ich sollte dort ein administratorkonto bekommen. jemand der sich neu anmeldet sollte nur ein einfaches nutzer konto bekommen. dsgvo muss eingehalten werden.
+
+(Auf die erste Frage kam ein Vergleich von Supabase, Appwrite, PocketBase bei Hetzner und Oracle Cloud mit der Empfehlung Supabase.)
+
+**Entscheidung:** Supabase mit Standort Frankfurt. Der Anbieter sitzt außerhalb der EU, die Daten liegen in Deutschland.
+
+**Ergebnis:**
+- **Datenbank:** Tabellen, Rollen und Zugriffsregeln stehen fertig in `datenbank/schema.sql`. Neue Konten sind immer einfache Nutzer. Zur Administratorin wird man nur direkt in Supabase, nie über die App.
+- **Teile:** Acht saubere Teile aus Shape the Scan mit Namen, Maßen und Beschreibung. Ohne verrauschte Netze, ohne eigene Scans, ohne reine Testkörper.
+- **App:** Neues Fenster „Datenbank und meine Projekte“ mit Anmelden, Registrieren, Passwort vergessen, Teile laden, Projekte speichern und öffnen. Die Administratorin kann Teile hochladen und löschen.
+- **Datenschutz:** Eigene Daten als ZIP herunterladen, Konto mit allen Daten löschen, Datenschutzseite als Entwurf.
+- **Noch nicht freigeschaltet:** Das Supabase-Projekt gibt es noch nicht. Bis die Adresse in `js/konfig.js` steht, ist in der App nichts davon zu sehen.
+
+**Geprüft:**
+- Zugriffsregeln in einem echten Postgres im Browser: 40 von 40 Prüfungen bestanden, zum Beispiel „Nutzer macht sich nicht selbst zum Admin“ und „Nutzer B sieht das Projekt von A nicht“.
+- Ablauf in der App mit vorgetäuschter Datenbank: Hochladen, Laden, Speichern, Öffnen, Löschen, Auskunft, Registrieren, neues Passwort.
+- Laptop 1280 × 800 hell, Handy 390 × 844 dunkel und 320 × 568 hell, Konsole ohne Fehler.
+- **Nicht geprüft:** die Verbindung zum echten Supabase und der Versand der Mails.
+
+**Fehler unterwegs:**
+- Brach das Speichern eines vorhandenen Projekts mittendrin ab, hätte das Projekt auf eine fehlende STL gezeigt. Jetzt kommen erst die Dateien, dann der Eintrag.
+- Im dunklen Modus fehlte der Rand um „Öffnen“ und „Löschen“.
+- Der Offline-Speicher hätte die Datenschutzseite als Startseite der App abgelegt. Behoben in `sw.js`.
+
+**Beim Nachsehen aufgefallen:** Im öffentlichen Repository liegen unter `testdaten/` schon fünf der acht Teile und ein eigener Scan (`Mattes_Nuss.stl`). Für diese Dateien bringt die Anmeldung keinen Schutz.
+
+**Bilder:** 116-datenbank-teile-laptop.jpg, 116-datenbank-projekte-handy-dunkel.jpg
+
+**Dateien:** datenbank/schema.sql, datenbank/README.md, js/konto/verbindung.js, js/konto/konto.js, css/konto.css, datenschutz.html, tests/datenbank-test.html, tests/konto-mock.js, index.html (v=116), js/konfig.js, js/zustand.js, js/ui/schritte.js, js/ui/eingaben.js, sw.js, .gitignore, CLAUDE.md, README.md, docs/design-und-uebernahme.md, prompt-log.md
+
+**Commit-Nachricht:** Prompt 116: Datenbank mit Anmeldung und eigenen Projekten (vorbereitet)

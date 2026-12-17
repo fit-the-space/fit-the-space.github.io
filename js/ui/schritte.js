@@ -181,7 +181,7 @@ function neuBeginnen(){
   for(const d of NETZE.values()){ for(const g of [d.geo,d.erg&&d.erg.d&&d.erg.d.geo]) if(g) g.dispose(); }
   NETZE.clear(); netzMeldung="";
   verlaufMerken(true);
-  state.kette=ketteLeer(); state.v=JSON.parse(JSON.stringify(DEFAULTS)); state.type="sortierkasten"; state.page="box";
+  state.projekt=null; state.kette=ketteLeer(); state.v=JSON.parse(JSON.stringify(DEFAULTS)); state.type="sortierkasten"; state.page="box";
   for(const P of Object.values(state.plan)){ P.items=[]; P.sel=null; P.edit=null; P.on=false; }
   state.schritt="wunsch"; ketteMeldung=""; katalogOffen=false; zeigen="beides"; state.chat=[];
   exportFertig.clear(); infoOffen.clear(); pruefGutOffen=null; $("status").textContent="";
