@@ -31,6 +31,7 @@ const KATALOG = {
                           "dicke": {"typ": "range", "l": "Stärke", "u": "mm", "min": 2, "max": 10, "step": 0.5, "std": 3},
                           "rand": {"typ": "range", "l": "Überstand rundum", "u": "mm", "min": 0, "max": 60, "step": 1, "std": 5}}},
     "bohrung":     {"name": "Bohrung vergrößern", "stufe": "muss", "bereit": true, "braucht": ["netzModell"], "normteil": true, "hint": "In der Vorschau auf eine Bohrung klicken; sie wird als Zylinder erkannt und auf das Durchgangsloch der Schraube aus der Eingabe Normteil vergrößert (durchgehend)."},
+    "aussparung":  {"name": "Aussparung ändern", "stufe": "muss", "bereit": true, "braucht": ["netzModell"], "hint": "Ein Loch, eine Tasche oder ein Fach mit geraden Wänden größer oder kleiner machen: in der Vorschau hineinklicken, dann das neue Maß eintragen. Außen bleibt das Modell gleich."},
     "abziehen":    {"name": "Abziehen", "stufe": "muss", "bereit": true, "braucht": ["teil"], "normteil": "bohrung", "hint": "Eine Bohrung (für die Schraube aus der Eingabe Normteil), eine Mulde oder einen Kanal aus dem Teil abziehen – von oben oder von vorne.",
                     "p": {"form": {"typ": "seg", "l": "Was abziehen", "o": [["bohrung", "Bohrung"], ["mulde", "Mulde"], ["kanal", "Kanal"]], "std": "bohrung"},
                           "richtung": {"typ": "seg", "l": "Von", "o": [["oben", "oben"], ["vorne", "vorne"]], "std": "oben"},

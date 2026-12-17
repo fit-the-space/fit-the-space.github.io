@@ -177,7 +177,7 @@ function netzKarte(e){
       wr.append(sp,o,i); c.appendChild(wr); }    // Was sich am Netz machen lässt: direkt ergänzen (wie „+ Operation“) und weiter zum Anpassen
     // Nur anbieten, was zu diesem Teil passt (einordnen.js): Stapelrand und Deckel nur bei Behältern, Strecken nur mit gleichbleibendem Querschnitt
     if(e.rolle==="modell"&&!g){ const E=d.einordnung, w=document.createElement("div"); w.className="zusatz-schalter vorschlag"; const s=document.createElement("span"); s.className="seg-label";
-      const alle=[["stapelrand","Stapelbar machen",()=>zusatzHinzufuegen("stapelrand")],["deckel","Deckel dazu",()=>zusatzHinzufuegen("deckel")],["strecken","Strecken",()=>opHinzufuegen("strecken")],
+      const alle=[["stapelrand","Stapelbar machen",()=>zusatzHinzufuegen("stapelrand")],["deckel","Deckel dazu",()=>zusatzHinzufuegen("deckel")],["strecken","Strecken",()=>opHinzufuegen("strecken")],["aussparung","Aussparung ändern",()=>opHinzufuegen("aussparung")],
         ["vereinigen","Fuß darunter",()=>fussUnterModell()]];   // Prompt 79: passt immer – für Teile, die sonst umkippen
       const passend=alle.filter(([id])=>!E||!E[id]||E[id].ok), nicht=alle.filter(([id])=>E&&E[id]&&!E[id].ok);
       s.textContent=E&&E.behaelter?"Das sieht aus wie ein Kasten – soll er stapelbar werden oder einen Deckel bekommen?":"Passt zu diesem Teil"; w.appendChild(s);

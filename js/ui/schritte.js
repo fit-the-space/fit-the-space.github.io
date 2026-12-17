@@ -59,7 +59,7 @@ $("fussWeiter").addEventListener("click",()=>{ const i=SCHRITTE.findIndex(s=>s.i
 const AUSGANGSLAGEN=[
   {id:"mass", name:"Neu bauen", text:"Box, Köcher, Halter, Schild, Adapter … – auch für einen Gegenstand", sym:"masse"},
   {id:"gegenstand", name:"Neu bauen für einen Gegenstand", text:"", sym:"koecher", start:false},
-  {id:"modell", name:"Modell ändern", text:"Eigene STL oder online suchen – dann strecken, Stapelrand …", sym:"netz"}
+  {id:"modell", name:"Modell ändern", text:"Eigene STL oder online suchen – dann strecken, Aussparung ändern …", sym:"netz"}
 ];
 // Knöpfe unter „Neu bauen“, nach Zweck in Zeilen (Prompt 60). Der Formhalter braucht immer einen Gegenstand.
 const START_ZEILEN=[

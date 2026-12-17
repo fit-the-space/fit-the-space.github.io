@@ -3309,3 +3309,39 @@ Zweiter Punkt aus der Reihenfolge in Prompt 118, kein neuer Prompt.
 **Dateien:** js/foto/blatt.js, js/netz/umriss.js, js/ui/foto.js, tests/umriss-test.html, js/netz/netze.js, js/ui/eingaben.js, js/ui/schritte.js, js/ui/symbole.js, js/kette/kette.js, js/konto/konto.js, css/konto.css, index.html und tests/vermittler-test.html (v=118.2), datenschutz.html, docs/design-und-uebernahme.md, prompt-log.md
 
 **Commit-Nachricht:** Prompt 118, Teil 2: Gegenstand auf einem Blatt Papier fotografieren
+
+### Prompt 118, Teil 3 – Fremdes Modell: Aussparung größer oder kleiner machen (17.12.2026)
+
+Dritter Punkt aus der Reihenfolge in Prompt 118, kein neuer Prompt.
+
+**Ergebnis:**
+- **Neuer Arbeitsschritt „Aussparung ändern“** für geladene Modelle. Man tippt in der Vorschau in ein Loch, eine Tasche oder ein Fach; die App erkennt Form, Maße und Tiefe.
+- **Ändern:** neue Länge, Breite, Tiefe oder neuen Durchmesser eintragen, oder „1 mm enger“ und „1 mm weiter“. Außen bleibt das Modell gleich, der neue Umriss ist als Linie zu sehen. Bis zu sechs Aussparungen in einem Teil.
+- **Warnung**, wenn die Wand daneben dünner als 1,2 mm wird oder die Aussparung durchbricht.
+- **Grenze:** Die Aussparung muss ringsum gerade Wände haben. Schräge, stark gerundete und seitlich offene meldet die App.
+- **Der Chat** kennt den neuen Arbeitsschritt.
+
+**Noch offen:** der Vergleich mit dem fotografierten Gegenstand („wo klemmt es“). Die Bausteine dafür sind jetzt da: der Umriss vom Foto und die veränderbare Aussparung.
+
+**Geprüft:** Testblock mit Tasche und Loch, gedrehte Tasche, Fach an der Seite, die Bohrungen aus Shape the Scan. Das geänderte Teil wurde nachgemessen: Länge und Breite auf 0,1 mm, Tiefe bis zu 0,4 mm zu klein gemessen, weil die Neuberechnung Kanten etwas rundet. Netz dicht, Rückgängig und Wiederholen, tests/vermittler-test.html, 1280 × 800, 390 × 844 hell, 320 × 568 dunkel.
+
+**Nicht geprüft:** ein echtes Modell aus dem Internet, Antworten des echten Sprachmodells mit dem neuen Arbeitsschritt.
+
+**Fehler unterwegs:**
+- Ein Tipp auf den Boden einer Tasche wurde nicht erkannt: Doppelte Punkte im Umriss führten zu einer Teilung durch null.
+- Neben der Warnung „Wand nur 0,8 mm“ stand noch „Wände mindestens 1,9 mm“, gemessen am alten Modell. Jetzt steht nur die Warnung.
+- Nach dem Drehen des Modells hätte die Änderung an der falschen Stelle gesessen. Jetzt bittet die App, neu zu tippen.
+
+**Bilder:** 118-aussparung-handy.jpg, 118-aussparung-laptop.jpg
+
+**Dateien:** js/operationen/aussparung.js (neu), js/operationen/operationen.js, js/katalog/katalog.js, js/netz/umriss.js, js/main.js, js/ui/pruefung.js, js/ui/kette-liste.js, js/ui/eingaben.js, js/ui/schritte.js, js/ui/symbole.js, js/ui/vorschau3d.js, css/konto.css, vermittler/kern.js, index.html und Testseiten (v=118.3), docs/design-und-uebernahme.md, prompt-log.md
+
+**Commit-Nachricht:** Prompt 118, Teil 3: Aussparung in fremden Modellen größer oder kleiner machen
+
+### Etappen-Zusammenfassung: Konto und Handy-Kamera (Prompt 116–118)
+
+- **Konto (116–117):** Angemeldete Nutzer speichern eigene Projekte in einer Datenbank in Frankfurt; ohne Anmeldung bleibt alles im Browser.
+- **Kamera als Ausgang (118, Teil 1):** Eine Halterung lässt sich mit dem Handy an der eigenen Wand ansehen.
+- **Kamera als Eingang (118, Teil 2):** Ein Foto auf einem Blatt Papier ersetzt den Scan, wenn der Umriss reicht.
+- **Fremde Modelle (118, Teil 3):** Einfache Aussparungen lassen sich ändern.
+- **Lehre:** Ein großer Wunsch wurde in drei kleine Schritte geteilt, jeder für sich fertig, geprüft und online.

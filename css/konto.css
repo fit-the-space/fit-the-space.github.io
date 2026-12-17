@@ -56,3 +56,10 @@
 #fotoZiel{display:flex;flex-direction:column;gap:12px}
 #fotoDialog .seg button,#fotoDialog label.num input{min-height:44px}
 .foto-knopf{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+
+/* ---------- Aussparung ändern (Prompt 118) ---------- */
+.aussparungen{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.aussparungen .hint{margin:0}
+.aussparung{display:flex;flex-direction:column;gap:8px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px 10px}
+.aussparung-kopf{display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 13px var(--body)}
+@media (max-width:820px){ .aussparung .chip,.aussparung input{min-height:44px} .aussparung-kopf .chip{min-width:44px;justify-content:center} }

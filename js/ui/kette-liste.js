@@ -126,6 +126,7 @@ function gliedZeile(e,nr,voll,pk){
       const ul=document.createElement("ul"); ul.className="bohr-liste"; L.forEach((B,i)=>{ const li=document.createElement("li"); const s=document.createElement("span"); s.textContent=`Bohrung ${i+1} · erkannt mit Ø ${mmDE(Math.round(B.r*20)/10)} mm`;
         const x=document.createElement("button"); x.type="button"; x.className="chip"; x.textContent="✕"; x.setAttribute("aria-label",`Bohrung ${i+1} entfernen`); x.addEventListener("click",()=>{ L.splice(i,1); renderAll(); });
         li.append(s,x); ul.appendChild(li); }); body.appendChild(ul); }
+    if(e.op==="aussparung") body.appendChild(aussparungFelder(e));
     const felder=felderVon(e), fb=document.createElement("div"); fb.className="felder";
     if(felder.length){ felderZeichnen(fb,felder); body.appendChild(fb); }
     li.appendChild(body);

@@ -87,7 +87,7 @@ function netzAnzeigen(ne,nd){
   // Versetzen am Netz: die am geladenen Netz gemessene dünnste Wand wird um 2 × Betrag dicker bzw. dünner (Prompt 31)
   const vs=bauteil?state.kette.glieder.filter(x=>x.op==="versetzen").reduce((s,x)=>s+(opWerte(x).betrag||0),0):0;
   const netzWand=nd.wand&&vs?{...nd.wand,mm:nd.wand.mm+2*vs,grenze:nd.wand.grenze+2*vs,versetzt:vs}:nd.wand;
-  const model={bb:erg.bb, dims:erg.dims, printDims:erg.dims, dir:"Boden unten", ghost:[], warn:[], alerts:[], istNetz:true, netzWand};
+  const model={bb:erg.bb, dims:erg.dims, printDims:erg.dims, dir:"Boden unten", ghost:[], warn:[], alerts:[], istNetz:true, netzWand, restWand:erg.info.restWand};
   bedAlert(model,model.alerts);
   if(!nd.stats) nd.stats=meshStats(nd.netz);
   if(nd.ergStats&&nd.erg) nd.stats=nd.ergStats;
@@ -103,6 +103,7 @@ function netzAnzeigen(ne,nd){
   const ebene=offen&&gew.op==="strecken"?erg.ebene:offen&&gew.op==="grundformen"?nd.erg&&nd.erg.grundEbene:null;   // Grundformen: erkannte Schnittebene zeigen
   const anzeige=nd.erg?(nd.erg.d||(nd.erg.d={netz:erg.alle,bb:erg.bb})):nd;
   showNetz(anzeige,bauteil,bauteil&&model.ueberhang&&model.ueberhang.stellen.length?model.ueberhang.tri:null,ebene);
+  if(offen&&gew.op==="aussparung") aussparungZeigen(gew);
   speichern(); verlaufMerken();
 }
 

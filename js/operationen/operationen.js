@@ -50,6 +50,7 @@ function opText(x){ const O=KATALOG.operationen[x.op]; if(!O) return x.op; const
   if(x.op==="einlegen"){ const anz=gegenstaende(state.kette).reduce((s,e)=>s+(e.anzahl||1),0); return `Einlegen · ${anz} Gegenst${anz>1?"ände":"and"}, Kiste ${w.groesse==="eigen"?"eigene Maße":"passend"}`; }
   if(x.op==="unterteilen") return `Unterteilen · ${w.nx} × ${w.ny} Teile`;
   if(x.op==="bohrung"){ const n=((x.p&&x.p.bohrungen)||[]).length; return `Bohrung vergrößern · ${n?n+" × auf "+normVon(state.kette):"noch keine gewählt"}`; }
+  if(x.op==="aussparung"){ const L=(x.p&&x.p.aussparungen)||[]; return `Aussparung ändern · ${!L.length?"noch keine gewählt":L.length>1?L.length+" Stellen":aussparungMass(L[0])+(aussparungGeaendert(L[0])?" → "+aussparungMass(L[0],true):"")+" mm"}`; }
   if(x.op==="abziehen") return `Abziehen · ${({bohrung:`Bohrung ${normVon(state.kette)}`,mulde:`Mulde ${n(w.laenge)} × ${n(w.breite)} × ${n(w.tiefe)} mm`,kanal:`Kanal ${n(w.breite)} mm breit, ${n(w.tiefe)} mm tief`})[w.form]} von ${w.richtung}`;
   if(x.op==="versetzen") return `Versetzen · ${w.betrag>0?"+":""}${n(w.betrag)} mm`;
   if(x.op==="grundformen"){ const b=((x.p&&x.p.bohrungen)||[]).length; return `Grundformen finden · Auflage, Rand, Schnittebene${b?`, ${b} Bohrung${b>1?"en":""}`:""}`; }
@@ -154,10 +155,10 @@ function netzErgebnis(nd,glieder){
     }
   }
   // Etappe 3, Teil 2: Fuß/Wandplatte, Bohrungen und Fase über das Abstandsfeld des bisherigen Ergebnisses (dazu Abziehen, Versetzen)
-  const sdf=glieder.filter(x=>["vereinigen","bohrung","fase","abziehen","versetzen"].includes(x.op));
+  const sdf=glieder.filter(x=>["vereinigen","bohrung","aussparung","fase","abziehen","versetzen"].includes(x.op)), vorSdf=m;
   if(sdf.length) m=netzSdfOps(nd,m,sdf,info,JSON.stringify(glieder.filter(x=>!sdf.includes(x)).map(x=>[x.op||x.b,x.p])));
   const alle=teile.reduce((a,t)=>netzeVerbinden(a,t.mesh),m), bb=netzBox(alle);
-  return {mesh:m, alle, teile, bb, dims:[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]], info, ebene, streck, grundEbene};
+  return {mesh:m, alle, teile, bb, dims:[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]], info, ebene, streck, grundEbene, vorSdf};
 }
 function verschieben(m,d){ const p=new Float32Array(m.pos); for(let i=0;i<p.length;i+=3){ p[i]+=d[0]; p[i+1]+=d[1]; p[i+2]+=d[2]; } return {pos:p,idx:m.idx}; }
 function netzVerbindenVerschoben(a,b,d){ return netzeVerbinden(verschieben(a,d),verschieben(b,d)); }
@@ -409,9 +410,9 @@ function netzSdfOps(nd,m,sdf,info,schluessel){
   let F=nd.sdfFelder[schluessel];
   if(!F){ const b=netzBox(m), h=Math.max(0.3,Math.max(b[1]-b[0],b[3]-b[2],b[5]-b[4])/220);
     nd.sdfFelder[schluessel]="rechnet"; feldBerechnen(m,h).then(E=>{ nd.sdfFelder[schluessel]=E; nd.ergKey=null; schedule(); }).catch(()=>{ nd.sdfFelder[schluessel]="fehler"; schedule(); });
-    info.push([true,"Fuß, Bohrung oder Fase werden berechnet …"]); return m; }
-  if(F==="rechnet"){ info.push([true,"Fuß, Bohrung oder Fase werden berechnet …"]); return m; }
-  if(F==="fehler"){ info.push([false,"Fuß, Bohrung oder Fase konnten nicht berechnet werden","Die Hintergrund-Rechnung ist fehlgeschlagen. Seite neu laden und erneut versuchen."]); return m; }
+    info.push([true,"Fuß, Bohrung, Aussparung oder Fase werden berechnet …"]); return m; }
+  if(F==="rechnet"){ info.push([true,"Fuß, Bohrung, Aussparung oder Fase werden berechnet …"]); return m; }
+  if(F==="fehler"){ info.push([false,"Fuß, Bohrung, Aussparung oder Fase konnten nicht berechnet werden","Die Hintergrund-Rechnung ist fehlgeschlagen. Seite neu laden und erneut versuchen."]); return m; }
   const f0=feldFunktion(F), b=netzBox(m); let f=f0, bb=b.slice();
   for(const x of sdf){ const w=opWerte(x);
     if(x.op==="vereinigen"){ const r=w.rand, d=w.dicke;
@@ -432,6 +433,7 @@ function netzSdfOps(nd,m,sdf,info,schluessel){
         const alt=mmDE(Math.round(B.r*20)/10), was=B.r*2>=dn?`Ø ${alt} mm bleibt (schon größer als ${w.norm} mit ${mmDE(dn)} mm)`:`Ø ${alt} → ${mmDE(dn)} mm (${w.norm})`;
         info.push(ok?[true,`Bohrung ${i+1}: ${was}, Rand ${isFinite(rand)?mmDE(Math.round(rand*10)/10)+" mm":"ausreichend"}`]
           :[false,`Bohrung ${i+1}: Rand nur ${mmDE(Math.round(rand*10)/10)} mm`,`Nach dem Vergrößern auf ${w.norm} (${mmDE(dn)} mm) sind es von der Mitte der Bohrung bis zur Außenseite ${mmDE(Math.round((rand+rn)*10)/10)} mm, empfohlen sind mindestens ${mmDE(1.5*dn)} mm (1,5 × Ø) – das Teil kann dort ausbrechen. Kleinere Schraube wählen.`]); } }
+    if(x.op==="aussparung") f=aussparungenRechnen(f,m,x,F.h,info);
     if(x.op==="fase"){ const mm0=polygonize(f,bb,F.h), r=faseAnwenden(f,mm0,{dir:"Boden unten",bb},F.h);
       f=r.f; info.push(...faseInfo(r)); }
   }
@@ -440,10 +442,11 @@ function netzSdfOps(nd,m,sdf,info,schluessel){
 }
 /* Bohrung auswählen: aktiv, solange im Schritt Anpassen das Glied „Bohrung vergrößern“ aufgeklappt ist */
 // Bohrungen anklicken: bei „Bohrung vergrößern“ und bei „Grundformen finden“ (nur wenn das Netz das Bauteil ist)
-function bohrungGlied(){ const k=state.kette; const x=k.glieder.find(g=>g.id===k.wahl); return state.schritt==="anpassen"&&x&&(x.op==="bohrung"||(x.op==="grundformen"&&lageVon(k)==="modell"))?x:null; }
+function bohrungGlied(){ const k=state.kette; const x=k.glieder.find(g=>g.id===k.wahl); return state.schritt==="anpassen"&&x&&(x.op==="bohrung"||x.op==="aussparung"||(x.op==="grundformen"&&lageVon(k)==="modell"))?x:null; }
 function bohrungWaehlen(){ return !!bohrungGlied(); }
 function vorschauKlick(P){
   const x=bohrungGlied(), nd=netzDaten(netzEingabe(state.kette)); if(!x||!nd) return;
+  if(x.op==="aussparung") return aussparungKlick(x,nd,P);
   const mesh=(nd.erg&&nd.erg.alle)||nd.netz, B=bohrungFinden(mesh,P);
   if(B.fehler){ ketteMeldung=B.fehler; renderKette(); return; }
   x.p.bohrungen=x.p.bohrungen||[];

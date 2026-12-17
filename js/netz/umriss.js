@@ -25,13 +25,15 @@ function umrissNetz(u){
   for(let i=0;i<n;i++){ const j=(i+1)%n; idx.push(i,j,n+j,i,n+j,n+i); }
   return {pos,idx:new Uint32Array(idx)}; }
 
-/* Umriss von oben als Abstand in mm – genau aus dem Umriss statt aus dem gröberen Raster des Körpers. Liegend: Raster 0,4 mm,
-   weil die Vorschau die Funktion hunderttausendfach aufruft. Stehend ist die Ansicht von oben ein Rechteck. */
+/* Umriss von oben als Abstand in mm – genau aus dem Umriss statt aus dem gröberen Raster des Körpers. Stehend ist die Ansicht von oben ein Rechteck. */
 function umrissSilhouette(u){
   const [L,B]=umrissGroesse(u.pts); if(u.lage!=="liegt") return (x,y)=>rr2(x,y,B/2,u.tiefe/2,B/2,u.tiefe/2,0);
-  const h=Math.max(.4,Math.max(L,B)/500), r=8, nx=Math.ceil((L+2*r)/h)+1, ny=Math.ceil((B+2*r)/h)+1, d=new Float32Array(nx*ny);
-  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++) d[j*nx+i]=poly2(i*h-r,j*h-r,u.pts);
-  return (x,y)=>{ const X=Math.max(0,Math.min(nx-1.001,(x+r)/h)), Y=Math.max(0,Math.min(ny-1.001,(y+r)/h)), i=X|0, j=Y|0, a=X-i, b=Y-j, c=j*nx+i;
+  return polyRaster(u.pts); }
+// Abstand zu einem Umriss aus einem feinen Raster (poly2 selbst wäre für Millionen Abfragen zu langsam)
+function polyRaster(pts,r=8){
+  const [X0,X1,Y0,Y1]=polyBox(pts,0,0), L=X1-X0, B=Y1-Y0, h=Math.max(.2,Math.max(L,B)/500), nx=Math.ceil((L+2*r)/h)+1, ny=Math.ceil((B+2*r)/h)+1, d=new Float32Array(nx*ny);
+  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++) d[j*nx+i]=poly2(X0+i*h-r,Y0+j*h-r,pts);
+  return (x,y)=>{ x-=X0; y-=Y0; const X=Math.max(0,Math.min(nx-1.001,(x+r)/h)), Y=Math.max(0,Math.min(ny-1.001,(y+r)/h)), i=X|0, j=Y|0, a=X-i, b=Y-j, c=j*nx+i;
     return (d[c]*(1-a)+d[c+1]*a)*(1-b)+(d[c+nx]*(1-a)+d[c+nx+1]*a)*b+h*Math.hypot((x+r)/h-X,(y+r)/h-Y); }; }
 
 // Fehlt der Körper zu einem Umriss oder passt er nicht mehr (Tiefe, Lage, Rückgängig, Neuladen), neu bauen. Aus standAbgleichen.
