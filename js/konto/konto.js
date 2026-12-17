@@ -125,7 +125,7 @@ function kontoProjekte(){
   if(projektVorhanden()){ const f=el("form","konto-form konto-speichern"), offen=state.projekt&&P.find(p=>p.id===state.projekt.id), [l,i]=kontoFeld("Aktuelles Teil speichern als","text","off",offen?offen.name:projektName()); i.maxLength=80;
     const z=el("div","konto-wege"), s=el("button","btn small primary",offen?"Speichern":"Im Konto speichern"); s.type="submit"; s.disabled=KONTO.laeuft; z.append(s);
     if(offen) z.append(kontoKnopf("Als neues Projekt",()=>{ if(f.reportValidity()) projektSpeichern(i.value.trim(),null); }));
-    f.append(l); if(state.kette.eingaben.some(e=>e.art==="netz"&&NETZE.has(e.id))) f.append(el("p","hint","Deine STL wird dabei in dein Konto hochgeladen. Nur du kannst sie in der App sehen."));
+    f.append(l); if(state.kette.eingaben.some(e=>e.art==="netz"&&!e.umriss&&NETZE.has(e.id))) f.append(el("p","hint","Deine STL wird dabei in dein Konto hochgeladen. Nur du kannst sie in der App sehen."));
     f.append(z); f.addEventListener("submit",ev=>{ ev.preventDefault(); projektSpeichern(i.value.trim(),offen?offen.id:null); }); aus.push(f); }
   else aus.push(el("p","hint","Sobald du ein Teil angefangen hast, kannst du es hier speichern."));
   const ul=el("ul","konto-liste");
@@ -137,7 +137,7 @@ function projektName(){ const g=grundVon(state.kette), e=netzEingabe(state.kette
 const projektPfad=(id,netz)=>`${DB.sitzung.user.id}/${id}_${netz.replace(/[^A-Za-z0-9_-]/g,"")}.stl`;
 async function projektDateienWeg(id,behalten){ const weg=(await dbEigeneDateien()).filter(p=>p.includes("/"+id+"_")&&!behalten.includes(p)); await dbDateienLoeschen("eigene",weg); }
 function projektSpeichern(name,id){ if(!name) return; kontoTun("Wird gespeichert …",async()=>{
-  const netze=state.kette.eingaben.filter(e=>e.art==="netz"&&e.name), ohne=netze.find(e=>!NETZE.has(e.id));
+  const netze=state.kette.eingaben.filter(e=>e.art==="netz"&&e.name&&!e.umriss), ohne=netze.find(e=>!NETZE.has(e.id));
   if(ohne) throw new Error(`Die STL „${ohne.name}“ ist nach dem Neuladen nicht mehr da. Lade sie zuerst neu.`);
   const {schritt,kette,page,type,format,farben,last,plan,v}=state, inhalt=clone({version:1,schritt,kette,page,type,format,farben,last,plan,v});
   delete inhalt.kette.chatGrenzen; delete inhalt.kette.chat;   // Texte aus dem Chat bleiben im Browser
@@ -152,7 +152,7 @@ function projektSpeichern(name,id){ if(!name) return; kontoTun("Wird gespeichert
 function projektOeffnen(id){ kontoTun("Projekt wird geöffnet …",async()=>{
   const p=(await dbLesen("projekte","select=id,name,inhalt&id=eq."+id))[0]; if(!p) throw new Error("Das Projekt gibt es nicht mehr.");
   // Erst alle Dateien holen, dann das aktuelle Teil ersetzen
-  const netze=((p.inhalt.kette||{}).eingaben||[]).filter(e=>e.art==="netz"&&e.name), dateien=[];
+  const netze=((p.inhalt.kette||{}).eingaben||[]).filter(e=>e.art==="netz"&&e.name&&!e.umriss), dateien=[];
   for(const e of netze){ kontoMelden(`„${e.name}“ wird geladen …`); dateien.push(await dbDateiLaden("eigene",projektPfad(p.id,e.id))); }
   verlaufMerken(true);
   for(const q in state.plan) state.plan[q]={...state.plan[q],items:[],sel:null,edit:null,on:false};

@@ -37,20 +37,20 @@ function eingabenZeichnen(box){
   }
   if(g&&((g.b==="box"&&k.glieder.some(x=>x.op==="einlegen"))||g.b==="formhalter")&&gegenstaende(k).some(e=>NETZE.has(e.id))){ const c=document.createElement("button"); c.type="button"; c.className="eingabe-karte neu";
     c.innerHTML=symbol("netz"); const s=document.createElement("span"); s.textContent="+ Weiteren Gegenstand laden"; c.appendChild(s);
-    c.addEventListener("click",()=>{ const e=netzHinzufuegen("gegenstand","du",true); e.rolle="gegenstand"; renderAll(); setTimeout(()=>{ const ii=[...document.querySelectorAll(".netz-datei")].pop(); if(ii) ii.click(); },50); });
+    c.addEventListener("click",()=>{ const e=netzHinzufuegen("gegenstand","du",true); e.rolle="gegenstand"; renderAll(); });
     box.appendChild(c); }
   // Prompt 38: Box, Köcher und Fuß „nach Maß“ – hier lässt sich ein Gegenstand hineinlegen (wird zur Kiste mit Mulde,
   // zum Köcher in seiner Größe, zum Ständer). Ersetzt die frühere eigene Startkarte „Für einen Gegenstand“.
   const H=g&&!netzEingabe(k)&&lageVon(k)!=="gegenstand"?HALTEARTEN.find(h=>h.grund===g.b&&g.b!=="formhalter"):null;
   if(H){ const c=document.createElement("button"); c.type="button"; c.className="eingabe-karte neu";
-    c.innerHTML=symbol("netz"); const s=document.createElement("span"); const b=document.createElement("b"); b.textContent="+ Gegenstand hineinlegen (Scan oder STL)";
+    c.innerHTML=symbol("netz"); const s=document.createElement("span"); const b=document.createElement("b"); b.textContent="+ Gegenstand hineinlegen (Foto, Scan oder STL)";
     s.append(b); c.appendChild(s); c.addEventListener("click",()=>gegenstandHineinlegen(H));
     box.append(...mitInfo(c,"Gegenstand hineinlegen",{box:"Die Kiste bekommt eine Mulde in seiner Form, auch für mehrere Gegenstände.",koecher:"Der Köcher bekommt seine Größe und unten eine Mulde in seiner Form.",fuss:"Der Fuß wird zum Ständer mit einer Mulde in seiner Form."}[g.b])); }
   else if(!netzEingabe(k)&&!(g&&(KAT_B[g.b].querschnitte||g.b==="wandplatte"))){ const c=document.createElement("button");   // Adapter und Schild: kein Netz nötig
     c.type="button"; c.className="eingabe-karte neu";
     c.innerHTML=symbol("netz"); const s=document.createElement("span"); const fs=g&&g.b==="fuss";   // Prompt 79: STL auf den Fuß = STL mit Fuß darunter
-    s.textContent=fs?"+ STL daraufstellen (wird mit dem Fuß ein Teil)":g?"+ Gegenstand als STL laden (Scan oder Online-Modell)":"+ Netz (STL) laden"; c.appendChild(s);
-    c.addEventListener("click",()=>{ if(fs) return fussUnterModell(); netzHinzufuegen(g?"gegenstand":"modell"); renderAll(); setTimeout(()=>{ const i=document.querySelector(".netz-datei"); if(i) i.click(); },50); });
+    s.textContent=fs?"+ STL daraufstellen (wird mit dem Fuß ein Teil)":g?"+ Gegenstand dazu (Foto, Scan oder STL)":"+ Netz (STL) laden"; c.appendChild(s);
+    c.addEventListener("click",()=>{ if(fs) return fussUnterModell(); netzHinzufuegen(g?"gegenstand":"modell"); renderAll(); if(!g) setTimeout(()=>{ const i=document.querySelector(".netz-datei"); if(i) i.click(); },50); });
     box.appendChild(c); }
 }
 /* Bauteil für einen Gegenstand: Köcher-Maße kommen immer aus dem Gegenstand; die Kiste wahlweise passend oder in eigenen
@@ -132,7 +132,7 @@ function standBlock(e,d){
 }
 function netzKarte(e){
   const d=netzDaten(e), g=grundVon(state.kette), c=document.createElement("div"); c.className="eingabe-karte netz-karte";
-  c.appendChild(karteKopf(e,"Netz"+(d?` · ${d.name}`:""),d?"":(KONFIG.datenbankUrl?"Die Datei bleibt in deinem Browser. Hochgeladen wird sie nur, wenn du das Teil selbst in deinem Konto speicherst.":"Die Datei bleibt in deinem Browser und wird nicht hochgeladen.")+" Große Scans werden auf höchstens 100.000 Dreiecke ausgedünnt."));
+  c.appendChild(karteKopf(e,e.umriss?"Gegenstand vom Foto":"Netz"+(d?` · ${d.name}`:""),d?"":(KONFIG.datenbankUrl?"Die Datei bleibt in deinem Browser. Hochgeladen wird sie nur, wenn du das Teil selbst in deinem Konto speicherst.":"Die Datei bleibt in deinem Browser und wird nicht hochgeladen.")+" Große Scans werden auf höchstens 100.000 Dreiecke ausgedünnt."));
   const inp=document.createElement("input"); inp.type="file"; inp.accept=".stl,model/stl"; inp.hidden=true; inp.className="netz-datei";
   const laden=async datei=>{ if(!datei) return; netzMeldung="";
     try{ await netzLaden(e,datei,t=>{ netzMeldung=t; const m=c.querySelector(".netz-status"); if(m) m.textContent=t; }); netzMeldung=""; e.h="du"; netzVorGrund(e); }
@@ -145,6 +145,8 @@ function netzKarte(e){
   c.addEventListener("drop",ev=>{ ev.preventDefault(); c.classList.remove("ziel"); laden(ev.dataTransfer.files[0]); });
   c.appendChild(inp);
   if(!d){ const z=document.createElement("label"); z.className="ablage"; z.textContent=e.name?`„${e.name}“ neu laden: STL hier ablegen oder auswählen`:"STL hier ablegen oder auswählen"; z.addEventListener("click",()=>inp.click()); c.appendChild(z);
+    // Prompt 118: flacher Gegenstand ohne Scan – Umriss vom Foto auf einem Blatt Papier
+    if(e.rolle==="gegenstand"){ const f=document.createElement("button"); f.type="button"; f.className="btn foto-knopf"; f.innerHTML=symbol("kamera"); const s=document.createElement("span"); s.textContent="Gegenstand fotografieren"; f.appendChild(s); f.addEventListener("click",()=>fotoOeffnen(e)); c.appendChild(f); }
     // Prompt 69: Modell aus der Online-Datenbank (Wikimedia Commons) – Lizenz und Urheber kommen mit
     c.appendChild(sucheBlock(e,async t=>{ netzMeldung="";
       try{ await sucheLaden(e,t,m=>{ netzMeldung=m; const s=c.querySelector(".netz-status"); if(s) s.textContent=m; }); netzMeldung=""; netzVorGrund(e); }
@@ -153,11 +155,10 @@ function netzKarte(e){
   const st=document.createElement("p"); st.className="netz-status"; st.setAttribute("role","status"); st.textContent=netzMeldung; c.appendChild(st);
   if(d){
     // Oben nur das Wichtigste; Einzelheiten der Aufbereitung zugeklappt (unten)
-    const kurz=document.createElement("p"); kurz.className="netz-kurz"; kurz.textContent=`${d.dims.map(x=>mmDE(Math.round(x*10)/10)).join(" × ")} mm · aufbereitet ✓`; c.appendChild(kurz);
+    const kurz=document.createElement("p"); kurz.className="netz-kurz"; kurz.textContent=`${d.dims.map(x=>mmDE(Math.round(x*10)/10)).join(" × ")} mm${e.umriss?"":" · aufbereitet ✓"}`; c.appendChild(kurz);
     if(e.quelle){ const q=document.createElement("p"); q.className="hint"; q.append(`Aus Wikimedia Commons · ${LIZENZ_KURZ[e.lizenz]}${e.urheber?" · Modell von "+e.urheber:""} · `);
       const a=document.createElement("a"); a.href=e.quelle; a.target="_blank"; a.rel="noopener noreferrer"; a.textContent="Seite des Modells ↗"; q.appendChild(a); c.appendChild(q); }
-    c.appendChild(netzGroesseBlock(e,d,c));
-    c.appendChild(standBlock(e,d));
+    if(e.umriss) c.appendChild(umrissFelder(e)); else c.append(netzGroesseBlock(e,d,c),standBlock(e,d));
     // Warnungen bleiben sichtbar (unsicher gescannt, zu dünne Wand)
     const warn=[]; if(d.loch.offen.length) warn.push(`${d.loch.offen.length} größere offene Stelle${d.loch.offen.length>1?"n":""} – unsicher gescannt`);
     if(d.wand&&isFinite(d.wand.mm)&&d.wand.mm<KATALOG.wandMin) warn.push(`Dünnste Wand nur etwa ${mmDE(Math.round(d.wand.mm*10)/10)} mm`);
@@ -166,7 +167,7 @@ function netzKarte(e){
     // Prompt 86: auch nicht bei „Modell ändern“ – dort ist die STL schon das Bauteil, ein Umschalten zum Gegenstand ergibt
     // keinen Sinn (wer etwas um den Gegenstand bauen will, wählt in Wunsch „Neu bauen“)
     const rolleFest=state.kette.lage==="modell"&&e.rolle==="modell";
-    if(!halteartVon(state.kette)&&!rolleFest) c.appendChild(segment("Rolle",[["modell","Wird verändert"],["gegenstand","Gegenstand (nur Bezug)"]],e.rolle,v=>{ if(v==="modell") netzAlsBauteil(); else { e.rolle=v; state.kette.lage="gegenstand"; } e.h="du"; renderAll(); },
+    if(!halteartVon(state.kette)&&!rolleFest&&!e.umriss) c.appendChild(segment("Rolle",[["modell","Wird verändert"],["gegenstand","Gegenstand (nur Bezug)"]],e.rolle,v=>{ if(v==="modell") netzAlsBauteil(); else { e.rolle=v; state.kette.lage="gegenstand"; } e.h="du"; renderAll(); },
       e.rolle==="modell"?"Die STL wird selbst zum Bauteil (grün).":`Die STL zeigt den Gegenstand (grau).${g?` „Wird verändert“ nimmt ${KAT_B[g.b].name} aus den Arbeitsschritten.`:""}`));
     // Kiste: wie oft liegt dieser Gegenstand darin?
     const mehrfach=g&&((g.b==="box"&&state.kette.glieder.some(x=>x.op==="einlegen"))||g.b==="formhalter");
@@ -203,10 +204,10 @@ function netzKarte(e){
     if(d.loch.geschlossen) zeile(true,`${d.loch.geschlossen} kleine${d.loch.geschlossen>1?" Löcher":"s Loch"} geschlossen`);
     if(d.wand) zeile(!isFinite(d.wand.mm)||d.wand.mm>=KATALOG.wandMin,isFinite(d.wand.mm)?`Dünnste Wand etwa ${mmDE(Math.round(d.wand.mm*10)/10)} mm`:`Wände mindestens ${mmDE(Math.round(d.wand.grenze*10)/10)} mm dick`);
     else zeile(true,d.feldFehler?`Wandstärke nicht messbar: ${d.feldFehler}`:"Wandstärke wird gemessen …");
-    det.appendChild(ul); c.appendChild(det);
+    det.appendChild(ul); if(!e.umriss) c.appendChild(det);
   }  const akt=document.createElement("div"); akt.className="field-btn";
-  if(d){ const r=document.createElement("button"); r.type="button"; r.className="btn small"; r.textContent="Ersetzen"; r.addEventListener("click",()=>inp.click()); akt.appendChild(r); }
-  const x=document.createElement("button"); x.type="button"; x.className="btn small"; x.textContent="Netz entfernen";
+  if(d){ const r=document.createElement("button"); r.type="button"; r.className="btn small"; r.textContent=e.umriss?"Neues Foto":"Ersetzen"; r.addEventListener("click",()=>e.umriss?fotoOeffnen(e):inp.click()); akt.appendChild(r); }
+  const x=document.createElement("button"); x.type="button"; x.className="btn small"; x.textContent=e.umriss?"Gegenstand entfernen":"Netz entfernen";
   x.addEventListener("click",()=>{ const k=state.kette, g=grundVon(k); k.eingaben=k.eingaben.filter(y=>y!==e);
     // Letzter Gegenstand weg: Box, Köcher, Fuß wieder „nach Maß“ (Mulde und Gegenstück fallen weg)
     if(g&&g.b!=="formhalter"&&lageVon(k)==="gegenstand"&&!gegenstaende(k).length) ohneGegenstand(k);

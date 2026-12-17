@@ -3279,3 +3279,33 @@ Bei vielen Warnungen steht gleich ein Knopf dabei, der das Problem behebt, etwa 
 **Dateien:** js/ui/wandansicht.js, js/extern/model-viewer-4.4.0.min.js, js/extern/model-viewer-LICENSE.txt, js/main.js, css/konto.css, index.html und tests/vermittler-test.html (v=118), docs/design-und-uebernahme.md, prompt-log.md
 
 **Commit-Nachricht:** Prompt 118: Halterung mit der Handy-Kamera an der Wand ansehen
+
+### Prompt 118, Teil 2 – Umriss vom Foto ablesen, Tiefe von Hand (17.12.2026)
+
+Zweiter Punkt aus der Reihenfolge in Prompt 118, kein neuer Prompt.
+
+**Ergebnis:**
+- **„Gegenstand fotografieren“** steht als dritte Karte auf der Startseite und auf jeder leeren Gegenstand-Karte (Kiste, Formhalter, Köcher).
+- **Das Blatt ist der Maßstab:** Der Gegenstand liegt auf A4, A5 oder A3. Die App findet die vier Ecken, rechnet das Foto gerade und liest den Umriss in Millimetern ab. Die Ecken lassen sich mit einer Lupe nachziehen, ein Regler nimmt mehr oder weniger zum Umriss.
+- **Die Tiefe** trägt man von Hand ein. Auch die Länge lässt sich nachmessen und berichtigen, weil hohe Gegenstände im Foto größer wirken.
+- **Daraus wird** eine Halterung, eine Box oder eine Einlage für die Schublade mit eigenen Maßen. An der Wand steht ein flacher Gegenstand hochkant, in der Kiste liegt er wie im Foto; beides ist umstellbar.
+- **Das Foto bleibt auf dem Gerät.** Gespeichert wird nur der Umriss. Er ist deshalb, anders als eine STL, nach dem Neuladen noch da.
+
+**Entscheidung:** Eigener Weg statt der Foto-Kontur aus Fill the Space. Dort muss man ein bekanntes Maß eingeben und gerade fotografieren, hier übernimmt das Blatt beides.
+
+**Geprüft:** 7 künstliche Fotos mit bekannten Maßen (schräg, Schatten, heller Tisch, helle und dunkle Gegenstände): Länge und Breite auf 0,5 mm genau, Umriss überall unter 1,5 mm daneben (tests/umriss-test.html). Ablauf bis Halterung, Box, Schublade und Köcher; Tiefe ändern, Rückgängig, Neuladen, Ecken von Hand, leeres Blatt, kaputte Datei. 1280 × 800, 390 × 844 hell, 320 × 568 dunkel.
+
+**Nicht geprüft:** echte Fotos. Glänzende und sehr helle Gegenstände auf weißem Papier werden schwierig.
+
+**Fehler unterwegs:**
+- Zuerst fand die App in keinem Testfoto das Blatt (Rechenfehler beim Zählen der Helligkeiten).
+- Danach hing in drei Fotos ein heller Teil des Tisches am Blatt. Jetzt muss es an jeder Blattkante dunkler werden.
+- Nach einem A5-Foto blieb A5 eingestellt, das nächste Teil wurde dadurch zu klein. Jetzt beginnt jedes neue Foto mit A4.
+
+**Geändert:** „Gegenstand hineinlegen“ öffnet nicht mehr sofort die Dateiauswahl, weil man jetzt zwischen STL und Foto wählt.
+
+**Bilder:** 118-foto-umriss-handy.jpg, 118-foto-einlage-handy.jpg, 118-foto-ecken-handy-dunkel.jpg
+
+**Dateien:** js/foto/blatt.js, js/netz/umriss.js, js/ui/foto.js, tests/umriss-test.html, js/netz/netze.js, js/ui/eingaben.js, js/ui/schritte.js, js/ui/symbole.js, js/kette/kette.js, js/konto/konto.js, css/konto.css, index.html und tests/vermittler-test.html (v=118.2), datenschutz.html, docs/design-und-uebernahme.md, prompt-log.md
+
+**Commit-Nachricht:** Prompt 118, Teil 2: Gegenstand auf einem Blatt Papier fotografieren

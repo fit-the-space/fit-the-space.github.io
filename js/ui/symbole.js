@@ -1,6 +1,7 @@
 /* ---------- Symbole: kleine Strichzeichnungen 24 × 24 (Stil wie in Shape the Scan), Farbe = Schriftfarbe ---------- */
 const SYMBOLE={
   masse:'<path d="M3 15l12-12 6 6-12 12z"/><path d="M7 11l2 2M10 8l2 2M13 5l2 2"/>',
+  kamera:'<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>',
   netz:'<path d="M12 3l9 16H3z"/><path d="M7.5 11h9M12 3l-4.5 8L12 19l4.5-8z"/>',
   normteil:'<path d="M5 6h14v3H5z"/><path d="M9 9v12h6V9M9 13h6M9 17h6"/>',
   querschnitt:'<circle cx="8" cy="12" r="5"/><path d="M14 7h7v10h-7z"/>',

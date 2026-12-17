@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Test: Umriss vom Foto</title>
+<style>body{font:15px sans-serif;margin:20px;max-width:1100px}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px 8px;text-align:left}.ok{background:#cfe8a8}.nein{background:#ffb3b3}canvas{width:240px;margin:6px;border:1px solid #999}</style></head>
+<body><h1>Umriss vom Foto</h1>
+<p>Künstliche Fotos mit bekannten Maßen: schräg aufgenommenes Blatt, ungleiches Licht, Schatten, Rauschen. Geprüft wird, wie weit der erkannte Umriss vom wahren abweicht. Echte Fotos ersetzt das nicht.</p>
+<p id="summe"></p><table id="t"><tr><th>Foto</th><th>Ecken (px)</th><th>Länge × Breite (mm)</th><th>größte Abweichung (mm)</th><th>Zeit (ms)</th></tr></table><div id="bilder"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../js/geometrie/formen.js?v=118.2"></script><script src="../js/netz/schnitt.js?v=118.2"></script><script src="../js/operationen/operationen.js?v=118.2"></script><script src="../js/netz/umriss.js?v=118.2"></script><script src="../js/foto/blatt.js?v=118.2"></script>
+<script>
+const kreis=(cx,cy,r)=>Array.from({length:90},(_,i)=>[cx+r*Math.cos(i*Math.PI/45),cy+r*Math.sin(i*Math.PI/45)]);
+const um=(P,g,cx,cy)=>{ const c=Math.cos(g*Math.PI/180), s=Math.sin(g*Math.PI/180); return P.map(([x,y])=>[cx+c*x-s*y,cy+s*x+c*y]); };
+const schluessel=um([[-75,-6],[35,-6],[45,-18],[75,-18],[75,-7],[55,-7],[55,7],[75,7],[75,18],[45,18],[35,6],[-75,6]],20,150,100);
+// px = Ecken des Blatts im Foto, erwartet ab oben links im Uhrzeigersinn
+const FAELLE=[
+ {n:"Schraubenschlüssel, dunkel, schräg",P:schluessel,farbe:[60,62,66],tisch:[120,84,55],px:[[310,220],[1490,260],[1640,1130],[170,1060]]},
+ {n:"Schraubenschlüssel, starker Schatten",P:schluessel,farbe:[60,62,66],tisch:[120,84,55],px:[[310,220],[1490,260],[1640,1130],[170,1060]],schatten:.72},
+ {n:"Runder Deckel, rot",P:kreis(120,90,30),farbe:[190,40,40],tisch:[70,74,80],px:[[300,200],[1500,200],[1500,1048],[300,1048]]},
+ {n:"Runder Deckel, hellgelb",P:kreis(120,90,30),farbe:[240,225,120],tisch:[70,74,80],px:[[300,200],[1500,200],[1500,1048],[300,1048]]},
+ {n:"Graues Rechteck, heller Tisch",P:um([[-50,-20],[50,-20],[50,20],[-50,20]],-12,150,105),farbe:[150,150,152],tisch:[176,160,140],px:[[260,180],[1540,240],[1500,1100],[330,1140]]},
+ {n:"Hochformat, A5",format:"a5",P:um([[-60,-15],[60,-15],[60,15],[-60,15]],90,74,105),farbe:[40,90,60],tisch:[120,84,55],px:[[300,300],[1080,320],[1120,1450],[260,1420]],W:148,B:210,hoch:true},
+ {n:"Großer Gegenstand, 60 % des Blatts",P:[[30,30],[267,30],[267,170],[30,170]],farbe:[50,50,60],tisch:[120,84,55],px:[[310,220],[1490,260],[1640,1130],[170,1060]]}];
+function foto(f){ const w=f.hoch?1350:1800, h=f.hoch?1800:1350, c=document.createElement("canvas"); c.width=w; c.height=h; const x=c.getContext("2d"), W=f.W||297, B=f.B||210, H=homographie([[0,0],[W,0],[W,B],[0,B]],f.px);
+  const weg=(P,farbe)=>{ x.beginPath(); P.forEach((p,i)=>{ const q=abbilden(H,...p); i?x.lineTo(...q):x.moveTo(...q); }); x.closePath(); x.fillStyle=farbe; x.fill(); };
+  x.fillStyle=`rgb(${f.tisch})`; x.fillRect(0,0,w,h); for(let i=0;i<h;i+=26){ x.fillStyle=`rgba(0,0,0,${.05+.05*Math.sin(i)})`; x.fillRect(0,i,w,12); }
+  weg([[0,0],[W,0],[W,B],[0,B]],"rgb(236,234,228)"); const s=f.schatten||.88; x.filter="blur(9px)"; weg(f.P.map(([a,b])=>[a+3,b+3]),`rgba(0,0,0,${1-s})`); x.filter="none"; weg(f.P,`rgb(${f.farbe})`);
+  const g=x.createLinearGradient(0,0,w,h); g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,0,.28)"); x.fillStyle=g; x.fillRect(0,0,w,h);
+  const d=x.getImageData(0,0,w,h); let z=7; const r=()=>(z=(z*16807)%2147483647)/2147483647; for(let i=0;i<d.data.length;i+=4){ const n=(r()+r()+r()-1.5)*9; for(let k=0;k<3;k++) d.data[i+k]+=n; } x.putImageData(d,0,0); return {c,bild:{data:d.data,w,h}}; }
+let gut=0; for(const f of FAELLE){ const {c,bild}=foto(f), t0=performance.now(), E=blattFinden(bild), tr=document.createElement("tr"), z=[f.n]; let ok=false;
+  if(E){ const ee=Math.max(...E.map((e,i)=>Math.hypot(e[0]-f.px[i][0],e[1]-f.px[i][1]))), b=blattEntzerren(bild,E,f.format||"a4"), ab=blattAbweichung(b), s=schwelleFinden(ab), u=umrissFinden(b,ab,s), ms=Math.round(performance.now()-t0); z.push(ee.toFixed(1));
+    if(u){ const g=umrissGroesse(umrissNormieren(u.pts)), soll=umrissGroesse(umrissNormieren(f.P)), dev=Math.max(...u.pts.map(p=>Math.abs(poly2(...p,f.P))),...f.P.map(p=>Math.abs(poly2(...p,u.pts)))); z.push(`${g.map(v=>v.toFixed(1)).join(" × ")} (soll ${soll.map(v=>v.toFixed(1)).join(" × ")})`,dev.toFixed(2)+` · Schwelle ${s.toFixed(2)}`,ms);
+      ok=dev<1.5&&!u.rand; const x=c.getContext("2d"); x.strokeStyle="#e0182d"; x.lineWidth=5; x.beginPath(); u.pts.forEach((p,i)=>{ const q=abbilden(b.H,...p); i?x.lineTo(...q):x.moveTo(...q); }); x.closePath(); x.stroke(); } else z.push("kein Umriss","",ms); } else z.push("Blatt nicht gefunden","","","");
+  tr.className=ok?"ok":"nein"; gut+=ok; z.forEach(v=>{ const d=document.createElement("td"); d.textContent=v; tr.appendChild(d); }); document.getElementById("t").appendChild(tr); document.getElementById("bilder").appendChild(c); }
+document.getElementById("summe").textContent=`${gut} von ${FAELLE.length} bestanden (Abweichung unter 1,5 mm, scharfe Ecken werden etwas rund)`;
+</script></body></html>

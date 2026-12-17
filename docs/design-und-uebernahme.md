@@ -461,7 +461,7 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
 | `docs/TECHNIK-NOTIZEN.md` | FtS | angepasst: Kette, Katalog, Netz-Pipeline, Vermittler ergänzt; Stolperfallen bleiben |
 | `README.md`, `CLAUDE.md`, `UEBERGABE.md` | FtS | angepasst bzw. neu geschrieben für Fit the Space |
 | `prompt-log.md`, `prompt-log-bilder/` | neu | neu (Fill the Space behält sein Protokoll; Verweis darauf im Kopf) |
-| `js/foto/erkennung.js`, `js/ui/foto.js`, `js/halterungen/individuell.js` | FtS | nicht übernommen (Foto-Kontur ist nicht Teil des Briefs) |
+| `js/foto/erkennung.js`, `js/ui/foto.js`, `js/halterungen/individuell.js` | FtS | nicht übernommen. Seit Prompt 118 gibt es einen eigenen Weg mit einem Blatt Papier als Maßstab: `js/foto/blatt.js`, `js/netz/umriss.js`, `js/ui/foto.js` |
 | `archiv/halterung-demo.html`, `netlify.toml` | FtS | nicht übernommen |
 | `js/konfig.js` | neu | `VERMITTLER_URL`, Zeitlimit |
 | `js/katalog/katalog.js` | neu (Inhalt aus Lastenheft 1.4, Normteile aus StS `ISO273`) | neu |
@@ -637,6 +637,7 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
   - **Noch offen:** Supabase-Konto und Mail-Dienst einrichten, Angaben in `datenschutz.html`, Schriften und three.js selbst ausliefern statt von Google und cdnjs. Solange `datenbankUrl` in `js/konfig.js` leer ist, ist in der App nichts davon zu sehen.
   - **Verbunden (Prompt 117, 17.12.2026):** Supabase-Projekt in Frankfurt eingetragen. „Neues Konto anlegen“ erscheint nur, wenn die Registrierung in Supabase offen ist (`/auth/v1/settings`); zurzeit ist sie zu, bis es einen Mail-Dienst gibt.
 - **Ergänzung (Prompt 118, 17.12.2026, Lioba): Handy-Kamera als Ausgang.** Knopf „An meiner Wand ansehen“ (`js/ui/wandansicht.js`) für eine einzelne Halterung, nur auf Touch-Geräten. Das Modell entsteht als GLB im Gerät. Erlaubt sind nur `webxr` und `quick-look`, nie `scene-viewer` (bräuchte ein Modell auf einem Server). model-viewer liegt in `js/extern/`.
+- **Ergänzung (Prompt 118, Teil 2): Handy-Kamera als Eingang.** Dritte Startkarte „Gegenstand fotografieren“ und derselbe Knopf auf jeder leeren Gegenstand-Karte. Der Gegenstand liegt auf einem Blatt Papier (A4, A5, A3), es liefert Maßstab und Entzerrung. Der Umriss steht als `umriss = {pts, tiefe, lage}` an der Netz-Eingabe und damit in den Arbeitsschritten; der Körper entsteht daraus neu (`umrissAbgleichen`). Er zählt überall wie eine geladene STL. Das Foto wird nie gespeichert oder hochgeladen. `tests/umriss-test.html` prüft die Erkennung mit künstlichen Fotos.
 
 ---
 

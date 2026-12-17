@@ -133,8 +133,9 @@ function grundAusStart(b){ if(b==="fuss") return fussUnterModell();
   if(lageVon(k)!=="mass") ohneGegenstand(k);
   k.lage="mass"; grundWaehlen(b); k.wahl=(k.eingaben[0]||{}).id||null; eingabeZu.clear();   // Maße-Karte offen
   state.schritt="anpassen"; renderAll(); window.scrollTo({top:0,behavior:"smooth"}); }
-// Eingaben im Schritt Anpassen: „+ Gegenstand hineinlegen“ bei Box, Köcher und Fuß – danach gleich die Datei auswählen
-function gegenstandHineinlegen(H){ halteartWaehlen(H.id); setTimeout(()=>{ const i=document.querySelector(".netz-datei"); if(i) i.click(); },50); }
+// Eingaben im Schritt Anpassen: „+ Gegenstand hineinlegen“ bei Box, Köcher und Fuß – die Karte bietet dann
+// STL, Online-Suche und Foto an (Prompt 118: deshalb öffnet sich die Dateiauswahl nicht mehr von selbst)
+function gegenstandHineinlegen(H){ halteartWaehlen(H.id); }
 /* Start (Prompt 33): Die Möglichkeiten einer Karte öffnen sich direkt unter ihr, innerhalb derselben Umrandung – man sieht
    sofort, wie es weitergeht. Kurze Namen auf den Knöpfen; Erklärungen als Tooltip (title). */
 const HALTE_KURZ={kiste:"In einer Kiste",halter:"Halter darum",koecher:"Im Köcher"};
@@ -163,12 +164,16 @@ function renderStart(){
           chips.appendChild(knopf(id,GRUND_KURZ[id]||B.name,id==="fuss"?fussAn(k):!!g&&g.b===id,id==="fuss"?FUSS_TEXT:H?`${B.hint} Mit Gegenstand: ${H.text}`:B.hint,()=>grundAusStart(id))); }
         z.append(kopf,chips); if(info) z.appendChild(info); zeilen.appendChild(z); }
       w.appendChild(zeilen);
-      const p=document.createElement("p"); p.className="hint lage-hinweis"; p.textContent="Box und Köcher auch für einen Gegenstand (Scan oder STL) – im nächsten Schritt. „Fuß“ stellt deine STL auf eine Standplatte."; w.appendChild(p); }
+      const p=document.createElement("p"); p.className="hint lage-hinweis"; p.textContent="Box und Köcher auch für einen Gegenstand (Foto, Scan oder STL) – im nächsten Schritt. „Fuß“ stellt deine STL auf eine Standplatte."; w.appendChild(p); }
     box.appendChild(w); }
+  // Prompt 118: Handy-Kamera als Eingang
+  const fw=document.createElement("div"), fb=document.createElement("button"); fw.className="lage-karte"; fb.type="button"; fb.className="lage"; fb.id="fotoStart";
+  fb.innerHTML=symbol("kamera")+'<span><b>Gegenstand fotografieren</b><small>Auf einem Blatt Papier – wird zu Halterung, Box oder Einlage für die Schublade</small></span><i class="pfeil" aria-hidden="true">→</i>';
+  fb.addEventListener("click",()=>fotoOeffnen()); fw.appendChild(fb); box.appendChild(fw);
 }
 // Kurzliste „Was kann Fit the Space?“ aus dem Katalog
 { const kann=Object.values(KAT_B).filter(B=>B.bereit).map(B=>B.name).join(", "), spaeter=[...Object.values(KATALOG.operationen),...Object.values(KAT_B)].filter(B=>!B.bereit).map(B=>B.name).join(", ");
-  $("kannListe").textContent=`Jetzt schon: ${kann}, eigene Scans und Online-Modelle (STL). In den nächsten Etappen: ${spaeter}. Nicht möglich: bewegliche Teile, freies Modellieren; Festigkeit wird nicht geprüft.`; }
+  $("kannListe").textContent=`Jetzt schon: ${kann}, eigene Scans, Online-Modelle (STL) und Gegenstände vom Foto. In den nächsten Etappen: ${spaeter}. Nicht möglich: bewegliche Teile, freies Modellieren; Festigkeit wird nicht geprüft.`; }
 /* Neu beginnen: Kette, geladene Netze (STL), Werte, Anordnung und Export-Auswahl leeren, zurück zu Schritt 1.
    Der gewählte Drucker bleibt (gilt für alle Projekte). „↶ Rückgängig“ holt die letzte Kette zurück; eine STL muss dann neu
    geladen werden. Die Anordnung lässt sich nicht zurückholen – deshalb fragt die App vorher nach, wenn dort Teile stehen. */
