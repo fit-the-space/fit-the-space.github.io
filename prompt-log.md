@@ -3218,3 +3218,28 @@ Bei vielen Warnungen steht gleich ein Knopf dabei, der das Problem behebt, etwa 
 **Dateien:** datenbank/schema.sql, datenbank/README.md, js/konto/verbindung.js, js/konto/konto.js, css/konto.css, datenschutz.html, tests/datenbank-test.html, tests/konto-mock.js, index.html (v=116), js/konfig.js, js/zustand.js, js/ui/schritte.js, js/ui/eingaben.js, sw.js, .gitignore, CLAUDE.md, README.md, docs/design-und-uebernahme.md, prompt-log.md
 
 **Commit-Nachricht:** Prompt 116: Datenbank mit Anmeldung und eigenen Projekten (vorbereitet)
+
+## Prompt 117 – App mit der echten Datenbank verbunden (17.12.2026)
+
+**Prompts:**
+> kann sich denn so ein nutzer ein eigenes konto in der app anlegen?
+
+> sb_publishable_Cd1xwNEIrtVHdB38NXGW3g_ePrMkLim
+
+(Dazwischen hat Lioba das Supabase-Projekt nach der Anleitung selbst eingerichtet, mit Rückfragen und Screenshots zu den einzelnen Schritten. Der Schlüssel ist öffentlich und darf im Repository stehen.)
+
+**Entscheidung:** Die Registrierung bleibt in Supabase vorerst ausgeschaltet, weil ohne Mail-Dienst keine Bestätigungs-Mails bei fremden Adressen ankommen. Testkonten legt Lioba von Hand an.
+
+**Ergebnis:**
+- Adresse und öffentlicher Schlüssel stehen in `js/konfig.js`. Das Fenster „Datenbank und meine Projekte“ ist jetzt in der App zu sehen.
+- „Neues Konto anlegen“ erscheint nur, wenn die Registrierung in Supabase offen ist. Die App fragt das beim Öffnen des Fensters ab. Später genügt also der Schalter in Supabase.
+
+**Geprüft (echte Datenbank, ohne Anmeldung):** Tabellen und „Konto löschen“ sind gesperrt, die Dateiablagen zeigen nichts an. Registrierung und anonyme Anmeldung sind aus, die Bestätigung der E-Mail ist an. Eine falsche Anmeldung meldet „E-Mail oder Passwort stimmt nicht.“ Fenster bei 1280 × 800 und 320 × 568, dunkel.
+
+**Nicht geprüft:** Anmeldung mit einem echten Konto, Hochladen der Teile und Speichern von Projekten. Das geht nur mit Liobas Passwort.
+
+**Noch offen:** Die Datenschutzseite ist jetzt verlinkt, Name, Anschrift und weitere Angaben fehlen darin noch.
+
+**Dateien:** js/konfig.js, js/konto/verbindung.js, js/konto/konto.js, tests/konto-mock.js, index.html und tests/vermittler-test.html (v=117), docs/design-und-uebernahme.md, prompt-log.md
+
+**Commit-Nachricht:** Prompt 117: App mit der Datenbank in Frankfurt verbunden

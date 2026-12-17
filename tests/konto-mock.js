@@ -11,6 +11,7 @@
     u=String(u&&u.url||u); if(!u.startsWith(basis)) return echt(u,o);
     const url=new URL(u), p=url.pathname, me=o.method||"GET", q=url.searchParams, id=((o.headers||{}).Authorization||"").replace("Bearer tok:",""), b=typeof o.body==="string"?JSON.parse(o.body):null;
     M.log.push(me+" "+p); if(M.kaputt&&(me+" "+p).includes(M.kaputt)) return J({message:"kaputt"},500);
+    if(p==="/auth/v1/settings") return J({disable_signup:!!M.zu});
     if(p==="/auth/v1/token"){ if(q.get("grant_type")==="refresh_token") return M.nutzer[b.refresh_token.slice(2)]?J(sitz(b.refresh_token.slice(2))):J({error_code:"refresh_token_not_found"},400);
       const n=M.nutzer[b.email]; if(!n||n.pw!==b.password) return J({error_code:"invalid_credentials"},400); return n.ok?J(sitz(b.email)):J({error_code:"email_not_confirmed"},400); }
     if(p==="/auth/v1/signup"){ M.nutzer[b.email]=M.nutzer[b.email]||{id:crypto.randomUUID(),pw:b.password,rolle:"nutzer",ok:false}; return J({id:"x"}); }

@@ -54,6 +54,8 @@ const dbMit=async(weg,o={})=>dbAnfrage(weg,{...o,token:await dbToken()});
 /* ---------- Konto ---------- */
 const dbRuecksprung=()=>"?redirect_to="+encodeURIComponent(location.origin+location.pathname);
 async function dbAnmelden(email,password){ const s=await dbAnfrage("/auth/v1/token?grant_type=password",{methode:"POST",daten:{email,password}}); dbSitzung(s); await dbRolle(); }
+// Ist die Registrierung in Supabase gerade offen? („Allow new users to sign up“)
+const dbRegistrierungOffen=async()=>{ const s=await dbAnfrage("/auth/v1/settings"); return !!s&&s.disable_signup===false; };
 const dbRegistrieren=(email,password)=>dbAnfrage("/auth/v1/signup"+dbRuecksprung(),{methode:"POST",daten:{email,password}});
 const dbPasswortMail=email=>dbAnfrage("/auth/v1/recover"+dbRuecksprung(),{methode:"POST",daten:{email}});
 const dbPasswortSetzen=(password,token)=>dbAnfrage("/auth/v1/user",{methode:"PUT",daten:{password},token});

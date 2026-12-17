@@ -2,7 +2,7 @@
    Die App bleibt ohne Konto vollständig nutzbar. Mit Konto: geprüfte Teile laden und eigene Projekte speichern.
    Ein Projekt enthält Arbeitsschritte, Werte, Anordnung und die aufbereiteten STL-Netze – nicht den Chat und nicht den Drucker.
    Ohne Adresse in konfig.js erscheint nichts davon. */
-const KONTO={bereich:"teile", form:"anmelden", teile:null, projekte:null, meldung:"", fehler:false, laeuft:false, wiederher:null, loeschen:"", email:""};
+const KONTO={bereich:"teile", form:"anmelden", teile:null, projekte:null, meldung:"", fehler:false, laeuft:false, wiederher:null, loeschen:"", email:"", registrieren:false};   // registrieren: „Neues Konto anlegen“ nur zeigen, wenn Supabase es erlaubt (Prompt 117)
 const el=(tag,klasse,text)=>{ const e=document.createElement(tag); if(klasse) e.className=klasse; if(text!=null) e.textContent=text; return e; };
 const kontoKnopf=(text,klick,klasse="btn small")=>{ const b=el("button",klasse,text); b.type="button"; b.disabled=KONTO.laeuft; b.addEventListener("click",klick); return b; };
 // Eine Aufgabe ausführen: Meldung zeigen, Knöpfe sperren, Fehler in Worten
@@ -22,6 +22,8 @@ function kontoOeffnen(bereich){
   if(bereich) KONTO.bereich=bereich; KONTO.meldung=""; KONTO.loeschen="";
   if(!$("konto").open) $("konto").showModal(); kontoZeichnen();
   if(DB.sitzung&&!KONTO.wiederher) kontoTun("Wird geladen …",kontoLaden);
+  else if(!KONTO.registrieren) dbRegistrierungOffen().then(an=>{ if(!an) return; KONTO.registrieren=true;
+    const w=document.querySelector("#konto .konto-wege"); if(w&&!DB.sitzung&&KONTO.form==="anmelden"&&!KONTO.laeuft) w.prepend(kontoKnopf("Neues Konto anlegen",()=>{ KONTO.form="neu"; KONTO.meldung=""; kontoZeichnen(); },"konto-link")); }).catch(()=>{});   // nur den Knopf ergänzen, Eingetipptes bleibt stehen
 }
 function kontoZeichnen(){
   const w=$("kontoInhalt"); w.innerHTML="";
@@ -49,7 +51,7 @@ function kontoAnmeldung(){
     if(neu) return kontoTun("Konto wird angelegt …",async()=>{ kontoPasswortGut(p); const a=await dbRegistrieren(e,p); KONTO.form="anmelden"; if(a&&a.access_token){ dbSitzung(a); await kontoLaden(); return "Dein Konto ist angelegt."; } return "Fast fertig: Klick auf den Link in der Mail, die wir dir geschickt haben. Danach kannst du dich anmelden."; });
     kontoTun("Wird angemeldet …",async()=>{ await dbAnmelden(e,p); await kontoLaden(); }); });
   const wahl=el("div","konto-wege"), weg=(text,form)=>wahl.appendChild(kontoKnopf(text,()=>{ KONTO.form=form; KONTO.meldung=""; kontoZeichnen(); },"konto-link"));
-  if(KONTO.form!=="anmelden") weg("Zur Anmeldung","anmelden"); else { weg("Neues Konto anlegen","neu"); weg("Passwort vergessen","mail"); }
+  if(KONTO.form!=="anmelden") weg("Zur Anmeldung","anmelden"); else { if(KONTO.registrieren) weg("Neues Konto anlegen","neu"); weg("Passwort vergessen","mail"); }
   return [el("p","hint",mail?"Wir schicken dir einen Link für ein neues Passwort.":"Mit Konto kannst du fertige Teile laden und eigene Projekte speichern. Alles andere geht auch ohne."),f,wahl];
 }
 const datenschutzLink=()=>{ const a=el("a","","Datenschutz"); a.href="datenschutz.html"; a.target="_blank"; a.rel="noopener"; return a; };

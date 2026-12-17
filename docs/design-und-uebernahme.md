@@ -635,6 +635,7 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
   - **Eigene Projekte:** Arbeitsschritte, Werte, Anordnung und aufbereitete STL; nur das eigene Konto sieht sie. Ohne Chat-Verlauf. Grenzen je Konto: 20 Projekte, 30 STL-Dateien.
   - **DSGVO:** Auskunft als ZIP und Konto löschen direkt in der App. Vor dem Öffnen des Fensters geht nichts an Supabase.
   - **Noch offen:** Supabase-Konto und Mail-Dienst einrichten, Angaben in `datenschutz.html`, Schriften und three.js selbst ausliefern statt von Google und cdnjs. Solange `datenbankUrl` in `js/konfig.js` leer ist, ist in der App nichts davon zu sehen.
+  - **Verbunden (Prompt 117, 17.12.2026):** Supabase-Projekt in Frankfurt eingetragen. „Neues Konto anlegen“ erscheint nur, wenn die Registrierung in Supabase offen ist (`/auth/v1/settings`); zurzeit ist sie zu, bis es einen Mail-Dienst gibt.
 
 ---
 
