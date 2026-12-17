@@ -3243,3 +3243,39 @@ Bei vielen Warnungen steht gleich ein Knopf dabei, der das Problem behebt, etwa 
 **Dateien:** js/konfig.js, js/konto/verbindung.js, js/konto/konto.js, tests/konto-mock.js, index.html und tests/vermittler-test.html (v=117), docs/design-und-uebernahme.md, prompt-log.md
 
 **Commit-Nachricht:** Prompt 117: App mit der Datenbank in Frankfurt verbunden
+
+## Prompt 118 – Handy-Kamera, Teil 1: Halterung an der eigenen Wand ansehen (17.12.2026)
+
+**Prompts:**
+> ich möchte gerne auf dem handy die Kamera als Eingang und ausgang nutzen. 
+>
+> * Gegenstand braucht etwas: Foto auf einem Blatt Papier, die App liest den Umriss ab. Daraus entsteht eine Halterung, eine Box oder eine Einbettung für die Schublade.
+> * Modell ändern: Ein Modell aus dem Internet wird mit dem fotografierten Gegenstand verglichen. Die App zeigt, wo es klemmt, und passt die Aussparung an.
+
+(Kurz darauf eingefügter Text:)
+> Reihenfolge
+>
+> 1. Wandansicht: Knopf „An meiner Wand ansehen“ für eine einzige Halterung, getestet auf dem Handy. Ein fertiger Baustein dafür ist [model-viewer](https://modelviewer.dev/examples/augmentedreality).
+> 2. Umriss vom Foto ablesen, die Tiefe wird von Hand eingetragen.
+> 3. Fremde Modelle anpassen, am Anfang nur eine einfache Aussparung größer oder kleiner machen.
+
+**Entscheidung:** In dieser Reihenfolge gebaut. Dieser Eintrag ist Schritt 1.
+
+**Ergebnis:**
+- **Knopf „An meiner Wand ansehen“** im Schritt Anpassen, nur auf Geräten mit Touch-Bedienung und nur bei einer einzelnen Halterung (auch Schild). Er öffnet ein Fenster mit der Halterung und dem Knopf „Kamera öffnen“.
+- **Echte Größe:** Das Modell erscheint in seinen wirklichen Maßen und lässt sich in der Kamera nicht vergrößern.
+- **Türhaken und SKÅDIS-Haken** werden nur für diese Ansicht weggelassen. Sonst läge der Haken an der Wand an und die Halterung schwebte davor.
+- **Nichts wird hochgeladen:** Das Modell entsteht im Handy. Deshalb ist Googles Scene Viewer nicht dabei, denn er kann nur Modelle von einem Server öffnen. Android braucht Chrome mit „Google Play-Dienste für AR“, das iPhone Safari.
+- **model-viewer 4.4.0** (Google, Apache-2.0) liegt im Repository und wird erst beim ersten Antippen geladen.
+
+**Geprüft (am Computer, Handygröße):** Maße und Lage der erzeugten Datei bei Konsole, Köcher mit Türhaken, Leiste mit SKÅDIS-Haken und Schild. Knopf fehlt bei Box, Adapter, Beispiel-Tasse und in der Anordnung. Die iPhone-Datei wird erzeugt. Mit vorgetäuschter AR-Kamera fragt die App sie an und meldet eine Absage in Worten. 390 × 844 hell, 320 × 568 dunkel.
+
+**Nicht geprüft:** die Kamera selbst. Das geht nur mit einem echten Handy – vor allem, ob die Halterung am iPhone richtig herum an der Wand liegt.
+
+**Fehler unterwegs:** Nach einer abgelehnten Kamera stand zuerst „versuch es noch einmal“, obwohl model-viewer bis zum Neuladen keinen zweiten Versuch zulässt. Jetzt steht dort „lade die Seite neu“.
+
+**Bilder:** 118-wandansicht-handy-dunkel.jpg, 118-knopf-handy-dunkel.jpg
+
+**Dateien:** js/ui/wandansicht.js, js/extern/model-viewer-4.4.0.min.js, js/extern/model-viewer-LICENSE.txt, js/main.js, css/konto.css, index.html und tests/vermittler-test.html (v=118), docs/design-und-uebernahme.md, prompt-log.md
+
+**Commit-Nachricht:** Prompt 118: Halterung mit der Handy-Kamera an der Wand ansehen

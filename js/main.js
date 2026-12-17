@@ -2,7 +2,7 @@
    Aus Fill the Space: Bauteilart und Werte → Modell → Netz → Vorschau. Die Art kommt jetzt aus der Kette.
    Neu: laufende Prüfung (pruefung.js), Überhang in der Vorschau, Rückgängig (verlauf.js). Speichern steht in export.js. */
 let current=null, pending=false, ansichtArt=null;
-function schedule(){ if(pending) return; pending=true; requestAnimationFrame(()=>{ pending=false; update(); }); }
+function schedule(){ if(pending) return; pending=true; requestAnimationFrame(()=>{ pending=false; update(); wandansichtKnopf(); }); }
 function speichern(){ try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){} }
 // Rasterweite der Vorschau: fein genug für die dünnste Wand, aber nicht mehr Punkte als nötig
 function vorschauRaster(model,v){ const b=model.bb, vol=(b[1]-b[0]+4)*(b[3]-b[2]+4)*(b[5]-b[4]+4), wall=model.minWand||v.t||v.P||3;

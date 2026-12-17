@@ -636,6 +636,7 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
   - **DSGVO:** Auskunft als ZIP und Konto löschen direkt in der App. Vor dem Öffnen des Fensters geht nichts an Supabase.
   - **Noch offen:** Supabase-Konto und Mail-Dienst einrichten, Angaben in `datenschutz.html`, Schriften und three.js selbst ausliefern statt von Google und cdnjs. Solange `datenbankUrl` in `js/konfig.js` leer ist, ist in der App nichts davon zu sehen.
   - **Verbunden (Prompt 117, 17.12.2026):** Supabase-Projekt in Frankfurt eingetragen. „Neues Konto anlegen“ erscheint nur, wenn die Registrierung in Supabase offen ist (`/auth/v1/settings`); zurzeit ist sie zu, bis es einen Mail-Dienst gibt.
+- **Ergänzung (Prompt 118, 17.12.2026, Lioba): Handy-Kamera als Ausgang.** Knopf „An meiner Wand ansehen“ (`js/ui/wandansicht.js`) für eine einzelne Halterung, nur auf Touch-Geräten. Das Modell entsteht als GLB im Gerät. Erlaubt sind nur `webxr` und `quick-look`, nie `scene-viewer` (bräuchte ein Modell auf einem Server). model-viewer liegt in `js/extern/`.
 
 ---
 
