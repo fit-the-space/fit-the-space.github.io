@@ -3458,3 +3458,28 @@ Der Code für Prompt 119 entstand in einem anderen Chat und kam als ZIP-Datei in
 **Dateien:** js/ui/vorschau3d.js, js/ui/symbole.js, js/start/film.js, js/start/startbild.js, js/netz/netze.js, js/netz/suche.js, js/ui/eingaben.js, js/ui/foto.js, js/operationen/operationen.js, js/katalog/katalog.js, css/style.css, index.html und Testseiten (v=120), prompt-log.md
 
 **Commit-Nachricht:** Prompt 120: Vorschau und Symbole auf dem iPhone korrigiert
+
+---
+
+## Prompt 121 – App-Symbol wieder mit Namen in den Kreisen (17.12.2026)
+
+**Prompt:**
+> Links siehst du das alte Logo von Fill the Space und rechts das neue von Fit the Space. Mir gefällt das alte, um ehrlich zu sein, besser. Ich finde cool, dass der Name da in diesen Kreisen steht. Und auch die grüne Farbe mag ich gerne. Ich frage mich, ob man das Logo irgendwie ähnlicher gestalten kann zu dem alten.
+
+(mit einem Screenshot vom Startbildschirm des iPhones)
+
+**Ergebnis:**
+- **App-Symbol:** grüner Grund, schwarze Kreise und der Name „FIT THE SPACE“ in dicker Schrift darin, wie bei Fill the Space.
+- **Eigenes Merkmal:** Der Punkt in der Mitte der Kreise ist gelb. So lassen sich beide Apps auf dem Handy unterscheiden.
+- **Browser-Tab:** nur Kreise mit gelbem Punkt, weil der Name dort zu klein wäre.
+- Der Kopf der Seite ist unverändert.
+
+**Entscheidung:** Vier Entwürfe verglichen (Schrift der App oder Schrift wie im alten Logo, Punkt grün oder gelb), auch in echter Symbolgröße. Die alte Schriftart ist schmaler und dadurch größer zu setzen.
+
+**Geprüft:** alle Symbole als Bild, ohne durchsichtige Ränder; Seite lädt sie ohne Fehler. **Nicht geprüft:** auf dem Startbildschirm eines iPhones oder Android-Handys.
+
+**Bild:** 121-logo-vergleich.png (Fill the Space, bisher, neu)
+
+**Dateien:** icons/ (alle sechs), manifest.webmanifest, index.html und Testseiten (v=121), prompt-log.md
+
+**Commit-Nachricht:** Prompt 121: App-Symbol mit Namen in den Kreisen
