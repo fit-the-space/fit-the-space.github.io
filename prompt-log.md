@@ -3407,3 +3407,27 @@ Der Code für Prompt 119 entstand in einem anderen Chat und kam als ZIP-Datei in
 **Dateien:** wie oben, dazu docs/design-und-uebernahme.md
 
 **Commit-Nachricht:** Prompt 119: Foto: scharfe Kanten statt Schatten
+
+### Nachtrag zu Prompt 118 und 119: Test auf dem iPhone (17.12.2026)
+
+**Prompts:**
+> funktiniert gut
+
+> In dem Fall war das jetzt nicht die Fernbedienung, sondern ein Zollstock.
+
+(mit zwei Screenshots vom iPhone)
+
+**Ergebnis:** Erster Durchlauf mit einem echten Gegenstand: Zollstock auf Papier fotografiert, daraus eine Halterung von 95,4 × 152,2 mm (Breite × Höhe) erzeugt und an der eigenen Wand angesehen.
+- Die Halterung hängt richtig herum und gerade an der Wand. Das war bei Prompt 118 noch ungeprüft.
+- Die Größe wirkt neben der Steckdose stimmig. Das ist nach dem Bild geschätzt, nicht nachgemessen.
+
+**Nicht geprüft:** die Maße des Zollstocks im Vergleich zum erkannten Umriss, die Fernbedienung mit der neuen Erkennung, ein gedrucktes Teil.
+
+**Auf dem iPhone aufgefallen, noch nicht behoben:**
+- Der Umschalter „Einzelteil / Wand“ verdeckt den Anfang der Legende und die Spitze des Gegenstands.
+- Der Umschalter „Beides / Bauteil / Gegenstand“ verdeckt das Maß für die Tiefe.
+- Der Abspielknopf unten erscheint als blaues Emoji, die Pfeile für Rückgängig und Wiederholen sehr dünn.
+
+**Bilder:** 119-zollstock-wand-iphone.jpg (Ausschnitt), 119-zollstock-app-iphone.jpg
+
+**Commit-Nachricht:** Prompt 119, Nachtrag: Test mit Zollstock auf dem iPhone
