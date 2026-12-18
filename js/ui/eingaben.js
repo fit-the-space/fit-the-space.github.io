@@ -16,6 +16,8 @@ function eingabeUmschalten(e){ const k=state.kette;
 function eingabeTitel(e,g){ return e.art==="netz"?netzWort(e):e.art==="normteil"?"Normteil · Schraube":e.art==="querschnitt"?`Querschnitt ${e.seite.toUpperCase()} · ${e.seite==="a"?"unten":"oben"}`:KATALOG.eingaben[e.art].name+(g?` · ${KAT_B[g.b].name}`:""); }
 function eingabenZeichnen(box){
   const k=state.kette, g=grundVon(k), pk=pruefeKette(k);
+  // Prompt 171: Beim Halter um den Gegenstand dieselbe Wahl wie im Köcher, damit man zurück zu Mulde oder lose kommt
+  if(g&&g.b==="formhalter"){ const c=document.createElement("div"); c.className="eingabe-karte"; c.appendChild(koecherArtSegment("form")); box.appendChild(c); }
   for(const e of k.eingaben){
     const grenzen=pk.fehler.filter(f=>f.id===e.id).map(grenzeKasten);
     if(!eingabeOffen(e)){ const c=document.createElement("div"); c.className="eingabe-karte zu"; c.appendChild(karteKopf(e,e.rolle==="gegenstand"&&NETZE.has(e.id)?netzWort(e)+" · "+NETZE.get(e.id).name:eingabeTitel(e,g)));   // Prompt 146: welcher Gegenstand
@@ -69,6 +71,19 @@ function kisteArtWaehlen(art){
   if(art==="gegenstueck"){ const G=gegenstaende(k); if(G.length>1){ k.eingaben=k.eingaben.filter(e=>!G.slice(1).includes(e)); ketteMeldung="In der Mulde steht nur ein Gegenstand – die weiteren sind herausgenommen. „Rückgängig“ holt sie zurück."; } }
   renderAll(); verlaufMerken();
 }
+/* Prompt 171: Der Halter um den Gegenstand (Formhalter) hat kein eigenes Bild mehr unter „Neu bauen“, sondern ist die dritte Art
+   des Köchers: „In seiner Form“. Wählt man sie, wird der Grundkörper zum Formhalter; die Gegenstände bleiben. Zurück genauso. */
+const KOECHER_HINWEIS={
+  gegenstueck:"Der Köcher wird unten aufgefüllt, der Gegenstand steht passgenau in einer Mulde in seiner Form – immer an derselben Stelle.",
+  lose:"Ein offener Köcher ohne Mulde, so groß wie der Gegenstand plus Luft – zum Hineinstellen und Herausnehmen, auch für mehrere Stücke, z. B. Kochlöffel oder Pinsel. Jeder weitere Gegenstand bekommt ein eigenes Fach mit Trennwand. Anzahl und Abstand beim jeweiligen Gegenstand, Luft und Höhe hier.",
+  form:"Eine Hülle genau in der Form des Gegenstands auf einer Rückwand, nur so hoch wie eingestellt – gut für unförmige Dinge wie einen Akkuschrauber. Mehrere verschiedene Gegenstände stehen nebeneinander, jeder in seiner Hülle. Höhe, Spiel und Abstand stellst du unten im Bauplan ein."};
+function koecherArtSegment(wert){
+  return segment("Wie steht der Gegenstand darin?",[["gegenstueck","In einer Mulde"],["lose","Lose im Köcher"],["form","In seiner Form"]],wert,koecherArtWaehlen,KOECHER_HINWEIS[wert]); }
+function koecherArtWaehlen(art){
+  const k=state.kette, g=grundVon(k);
+  if(art==="form"){ if(g&&g.b==="formhalter") return; verlaufMerken(true); halteartWaehlen("halter"); verlaufMerken(); return; }
+  if(g&&g.b==="formhalter"){ verlaufMerken(true); halteartWaehlen("koecher"); k.glieder=k.glieder.filter(x=>!SAMMEL_OPS.includes(x.op)); }
+  kisteArtWaehlen(art); }
 /* Bauteil für einen Gegenstand: Köcher-Maße kommen immer aus dem Gegenstand; die Kiste wahlweise passend oder in eigenen
    Maßen (z. B. Innenmaß einer vorhandenen Kiste, in die mehrere Gegenstände sollen). Liefert true, wenn die Felder entfallen. */
 function masseAutomatisch(c,g){
@@ -76,8 +91,7 @@ function masseAutomatisch(c,g){
   const n=x=>mmDE(Math.round(x));
   if(g.b==="fuss"){ const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=gegenstaende(k).some(e=>NETZE.has(e.id))?`Automatisch aus dem Gegenstand plus Rand: ${n(v.L)} × ${n(v.B)} mm`:"Die Maße kommen automatisch aus dem Gegenstand (plus Rand, im Schritt Anpassen einstellbar)."; c.appendChild(p); return true; }
   if(g.b==="koecher"){ const lose=k.glieder.find(x=>x.op==="lose");   // Prompt 148: Mulde am Boden oder lose
-    c.appendChild(segment("Wie steht der Gegenstand darin?",[["gegenstueck","In einer Mulde"],["lose","Lose im Köcher"]],lose?"lose":"gegenstueck",kisteArtWaehlen,
-      lose?"Ein offener Köcher ohne Mulde, so groß wie der Gegenstand plus Luft – zum Hineinstellen und Herausnehmen, auch für mehrere Stücke, z. B. Kochlöffel oder Pinsel. Jeder weitere Gegenstand bekommt ein eigenes Fach mit Trennwand. Anzahl und Abstand beim jeweiligen Gegenstand, Luft und Höhe hier.":"Der Köcher wird unten aufgefüllt, der Gegenstand steht passgenau in einer Mulde in seiner Form – immer an derselben Stelle."));
+    c.appendChild(koecherArtSegment(lose?"lose":"gegenstueck"));
     const p=document.createElement("p"); p.className="netz-kurz"; const masse=`${n(v.B+2*v.s+2*v.t)} × ${n(v.T+2*v.s+2*v.t)} × ${n(v.t+v.hs)} mm`;
     p.textContent=gegenstaende(k).some(e=>NETZE.has(e.id))?(lose?`Automatisch: ${masse}`:`Automatisch aus dem Gegenstand: ${n(v.B)} × ${n(v.T)} × ${n(v.H)} mm`):"Die Maße kommen automatisch aus dem Gegenstand."; c.appendChild(p);
     if(lose){ const f=document.createElement("div"); f.className="fach-felder"; opFelderZeichnen(f,lose,d=>d.karte&&d.typ==="range"); c.appendChild(f); }

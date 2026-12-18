@@ -81,7 +81,8 @@ const AUSGANGSLAGEN=[
 // Knöpfe unter „Neu bauen“, nach Zweck in Zeilen (Prompt 60). Der Formhalter braucht immer einen Gegenstand.
 const START_ZEILEN=[
   {name:"Boxen", grund:["box","schale"]},
-  {name:"Wandhalter", grund:["koecher","konsole","leiste","formhalter"], info:"Köcher: Der Gegenstand steht darin, nach Maß. Konsole: Er steckt in einem Schlitz oder Ring. Leiste: mehrere Löcher nebeneinander. Formhalter: Hülle genau in der Form deines Gegenstands, dafür brauchst du einen Scan oder eine STL."},
+  /* Prompt 171: kein eigenes Bild „Formhalter“ mehr – er ist im Köcher die Art „In seiner Form“ (braucht einen Gegenstand) */
+  {name:"Wandhalter", grund:["koecher","konsole","leiste"], info:"Köcher: Der Gegenstand steht darin, nach Maß – mit einem Gegenstand auch in einer Mulde, lose oder in einer Hülle in seiner Form. Konsole: Er steckt in einem Schlitz oder Ring. Leiste: mehrere Löcher nebeneinander."},
   {name:"Beschriften", grund:["wandplatte"]},   // Schild mit Platzhaltertext (Prompt 65)
   {name:"Verbinden", grund:["uebergang"]},
   {name:"Hinstellen", grund:["fuss"]}

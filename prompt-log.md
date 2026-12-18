@@ -4806,3 +4806,35 @@ Texte aus den Hinweisen der App übernommen. Neu gezeichnet: Handy, Blatt, Wand 
 **Dateien:** js/ui/eingaben.js, js/ui/kette-liste.js, index.html und Testseiten (v=170), manifest.webmanifest, prompt-log.md
 
 **Commit-Nachricht:** Prompt 170: Ergänzen nur noch an einer Stelle
+
+---
+
+## Prompt 171 – Formhalter wird zur dritten Art im Köcher („In seiner Form“) (18.12.2026)
+
+**Prompts:**
+> Bei den Wandhaltern würde ich gerne den Formhalter weglassen. Wenn man den Köcher nutzt und dabei ein Bauteil einlädt, ist das genau dasselbe. Oder siehst du das anders?
+
+> Ich finde halt, dass man keinen eigenes Start-Icon auf dem Bildschirm dafür braucht. Es ist eigentlich im Köcher enthalten. Man kann ja im Köcher auch umstellen zwischen In einer Mulde oder lose im Köcher? Was kann denn das andere Bauteil jetzt noch mehr? Ich meine auch sinnvoll mehr.
+
+> Variante B
+
+> Online stellen
+
+**Vorgehen:** Beide mit Fernbedienung und Akkuschrauber ausprobiert (171-formhalter-koecher-vergleich.png). Köcher: Kasten in Größe des Gegenstands (Mulde, oder lose mit Fächern). Formhalter: Hülle in der Form des Gegenstands, nur teilweise hoch, mehrere auf einer Rückwand. Sinnvoll mehr kann der Formhalter vor allem bei unförmigen Dingen (nur den Akku des Akkuschraubers umschließen statt eines großen Kastens). Das eigene Bild unter „Neu bauen“ führte nur zu einer Beispiel-Tasse – ohne Gegenstand nutzlos. Drei Wege vorgeschlagen: A Bild weg, B Bild weg und dritte Art im Köcher, C ganz streichen. Lioba: Variante B.
+
+**Änderung:**
+- js/ui/schritte.js: „Formhalter“ aus „Neu bauen → Wandhalter“ entfernt, Info-Text angepasst.
+- js/ui/eingaben.js: Im Köcher mit Gegenstand drei Arten: „In einer Mulde“, „Lose im Köcher“, „In seiner Form“. „In seiner Form“ macht den Grundkörper zum Halter um den Gegenstand (Gegenstände bleiben), dieselbe Wahl steht dort oben in den Eingaben und führt zurück.
+- docs/wortliste.md: „In seiner Form“ eingetragen.
+
+**Abweichung vom Vorschlag (mit Lioba abgestimmt):** Ich hatte „Mehrere nebeneinander“ vorgeschlagen. Beim Testen zeigte sich, dass „Lose im Köcher“ schon mehrere verschiedene Gegenstände mit eigenen Fächern kann – das Neue ist die Hülle in der Form. Darum heißt die dritte Art „In seiner Form“.
+
+**Geprüft:** Akkuschrauber Mulde → In seiner Form → Lose, Gegenstand bleibt jedes Mal; „Neu bauen“ zeigt Köcher, Konsole, Leiste; Handy 320 × 568 dunkel ohne waagrechtes Scrollen; keine Fehler in der Konsole. Foto-Weg „Halterung“ und Film „Foto und Kamera“ unverändert.
+
+**Offen:** Die Fernbedienung wird im Halter um den Gegenstand flach hingelegt (nur 15 mm hoch); im Köcher steht sie aufrecht.
+
+**Bilder:** 171-formhalter-koecher-vergleich.png, 171-entwurf-koecher-in-seiner-form.png
+
+**Dateien:** js/ui/eingaben.js, js/ui/schritte.js, docs/wortliste.md, index.html und Testseiten (v=171), manifest.webmanifest, prompt-log.md
+
+**Commit-Nachricht:** Prompt 171: Formhalter als „In seiner Form“ im Köcher

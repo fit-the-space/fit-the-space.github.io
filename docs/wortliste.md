@@ -30,6 +30,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Teil** | Kurzform von Bauteil, vor allem in der Anordnung („Teil hinzufügen“, „Alle Teile entfernen“) | – |
 | **Halterung** | Oberbegriff für alles, was an Wand, SKÅDIS-Platte oder Tür hängt | – |
 | **Halter** | eine bestimmte Halterung, z. B. „Halter um den Gegenstand“ (Formhalter) | – |
+| **In seiner Form** | dritte Art im Köcher mit Gegenstand (neben „In einer Mulde“ und „Lose im Köcher“): Hülle in der Form des Gegenstands auf einer Rückwand; im Bauplan heißt der Grundkörper dann „Halter um den Gegenstand“ (Prompt 171) | Formhalter (nur intern) |
 | **Maße** | Zahlen in mm („Maße · Box“, „Eigene Maße“) | – |
 | **Größe** | wie groß etwas insgesamt ist, ohne Einzelmaße („Größe der Box: Passend zu den Gegenständen“) | – |
 | **Grenze** | was die App nicht kann; Kasten „! Grenze · Eingabe / Bauschritt / Ergebnis“, „! Grenze vom Chat · …“ | Operation |
