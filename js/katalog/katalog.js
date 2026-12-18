@@ -103,7 +103,7 @@ const KATALOG = {
                    "pNetz": {"hoehe": {"typ": "range", "l": "Höhe des Fußes", "u": "mm", "min": 2, "max": 8, "step": 0.5, "std": 3}, "spiel": {"typ": "range", "l": "Spiel", "u": "mm", "min": 0.1, "max": 1, "step": 0.05, "std": 0.3}}, "stufe": "muss", "bereit": true, "felder": [],
                    "hint": "Fuß unter der Box, der in die Box darunter greift (3 mm hoch, 0,3 mm Spiel)."},
     "befestigung":{"name": "Befestigung", "art": "zusatz", "nurFuer": ["koecher", "konsole", "leiste", "formhalter", "wandplatte"], "pflicht": true, "stufe": "muss", "bereit": true,
-                   "felder": ["mass", "mount", "door", "hookL", "hookT", "doorScrews", "sd", "sn"],
+                   "felder": ["mass", "mount", "door", "hookL", "hookT", "doorScrews", "lasche", "sd", "sn"],
                    "hint": "Schrauben, Türhaken oder IKEA SKÅDIS; ein Halter braucht immer eine Befestigung."},
     "beschriftung":{"name": "Beschriftung", "art": "zusatz", "nurFuer": ["box", "schale", "koecher", "konsole", "leiste", "wandplatte"], "stufe": "muss", "bereit": true,
                    "felder": ["text", "img", "font", "fett", "kursiv", "relief", "th", "flaeche", "lage"],

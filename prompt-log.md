@@ -4220,3 +4220,27 @@ Abgelegt in `datenbank/startteile/` (nicht im Repository), teile.json jetzt mit 
 **Dateien:** js/katalog/katalog.js, js/operationen/operationen.js, index.html und Testseiten (v=150), prompt-log.md
 
 **Commit-Nachricht:** Prompt 150: Richtung im losen Köcher
+
+---
+
+## Prompt 151 – Köcher: Schraublöcher in einer Lasche oben oder seitlich (18.12.2026)
+
+**Prompts:**
+> Das funktioniert alles super. Jetzt ist nur das Problem, dass die Schraublöcher verschwinden, wenn das Bauteile halt zu niedrig ist oder dass sie halt nicht angeschraubt werden können, die Teile, weil wenn der Köcher vorne zu ist, geht das natürlich nicht, dass man da durchschrauben kann. Dann müssten die Schraublöcher entweder oberhalb oder seitlich sein. Das wäre gut, wenn man das auswählen könnte.
+
+> Online stellen
+
+**Ursache:** Schraublöcher brauchen in der Rückwand 20 mm Abstand zum Rand, also mindestens etwa 45 mm Höhe. Ein niedriger Köcher hat keinen Platz dafür, die Löcher fielen weg (mit einer allgemeinen Meldung).
+
+**Ergebnis:**
+- Bauschritt „Befestigungsart wählen“, bei Schrauben neue Wahl „Schraublöcher“: Im Köcher (wie bisher), Lasche oben (Rückwand geht als Lasche etwa 20 mm über den Köcher hinaus, bei schmalen Köchern breiter, damit zwei Schrauben nebeneinander passen) oder Laschen seitlich (links und rechts je eine Lasche, 2 oder 4 Schrauben).
+- Laschen so dick wie die Rückwand, 8 mm Rand ums Loch; man kommt von vorne frei an die Schrauben. Die Zugangslöcher in der Vorderwand fallen dann weg; mit Lasche gibt es „Vorne ganz geschlossen“ auch beim Köcher mit Mulde.
+- Passen im Köcher keine Löcher, schlägt die Meldung die Laschen vor.
+
+**Geprüft:** 1280 × 800, 390 × 844 hell, 320 × 568 dunkel; niedriger Köcher (29 mm Schale) bekommt mit beiden Laschen 2 Schrauben; keine neuen Fehler in der Konsole.
+
+**Bilder:** 151-lasche-oben.png, 151-laschen-seitlich.png, 151-handy-niedrig.jpg
+
+**Dateien:** js/halterungen/koecher.js, js/katalog/katalog.js, index.html und Testseiten (v=151), prompt-log.md
+
+**Commit-Nachricht:** Prompt 151: Köcher-Schraublöcher in Lasche oben oder seitlich
