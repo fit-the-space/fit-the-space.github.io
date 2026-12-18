@@ -4085,3 +4085,34 @@ Abgelegt in `datenbank/startteile/` (nicht im Repository), teile.json jetzt mit 
 **Offen:** Fächer in mehreren Reihen hintereinander (z. B. Teelöffel hinter den Messern).
 
 **Commit-Nachricht:** Prompt 145: Fächer mit Trennwänden für mehrere Gegenstände
+
+---
+
+## Prompt 146 – Fach-Einstellungen beim Gegenstand statt im Bauschritt (18.12.2026)
+
+**Prompts:**
+> Dieser Bereich Bauschritte ist im Laufe meines Tests immer weiter nach unten gerückt. Das fand ich ein bisschen ungünstig, weil ich habe es irgendwann auch nicht mehr gefunden, weil es unter der Suche war. Außerdem hat mich ein bisschen gestört, dass die Auswahl der jeweiligen Befehle nicht zusammenlagen. Zum Beispiel habe ich im Netz auswählen können, wie die Gabeln automatisch liegen oder die Messer, aber ich musste ganz nach unten gehen, um einzustellen, dass sie nebeneinander und übereinander liegen sollen. Das war irgendwie schwer zu finden für mich, weil das nicht zusammenhängend war. Kann man die Einteilung in diesem Fall logischer aufbauen?
+
+(mit einem Bildschirmfoto der Bauschritte: „1. Box · Grundkörper“, „2. Fach · 3 Fächer mit Trennwänden, 12 Stück, Box passend“)
+
+> Wir können gerne A machen, aber brauche ich dann den Bauschritt Fach noch?
+
+> Online stellen
+
+**Vorschlag von Claude:** Zwei Entwürfe als Skizze – A: alles beim Gegenstand (Anzahl, Liegen, Abstand in der Karte jedes Gegenstands; Luft und Größe in „Maße · Box“; nur eine Gegenstands-Karte offen), B: alles im Bauschritt „Fach“. Lioba wählte A und fragte, ob der Bauschritt noch nötig ist – nein.
+
+**Ergebnis:**
+- Der Bauschritt „Fach“ steht nicht mehr in der Liste (intern bleibt er der Träger der Box-Einstellungen).
+- Karte jedes Gegenstands: Anzahl im Fach, „Mehrere Stücke“ (Übereinander / Nebeneinander / Beides), Stapel, Höhe je weiteres Stück, Abstand – je Gegenstand eigene Werte (`e.fach`), z. B. Messer nebeneinander, Gabeln übereinander.
+- „Maße · Box“: Mulde oder Fach, Größe der Box, Luft rundum, Luft oben.
+- Bei mehreren Gegenständen ist nur die Karte offen, an der man arbeitet (ein neu geladener Gegenstand wird die offene); zugeklappte Karten zeigen Dateiname und z. B. „6 Stück übereinander · 212 × 29 × 12 mm“.
+
+**Fehler von Claude:** Ein Kommentar im Code hat eine Zeile verschluckt – die App lud im ersten Test nicht. Vor dem Zeigen gefunden (Syntaxprüfung) und behoben.
+
+**Geprüft:** 1280 × 800, 390 × 844 hell, 320 × 568 dunkel (nichts ragt heraus); Konsole ohne neue Fehler; katalog.js bleibt gültiges JSON.
+
+**Bilder:** 146-masse-luft.jpg, 146-gegenstand-fach.jpg, 146-karten-zu.jpg
+
+**Dateien:** js/katalog/katalog.js, js/operationen/operationen.js, js/ui/eingaben.js, js/ui/kette-liste.js, css/style.css, index.html und Testseiten (v=146), prompt-log.md
+
+**Commit-Nachricht:** Prompt 146: Fach-Einstellungen beim Gegenstand

@@ -66,7 +66,8 @@ function ketteZeichnen(box,voll){
   else gruppe("Bauschritte");
   const lo=liste();
   if(!k.glieder.length){ const li=document.createElement("li"); li.className="glied fehlt"; li.textContent=voll?"Noch leer – im Schritt Wunsch einen Weg wählen":"Noch leer – wähle links, womit du anfangen möchtest"; lo.appendChild(li); }
-  k.glieder.forEach((x,i)=>lo.appendChild(gliedZeile(x,i+1,voll,pk)));
+  // Prompt 146: Das Fach hat keinen eigenen Bauschritt mehr – seine Einstellungen stehen in den Karten „Maße“ und bei jedem Gegenstand
+  k.glieder.filter(x=>x.op!=="fach").forEach((x,i)=>lo.appendChild(gliedZeile(x,i+1,voll,pk)));
   chatGrenzen("operation");
 
   // Ergebnis
