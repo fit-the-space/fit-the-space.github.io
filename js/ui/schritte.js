@@ -108,8 +108,9 @@ function halteartWaehlen(id){
   state.schritt="anpassen"; renderAll(); window.scrollTo({top:0,behavior:"smooth"});
 }
 function lageVon(k){ if(k.lage) return k.lage; const ne=netzEingabe(k); return ne?(ne.rolle==="modell"?"modell":"gegenstand"):grundVon(k)?"mass":null; }
+let startZu=false;   // Prompt 158: Karte „Neu bauen“ auf der Startseite zugeklappt, obwohl gewählt
 function lageWaehlen(id){
-  const k=state.kette, vorher=lageVon(k); k.lage=id; ketteMeldung="";
+  const k=state.kette, vorher=lageVon(k); k.lage=id; ketteMeldung=""; startZu=false;
   // Prompt 88: Von „Modell ändern“ zu „Neu bauen“ heißt: neues Bauteil. Die Arbeitsschritte der STL (Fuß, Strecken, Versetzen …)
   // gehören nicht dazu; „Rückgängig“ holt sie zurück.
   if(vorher==="modell"&&id!=="modell"&&k.glieder.length){ verlaufMerken(true); k.glieder=[]; }
@@ -151,12 +152,13 @@ function renderStart(){
     z.type="button"; z.className="btn small"; z.textContent="Zur Liste"; z.addEventListener("click",()=>schrittWechseln("export")); p.appendChild(z); box.appendChild(p); }
   const knopf=(sym,text,an,titel,klick)=>{ const c=document.createElement("button"); c.type="button"; c.className="chip"; c.setAttribute("aria-pressed",String(an));
     c.innerHTML=symbol(sym); const t=document.createElement("span"); t.textContent=text; c.appendChild(t); if(titel) c.title=titel; c.addEventListener("click",klick); return c; };
-  for(const L of AUSGANGSLAGEN){ if(L.start===false) continue; const offen=lage===L.id||(L.id==="mass"&&lage==="gegenstand");
+  for(const L of AUSGANGSLAGEN){ if(L.start===false) continue; const gewaehlt=lage===L.id||(L.id==="mass"&&lage==="gegenstand"), offen=gewaehlt&&!startZu;
     const w=document.createElement("div"); w.className="lage-karte"+(offen?" offen":"");
-    const b=document.createElement("button"); b.type="button"; b.className="lage"; b.setAttribute("aria-pressed",String(offen)); b.setAttribute("aria-expanded",String(offen));
+    const b=document.createElement("button"); b.type="button"; b.className="lage"; b.setAttribute("aria-pressed",String(gewaehlt)); b.setAttribute("aria-expanded",String(offen));
     b.innerHTML=symbol(L.sym); const s=document.createElement("span"); const h=document.createElement("b"); h.textContent=L.name; const p=document.createElement("small"); p.textContent=L.text; s.append(h,p); b.appendChild(s);
     const pfeil=document.createElement("i"); pfeil.className="pfeil"; pfeil.setAttribute("aria-hidden","true"); pfeil.textContent=L.id==="modell"?"→":offen?"▾":"▸"; b.appendChild(pfeil);
-    b.addEventListener("click",()=>lageWaehlen(L.id)); w.appendChild(b);
+    /* Prompt 158: Ein zweiter Klick auf die offene Karte klappt sie zu (die Wahl bleibt), ein weiterer wieder auf */
+    b.addEventListener("click",()=>{ if(gewaehlt&&L.id!=="modell"){ startZu=!startZu; renderStart(); } else lageWaehlen(L.id); }); w.appendChild(b);
     if(offen&&L.id==="mass"){ const zeilen=document.createElement("div"); zeilen.className="grund-zeilen";
       for(const Z of START_ZEILEN){ const z=document.createElement("div"), l=document.createElement("span"), chips=document.createElement("div"); z.className="grund-zeile"; z.setAttribute("role","group"); z.setAttribute("aria-label",Z.name);
         l.className="grund-name"; l.textContent=Z.name; chips.className="chips"; const [kopf,info]=mitInfo(l,Z.name,Z.info,"start-"+Z.name);

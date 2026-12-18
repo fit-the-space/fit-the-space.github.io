@@ -4423,3 +4423,24 @@ Abgelegt in `datenbank/startteile/` (nicht im Repository), teile.json jetzt mit 
 **Dateien:** js/ui/formular.js, js/ui/anordnung.js, js/ui/drucker.js, js/ui/eingaben.js, js/netz/umriss.js, js/operationen/aussparung.js, js/kette/kette.js, js/ui/kette-liste.js, css/style.css, index.html und Testseiten (v=157), prompt-log.md
 
 **Commit-Nachricht:** Prompt 157: Zahlen sichtbar korrigieren, Meldungen angleichen
+
+---
+
+## Prompt 158 – „Neu bauen“ auf der Startseite lässt sich zuklappen (18.12.2026)
+
+**Prompts:**
+> Man kann auf der Startseite die Dropdown-Fenster nicht mehr einklappen. Wenn ich zum Beispiel eine Box auswählen will, aber dann doch einen anderen Arbeitsschritt machen möchte, zum Beispiel einen Scan verändern, kann ich den oberen Kasten nicht zusammenklappen.
+
+> Online stellen
+
+**Ursache:** Ob die Karte „Neu bauen“ offen ist, hing nur am gewählten Weg. Ein zweiter Klick wählte denselben Weg noch einmal – die Karte blieb offen. So war es schon seit Prompt 33, kein Fehler der letzten Änderung.
+
+**Behoben:** Ein Klick auf die offene Karte klappt sie zu, ein weiterer wieder auf. Die Wahl (z. B. Box) bleibt erhalten; nur die Ansicht ändert sich. „Modell ändern“, „Gegenstand fotografieren“ und „Datenbank“ führen wie bisher direkt weiter.
+
+**Geprüft:** 390 × 844 hell (Box wählen, zurück, zuklappen – Box bleibt), 1280 × 800 dunkel (zuklappen, dann „Modell ändern“); keine Fehler.
+
+**Bilder:** 158-neu-bauen-zugeklappt.jpg
+
+**Dateien:** js/ui/schritte.js, index.html und Testseiten (v=158), prompt-log.md
+
+**Commit-Nachricht:** Prompt 158: Neu bauen auf der Startseite zuklappbar
