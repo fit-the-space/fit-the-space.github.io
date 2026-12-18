@@ -3650,3 +3650,30 @@ Der Code für Prompt 119 entstand in einem anderen Chat und kam als ZIP-Datei in
 **Dateien:** js/konto/konto.js, js/konto/verbindung.js, css/konto.css, tests/konto-mock.js, index.html und Testseiten (v=128), prompt-log.md
 
 **Commit-Nachricht:** Prompt 128: Vorschaubilder der Teile und Beschreibung hinter Info-Knopf
+
+---
+
+## Prompt 129 – Druckerauswahl als schlichte Liste (18.12.2026)
+
+**Prompts:**
+> Ich habe gerade mal versucht, einen anderen Drucker auszuwählen. Dabei ist die Anzeige aus meiner Sicht super unübersichtlich. Vor allem das Kreuz, was da so ganz groß aufpoppt, verstehe ich nicht so richtig. Es sollte alles eher listenhaft erscheinen und ich weiß nicht, ob das geht. Es wäre natürlich cool, wenn man die Drucker bildlich darstellen könnte, aber wenn das nicht geht, würde ich es auch als Text vollkommen in Ordnung finden. Aber es sollte in irgendeiner Form eine vernünftige Liste werden, die keine zu großen Buttons bekommt, die nicht sinnvoll sind.
+
+(mit einem Bildschirmfoto der Druckerauswahl am Laptop)
+
+> Online stellen
+
+**Ursache des großen Kreuzes:** Der Löschknopf für einen eigenen Drucker bekam dieselbe Regel wie die Druckerknöpfe (`.plan-list button{width:100%}`) und wurde so breit wie die Zeile; der Name daneben wurde schmal gequetscht.
+
+**Ergebnis:**
+- Druckerauswahl als Liste in einem Rahmen mit dünnen Trennlinien: links der Name, rechts der Bauraum; der gewählte Drucker grün mit Häkchen.
+- Vorlagen nach Hersteller gruppiert (Bambu Lab, Prusa, Creality, Anycubic, Elegoo), in der Zeile nur das Modell.
+- Eigene Drucker mit einem kleinen „Löschen“ am Zeilenende statt des Kreuzes.
+- Keine Bilder der Drucker: Produktfotos dürfen nicht übernommen werden, selbst gezeichnete Drucker sähen sich zu ähnlich, um beim Auswählen zu helfen.
+
+**Geprüft:** 390 × 844 hell, 320 × 568 dunkel (nichts ragt heraus), 1024 × 768, Konsole ohne Fehler. Vorher als Bild gezeigt und freigegeben. **Nicht geprüft:** auf dem iPhone.
+
+**Bild:** 129-druckerliste-handy.jpg
+
+**Dateien:** js/ui/drucker.js, css/style.css, index.html und Testseiten (v=129), prompt-log.md
+
+**Commit-Nachricht:** Prompt 129: Druckerauswahl als schlichte Liste

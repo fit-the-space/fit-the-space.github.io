@@ -19,19 +19,26 @@ function renderDrucker(){
   for(const b of document.querySelectorAll(".drucker-aendern")){ b.setAttribute("aria-expanded",String(drucker.offen)); b.textContent=drucker.offen?"Fertig":"Ändern"; }
   const box=$("druckerWahl"); box.hidden=!drucker.offen; if(!drucker.offen) return;
   box.innerHTML="";
-  const liste=(titel,ds,loeschbar)=>{ if(!ds.length) return; const h=document.createElement("span"); h.className="group-label"; h.textContent=titel; box.appendChild(h);
-    const ul=document.createElement("ul"); ul.className="plan-list";
-    for(const d of ds){ const li=document.createElement("li"), b=document.createElement("button"); b.type="button";
-      b.setAttribute("aria-pressed",String(!!drucker.gewaehlt&&drucker.gewaehlt.id===d.id));
-      b.textContent=`${d.name} · ${mmDE(d.x)} × ${mmDE(d.y)} × ${mmDE(d.z)} mm`; b.addEventListener("click",()=>druckerSetzen({id:d.id}));
-      li.appendChild(b);
-      if(loeschbar){ const x=document.createElement("button"); x.type="button"; x.className="btn small icon"; x.textContent="✕"; x.setAttribute("aria-label",`${d.name} löschen`);
-        x.addEventListener("click",()=>{ drucker.eigene=drucker.eigene.filter(e=>e!==d); if(drucker.gewaehlt&&drucker.gewaehlt.id===d.id) drucker.gewaehlt=null; druckerSetzen(drucker.gewaehlt); });
-        li.classList.add("mit-x"); li.appendChild(x); }
-      ul.appendChild(li); }
-    box.appendChild(ul); };
-  liste("Meine Drucker",drucker.eigene,true);
-  liste("Vorlagen",DRUCKER_VORLAGEN,false);
+  /* Prompt 129: eine schlichte Liste – je Drucker eine Zeile (Name links, Bauraum rechts), die gewählte grün mit Häkchen.
+     Vorlagen nach Hersteller gruppiert; eigene Drucker mit einem kleinen „Löschen“ am Zeilenende. */
+  const zeile=(d,name,loeschbar)=>{ const li=document.createElement("li"), b=document.createElement("button"), an=!!drucker.gewaehlt&&drucker.gewaehlt.id===d.id; b.type="button";
+    b.setAttribute("aria-pressed",String(an)); b.className="drucker-eintrag";
+    const n=document.createElement("span"); n.className="drucker-n"; n.textContent=name;
+    const m=document.createElement("span"); m.className="drucker-m"; m.textContent=`${mmDE(d.x)} × ${mmDE(d.y)} × ${mmDE(d.z)} mm`;
+    b.append(n,m); b.addEventListener("click",()=>druckerSetzen({id:d.id})); li.appendChild(b);
+    if(loeschbar){ const x=document.createElement("button"); x.type="button"; x.className="drucker-weg"; x.textContent="Löschen"; x.setAttribute("aria-label",`${d.name} löschen`);
+      x.addEventListener("click",()=>{ drucker.eigene=drucker.eigene.filter(e=>e!==d); if(drucker.gewaehlt&&drucker.gewaehlt.id===d.id) drucker.gewaehlt=null; druckerSetzen(drucker.gewaehlt); });
+      li.appendChild(x); }
+    return li; };
+  const titel=t=>{ const h=document.createElement("span"); h.className="group-label"; h.textContent=t; box.appendChild(h); };
+  if(drucker.eigene.length){ titel("Meine Drucker"); const ul=document.createElement("ul"); ul.className="drucker-liste"; for(const d of drucker.eigene) ul.appendChild(zeile(d,d.name,true)); box.appendChild(ul); }
+  titel("Vorlagen");
+  const HERSTELLER=["Bambu Lab","Prusa","Creality","Anycubic","Elegoo"], ul=document.createElement("ul"); ul.className="drucker-liste";
+  let vorher="";
+  for(const d of DRUCKER_VORLAGEN){ const h=HERSTELLER.find(x=>d.name.startsWith(x+" "))||"";
+    if(h!==vorher&&h){ const k=document.createElement("li"); k.className="drucker-hersteller"; k.textContent=h; ul.appendChild(k); } vorher=h;
+    ul.appendChild(zeile(d,h?d.name.slice(h.length+1):d.name,false)); }
+  box.appendChild(ul);
   // Eigene Maße: wirken sofort, lassen sich unter einem Namen speichern
   const h=document.createElement("span"); h.className="group-label"; h.textContent="Eigene Maße"; box.appendChild(h);
   const nums=document.createElement("div"); nums.className="nums";
