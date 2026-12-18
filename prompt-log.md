@@ -4696,3 +4696,28 @@ Texte aus den Hinweisen der App übernommen. Neu gezeichnet: Handy, Blatt, Wand 
 **Dateien:** js/start/filme.js, index.html und Testseiten (v=166), manifest.webmanifest, prompt-log.md
 
 **Commit-Nachricht:** Prompt 166: Box-Film nennt die Zusätze wie die App
+
+---
+
+## Prompt 167 – Handy: Bauplan direkt unter der 3D-Ansicht, Drucker danach (18.12.2026)
+
+**Prompts:**
+> Auf der Handy-App habe ich auch noch gemerkt, dass unterhalb des 3D-Bildes immer erst der Drucker gezeigt wird. Das würde ich eher als letztes hinschreiben und oben die Bauanleitung als erstes aufführen.
+
+> Variante A
+
+> Online stellen
+
+**Vorgehen:** Am Handy stand im Schritt Anpassen direkt unter der Vorschau der Block „Laufende Prüfung“ (Drucker-Zeile und Prüfung), erst danach der Bauplan. Zwei Entwürfe gezeigt (166-varianten-reihenfolge-handy.png): A – Prüfung und Drucker nach Bauplan und Chat, vor den Knöpfen; B – ganz am Ende nach den Knöpfen. Hinweis dazu: Drucker und Prüfung sind ein Block, Meldungen der Prüfung rücken mit nach unten. Lioba: Variante A.
+
+**Änderung (css/style.css):** Im Handy-Bereich `.pruef-block{order:3}` statt `order:2`. Reihenfolge jetzt: 3D-Ansicht, Bauplan, Chat, Laufende Prüfung mit Drucker, Knöpfe. Im Schritt Export bleibt die Prüfung wie bisher (order:4). Laptop unverändert.
+
+**Fehler (ehrlich):** Bei den Entwürfen habe ich geschrieben, dass beim Klick auf „Weiter“ trotzdem gewarnt wird. Das stimmte nicht – „Weiter“ warnt nicht. Richtig ist: Im Schritt Export steht die Prüfung wieder, also vor dem Speichern. In der nächsten Antwort korrigiert.
+
+**Geprüft:** Handy 390 × 844 dunkel (Bauplan bei 520 px, Prüfung bei 1448 px, Knöpfe bei 1590 px, kein waagrechtes Scrollen), Export am Handy, Laptop 1280 × 800 hell unverändert; keine Fehler in der Konsole.
+
+**Bilder:** 166-varianten-reihenfolge-handy.png, 167-bauplan-oben-handy-dunkel.jpg
+
+**Dateien:** css/style.css, index.html und Testseiten (v=167), manifest.webmanifest, prompt-log.md
+
+**Commit-Nachricht:** Prompt 167: Handy – Bauplan vor Prüfung und Drucker

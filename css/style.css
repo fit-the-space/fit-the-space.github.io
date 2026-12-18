@@ -524,7 +524,7 @@ button.datei:disabled{opacity:.55;cursor:progress}
 @media (max-width:820px){
   .fuss{position:sticky;bottom:0;z-index:7;background:var(--bg);padding:10px 2px calc(10px + env(safe-area-inset-bottom,0px));border-top:2px solid var(--line);margin:0 -2px}
   .fuss .btn{padding:11px 16px;font-size:12px}
-  .pruef-block{order:2}
+  .pruef-block{order:3}   /* Prompt 167: Prüfung und Drucker nach dem Bauplan, vor den Knöpfen (vorher order:2 direkt unter der Vorschau) */
 }
 /* Kennzahlen in der schmalen linken Spalte: zwei Spalten, die dritte über die ganze Breite */
 .panel .specs{grid-template-columns:repeat(2,minmax(0,1fr))}
