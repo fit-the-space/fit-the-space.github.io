@@ -3832,3 +3832,26 @@ Der Code für Prompt 119 entstand in einem anderen Chat und kam als ZIP-Datei in
 **Dateien:** js/kette/kette.js, js/ui/eingaben.js, index.html und Testseiten (v=136), prompt-log.md
 
 **Commit-Nachricht:** Prompt 136: Kein Warnkasten bei leerer Netz-Eingabe
+
+---
+
+## Prompt 137 – „Ergebnis“ ohne Kasten, nur Stückzahl und Hinweis (18.12.2026)
+
+**Prompts:**
+> Was ich auch missverständlich finde, ist diese Zeile Ergebnis hier. Eigentlich geht es doch nur darum, dass man die Anzahl der Bauteile erhöhen kann. Dafür brauche ich doch kein eigenes Fenster. Oben auf die Fenster kann ich draufklicken, auf das kann ich nicht draufklicken. Es ist nur ein Hinweis. Kann man nicht einfach das Fenster weglassen und Anzahl der Teile erhöhen und erniedrigen, je nachdem? Oder hattest du das Fenster für was anderes vorgesehen?
+
+(mit einem Bildschirmfoto: unter „Ergebnis“ der Kasten „1 Teil, Beschriftung als eigenes Teil (3MF)“)
+
+> Online stellen
+
+**Antwort:** Die Gruppe „Ergebnis“ gehört zur Kette Eingaben → Operationen → Ergebnis aus der Spezifikation; der Kasten sollte zeigen, was beim Export herauskommt. Er sah aber aus wie die anklickbaren Arbeitsschritte darüber.
+
+**Ergebnis:** Kein Kasten mehr. Im Schritt Anpassen steht unter „Ergebnis“ die Stückzahl mit − und +, darunter nur bei Besonderheiten eine kleine graue Zeile (Beschriftung als eigenes Teil in der 3MF-Datei für eine zweite Farbe; Box und Deckel nebeneinander in einer Datei). In der kompakten Ansicht im Schritt Wunsch steht der Text als schlichte Zeile.
+
+**Geprüft:** 390 × 844 hell (Entwurf gezeigt, freigegeben), 320 × 568 dunkel, 1280 × 800; nichts ragt heraus, Konsole ohne neue Fehler.
+
+**Bild:** 137-ergebnis-ohne-kasten.jpg
+
+**Dateien:** js/ui/kette-liste.js, css/style.css, index.html und Testseiten (v=137), prompt-log.md
+
+**Commit-Nachricht:** Prompt 137: Ergebnis ohne Kasten, nur Stückzahl und Hinweis

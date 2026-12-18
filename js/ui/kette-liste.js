@@ -64,19 +64,23 @@ function ketteZeichnen(box,voll){
   chatGrenzen("operation");
 
   // Ergebnis
-  gruppe("Ergebnis"); const lr=liste(), li=document.createElement("li"); li.className="glied ergebnis";
+  /* Prompt 137: Kein Kasten mehr – er sah aus wie ein anklickbarer Arbeitsschritt, war aber nur ein Hinweis.
+     Im Schritt Anpassen steht hier die Stückzahl, darunter klein, was im Export besonders ist (Deckel, Beschriftung). */
+  gruppe("Ergebnis");
   const v=state.v[state.type]||{};
   const ne=netzEingabe(k), mitTeil=!!g||!!(ne&&ne.rolle==="modell"), anz=ketteAnzahl(k);
-  li.textContent=!g?(mitTeil?"1 Teil":"–"):hatZusatz(k,"deckel")?"1 Datei · Box und Deckel nebeneinander":v.txt&&v.relief!=="vertieft"?"1 Teil, Beschriftung als eigenes Teil (3MF)":"1 Teil";
-  if(anz>1) li.textContent=li.textContent.replace(/^1 Teil\b/,`${anz} Teile`).replace(/^1 Datei · Box und Deckel nebeneinander/,`${anz} × Box und Deckel`);
-  lr.appendChild(li);
+  const extra=!g?"":hatZusatz(k,"deckel")?"Box und Deckel liegen nebeneinander in einer Datei.":v.txt&&v.relief!=="vertieft"?"Die Beschriftung wird ein eigenes Teil in der 3MF-Datei – so lässt sie sich in einer zweiten Farbe drucken.":"";
+  const kurz=!mitTeil?"–":(anz>1?`${anz} Teile`:"1 Teil")+(extra?" · "+(hatZusatz(k,"deckel")?"Box und Deckel nebeneinander":"Beschriftung als eigenes Teil (3MF)"):"");
+  const hinweis=t=>{ const p=document.createElement("p"); p.className="ergebnis-text"; p.textContent=t; box.appendChild(p); };
+  if(!(voll&&mitTeil)) hinweis(kurz);
   // Prompt 104: Stückzahl – so oft kommt das Bauteil im Export aufs Druckbett
   if(voll&&mitTeil){ const z=document.createElement("div"); z.className="stueckzahl"; z.setAttribute("role","group"); z.setAttribute("aria-label","Stückzahl");
     const l=document.createElement("span"); l.textContent="Stückzahl";
     const o=document.createElement("output"); o.textContent=String(anz); o.setAttribute("aria-live","polite");
     const knopf=(t,d,lab)=>{ const b=document.createElement("button"); b.type="button"; b.className="btn small"; b.textContent=t; b.setAttribute("aria-label",lab);
       b.disabled=d<0?anz<=1:anz>=KETTE_ANZAHL_MAX; b.addEventListener("click",()=>{ verlaufMerken(true); k.anzahl=anz+d; if(k.anzahl<=1) delete k.anzahl; renderAll(); verlaufMerken(); }); return b; };
-    z.append(l,knopf("−",-1,"Ein Stück weniger"),o,knopf("+",1,"Ein Stück mehr")); box.appendChild(z); }
+    z.append(l,knopf("−",-1,"Ein Stück weniger"),o,knopf("+",1,"Ein Stück mehr")); box.appendChild(z);
+    if(extra) hinweis(extra); }
   chatGrenzen("ergebnis");
   // Fehler ohne eigenes Glied (z. B. fehlender Grundkörper) stehen am Ergebnis
   if(k.eingaben.length||k.glieder.length) for(const f of pk.fehler.filter(f=>!f.id)) box.appendChild(grenzeKasten(f));   // ganz am Anfang noch keine Grenze zeigen
