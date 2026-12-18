@@ -128,12 +128,14 @@ function sucheBlock(e,laden){
   f.append(i,b); f.addEventListener("submit",ev=>{ ev.preventDefault(); sucheStarten(i.value); }); w.appendChild(f);
   if(SUCHE.fehler){ const p=document.createElement("p"); p.className="hint"; p.setAttribute("role","alert"); p.textContent=SUCHE.fehler; w.appendChild(p); }
   const T=SUCHE.treffer, M=SUCHE.mmf, mmfDa=M&&!M.aus;
-  const titel=(t,info)=>{ const h=document.createElement("p"); h.className="suche-quelle"; const s=document.createElement("b"); s.textContent=t; h.appendChild(s);
-    if(info){ const i2=document.createElement("span"); i2.textContent=" · "+info; h.appendChild(i2); } w.appendChild(h); };
+  /* Prompt 132: Überschrift je Quelle deutlicher – eigene Zeile mit Trennlinie, rechts die Zahl der Treffer */
+  const titel=(t,info,anzahl)=>{ const h=document.createElement("p"); h.className="suche-quelle"; const s=document.createElement("b"); s.textContent=t; h.appendChild(s);
+    const zusatz=[anzahl?`${anzahl} Treffer`:"",info||""].filter(Boolean).join(" · ");
+    if(zusatz){ const i2=document.createElement("span"); i2.textContent=zusatz; h.appendChild(i2); } w.appendChild(h); };
   // Ohne Bild: Fläche mit dem Namen der Plattform, damit alle Kacheln gleich aufgebaut sind (Prompt 82)
   const platz=(a,text)=>{ const d=document.createElement("span"); d.className="treffer-platz"; d.setAttribute("aria-hidden","true"); d.textContent=text; a.appendChild(d); };
   if(SUCHE.begriff&&dbBereit()) sucheDatenbank(w,titel,laden);
-  if(T) titel("Wikimedia Commons");
+  if(T) titel("Wikimedia Commons","",T.length+(SUCHE.weiter?"+":""));
   if(T&&T.length){
     const ul=document.createElement("ul"); ul.className="suche-treffer"; ul.setAttribute("aria-label",`Treffer für „${SUCHE.begriff}“`);
     for(const t of T){ const li=document.createElement("li");
@@ -154,7 +156,7 @@ function sucheBlock(e,laden){
   if(T&&!T.length&&!SUCHE.laeuft&&!mmfDa){ const p=document.createElement("p"); p.className="hint"; p.textContent=`In Commons nichts zu „${SUCHE.begriff}“. Englische Wörter finden mehr (z. B. „holder“).`; w.appendChild(p); }
   // MyMiniFactory (Prompt 73): Kachel öffnet die Modellseite, darunter der Urheber mit Link zum Profil
   if(mmfDa){
-    titel("MyMiniFactory");
+    titel("MyMiniFactory","",M.treffer.length?(M.gesamt>M.treffer.length?M.gesamt:M.treffer.length):0);
     if(M.fehler){ const p=document.createElement("p"); p.className="hint"; p.setAttribute("role","alert"); p.textContent=M.fehler; w.appendChild(p); }
     if(M.treffer.length){ const ul=document.createElement("ul"); ul.className="suche-treffer"; ul.setAttribute("aria-label",`Treffer bei MyMiniFactory für „${SUCHE.begriff}“`);
       for(const t of M.treffer){ const li=document.createElement("li"); li.className="treffer-mmf";
@@ -181,7 +183,7 @@ function sucheBlock(e,laden){
       k.setAttribute("aria-label","Im Web suchen: MakerWorld, Printables, Thingiverse, Cults und Thangs");
       k.addEventListener("click",()=>webSuchen(SUCHE.begriff)); w.appendChild(k); }
     else{
-      titel("Im Web","Lizenz dort prüfen");
+      titel("Im Web","Lizenz dort prüfen",W.treffer.length);
       if(W.laeuft){ const p=document.createElement("p"); p.className="hint"; p.textContent="Sucht im Web …"; w.appendChild(p); }
       if(W.fehler){ const p=document.createElement("p"); p.className="hint"; p.setAttribute("role","alert"); p.textContent=W.fehler; w.appendChild(p); }
       if(W.treffer.length){ const ul=document.createElement("ul"); ul.className="suche-treffer"; ul.setAttribute("aria-label",`Treffer im Web für „${SUCHE.begriff}“`);
@@ -216,13 +218,17 @@ function sucheDatenbankLaden(){
 function sucheDatenbank(w,titel,laden){
   // Nach Anmeldung oder Abmeldung im Konto-Fenster die Suche neu zeichnen (einmal anmelden, beim ersten Zeichnen)
   if(!DB_SUCHE.horcht){ DB_SUCHE.horcht=true; $("konto").addEventListener("close",()=>{ if(SUCHE.begriff) renderAll(); }); }
-  titel("Fit the Space – Datenbank");
   const p=t=>{ const x=document.createElement("p"); x.className="hint"; x.textContent=t; w.appendChild(x); return x; };
-  if(!DB.sitzung){ const x=p("Geprüfte Teile, die zur App passen – mit kostenlosem Konto. ");
-    const a=document.createElement("button"); a.type="button"; a.className="konto-link"; a.textContent="Anmelden"; a.addEventListener("click",()=>kontoOeffnen("teile",true)); x.appendChild(a); return; }
-  if(!KONTO.teile){ sucheDatenbankLaden(); p(DB_SUCHE.fehler===SUCHE.begriff?"Die Datenbank ist gerade nicht erreichbar.":"Sucht in der Datenbank …"); return; }
+  if(!DB.sitzung){ titel("Fit the Space – Datenbank");
+    // Prompt 132: Anmelden als richtiger Knopf in einem eigenen Kasten, damit man es sieht
+    const k=document.createElement("div"); k.className="suche-anmelden";
+    const x=document.createElement("p"); x.textContent="Geprüfte Teile, die zur App passen – mit kostenlosem Konto.";
+    const a=document.createElement("button"); a.type="button"; a.className="btn small"; a.textContent="Anmelden"; a.addEventListener("click",()=>kontoOeffnen("teile",true));
+    k.append(x,a); w.appendChild(k); return; }
+  if(!KONTO.teile){ titel("Fit the Space – Datenbank"); sucheDatenbankLaden(); p(DB_SUCHE.fehler===SUCHE.begriff?"Die Datenbank ist gerade nicht erreichbar.":"Sucht in der Datenbank …"); return; }
   const woerter=SUCHE.begriff.toLowerCase().split(/\s+/).filter(Boolean);
   const T=KONTO.teile.filter(t=>{ const s=[t.name,t.kategorie,t.beschreibung].join(" ").toLowerCase(); return woerter.every(x=>s.includes(x)); });
+  titel("Fit the Space – Datenbank","",T.length);
   if(!T.length){ p(`In der Datenbank nichts zu „${SUCHE.begriff}“.`); return; }
   const ul=document.createElement("ul"); ul.className="suche-treffer"; ul.setAttribute("aria-label",`Treffer in der Datenbank für „${SUCHE.begriff}“`);
   for(const t of T){ const li=document.createElement("li"), k=document.createElement("button"), id="db:"+t.datei; k.type="button"; k.className="treffer treffer-db"; k.disabled=!!SUCHE.laedt;

@@ -3723,3 +3723,29 @@ Der Code für Prompt 119 entstand in einem anderen Chat und kam als ZIP-Datei in
 **Dateien:** js/konto/konto.js, js/netz/suche.js, index.html und Testseiten (v=131), prompt-log.md
 
 **Commit-Nachricht:** Prompt 131: Nach Anmeldung aus der Suche zurück zu den Treffern
+
+---
+
+## Prompt 132 – Suche übersichtlicher: deutliche Überschriften, Anmelden-Knopf, Treffer als Liste (18.12.2026)
+
+**Prompts:**
+> Ich habe das auf dem Desktop getestet und das läuft. Ein einziger Kritikpunkt hier wäre noch, man sieht nicht so richtig deutlich, dass man sich anmelden kann. Das ist im Verhältnis relativ klein geschrieben. Auch Die Überschriften der einzelnen Datenbanken sind im Verhältnis klein. Die Bilder dominieren sehr und man sieht da nicht so richtig die Übersicht. Könnte man das etwas besser strukturieren?
+
+(mit einem Bildschirmfoto der Suche am Laptop, Überschriften gelb markiert)
+
+> Variante B
+
+**Vorgehen:** Zwei Entwürfe gezeigt – A: kleinere Kacheln, drei nebeneinander; B: Treffer als Liste mit kleinem Bild links. Lioba wählte B.
+
+**Ergebnis:**
+- Jede Quelle hat eine große Überschrift in der App-Schrift mit Trennlinie darüber, rechts die Zahl der Treffer.
+- Ohne Anmeldung: grün gestrichelter Kasten mit einem richtigen Knopf „Anmelden“ statt eines kleinen unterstrichenen Wortes.
+- Alle Treffer (Datenbank, Wikimedia Commons, MyMiniFactory, Web) als Zeilen: 64 px Bild links, Name und Angaben rechts; auf breiten Flächen zwei Spalten.
+
+**Geprüft (Test-Ersatz der Datenbank, echte Commons-Suche):** 1280 × 800 hell, 390 × 844 hell, 320 × 568 dunkel; nichts ragt heraus, Konsole ohne Fehler. **Nicht geprüft:** MyMiniFactory und Websuche im neuen Aussehen (nur über den Vermittler), iPhone.
+
+**Bilder:** 132-anmelden-kasten.png, 132-variante-a-kacheln.png, 132-variante-b-liste.png, 132-liste-handy-dunkel.jpg
+
+**Dateien:** js/netz/suche.js, css/style.css, index.html und Testseiten (v=132), prompt-log.md
+
+**Commit-Nachricht:** Prompt 132: Suche übersichtlicher, Treffer als Liste
