@@ -170,14 +170,16 @@ function zusatzSchalter(){
 /* Katalog: Bereichswahl Operationen | Bausteine, darunter Chips. Was es noch nicht gibt, ist gestrichelt mit „später“. */
 function katalogZeichnen(){
   /* Nur, was zum gewählten Weg (Ausgangslage) und zum jetzigen Teil passt – kein Sprung in andere Wege.
-     „Neues nach Maß“: Grundkörper wechseln, Zusätze dazu, passende Operationen (z. B. Unterteilen).
+     „Neues nach Maß“: Zusätze dazu, passende Operationen (z. B. Unterteilen); ein Grundkörper nur, wenn noch keiner da ist.
      „Bauteil für einen Gegenstand“: nur Zusätze zur gewählten Halte-Art (Kiste, Halter, Köcher).
      „Modell ändern“: nur, was zum geladenen Netz passt (Strecken, Stapelrand, Deckel).
      Andere Wege wählt man im Schritt Wunsch. */
   const box=document.createElement("div"); box.className="katalog";
   const k=state.kette, g=grundVon(k), lage=lageVon(k), netzModell=!g&&netzEingabe(k)&&netzEingabe(k).rolle==="modell";
   const gruppen=[];
-  if(lage==="mass"&&g) gruppen.push(["Grundkörper wechseln",LAGE_GRUND.mass.filter(id=>id!==g.b&&KAT_B[id].bereit).map(id=>[id,KAT_B[id],"grund"])]);
+  /* Prompt 168: „Ergänzen“ ergänzt nur noch. Den Grundkörper wechseln (Box → Köcher) gab es hier früher auch – das ersetzte das Teil
+     und verwirrte. Ein anderes Teil wählt man im Schritt Wunsch. Nur wenn der Bauplan gar keinen Grundkörper hat, steht er hier zur Wahl. */
+  if(!g&&!netzEingabe(k)) gruppen.push(["Grundkörper wählen",LAGE_GRUND.mass.filter(id=>KAT_B[id].bereit).map(id=>[id,KAT_B[id],"grund"])]);
   const zus=Object.entries(KAT_B).filter(([id,Z])=>Z.art==="zusatz"&&Z.bereit&&!Z.pflicht&&!hatZusatz(k,id)&&
     (g?Z.nurFuer&&Z.nurFuer.includes(g.b):netzModell&&Z.auchNetz&&netzPasst(id).ok));
   gruppen.push(["Zusätze",zus.map(([id,Z])=>[id,Z,"zusatz"])]);

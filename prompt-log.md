@@ -4721,3 +4721,28 @@ Texte aus den Hinweisen der App übernommen. Neu gezeichnet: Handy, Blatt, Wand 
 **Dateien:** css/style.css, index.html und Testseiten (v=167), manifest.webmanifest, prompt-log.md
 
 **Commit-Nachricht:** Prompt 167: Handy – Bauplan vor Prüfung und Drucker
+
+---
+
+## Prompt 168 – „+ Ergänzen“ ergänzt nur noch (18.12.2026)
+
+**Prompts:**
+> Ich habe mir mal den Button Ergänzen angeguckt. Den finde ich nicht bei jedem Bauteil sinnvoll. In meinem Fall habe ich eine Box gebaut und auf Ergänzen gedrückt und dann zum Beispiel auf Köcher gedrückt und dann geht die Box weg und der Köcher wird angezeigt. Ergänzen sollte ja eigentlich aus meiner Sicht dazu da sein, ein Bauteil mit einem anderen Ding zu ergänzen, also zum Beispiel einem Fuß, einer Wandplatte, was weiß ich. Das muss natürlich dann sinnvoll sein. Oder wofür soll der Button sonst sein?
+
+> Variante A
+
+> Online stellen
+
+**Vorgehen:** Nachgestellt mit „Neu bauen → Box“. Das Menü „+ Ergänzen“ zeigte drei Gruppen: „Grundkörper wechseln“ (Schale, Köcher, Konsole, Leiste, Schild, Fuß, Übergang – ersetzt die Box), „Zusätze“ (Deckel, Stapelrand, Beschriftung) und „Bauschritte“. Erklärt: Ein Bauplan hat genau einen Grundkörper; Box und Fuß zu einem Teil zusammensetzen kann die App nicht. Zwei Wege vorgeschlagen: A – „Grundkörper wechseln“ aus dem Menü nehmen, anderes Teil im Schritt Wunsch; B – eigener Knopf „Wechseln“ mit Rückfrage. Lioba: Variante A.
+
+**Änderung (js/ui/kette-liste.js, katalogZeichnen):** Gruppe „Grundkörper wechseln“ entfernt. Beim Testen gefunden: Wer den Grundkörper ganz entfernt, bekam „Über „+ Ergänzen“ einen Grundkörper wählen.“, das Menü bot aber keinen an. Darum gibt es jetzt nur in diesem Fall (kein Grundkörper, keine STL) die Gruppe „Grundkörper wählen“.
+
+**Hinweis für später:** Den Bauschritt „Fuß oder Wandplatte“ gibt es bisher nur bei „Modell ändern“ (geladene STL), nicht für selbst gebaute Teile wie die Box.
+
+**Geprüft:** Menü bei Box, Köcher, Konsole, Schild, ohne Grundkörper (Köcher wählen → Köcher da) und bei „Modell ändern“; Handy 390 × 844 hell, Laptop 1280 × 800 dunkel; keine Fehler in der Konsole.
+
+**Bild:** 168-ergaenzen-box-dunkel.png
+
+**Dateien:** js/ui/kette-liste.js, index.html und Testseiten (v=168), manifest.webmanifest, prompt-log.md
+
+**Commit-Nachricht:** Prompt 168: „+ Ergänzen“ ersetzt den Grundkörper nicht mehr
