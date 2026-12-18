@@ -278,9 +278,10 @@ label.num input[type=text]{font:500 15px var(--body)}
   .schritt-mobil summary::-webkit-details-marker{display:none}
   .schritt-mobil summary::after{content:" ▾"}
   .schritt-mobil[open] summary::after{content:" ▴"}
-  .schritte-liste{position:absolute;left:0;top:calc(100% + 8px);z-index:20;display:flex;flex-direction:column;gap:6px;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px;box-shadow:5px 5px 0 var(--shadow);min-width:240px}
-  .schritte-liste .schritt{text-align:left}
-}
+  /* Prompt 156: nicht mehr schwebend (absolute) – Browser schneiden schwebenden Inhalt im aufgeklappten details ab, die Liste
+     verschwand hinter der Vorschau. Jetzt klappt sie im Fluss auf und schiebt den Rest nach unten. */
+  .schritte-liste{position:relative;z-index:2;margin-top:8px;display:flex;flex-direction:column;gap:6px;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px;box-shadow:5px 5px 0 var(--shadow);min-width:240px}
+  .schritte-liste .schritt{text-align:left}}
 
 /* Chat (Schritt Wunsch); der Sprach-Chat folgt in Etappe 4 */
 .panel section{display:flex;flex-direction:column;gap:12px;min-width:0}

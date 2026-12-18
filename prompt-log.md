@@ -4347,3 +4347,26 @@ Abgelegt in `datenbank/startteile/` (nicht im Repository), teile.json jetzt mit 
 **Dateien:** index.html, css/style.css, js/ui/wandansicht.js, Testseiten (v=155), prompt-log.md
 
 **Commit-Nachricht:** Prompt 155: Anleitung zur Kamera hinter dem i
+
+---
+
+## Prompt 156 – Schrittliste auf dem Handy war verdeckt (18.12.2026)
+
+**Prompts:**
+> Mir ist noch eine Sache aufgefallen. Ich habe ja das iPhone 12. Oben bei den Schritten kann ich nicht sehen, dass alle 3 Schritte gezeigt werden. Also ich meine die Anzeige, an welchem Schritt ich mich gerade befinde. Ich sehe immer nur die aktuelle Anzeige. Meistens ist sie sogar schwarz, weil sie gerade aktiv ist. Wenn man da draufklickt, sieht man ganz schwach im Hintergrund, dass sich die Schritte aufklappen, aber sie verschwinden hinter der Trennlinie zum unteren Bild.
+
+> Online stellen
+
+**Ursache:** Auf dem Handy ist die Schrittleiste ein aufklappbarer Knopf („Schritt 2 von 3 · Anpassen“). Die Liste darin schwebte (position: absolute) über dem Inhalt; Browser schneiden schwebenden Inhalt im aufgeklappten Element ab – man sah nur den oberen Rand. Betraf alle Handys, nicht nur das iPhone 12. Ein erster Versuch über die Stapelreihenfolge (z-index) half nicht und wurde zurückgenommen.
+
+**Behoben:** Die Liste klappt jetzt im Fluss unter dem Knopf auf und schiebt die Vorschau nach unten; alle drei Schritte sichtbar und antippbar.
+
+**Offen:** Der Aufkleber rechts im Kopf überdeckt beim Aufklappen die untere rechte Ecke der Liste (kein Text).
+
+**Geprüft:** 390 × 844 hell, 320 × 568 dunkel, 1280 × 800 (Schrittleiste unverändert); keine neuen Fehler.
+
+**Bilder:** 156-vorher-verdeckt.jpg, 156-nachher-iphone12.jpg, 156-nachher-klein-dunkel.jpg
+
+**Dateien:** css/style.css, index.html und Testseiten (v=156), prompt-log.md
+
+**Commit-Nachricht:** Prompt 156: Schrittliste auf dem Handy sichtbar
