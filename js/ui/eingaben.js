@@ -22,13 +22,13 @@ function eingabenZeichnen(box){
   // Gegenstand-Karte beim Wechsel der Art, weil der Wechsel die Maße-Eingabe hinten anhängt
   for(const e of [...k.eingaben.filter(e=>e.art==="masse"),...k.eingaben.filter(e=>e.art!=="masse")]){
     const grenzen=pk.fehler.filter(f=>f.id===e.id).map(grenzeKasten);
-    if(!eingabeOffen(e)){ const c=document.createElement("div"); c.className="eingabe-karte zu"; c.appendChild(karteKopf(e,e.rolle==="gegenstand"&&NETZE.has(e.id)?netzWort(e)+" · "+NETZE.get(e.id).name:eingabeTitel(e,g)));   // Prompt 146: welcher Gegenstand
+    if(!eingabeOffen(e)){ const c=document.createElement("div"); c.className="eingabe-karte zu"; c.dataset.anker=e.id; c.appendChild(karteKopf(e,e.rolle==="gegenstand"&&NETZE.has(e.id)?netzWort(e)+" · "+NETZE.get(e.id).name:eingabeTitel(e,g)));   // Prompt 146: welcher Gegenstand
       const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=e.rolle==="gegenstand"&&sammelGlied(k)&&NETZE.has(e.id)?fachKurz(e)+" · "+NETZE.get(e.id).dims.map(x=>mmDE(Math.round(x))).join(" × ")+" mm":gliedText(e).replace(/^(Netz|Gegenstand|Modell|Maße) · /,""); c.append(p,...grenzen); box.appendChild(c); continue; }
     // Prompt 136: In der offenen Netz-Karte kein Warnkasten „Noch kein Netz geladen“ – das Ablagefeld darüber sagt es schon
-    if(e.art==="netz"){ const c=netzKarte(e); c.append(...pk.fehler.filter(f=>f.id===e.id&&!f.leer).map(grenzeKasten)); box.appendChild(c); continue; }
-    if(e.art==="normteil"){ const c=document.createElement("div"); c.className="eingabe-karte"; c.appendChild(karteKopf(e,"Normteil · Schraube"));
+    if(e.art==="netz"){ const c=netzKarte(e); c.dataset.anker=e.id; c.append(...pk.fehler.filter(f=>f.id===e.id&&!f.leer).map(grenzeKasten)); box.appendChild(c); continue; }
+    if(e.art==="normteil"){ const c=document.createElement("div"); c.className="eingabe-karte"; c.dataset.anker=e.id; c.appendChild(karteKopf(e,"Normteil · Schraube"));
       c.append(normteilFelder(e),...grenzen); box.appendChild(c); continue; }
-    const c=document.createElement("div"); c.className="eingabe-karte";
+    const c=document.createElement("div"); c.className="eingabe-karte"; c.dataset.anker=e.id;   // Prompt 175: Platz halten (kette-liste.js)
     const qs=e.art==="querschnitt";
     c.appendChild(karteKopf(e,eingabeTitel(e,g),qs?""   // was zu messen ist, steht am Schalter darunter (über- oder einstecken)
       :g&&g.b==="wandplatte"?"Schreib deinen Text auf das Schild und stell Breite und Höhe ein. Schriftart, Schriftgröße, Stärke und Schrauben findest du unten bei den Bauschritten."
@@ -80,9 +80,10 @@ const KOECHER_HINWEIS={
   lose:"Ein offener Köcher ohne Mulde, so groß wie der Gegenstand plus Luft – zum Hineinstellen und Herausnehmen, auch für mehrere Stücke, z. B. Kochlöffel oder Pinsel. Jeder weitere Gegenstand bekommt ein eigenes Fach mit Trennwand. Anzahl und Abstand beim jeweiligen Gegenstand, Luft und Höhe hier.",
   form:"Eine Hülle genau in der Form des Gegenstands auf einer Rückwand, nur so hoch wie eingestellt – gut für unförmige Dinge wie einen Akkuschrauber. Mehrere verschiedene Gegenstände stehen nebeneinander, jeder in seiner Hülle. Höhe, Spiel und Abstand stellst du unten bei den Bauschritten ein."};
 function koecherArtSegment(wert){
-  return segment("Wie steht der Gegenstand darin?",[["gegenstueck","In einer Mulde"],["lose","Lose im Köcher"],["form","In seiner Form"]],wert,koecherArtWaehlen,KOECHER_HINWEIS[wert]); }
+  const s=segment("Wie steht der Gegenstand darin?",[["gegenstueck","In einer Mulde"],["lose","Lose im Köcher"],["form","In seiner Form"]],wert,koecherArtWaehlen,KOECHER_HINWEIS[wert]);
+  s.dataset.anker="koecherart"; return s; }   // Prompt 175: die Wahl bleibt beim Umschalten an ihrem Platz
 function koecherArtWaehlen(art){
-  const k=state.kette, g=grundVon(k), y=window.scrollY, bleib=()=>window.scrollTo({top:y,behavior:"instant"});   // Prompt 172: nicht nach oben springen
+  const k=state.kette, g=grundVon(k), y=window.scrollY, bleib=()=>{ window.scrollTo({top:y,behavior:"instant"}); kettenAnkerHalten(); };   // Prompt 172/175: nicht springen
   if(art==="form"){ if(g&&g.b==="formhalter") return; verlaufMerken(true); halteartWaehlen("halter"); verlaufMerken(); bleib(); return; }
   if(g&&g.b==="formhalter"){ verlaufMerken(true); halteartWaehlen("koecher"); k.glieder=k.glieder.filter(x=>!SAMMEL_OPS.includes(x.op)); }
   kisteArtWaehlen(art); bleib(); }

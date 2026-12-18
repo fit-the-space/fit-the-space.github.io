@@ -20,6 +20,19 @@ function ketteKurzZeichnen(box){
   box.appendChild(z);
   for(const f of grenzen) box.appendChild(grenzeKasten(f));
 }
+/* Prompt 175: Linke Spalte ruhig halten. Ein Klick (Bauschritt aufklappen, Karte zu, Bauschritt hinzufügen …) zeichnet die Liste
+   neu; dabei klappen oft Karten weiter oben zu oder auf (immer nur eins offen), und alles darunter rutschte unter der Maus weg.
+   Jetzt merkt sich der Klick, wo seine Zeile oder Karte (data-anker) auf dem Bildschirm stand, und nach jedem Neuzeichnen in den
+   nächsten 1,5 s wird die Seite so verschoben, dass sie wieder dort steht. Klicks in die Auswahl unter „+ Bauschritt hinzufügen“
+   halten diesen Knopf fest. Scrollt man selbst (Mausrad, Finger, Tasten), gilt das nicht mehr. */
+let kettenAnker=null;
+document.addEventListener("click",ev=>{ const box=$("ketteAnpassen"); if(!box||!(ev.target instanceof Element)||!box.contains(ev.target)) { kettenAnker=null; return; }
+  const el=ev.target.closest("[data-anker]")||(ev.target.closest(".katalog")&&box.querySelector('[data-anker="bauschritt-neu"]'));
+  kettenAnker=el?{key:el.dataset.anker,top:el.getBoundingClientRect().top,bis:performance.now()+1500}:null; },true);
+for(const ev of ["wheel","touchmove","keydown"]) document.addEventListener(ev,e=>{ if(ev!=="keydown"||/^(Arrow|Page|Home|End|\s)/.test(e.key)&&!(e.target&&e.target.matches&&e.target.matches("input,textarea,select"))) kettenAnker=null; },{capture:true,passive:true});
+function kettenAnkerHalten(){ const a=kettenAnker; if(!a) return; if(performance.now()>a.bis){ kettenAnker=null; return; }
+  const box=$("ketteAnpassen"), el=box&&box.querySelector(`[data-anker="${CSS.escape(a.key)}"]`); if(!el) return;
+  const d=el.getBoundingClientRect().top-a.top; if(Math.abs(d)>1) window.scrollBy({top:d,behavior:"instant"}); }
 function renderKette(){
   normteilAbgleichen();   // Normteil kommt mit einer Bohrung in die Kette und geht ohne sie wieder
   { const kurz=$("ketteKurz"); if(kurz){ kurz.innerHTML=""; if(state.schritt==="wunsch") ketteKurzZeichnen(kurz); } }
@@ -28,7 +41,7 @@ function renderKette(){
     const sichtbar=voll?state.schritt==="anpassen":state.schritt==="wunsch";
     box.innerHTML=""; if(sichtbar) ketteZeichnen(box,voll);
   }
-  massWarnung();
+  massWarnung(); kettenAnkerHalten();
 }
 function ketteZeichnen(box,voll){
   const k=state.kette, pk=pruefeKette(k), g=grundVon(k);
@@ -69,7 +82,7 @@ function ketteZeichnen(box,voll){
   /* Prompt 173: Der Knopf steht dort, wo der neue Bauschritt erscheint – am Ende der Bauschritte, die Auswahl klappt darunter auf.
      Vorher stand „+ Ergänzen“ oben neben „Bauplan“, die Bauschritte unten: Man sah nicht, dass beides zusammengehört. */
   if(voll){ const ohneAlles=!g&&!netzEingabe(k), wort=ohneAlles?"Grundkörper wählen":"Bauschritt hinzufügen";
-    const plus=document.createElement("button"); plus.type="button"; plus.className="eingabe-karte neu bauschritt-neu"; plus.textContent=(katalogOffen?"− ":"+ ")+wort; plus.setAttribute("aria-expanded",String(katalogOffen));
+    const plus=document.createElement("button"); plus.type="button"; plus.className="eingabe-karte neu bauschritt-neu"; plus.dataset.anker="bauschritt-neu"; plus.textContent=(katalogOffen?"− ":"+ ")+wort; plus.setAttribute("aria-expanded",String(katalogOffen));
     plus.addEventListener("click",()=>{ katalogOffen=!katalogOffen; renderKette(); }); box.appendChild(plus);
     if(katalogOffen) box.appendChild(katalogZeichnen()); }
   chatGrenzen("operation");
@@ -109,7 +122,7 @@ function grenzeKasten(f){
 
 function gliedZeile(e,nr,voll,pk){
   const li=document.createElement("li"), istEingabe=!!e.art, k=state.kette, gewaehlt=voll&&k.wahl===e.id;
-  li.className="glied-wrap"+(gewaehlt?" offen":"");
+  li.className="glied-wrap"+(gewaehlt?" offen":""); li.dataset.anker=e.id;   // Prompt 175: bleibt beim Neuzeichnen an seinem Platz
   const b=document.createElement("button"); b.type="button"; b.className="glied"+(gewaehlt?" gewaehlt":"")+(typeof chatNeu!=="undefined"&&chatNeu.has(e.id)?" neu":"");
   const fehler=pk.fehler.filter(f=>f.id===e.id); if(fehler.length) b.classList.add("bad");
   b.setAttribute("aria-expanded",String(gewaehlt));

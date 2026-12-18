@@ -4931,3 +4931,25 @@ Geprüft am Handy 390 × 844: fünfmal zwischen allen drei Arten gewechselt, Rei
 **Dateien:** js/ui/kette-liste.js, js/ui/eingaben.js, js/ui/schritte.js, docs/wortliste.md, index.html und Testseiten (v=174), manifest.webmanifest, prompt-log.md
 
 **Commit-Nachricht:** Prompt 174: Anpassen beginnt direkt mit Eingaben
+
+---
+
+## Prompt 175 – Linke Spalte bleibt beim Aufklappen ruhig (18.12.2026)
+
+**Prompts:**
+> Auf dem Desktop ist mir noch etwas zur linken Zeile aufgefallen. Wenn man unten weitere Bauschritte hinzufügt oder generell klickt auf der linken Seite, passiert es oft, dass sich nicht einfach das Teil, also das Column nach unten öffnet, sondern es geht noch einen Schritt nach oben und dadurch wackelt das Bild für mich. Und es ist für mich sehr unübersichtlich, wo ich gerade bin auf der linken Seite, weil alles immer verrutscht, wenn man da drauf klickt. Kann man das ruhig halten? Das heißt, wenn ich auf Aufklappen klicke von irgendwas, dass sich nicht bewegt, die linke Zeile?
+
+> Online stellen
+
+**Ursache (gemessen am Laptop 1280 × 800, Box):** Die Seite selbst scrollte nicht. In der linken Spalte ist immer nur eins offen: Klappt man einen Bauschritt auf, klappen die Maße-Karte oder der vorher offene Bauschritt weiter oben zu. Alles darunter rutschte dadurch unter der Maus weg, z. B. Bauschritt 2 beim Aufklappen von 618 auf 252 px, beim Zuklappen von 252 auf 490 px.
+
+**Änderung:** Keine Varianten gezeigt – es ist ein Verhalten, kein Aussehen.
+- js/ui/kette-liste.js: Ein Klick in der linken Spalte merkt sich, wo seine Zeile oder Karte (data-anker) am Bildschirm stand; nach jedem Neuzeichnen in den nächsten 1,5 s wird die Seite so verschoben, dass sie wieder dort steht. Klicks in die Auswahl halten „+ Bauschritt hinzufügen“ fest, der neue Bauschritt erscheint darüber. Scrollt man selbst (Mausrad, Finger, Tasten), gilt der Anker nicht mehr.
+- js/ui/eingaben.js: Eingabe-Karten und die Wahl „Wie steht der Gegenstand darin?“ tragen einen Anker; der Köcher-Wechsel (Prompt 172) nutzt ihn mit.
+
+**Geprüft:** Laptop: „+ Bauschritt hinzufügen“, Bauschritt wählen, Bauschritt-Zeilen auf und zu, Maße-Karte auf und zu, Köcher Mulde/Lose/In seiner Form – das Angeklickte bleibt auf 0 px genau stehen. Handy 390 dunkel: ebenso, kein waagrechtes Scrollen. Keine Fehler in der Konsole.
+**Rest:** Steht die Seite fast ganz oben, kann sie nicht weiter nach oben geschoben werden; dann rutscht die Zeile noch ein Stück (im Test einmal 127 px, einmal 16 px).
+
+**Dateien:** js/ui/kette-liste.js, js/ui/eingaben.js, index.html und Testseiten (v=175), manifest.webmanifest, prompt-log.md
+
+**Commit-Nachricht:** Prompt 175: Linke Spalte bleibt beim Aufklappen ruhig
