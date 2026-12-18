@@ -44,7 +44,8 @@ const masseSichtbar=()=>masseAn===null?!schmal.matches:masseAn;
 function masseKnopfSetzen(s){ const k=$("masseKnopf"); if(!k) return; if(!s){ k.hidden=true; return; }
   const an=masseSichtbar(), r=v=>mmDE(Math.round(v));
   k.hidden=false; k.setAttribute("aria-pressed",String(an));
-  k.textContent=an?"Maße ausblenden":`${r(s.x)} × ${r(s.y)} × ${r(s.z)} mm`;
+  // Prompt 141: Buchstaben wie an den Maßlinien (Breite, Tiefe, Höhe) statt eines Pfeils
+  k.textContent=an?"Maße ausblenden":`B ${r(s.x)} · T ${r(s.y)} · H ${r(s.z)} mm`;
   k.title=an?"Maßlinien ausblenden":"Maßlinien am Bauteil zeigen"; }
 $("masseKnopf")?.addEventListener("click",()=>{ masseAn=!masseSichtbar(); if(masse) for(const m of masse) m.lin.visible=masseSichtbar(); masseKnopfSetzen(masse&&masse.s); draw(); });
 schmal.addEventListener("change",()=>{ if(masseAn===null&&masse){ for(const m of masse) m.lin.visible=masseSichtbar(); masseKnopfSetzen(masse.s); } });

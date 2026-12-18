@@ -3936,3 +3936,24 @@ Der Code für Prompt 119 entstand in einem anderen Chat und kam als ZIP-Datei in
 **Dateien:** js/ui/vorschau3d.js, css/style.css, index.html und Testseiten (v=140), prompt-log.md
 
 **Commit-Nachricht:** Prompt 140: Maße in der Vorschau leiser und zum Ausblenden
+
+---
+
+## Prompt 141 – Maß-Zeile mit B · T · H statt Pfeil (18.12.2026)
+
+**Prompt:**
+> So wie es ist, finde ich's gut. Das Einzige, was ich 'n bisschen schlecht finde, ist bei unten, wenn die Maße angezeigt werden, dass man da diesen Pfeil sieht. Der ist irgendwie nicht eindeutig. Ich würde zum Beispiel Länge, Breite, Höhe hinschreiben oder LBH.
+
+(mit einem Bildschirmfoto: Knopf „⟷ 161 × 86 × 59 mm“ unten rechts in der Vorschau)
+
+**Entscheidung von Claude:** Statt L B H dieselben Buchstaben wie an den Maßlinien in der Vorschau und überall in der App: B (Breite), T (Tiefe), H (Höhe). So passen Zeile und Linien zusammen.
+
+**Ergebnis:** Der Knopf zeigt ausgeblendet „B 161 · T 86 · H 59 mm“, der Pfeil ist weg.
+
+**Geprüft:** 320 × 568 dunkel (Knopf im Bild, berührt den Umschalter Einzelteil/Kasten nicht, nichts ragt heraus), 1280 × 800 hell; Konsole ohne neue Fehler.
+
+**Bild:** 141-masse-buchstaben-handy.jpg
+
+**Dateien:** js/ui/vorschau3d.js, css/style.css, index.html und Testseiten (v=141), prompt-log.md
+
+**Commit-Nachricht:** Prompt 141: Maß-Zeile mit B · T · H statt Pfeil
