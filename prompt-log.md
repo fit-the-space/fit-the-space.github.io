@@ -4288,3 +4288,35 @@ Abgelegt in `datenbank/startteile/` (nicht im Repository), teile.json jetzt mit 
 **Dateien:** js/ui/wandansicht.js, index.html und Testseiten (v=153), prompt-log.md
 
 **Commit-Nachricht:** Prompt 153: Kamera mit mehreren Teilen am Nullpunkt
+
+---
+
+## Prompt 154 – Boxen mit der Handykamera in der Schublade ansehen (18.12.2026)
+
+**Prompts:**
+> Das hat jetzt besser geklappt. Kann man die Teile auch einzeln an der Wand hin und her schieben oder geht das nur immer in Kombination? Wenn man jetzt zum Beispiel 3 Köche hat.
+
+**Antwort von Claude:** In der Kamera nur zusammen – die Teile gehen als ein Modell an die Kamera (model-viewer, Quick Look). Einzeln verschieben geht in der Anordnung „An die Wand hängen“, danach die Kamera neu öffnen. Eine eigene Kamera-Ansicht wäre ein großer Umbau und ginge am iPhone nicht; davon abgeraten. Kleinere Möglichkeit: Knopf „Zurück zur Anordnung“.
+
+> Okay, wir lassen es erstmal so, wie es ist. Jetzt wäre noch die Frage, ob man das eventuell in der Kiste hinbekommen würde oder ob das zu aufwendig ist.
+
+**Antwort von Claude:** Machbar, ähnlich viel Arbeit wie die Wand mit mehreren Teilen: Boxen auf eine waagerechte Fläche stellen, dazu ein dünner Rahmen in den Innenmaßen zum Einpassen; die Kamera erkennt die Kanten der Schublade nicht.
+
+> Ja, bauen
+
+> Online stellen
+
+**Ergebnis:**
+- Bei Boxen heißt der Knopf auf dem Handy „In meiner Schublade ansehen“ (Fenster „In meiner Schublade“). Einzelteil: die Box in echter Größe auf dem Schubladenboden oder Tisch. Kasten offen: alle Boxen wie in der Anordnung (gedreht und gestapelt), dazu ein dunkler Rahmen 3 mm breit und 1 mm hoch außen um die Innenmaße; Mitte des Kastens am Nullpunkt.
+- Hinweis im Kamera-Fenster: Schublade weit aufziehen, schräg von oben auf den Boden zielen, Rahmen mit dem Finger an die Innenkanten legen.
+- Meldungen heißen „Kamera-Ansicht“ statt „Wandansicht“.
+
+**Fehler von Claude:** Eine neue Hilfsfunktion hieß wie eine im Export (netzeVerbinden), dadurch lud die ganze Kamera-Datei nicht. Beim Testen gefunden und umbenannt.
+
+**Geprüft:** Handy-Ansicht, 4 Boxen in einem Kasten 500 × 400 mm: Lagen im Modell wie in der Anordnung, Rahmen 506 × 406 mm; Wand-Modell unverändert; keine neuen Fehler. **Nicht geprüft:** echtes Kamerabild – Lioba testet auf dem Handy.
+
+**Bilder:** 154-kasten-mit-rahmen.jpg, 154-eine-box.jpg
+
+**Dateien:** js/ui/wandansicht.js, index.html und Testseiten (v=154), prompt-log.md
+
+**Commit-Nachricht:** Prompt 154: Boxen in der Schublade mit der Kamera ansehen

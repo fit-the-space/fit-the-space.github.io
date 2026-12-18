@@ -10,16 +10,28 @@ const WANDANSICHT={src:"js/extern/model-viewer-4.4.0.min.js", url:null, lauf:0, 
 // Nur an Geräten mit Touch-Bedienung anbieten; am Computer gibt es keine Kamera, die man an die Wand hält
 const wandansichtGeraet=()=>matchMedia("(any-pointer:coarse)").matches;
 // Prompt 152: Ist die Anordnung an der Wand offen und hängt dort mindestens ein Teil, zeigt die Kamera alle Teile mit ihren Abständen
-const wandansichtAlle=()=>state.page==="halterung"&&planAn()&&state.plan.halterung.items.length>0;
-const wandansichtMoeglich=()=>!!(current&&current.model&&!current.netz&&!current.model.beispiel&&grundVon(state.kette)&&bereichVon(state.type)==="halterung"&&state.schritt==="anpassen"&&(!planAn()||wandansichtAlle()));
-function wandansichtKnopf(){ $("wandAnsicht").hidden=!(wandansichtGeraet()&&wandansichtMoeglich()); }
+/* Prompt 154: Boxen und Schalen kommen auf eine waagerechte Fläche (Boden der Schublade, Tisch). Ist der Kasten offen, alle
+   Boxen darin, dazu ein dünner dunkler Rahmen in den Innenmaßen des Kastens zum Einpassen auf die echte Schublade. */
+const kameraBoden=()=>bereichVon(state.type)==="box";
+const wandansichtAlle=()=>state.page===bereichVon(state.type)&&planAn()&&plan().items.length>0;
+const wandansichtMoeglich=()=>!!(current&&current.model&&!current.netz&&!current.model.beispiel&&grundVon(state.kette)&&["halterung","box"].includes(bereichVon(state.type))&&state.schritt==="anpassen"&&(!planAn()||wandansichtAlle()));
+function wandansichtKnopf(){ const b=$("wandAnsicht"); b.hidden=!(wandansichtGeraet()&&wandansichtMoeglich());
+  if(!b.hidden) b.textContent=kameraBoden()?"In meiner Schublade ansehen":"An meiner Wand ansehen"; }
+// Quader als Netz (mm), Dreiecke nach außen gedreht
+function quaderNetz(x0,x1,y0,y1,z0,z1){ const pos=[]; for(let i=0;i<8;i++) pos.push(i&1?x1:x0,i&2?y1:y0,i&4?z1:z0);
+  return {pos:new Float32Array(pos),idx:new Uint32Array([0,2,3,0,3,1, 4,5,7,4,7,6, 0,1,5,0,5,4, 2,6,7,2,7,3, 0,4,6,0,6,2, 1,3,7,1,7,5])}; }
+const netzeZusammen=L=>{ let n=0; const pos=[], idx=[]; for(const m of L){ pos.push(...m.pos); for(const k of m.idx) idx.push(k+n); n+=m.pos.length/3; } return {pos:new Float32Array(pos),idx:new Uint32Array(idx)}; };
+// Netz bewegen: gedreht um 90° (rot), dann um (dx, dy, dz) verschoben
+const netzBewegt=(mesh,dx,dy,dz,rot)=>{ const p=Float32Array.from(mesh.pos); for(let i=0;i<p.length;i+=3){ const x=p[i], y=p[i+1]; p[i]=(rot?-y:x)+dx; p[i+1]=(rot?x:y)+dy; p[i+2]+=dz; } return {pos:p,idx:mesh.idx}; };
 
 /* Netz → Punkte, Normalen und Dreiecke für das GLB. Kanten über 35° bleiben scharf, Rundungen glatt.
    Alles hinter der Rückwand (Türhaken, SKÅDIS-Haken) wird auf y = 0 flachgedrückt: Sonst läge der Haken an der Wand an und
    die Halterung schwebte davor. */
-function glbNetz(mesh){
+function glbNetz(mesh,boden){
   const n=mesh.pos.length/3, P=new Float32Array(3*n);
-  for(let i=0;i<n;i++){ P[3*i]=-mesh.pos[3*i]/1000; P[3*i+1]=mesh.pos[3*i+2]/1000; P[3*i+2]=Math.max(0,mesh.pos[3*i+1])/1000; }
+  // Boden (Prompt 154): Boxen von vorne gesehen, x nach rechts, y nach hinten (also −Z im GLB), z nach oben
+  if(boden) for(let i=0;i<n;i++){ P[3*i]=mesh.pos[3*i]/1000; P[3*i+1]=mesh.pos[3*i+2]/1000; P[3*i+2]=-mesh.pos[3*i+1]/1000; }
+  else for(let i=0;i<n;i++){ P[3*i]=-mesh.pos[3*i]/1000; P[3*i+1]=mesh.pos[3*i+2]/1000; P[3*i+2]=Math.max(0,mesh.pos[3*i+1])/1000; }
   const T=mesh.idx, nt=T.length/3, N=new Float64Array(3*nt), an=Array.from({length:n},()=>[]);
   for(let f=0;f<nt;f++){ const a=3*T[3*f],b=3*T[3*f+1],c=3*T[3*f+2], ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2], vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2];
     N[3*f]=uy*vz-uz*vy; N[3*f+1]=uz*vx-ux*vz; N[3*f+2]=ux*vy-uy*vx; for(let i=0;i<3;i++) an[T[3*f+i]].push(f); }
@@ -35,11 +47,11 @@ function glbNetz(mesh){
 }
 const glbFarbe=hex=>{ const c=new THREE.Color(hex), lin=x=>x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4; return [lin(c.r),lin(c.g),lin(c.b),1]; };
 // GLB (glTF 2.0, eine Datei) aus [{mesh, farbe}]
-function glbAus(teile){
+function glbAus(teile,boden){
   const bin=[], J={asset:{version:"2.0",generator:"Fit the Space"},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0}],meshes:[{primitives:[]}],materials:[],accessors:[],bufferViews:[],buffers:[]}; let off=0;
   const sicht=(d,ziel,typ,art,mehr)=>{ bin.push(d); J.bufferViews.push({buffer:0,byteOffset:off,byteLength:d.byteLength,target:ziel}); off+=d.byteLength;   // alles 4-Byte-Werte, also immer ausgerichtet
     J.accessors.push({bufferView:J.bufferViews.length-1,componentType:typ,count:d.length/(art==="VEC3"?3:1),type:art,...mehr}); return J.accessors.length-1; };
-  for(const t of teile){ const g=glbNetz(t.mesh); if(!g.idx.length) continue; const min=[1e9,1e9,1e9], max=[-1e9,-1e9,-1e9];
+  for(const t of teile){ const g=glbNetz(t.mesh,boden); if(!g.idx.length) continue; const min=[1e9,1e9,1e9], max=[-1e9,-1e9,-1e9];
     for(let i=0;i<g.pos.length;i++){ min[i%3]=Math.min(min[i%3],g.pos[i]); max[i%3]=Math.max(max[i%3],g.pos[i]); }
     J.materials.push({pbrMetallicRoughness:{baseColorFactor:glbFarbe(t.farbe),metallicFactor:0,roughnessFactor:0.65}});
     J.meshes[0].primitives.push({attributes:{POSITION:sicht(g.pos,34962,5126,"VEC3",{min,max}),NORMAL:sicht(g.nor,34962,5126,"VEC3")},indices:sicht(g.idx,34963,5125,"SCALAR"),material:J.materials.length-1}); }
@@ -50,7 +62,28 @@ function glbAus(teile){
 }
 // Netz um (dx, 0, dz) verschieben (mm, Koordinaten der Halterung)
 const netzVerschoben=(mesh,dx,dz)=>{ const p=Float32Array.from(mesh.pos); for(let i=0;i<p.length;i+=3){ p[i]+=dx; p[i+2]+=dz; } return {pos:p,idx:mesh.idx}; };
+function bodenGlb(){
+  const zwei=state.format==="3mf", teile=[], farbe=(tx)=>zwei&&tx?state.farben.teil:"#a4d63a", schrift=zwei?state.farben.text:"#111111";
+  if(wandansichtAlle()){
+    /* Wie in der 3D-Ansicht des Kastens (anordnung.js): a von links, b von vorne, gestapelte Boxen auf ihrer Höhe.
+       Mitte des Kastens am Nullpunkt, dort wo man auf den Boden zeigt. */
+    const P=plan(), R=P.items.map(planRect), L=planLayout(R), [CW,CH]=planDims(), r0=3;
+    for(const r of R){ const b=r.e.bb, z=L.get(r.it.id).z-b[4], rot=!!r.it.rot;
+      const dx=(rot?r.a+b[3]:r.a-b[0])-CW/2, dy=(rot?r.b-b[0]:r.b-b[2])-CH/2;
+      teile.push({mesh:netzBewegt(simplifyMesh(r.e.mesh,0.03),dx,dy,z,rot),farbe:farbe(r.e.textMesh)});
+      if(r.e.textMesh) teile.push({mesh:netzBewegt(simplifyMesh(r.e.textMesh,0.03),dx,dy,z,rot),farbe:schrift}); }
+    // Rahmen 3 mm breit, 1 mm hoch, direkt außen um die Innenmaße des Kastens
+    const x0=-CW/2, x1=CW/2, y0=-CH/2, y1=CH/2;
+    teile.push({mesh:netzeZusammen([quaderNetz(x0-r0,x1+r0,y0-r0,y0,0,1),quaderNetz(x0-r0,x1+r0,y1,y1+r0,0,1),quaderNetz(x0-r0,x0,y0,y1,0,1),quaderNetz(x1,x1+r0,y0,y1,0,1)]),farbe:"#1c1c1c"});
+    return glbAus(teile,true); }
+  // Eine Box: Mitte unten am Nullpunkt
+  const m=current.model, b=m.bb, tx=current.textMesh, dx=-(b[0]+b[1])/2, dy=-(b[2]+b[3])/2, dz=-b[4];
+  teile.push({mesh:netzBewegt(simplifyMesh(snapToSurface(current.mesh,m.f),0.03),dx,dy,dz,false),farbe:farbe(m.text)});
+  if(tx) teile.push({mesh:netzBewegt(simplifyMesh(tx,0.03),dx,dy,dz,false),farbe:schrift});
+  return glbAus(teile,true);
+}
 function wandansichtGlb(){
+  if(kameraBoden()) return bodenGlb();
   if(wandansichtAlle()){
     /* Alle Teile der Anordnung: an dieselbe Stelle wie in der 3D-Ansicht der Wand (x von rechts her, weil die x-Achse der
        Halterungen von vorne gesehen nach links zeigt), Netze aus dem Zwischenspeicher der Anordnung */
@@ -72,20 +105,23 @@ const wandansichtStatus=(text,fehler)=>{ const p=$("wandStatus"); p.textContent=
 function wandansichtGrund(){
   const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   if(!window.isSecureContext) return "Die Kamera geht nur über eine sichere Adresse (https). Öffne die App unter fit-the-space.github.io.";
-  if(ios) return "Dieser Browser kann die Wandansicht nicht öffnen. Öffne die App in Safari.";
-  if(/Android/.test(ua)) return /Chrome\//.test(ua)&&!/; wv\)/.test(ua)?"Dieses Handy kann die Wandansicht nicht zeigen. Nötig sind Chrome und die „Google Play-Dienste für AR“.":"Dieser Browser kann die Wandansicht nicht öffnen. Öffne die App in Chrome.";
-  return "Dieses Gerät kann die Wandansicht nicht zeigen. Öffne die App auf dem Handy.";
+  if(ios) return "Dieser Browser kann die Kamera-Ansicht nicht öffnen. Öffne die App in Safari.";
+  if(/Android/.test(ua)) return /Chrome\//.test(ua)&&!/; wv\)/.test(ua)?"Dieses Handy kann die Kamera-Ansicht nicht zeigen. Nötig sind Chrome und die „Google Play-Dienste für AR“.":"Dieser Browser kann die Kamera-Ansicht nicht öffnen. Öffne die App in Chrome.";
+  return "Dieses Gerät kann die Kamera-Ansicht nicht zeigen. Öffne die App auf dem Handy.";
 }
 async function wandansichtOeffnen(){
   if(!wandansichtMoeglich()) return;
   const D=$("wandDialog"), los=$("wandLos"), lauf=++WANDANSICHT.lauf, gilt=()=>lauf===WANDANSICHT.lauf&&D.open;
+  $("wandTitel").textContent=kameraBoden()?"In meiner Schublade":"An meiner Wand";
   $("wandBild").innerHTML=""; los.hidden=false; los.disabled=true; wandansichtStatus("Wird vorbereitet …"); if(!D.open) D.showModal();
   try{
     await Promise.all([import(new URL(WANDANSICHT.src,document.baseURI).href),new Promise(r=>setTimeout(r,60))]); await customElements.whenDefined("model-viewer"); if(!gilt()) return;
     if(WANDANSICHT.url) URL.revokeObjectURL(WANDANSICHT.url);
     WANDANSICHT.url=URL.createObjectURL(wandansichtGlb());
     const mv=document.createElement("model-viewer");
-    for(const [k,w] of Object.entries({ar:"","ar-modes":"webxr quick-look","ar-placement":"wall","ar-scale":"fixed","camera-controls":"","camera-orbit":"30deg 70deg auto","interaction-prompt":"none","shadow-intensity":"0",alt:wandansichtAlle()?"Deine Halterungen an der Wand, von vorne":"Deine Halterung von vorne"})) mv.setAttribute(k,w);
+    const boden=kameraBoden(), alle=wandansichtAlle();
+    for(const [k,w] of Object.entries({ar:"","ar-modes":"webxr quick-look","ar-placement":boden?"floor":"wall","ar-scale":"fixed","camera-controls":"","camera-orbit":boden?"0deg 50deg auto":"30deg 70deg auto","interaction-prompt":"none","shadow-intensity":"0",
+      alt:boden?(alle?"Deine Boxen im Kasten, mit Rahmen in den Innenmaßen":"Deine Box"):alle?"Deine Halterungen an der Wand, von vorne":"Deine Halterung von vorne"})) mv.setAttribute(k,w);
     const leer=document.createElement("span"); leer.slot="ar-button"; mv.appendChild(leer);   // eigener Knopf unter dem Bild statt des eingebauten
     mv.addEventListener("ar-status",e=>{ const s=e.detail.status;
       if(s==="failed"){ WANDANSICHT.gesperrt=true; if(gilt()){ los.hidden=true; wandansichtStatus(WAND_GESPERRT,true); } }
@@ -95,11 +131,15 @@ async function wandansichtOeffnen(){
     for(let i=0;i<15&&!mv.canActivateAR;i++) await new Promise(r=>setTimeout(r,100));   // model-viewer fragt das Gerät erst ab
     if(!gilt()) return;
     if(!mv.canActivateAR){ los.hidden=true; wandansichtStatus(WANDANSICHT.gesperrt?WAND_GESPERRT:wandansichtGrund(),true); return; }
-    const n=wandansichtAlle()?state.plan.halterung.items.length:0;
-    los.disabled=false; los.onclick=()=>mv.activateAR(); wandansichtStatus((n>1?`Alle ${n} Teile, mit den Abständen wie in deiner Anordnung. `:n===1?"Das Teil aus deiner Anordnung. ":"")+WAND_HINWEIS[wandArt()]);
-  }catch(e){ console.error(e); if(gilt()){ los.hidden=true; wandansichtStatus("Die Wandansicht ließ sich nicht laden. Prüf die Internetverbindung und versuch es noch einmal.",true); } }
+    const n=alle?plan().items.length:0;
+    los.disabled=false; los.onclick=()=>mv.activateAR();
+    wandansichtStatus(boden?(alle?`${n>1?`Alle ${n} Boxen`:"Die Box"} wie in deinem Kasten. `+BODEN_HINWEIS.kasten:BODEN_HINWEIS.eine)
+      :(n>1?`Alle ${n} Teile, mit den Abständen wie in deiner Anordnung. `:n===1?"Das Teil aus deiner Anordnung. ":"")+WAND_HINWEIS[wandArt()]);
+  }catch(e){ console.error(e); if(gilt()){ los.hidden=true; wandansichtStatus("Die Kamera-Ansicht ließ sich nicht laden. Prüf die Internetverbindung und versuch es noch einmal.",true); } }
 }
-const WAND_GESPERRT="Die Kamera ließ sich nicht starten. Erlaube der Seite den Zugriff auf die Kamera und lade die Seite neu. Deine Halterung bleibt erhalten.";
+const WAND_GESPERRT="Die Kamera ließ sich nicht starten. Erlaube der Seite den Zugriff auf die Kamera und lade die Seite neu. Dein Bauteil bleibt erhalten.";
+const BODEN_HINWEIS={kasten:"Zieh die Schublade weit auf und halte die Kamera schräg von oben auf ihren Boden. Dann den dunklen Rahmen mit dem Finger verschieben und drehen, bis er genau an den Innenkanten liegt.",
+  eine:"Halte die Kamera schräg von oben auf den Boden der Schublade oder auf einen Tisch. Mit dem Finger lässt sich die Box verschieben und drehen."};
 const WAND_HINWEIS={wand:"Stell dich etwa einen Meter vor die Wand. Eine einfarbige, glatte Wand erkennt die Kamera schlecht – such eine Stelle mit Bild, Steckdose oder Kante.",
   tuer:"Halte die Kamera auf die Schranktür. Die Halterung erscheint ohne den Haken hinter der Tür.",
   skadis:"Halte die Kamera auf die Lochplatte. Die Halterung erscheint ohne die Haken hinter der Platte."};
