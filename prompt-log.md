@@ -3749,3 +3749,20 @@ Der Code für Prompt 119 entstand in einem anderen Chat und kam als ZIP-Datei in
 **Dateien:** js/netz/suche.js, css/style.css, index.html und Testseiten (v=132), prompt-log.md
 
 **Commit-Nachricht:** Prompt 132: Suche übersichtlicher, Treffer als Liste
+
+---
+
+## Prompt 133 – Markenname „item“ aus den Profil-Beschreibungen entfernt (18.12.2026)
+
+**Prompts:**
+> Ich habe eine Frage. Ich habe Item gesucht und habe aus meiner Datenbank die Profile bekommen. Ich frage mich, ob das rechtens ist, denn ich könnte mir vorstellen, dass die Profile an sich ja nicht als Item gefunden werden dürfen, oder? Wenn ich zum Beispiel Bosch-Profil eingebe, findet er nichts. Wenn das Programm jetzt bei Bosch-Profile nichts findet und bei Item etwas, habe ich den Eindruck, dass da irgendwas im Namen der Nutenprofile mit drin steht, was auf Item hinweist. Und das ist aus meiner Sicht falsch.
+
+> Löschen und neu laden
+
+**Ursache (Fehler von Claude, Prompt 127):** Die Beschreibungen der drei Nutprofile enthielten „im Raster wie die Profile von item“. Die Suche (Prompt 130) durchsucht auch die Beschreibung. Einen Markennamen zur Angabe der Passform zu nennen ist zwar meist erlaubt (§ 23 MarkenG, keine Rechtsberatung), aber die Maße wurden nie mit den Datenblättern abgeglichen – die Aussage war also ungeprüft – und nur eine Marke war genannt.
+
+**Ergebnis:** In `datenbank/startteile/teile.json` (nur lokal, nicht im Repository) ist der Markenname entfernt; stattdessen neutral „Auch bekannt als Systemprofil, Aluprofil oder Konstruktionsprofil.“ In der Datenbank löscht Lioba die drei Profile in der App und lädt sie neu hoch (das Hochladen überspringt vorhandene Teile).
+
+**Dateien:** datenbank/startteile/teile.json (lokal), prompt-log.md
+
+**Commit-Nachricht:** Prompt 133: Markenname aus Profil-Beschreibungen entfernt
