@@ -4521,3 +4521,35 @@ Abgelegt in `datenbank/startteile/` (nicht im Repository), teile.json jetzt mit 
 **Dateien:** docs/wortliste.md (neu), CLAUDE.md, docs/design-und-uebernahme.md, prompt-log.md
 
 **Commit-Nachricht:** Prompt 160: Wortliste angelegt und in CLAUDE.md verlinkt
+
+---
+
+## Prompt 161 – Punkt 5 der Prüfung: Gestaltung der Knöpfe (18.12.2026)
+
+**Prompts:**
+> Punkt 5 starten
+
+> 1A und 2A
+
+> Online stellen
+
+**Vorgehen:** Erst untersucht, dann Varianten als Vergleichsbild gezeigt (161-varianten-gestaltung.png), Lioba wählt, dann eingebaut.
+
+**Gefunden:**
+- Fußleiste: „Zurück“ in normaler Schreibung neben „WEITER“ in Großbuchstaben.
+- Neu beim Untersuchen: Im dunklen Modus hatten viele Knöpfe (.btn, z. B. „+ Ergänzen“, „Ändern“, „Bearbeiten“) keinen sichtbaren Rand – der Rand war fest #111, der dunkle Hintergrund ist ebenfalls #111. Sichtbar war nur der grüne Schatten.
+- CSS: .chip zweimal angelegt; .lage b mit Großbuchstaben, die eine spätere Regel wieder aufhob.
+
+**Entscheidungen:**
+- **1A:** „ZURÜCK“ in Großbuchstaben und in der Schrift von „WEITER“ (am Handy bleibt der Pfeil). Verworfen: 1B („Weiter“ klein), 1C (alles bleibt).
+- **2A:** Rand der Knöpfe aus der Farbvariable --line: hell im dunklen Modus, im hellen Modus unverändert schwarz. Der grüne „Weiter“-Knopf behält den schwarzen Rand. Verworfen: 2B (alles bleibt).
+- Aufräumen ohne sichtbare Änderung: beide .chip-Regeln und beide .lage b-Regeln zu je einer zusammengeführt. Vorher und nachher gemessen (Schrift, Rand, Abstände, Farben): gleich.
+- #111 bleibt an den übrigen Stellen, wo es gewollt ist (schwarzer Rand auf Grün in beiden Modi).
+
+**Geprüft:** 1280 × 800 hell und dunkel, 390 × 844 dunkel, 320 × 568 hell (Zurück bleibt Pfeil, kein waagrechtes Scrollen), keine Fehler in der Konsole.
+
+**Bilder:** 161-varianten-gestaltung.png, 161-fussleiste-laptop.png, 161-knoepfe-dunkel-handy.jpg
+
+**Dateien:** css/style.css, index.html und Testseiten (v=161), manifest.webmanifest, prompt-log.md
+
+**Commit-Nachricht:** Prompt 161: Zurück wie Weiter, heller Knopfrand im dunklen Modus
