@@ -35,7 +35,7 @@ function renderSchritte(){
       if(!schrittErreichbar(s.id)){ b.setAttribute("aria-disabled","true"); b.title="Erst einen Grundkörper wählen"; }
       b.addEventListener("click",()=>schrittWechseln(s.id)); nav.appendChild(b); }); }
   $("schrittMobilText").textContent=`Schritt ${idx+1} von ${SCHRITTE.length} · ${SCHRITTE[idx].name}`;
-  renderStart();
+  renderStart(); zurueckWacheSetzen();
   // Sichtbarkeit der Bereiche
   for(const el of document.querySelectorAll("[data-schritt]")) if(el!==document.body) el.classList.toggle("aus",!el.dataset.schritt.split(" ").includes(state.schritt));
   // Fußleiste
@@ -45,6 +45,23 @@ function renderSchritte(){
 }
 $("fussZurueck").addEventListener("click",()=>{ const i=SCHRITTE.findIndex(s=>s.id===state.schritt); if(i>0) schrittWechseln(SCHRITTE[i-1].id); });
 $("fussWeiter").addEventListener("click",()=>{ const i=SCHRITTE.findIndex(s=>s.id===state.schritt); if(i<SCHRITTE.length-1) schrittWechseln(SCHRITTE[i+1].id); });
+
+/* Prompt 162: Zurück-Taste des Browsers und Wischgeste am Handy. Vorher verließen sie die App, geladene STL waren weg.
+   Ab Anpassen liegt ein Wächter-Eintrag im Verlauf. Wird er verbraucht, schließt die App ein offenes Fenster (Kamera,
+   Foto, Filme …) oder geht einen Schritt zurück und legt den Wächter neu. Im Schritt Wunsch verlässt Zurück die App. */
+let zurueckWache=false;
+function zurueckWacheSetzen(){
+  if(state.schritt!=="wunsch"&&!zurueckWache){ history.pushState({fitWache:1},""); zurueckWache=true; }
+}
+window.addEventListener("popstate",()=>{
+  if(!zurueckWache) return;
+  zurueckWache=false;
+  const offen=document.querySelector("dialog[open]");
+  if(offen) offen.close();
+  else if(state.schritt==="wunsch"){ history.back(); return; }   /* mit dem Knopf schon zurück: gleich weiter hinaus */
+  else { const i=SCHRITTE.findIndex(s=>s.id===state.schritt); schrittWechseln(SCHRITTE[Math.max(0,i-1)].id); }
+  zurueckWacheSetzen();
+});
 
 /* Schritt Wunsch: Start ohne Chat – Grundkörper wählen, dann weiter zu den Eingaben */
 /* Schritt Wunsch ohne Chat: erst die Ausgangslage (Lastenheft 1.3), dann – falls nötig – der Grundkörper.

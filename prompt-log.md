@@ -4553,3 +4553,36 @@ Abgelegt in `datenbank/startteile/` (nicht im Repository), teile.json jetzt mit 
 **Dateien:** css/style.css, index.html und Testseiten (v=161), manifest.webmanifest, prompt-log.md
 
 **Commit-Nachricht:** Prompt 161: Zurück wie Weiter, heller Knopfrand im dunklen Modus
+
+---
+
+## Prompt 162 – Punkt 6 der Prüfung: Zurück-Taste des Browsers (18.12.2026)
+
+**Prompts:**
+> Punkt 6 starten
+
+> Online stellen
+
+**Problem:** Die Zurück-Taste des Browsers und die Wischgeste am Handy verließen die ganze App. Geladene STL waren danach weg (sie liegen nur im Speicher, nie auf einem Server).
+
+**Lösung (js/ui/schritte.js):** Ab dem Schritt Anpassen legt die App einen Wächter-Eintrag in den Verlauf des Browsers (history.pushState). Wird er mit Zurück verbraucht:
+- ist ein Fenster offen (Kamera, Foto, Filme, Konto …), wird es geschlossen – die Fenster räumen beim Schließen selbst auf, die Kamera geht aus;
+- sonst geht die App einen Schritt zurück (Export → Anpassen → Wunsch) und legt den Wächter neu;
+- im Schritt Wunsch verlässt Zurück die App; ist man schon mit dem Knopf „Zurück“ dort, geht es ohne zweites Drücken hinaus.
+Die Adresse der Seite bleibt gleich, das Aussehen ändert sich nicht.
+
+**Geprüft:** Modell ändern mit essloeffel.stl, weiter zu Export, Konto-Fenster offen. 1. Zurück: Fenster zu, Export bleibt. 2. Zurück: Anpassen, STL noch da. 3. Zurück: Wunsch, mit „Weiter“ STL wieder da. 4. Zurück: App verlassen (vorige Seite). Dazu Knopf „Zurück“ und danach Browser-Zurück: App direkt verlassen. Keine Fehler in der Konsole. Noch offen: Wischgeste am echten iPhone (Lioba).
+
+**Dateien:** js/ui/schritte.js, index.html und Testseiten (v=162), manifest.webmanifest, prompt-log.md
+
+**Commit-Nachricht:** Prompt 162: Zurück-Taste des Browsers geht einen Schritt zurück
+
+### Etappen-Zusammenfassung: Prüfung mit dem Leitfaden „Feinschliff“ (Prompt 157–162)
+
+- **Prüfung (157):** Der Leitfaden „Interaktionstechnologien #11 Feinschliff“ wurde Punkt für Punkt an der App geprüft: Tests (Vermittler, Umriss, Datenbank) bestanden, keine Geheimnisse im Repository, Row Level Security auf allen Tabellen. Sechs Funde, was nur Lioba prüfen kann (Sinn-Satz, Sicherung bei Supabase, echte Geräte), blieb bei ihr.
+- **Zahlenfelder und Meldungen (157):** Unmögliche Zahlen werden sichtbar korrigiert, mit Hinweis („! Mindestens 30 mm – auf 30 mm gesetzt.“). Sechs Meldungen wurden einzeln abgestimmt: erst was ist, dann was man tun kann.
+- **Startseite (158):** Die gewählte Karte lässt sich wieder zuklappen.
+- **Wörter (159–160):** Ein Wort für eine Sache – Bauplan und Bauschritt, Box und Kasten, Gegenstand und Modell statt „Netz“, „Alle Teile entfernen“, „Mit der Kamera ansehen“. Alles steht jetzt in docs/wortliste.md, auf die CLAUDE.md verweist.
+- **Gestaltung (161):** „ZURÜCK“ wie „WEITER“; im dunklen Modus hatten viele Knöpfe keinen sichtbaren Rand – das fiel erst beim Untersuchen auf, der Prüfbericht hatte es als „stört eher nicht“ eingeordnet.
+- **Zurück-Taste (162):** führt durch die Schritte statt aus der App.
+- **Lehre:** Jede Wortgruppe einzeln mit Fundstellen und Varianten vorzulegen hat länger gedauert, aber Liobas Einwand zu „Scan“ hätte eine pauschale Ersetzung falsch gemacht. Beim Untersuchen am echten Bildschirm (dunkler Modus) zeigte sich ein Fehler, den die Durchsicht des Codes allein unterschätzt hatte.
