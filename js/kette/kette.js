@@ -87,6 +87,14 @@ function gliedEntfernen(id){
   k.glieder=k.glieder.filter(x=>x!==g); if(k.wahl===id) k.wahl=null; ketteMeldung="";
   ketteAnwenden();
 }
+/* Prompt 138: Wann die Reihenfolge das Ergebnis ändert. Grundkörper und Zusätze (Befestigung, Beschriftung …) schalten nur
+   Eigenschaften ein – dort ist sie egal, Konflikte (z. B. Schrift und Schraublöcher) löst die App selbst. Operationen, die
+   ein Modell nacheinander verändern (Strecken, Spiegeln, Abziehen, Versetzen … und bei einem geänderten Netz Stapelrand
+   und Deckel), wirken dagegen der Reihe nach. Nur wenn mindestens zwei davon in der Kette stehen, gibt es ↑ ↓. */
+function reihenfolgeWichtig(k){
+  const ne=netzEingabe(k), netzModell=!!(ne&&ne.rolle==="modell");
+  return k.glieder.filter(x=>x.op&&x.op!=="grundformen"||netzModell&&(x.b==="stapelrand"||x.b==="deckel")).length>=2;
+}
 function gliedVerschieben(id,d){
   const L=state.kette.glieder, i=L.findIndex(x=>x.id===id), j=i+d; if(i<0||j<0||j>=L.length) return;
   [L[i],L[j]]=[L[j],L[i]]; renderAll(); verlaufMerken();

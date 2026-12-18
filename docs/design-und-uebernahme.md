@@ -207,7 +207,7 @@ stehen im Katalog, sind aber als „später“ markiert und nicht wählbar.
       },
       "kette": {
         "panel": "section.kette (wie .panel), Kopf „KETTE“ links, „+ OPERATION“ rechts (.btn.small)",
-        "gruppen": "Gruppentitel EINGABEN · OPERATIONEN · REIHENFOLGE ZÄHLT · ERGEBNIS",
+        "gruppen": "Gruppentitel EINGABEN · BAUSCHRITTE · ERGEBNIS (Prompt 138, vorher „OPERATIONEN · REIHENFOLGE ZÄHLT“: Lioba fand den Titel unverständlich; die Reihenfolge zählt nur bei mindestens zwei Operationen, die ein Modell nacheinander verändern – nur dann ↑ ↓ und eine Erklärung hinter dem „i“. Zusätze wirken unabhängig von der Reihenfolge, Konflikte meldet die Prüfung. Prompt 137: ERGEBNIS ohne Kasten, nur Stückzahl und Hinweis)",
         "glied": "button.glied: Rand 2px --line, Radius 10px, Padding 7px 10px; Inhalt „<Nr>. <Name> · <Bezug>“ + Herkunftsmarke; ausgewählt: Schatten 3px --shadow und darunter aufgeklappte Regler",
         "eingabe-fehlt": "Rand 2px gestrichelt, Text --muted, z. B. „Netz · noch nicht geladen“",
         "herkunft": {

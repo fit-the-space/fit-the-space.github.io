@@ -58,7 +58,13 @@ function ketteZeichnen(box,voll){
   chatGrenzen("eingabe");
 
   // Operationen und Bausteine
-  gruppe("Operationen · Reihenfolge zählt"); const lo=liste();
+  /* Prompt 138: „Bauschritte“ statt „Operationen · Reihenfolge zählt“. Die Erklärung zur Reihenfolge steht nur dann hinter
+     dem „i“, wenn sie wirklich etwas ändert (reihenfolgeWichtig in kette.js). */
+  if(voll&&reihenfolgeWichtig(k)){ const s=document.createElement("span"); s.className="group-label"; s.textContent="Bauschritte";
+    const [z,ip]=mitInfo(s,"Bauschritte","Diese Schritte verändern das Modell nacheinander, von oben nach unten. Beispiel: Erst versetzen, dann eine Bohrung abziehen – die Bohrung behält ihr Maß. Umgekehrt wird auch die Bohrung um den Betrag enger oder weiter. Mit ↑ ↓ stellst du die Reihenfolge um.","bauschritte");
+    box.append(z,...(ip?[ip]:[])); }
+  else gruppe("Bauschritte");
+  const lo=liste();
   if(!k.glieder.length){ const li=document.createElement("li"); li.className="glied fehlt"; li.textContent=voll?"Noch leer – im Schritt Wunsch einen Weg wählen":"Noch leer – wähle links, womit du anfangen möchtest"; lo.appendChild(li); }
   k.glieder.forEach((x,i)=>lo.appendChild(gliedZeile(x,i+1,voll,pk)));
   chatGrenzen("operation");
@@ -116,8 +122,9 @@ function gliedZeile(e,nr,voll,pk){
       const akt=document.createElement("div"); akt.className="glied-aktionen";
       const L=k.glieder, i=L.indexOf(e);
       const knopf=(t,label,on,aus)=>{ const x=document.createElement("button"); x.type="button"; x.className="btn small icon"; x.textContent=t; x.setAttribute("aria-label",label); x.title=label; x.disabled=!!aus; x.addEventListener("click",on); akt.appendChild(x); };
-      knopf("↑","Nach oben",()=>gliedVerschieben(e.id,-1),i<=0);
-      knopf("↓","Nach unten",()=>gliedVerschieben(e.id,1),i>=L.length-1);
+      if(reihenfolgeWichtig(k)){   // Prompt 138: Pfeile nur, wenn die Reihenfolge etwas ändert
+        knopf("↑","Nach oben",()=>gliedVerschieben(e.id,-1),i<=0);
+        knopf("↓","Nach unten",()=>gliedVerschieben(e.id,1),i>=L.length-1); }
       knopf("✕","Entfernen",()=>gliedEntfernen(e.id),!!(KG(e)&&KG(e).pflicht)&&!!grundVon(k));
       body.appendChild(akt);
       if(KG(e)&&KG(e).hint){ const [ib,ip]=infoKnopf(KG(e).name,KG(e).hint+(e.b==="stapelrand"&&!felderVon(e).length&&!gliedParams(e)?" Beides ist fest eingestellt, damit gleich große Boxen sicher ineinander greifen.":""),"glied-"+(e.op||e.b)); akt.appendChild(ib); body.appendChild(ip); }

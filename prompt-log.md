@@ -3855,3 +3855,35 @@ Der Code für Prompt 119 entstand in einem anderen Chat und kam als ZIP-Datei in
 **Dateien:** js/ui/kette-liste.js, css/style.css, index.html und Testseiten (v=137), prompt-log.md
 
 **Commit-Nachricht:** Prompt 137: Ergebnis ohne Kasten, nur Stückzahl und Hinweis
+
+---
+
+## Prompt 138 – „Bauschritte“ statt „Operationen · Reihenfolge zählt“, Pfeile nur wenn nötig (18.12.2026)
+
+**Prompts:**
+> Was mir jetzt auch schon mehrfach aufgefallen ist, ist dieser Hinweis hier, Operation Reihenfolge zählt. Ich weiß nicht, was das bedeuten soll. Ich würde ja an der Stelle einfach schreiben, weitere Einstellmöglichkeiten oder etwas in der Art, was gut dahin passt.
+
+(mit einem Bildschirmfoto der Überschrift, rosa unterstrichen)
+
+> Wenn man die Reihenfolge frei wählen kann, warum ist es dann wichtig, dass die Reihenfolge von oben nach unten ausgeführt werden? Die App selber sollte die Grenzen aufzeigen. Wenn zum Beispiel der Text zu groß wird für Bohrungen, die vorher festgelegt wurden, dann muss es halt abgeändert werden oder ein Warnhinweis kommen. Umgekehrt genauso, wenn zuerst die Bohrungen da sind und dann der Text drauf kommt und der Text geht über die Bohrungen, muss es halt einen Warnhinweis geben oder beziehungsweise irgendwie nicht möglich sein und nur die kleinere Variante gewählt werden.
+
+> Ja, mit Bild
+
+> Online stellen
+
+**Fehler von Claude:** In der ersten Antwort behauptete Claude, die Reihenfolge spiele in der App gar keine Rolle. Beim Umbauen zeigte der Code (operationen.js) das Gegenteil für Operationen, die ein Modell nacheinander verändern: Erst versetzen, dann eine Bohrung abziehen → die Bohrung behält ihr Maß; umgekehrt wird auch die Bohrung enger. Korrigiert und Lioba erklärt, bevor etwas online ging.
+
+**Stand im Code:** Grundkörper und Zusätze (Befestigung, Beschriftung, Deckel, Stapelrand) schalten nur Eigenschaften ein – Reihenfolge egal; Konflikte löst die App selbst (Schrift neben den Schraublöchern, sonst Hinweis „kein Platz für die Beschriftung“). Operationen (Strecken, Spiegeln, Abziehen, Versetzen …, beim geänderten Netz auch Stapelrand und Deckel) wirken der Reihe nach.
+
+**Ergebnis:**
+- Überschrift „Bauschritte“ (passt zu Eingaben → Bauschritte → Ergebnis).
+- Die Pfeile ↑ ↓ erscheinen nur, wenn mindestens zwei solcher Operationen in der Kette stehen; dann gibt es neben „Bauschritte“ ein „i“ mit dem Beispiel Versetzen/Abziehen. Sonst nur ✕ zum Entfernen.
+- Spezifikation (docs/design-und-uebernahme.md, Gruppentitel) angepasst.
+
+**Geprüft:** 390 × 844 hell (Schild mit Befestigung ohne Pfeile; Box mit Versetzen und Abziehen mit Pfeilen und Erklärung), 320 × 568 dunkel; nichts ragt heraus, Konsole ohne neue Fehler.
+
+**Bilder:** 138-bauschritte-ohne-pfeile.jpg, 138-bauschritte-mit-pfeilen.jpg
+
+**Dateien:** js/kette/kette.js, js/ui/kette-liste.js, docs/design-und-uebernahme.md, index.html und Testseiten (v=138), prompt-log.md
+
+**Commit-Nachricht:** Prompt 138: Bauschritte statt Operationen, Pfeile nur wenn die Reihenfolge zählt
