@@ -31,9 +31,9 @@ function eingabenZeichnen(box){
     const c=document.createElement("div"); c.className="eingabe-karte";
     const qs=e.art==="querschnitt";
     c.appendChild(karteKopf(e,eingabeTitel(e,g),qs?""   // was zu messen ist, steht am Schalter darunter (über- oder einstecken)
-      :g&&g.b==="wandplatte"?"Schreib deinen Text auf das Schild und stell Breite und Höhe ein. Schriftart, Schriftgröße, Stärke und Schrauben findest du unten im Bauplan."
+      :g&&g.b==="wandplatte"?"Schreib deinen Text auf das Schild und stell Breite und Höhe ein. Schriftart, Schriftgröße, Stärke und Schrauben findest du unten bei den Bauschritten."
       :g&&KAT_B[g.b].halter?"Maße des Gegenstands, der in den Halter soll. Spiel und Wand kommen dazu."
-      :"Außenmaße des Teils. Alles Weitere, z. B. die Wandstärke, stellst du unten im Bauplan ein."));
+      :"Außenmaße des Teils. Alles Weitere, z. B. die Wandstärke, stellst du unten bei den Bauschritten ein."));
     const auto=masseAutomatisch(c,g); 
     if(g&&g.b==="wandplatte"&&hatZusatz(k,"beschriftung")){ const f=document.createElement("div"); f.className="felder"; felderZeichnen(f,felderAus(["text"])); c.appendChild(f); }   // Schild: Text gleich hier ändern (Prompt 65)
     if(!auto){ const f=document.createElement("div"); f.className="felder"; felderZeichnen(f,felderVon(e)); c.appendChild(f); }
@@ -78,7 +78,7 @@ function kisteArtWaehlen(art){
 const KOECHER_HINWEIS={
   gegenstueck:"Der Köcher wird unten aufgefüllt, der Gegenstand steht passgenau in einer Mulde in seiner Form – immer an derselben Stelle.",
   lose:"Ein offener Köcher ohne Mulde, so groß wie der Gegenstand plus Luft – zum Hineinstellen und Herausnehmen, auch für mehrere Stücke, z. B. Kochlöffel oder Pinsel. Jeder weitere Gegenstand bekommt ein eigenes Fach mit Trennwand. Anzahl und Abstand beim jeweiligen Gegenstand, Luft und Höhe hier.",
-  form:"Eine Hülle genau in der Form des Gegenstands auf einer Rückwand, nur so hoch wie eingestellt – gut für unförmige Dinge wie einen Akkuschrauber. Mehrere verschiedene Gegenstände stehen nebeneinander, jeder in seiner Hülle. Höhe, Spiel und Abstand stellst du unten im Bauplan ein."};
+  form:"Eine Hülle genau in der Form des Gegenstands auf einer Rückwand, nur so hoch wie eingestellt – gut für unförmige Dinge wie einen Akkuschrauber. Mehrere verschiedene Gegenstände stehen nebeneinander, jeder in seiner Hülle. Höhe, Spiel und Abstand stellst du unten bei den Bauschritten ein."};
 function koecherArtSegment(wert){
   return segment("Wie steht der Gegenstand darin?",[["gegenstueck","In einer Mulde"],["lose","Lose im Köcher"],["form","In seiner Form"]],wert,koecherArtWaehlen,KOECHER_HINWEIS[wert]); }
 function koecherArtWaehlen(art){

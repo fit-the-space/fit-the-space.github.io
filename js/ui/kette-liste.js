@@ -35,11 +35,11 @@ function ketteZeichnen(box,voll){
   // Kopf
   const kopf=document.createElement("div"); kopf.className="kette-kopf";
   const t=document.createElement("span"); t.className="titel"; t.textContent="Bauplan";
-  // Prompt 54: Erklärung des Schritts hinter dem „i“, oben im Kopf der Seite stehen nur Knöpfe
-  const [titel,info]=voll?mitInfo(t,"Bauplan",SCHRITTE.find(s=>s.id==="anpassen").hint,"kette"):[t]; kopf.appendChild(titel);
+  kopf.appendChild(t);
   // Prompt 173: Kein „+ Ergänzen“ mehr im Kopf – „+ Bauschritt hinzufügen“ steht unter den Bauschritten (siehe unten)
-  box.appendChild(kopf); if(info) box.appendChild(info);
-  { const L=AUSGANGSLAGEN.find(x=>x.id===lageVon(k)); if(L){ const p=document.createElement("p"); p.className="lage-zeile"; p.textContent="Ausgangslage: "+L.name; box.appendChild(p); } }
+  /* Prompt 174: Im Schritt Anpassen beginnt die Spalte direkt mit „Eingaben“. Überschrift „Bauplan“, ihr Info-Text und die Zeile
+     „Ausgangslage: …“ sagten nur, was man im Schritt Wunsch schon gewählt hat. Im Schritt Wunsch bleibt die Überschrift. */
+  if(!voll) box.appendChild(kopf);
 
   const gruppe=txt=>{ const s=document.createElement("span"); s.className="group-label"; s.textContent=txt; box.appendChild(s); };
   const liste=()=>{ const ol=document.createElement("ol"); ol.className="glieder"; box.appendChild(ol); return ol; };

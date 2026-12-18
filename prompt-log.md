@@ -4903,3 +4903,31 @@ Geprüft am Handy 390 × 844: fünfmal zwischen allen drei Arten gewechselt, Rei
 - **Verständliche Namen (173):** „Dicker oder dünner“ statt „Versetzen“, „Loch oder Mulde ausschneiden“ statt „Abziehen“; „Grundformen finden“ (ändert nichts) nicht mehr zur Wahl.
 - **Ein Startbild weniger (171, 172):** Der Formhalter ist keine eigene Kachel mehr, sondern die dritte Art im Köcher, „In seiner Form“; Gegenstände stehen darin aufrecht, die Karten springen beim Umschalten nicht mehr.
 - **Arbeitsweise:** Entwürfe als Attrappe in der laufenden App und als Vergleichsbild; Lioba erinnerte daran, immer auch die Laptop-Ansicht zu zeigen.
+
+---
+
+## Prompt 174 – Schritt Anpassen beginnt direkt mit „Eingaben“ (18.12.2026)
+
+**Prompts:**
+> (mit Bildschirmfoto: „Bauplan“ mit aufgeklapptem Info-Text und „Ausgangslage: Neu bauen“) Hier verstehe ich nicht so ganz genau, wozu man diese Info-Bauplan und das, was da drunter steht, braucht. Ich würde eigentlich direkt bei Eingabe anfangen, weil man hat ja vorher schon ausgewählt, was man machen möchte.
+
+> Variante A
+
+> Online stellen
+
+**Vorgehen:** Der Info-Text beschrieb nur, was man ohnehin sieht (stammt aus der Zeit mit „+ Ergänzen“ oben), die Ausgangslage hat man im Schritt Wunsch selbst gewählt. Zwei Entwürfe als Attrappe, diesmal gleich am Laptop und am Handy neben dem jetzigen Stand: A Überschrift, Info und Ausgangslage weg, Spalte beginnt mit „Eingaben“; B nur das Wort „Bauplan“ bleibt. Haken bei A genannt: Drei Hinweise sagten „unten im Bauplan“. Empfehlung A, Lioba: Variante A.
+
+**Änderung:**
+- js/ui/kette-liste.js: Im Schritt Anpassen kein Kopf „Bauplan“, kein Info-Text, keine Zeile „Ausgangslage“; im Schritt Wunsch bleibt die Überschrift.
+- js/ui/eingaben.js: „unten im Bauplan“ → „unten bei den Bauschritten“ (Box, Schild, „In seiner Form“).
+- js/ui/schritte.js: Erklärung des Schritts Anpassen nennt die Bauschritte statt den Bauplan.
+- docs/wortliste.md: Eintrag „Bauplan“ ergänzt (im Schritt Anpassen ohne eigene Überschrift, Ortsangabe „unten bei den Bauschritten“).
+- Das Wort „Bauplan“ bleibt, wo der Bauplan als Ganzes gemeint ist („Dein Bauplan“, „In den Bauplan übernommen“).
+
+**Geprüft:** Box am Laptop hell und am Handy 390 dunkel: erste Überschriften „Eingaben“, „Bauschritte“, „Ergebnis“; Hinweis „… stellst du unten bei den Bauschritten ein.“; kein waagrechtes Scrollen; keine Fehler in der Konsole.
+
+**Bilder:** 174-entwurf-ohne-bauplan-kopf-laptop.png, 174-entwurf-ohne-bauplan-kopf-handy.png, 174-ohne-bauplan-kopf-laptop.jpg, 174-ohne-bauplan-kopf-handy-dunkel.jpg
+
+**Dateien:** js/ui/kette-liste.js, js/ui/eingaben.js, js/ui/schritte.js, docs/wortliste.md, index.html und Testseiten (v=174), manifest.webmanifest, prompt-log.md
+
+**Commit-Nachricht:** Prompt 174: Anpassen beginnt direkt mit Eingaben

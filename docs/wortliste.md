@@ -13,7 +13,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | Wort | Bedeutung | Nicht verwenden |
 |---|---|---|
 | **Schritt** | eine der drei Seiten: „Schritt 1 von 3 · Wunsch“, „Anpassen“, „Export“ | – |
-| **Bauplan** | die ganze Liste im Schritt Anpassen: „Dein Bauplan“, „im Bauplan“ | Arbeitsschritte, Kette |
+| **Bauplan** | die ganze Liste aus Eingaben, Bauschritten und Ergebnis: „Dein Bauplan“ (Schritt Wunsch), „in den Bauplan übernommen“; im Schritt Anpassen ohne eigene Überschrift, Ortsangaben dort „unten bei den Bauschritten“ (Prompt 174) | Arbeitsschritte, Kette |
 | **Eingaben** | Gruppe im Bauplan: Maße, Gegenstand, Modell, Querschnitt, Normteil | – |
 | **Bauschritt** | ein Eintrag im Bauplan, der das Teil formt (Grundkörper, Zusatz, Unterteilen, Mulde …); Gruppe „Bauschritte“; neue über „+ Bauschritt hinzufügen“ am Ende der Gruppe (ohne Grundkörper: „+ Grundkörper wählen“) | Arbeitsschritt, Operation, Glied, Baustein, „+ Ergänzen“ |
 | **Grundkörper** | die Grundform: Box, Schale, Köcher, Konsole, Leiste, Schild, Adapter, Fuß | – |
