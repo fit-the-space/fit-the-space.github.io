@@ -151,7 +151,7 @@ function standBlock(e,d){
   const p=document.createElement("p"); p.className="hint";
   p.textContent=standKlick?"Klick in der Vorschau auf die Fläche, auf der das Teil stehen soll.":
     d.lage.unsicher?"Die App ist nicht sicher, auf welcher Seite das Teil stehen soll. Steht es falsch, klick die richtige Fläche an oder kipp es.":
-    e.stand?"Steht auf der Fläche, die du gewählt hast.":lageArtVon(e)==="liegend"?"Liegt so flach wie möglich, wie im Fach.":lageArtVon(e)==="stehend"?"Steht mit der längsten Seite nach oben, wie im Köcher.":e.aufrecht?"Steht wie in der Datei, weil ein Fuß darunter kommt.":"Steht auf seiner größten ebenen Fläche. Steht es falsch, wähl selbst.";
+    e.stand?"Steht auf der Fläche, die du gewählt hast.":lageArtVon(e)==="liegend"?"Liegt so flach wie möglich, wie im Fach.":lageArtVon(e)==="stehend"?"Steht mit der längsten Seite nach oben, wie im Köcher.":lageArtVon(e)==="stecken"?"Steckt mit dem dünneren Ende nach unten im Köcher, z. B. ein Löffel mit dem Stiel. Andersherum: „Auf den Kopf“.":e.aufrecht?"Steht wie in der Datei, weil ein Fuß darunter kommt.":"Steht auf seiner größten ebenen Fläche. Steht es falsch, wähl selbst.";
   p.setAttribute("role","status"); w.appendChild(p);
   const ch=document.createElement("div"); ch.className="chips";
   const knopf=(text,tun,an)=>{ const b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent=text; if(an!=null) b.setAttribute("aria-pressed",String(an)); b.addEventListener("click",tun); ch.appendChild(b); return b; };

@@ -4174,3 +4174,26 @@ Abgelegt in `datenbank/startteile/` (nicht im Repository), teile.json jetzt mit 
 **Dateien:** js/katalog/katalog.js, js/operationen/operationen.js, js/netz/ausrichten.js, js/netz/netze.js, js/ui/eingaben.js, js/ui/kette-liste.js, js/ui/schritte.js, index.html und Testseiten (v=148), prompt-log.md
 
 **Commit-Nachricht:** Prompt 148: Lose im Köcher, Gegenstand im Köcher gerade
+
+---
+
+## Prompt 149 – Loser Köcher vorne geschlossen, Stücke mit dem dünnen Ende nach unten (18.12.2026)
+
+**Prompts:**
+> Bei so etwas müsste allerdings der Köcher vorne geschlossen sein, denn sonst würden die Löffel alle rausfallen. Ich habe sie jetzt selber von meinem Computer hochgeladen und sie stehen halt mit dem dicken Ende nach unten im Köcher. Im Normalfall würde ich sie, glaube ich, eher mit dem dünnen Ende reinstellen und wenn sie da ein bisschen schräg stehen, ist vollkommen in Ordnung.
+
+(mit einem Bildschirmfoto: sechs Löffel mit der Laffe nach unten in einem vorne offenen Köcher)
+
+> Online stellen
+
+**Ergebnis:**
+- „Lose im Köcher“: Vorderwand ganz geschlossen. An die Schrauben kommt man durch runde Zugangslöcher in der Vorderwand, genau gegenüber jedem Schraubloch (Kopf und Schraubendreher passen durch); erst den leeren Köcher anschrauben, dann einräumen. Bei „In einer Mulde“ bleibt die Vorderseite wie bisher (Lippe und Sichtfenster).
+- Lage „stecken“ für den losen Köcher: längste Seite senkrecht, das schmalere Ende (unteres Fünftel) nach unten – Löffel mit dem Stiel. Andersherum über „Auf den Kopf“ bei der Standfläche.
+
+**Geprüft:** 1280 × 800, 390 × 844 hell, 320 × 568 dunkel; Schrauben ohne Warnung; keine neuen Fehler in der Konsole.
+
+**Bilder:** 149-loeffel-stiel-unten.png, 149-vorne-zu.png, 149-handy.jpg
+
+**Dateien:** js/halterungen/koecher.js, js/operationen/operationen.js, js/netz/ausrichten.js, js/netz/netze.js, js/ui/eingaben.js, index.html und Testseiten (v=149), prompt-log.md
+
+**Commit-Nachricht:** Prompt 149: Loser Köcher vorne zu, Stiel nach unten

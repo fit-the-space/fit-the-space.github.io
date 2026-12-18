@@ -30,11 +30,15 @@ function buildKoecher(p){
   // Rückwand so dick, dass der Senkkopf ganz darin verschwindet
   const sc=screwSpec(p), tb=Math.max(t,p.holes?screwWall(sc):0);
   const Wo=iw+2*t, Do=id+2*t, Ho=t+hs, cx=Wo/2, cy=tb+id/2, Dt=cy+Do/2;
-  const lip=p.closed&&!p.holes ? Ho-t : Math.min(p.lip,Ho-t), m=Math.max(3,Math.min(10,p.B*0.15));
+  /* Prompt 149: _zu (Lose im Köcher) – vorne ganz geschlossen, damit nichts herausfällt. Die Schrauben erreicht man dann
+     durch runde Zugangslöcher in der Vorderwand, genau gegenüber jedem Schraubloch (Kopf und Schraubendreher passen durch). */
+  const zu=!!p._zu, zug=(sc.dk+2)/2;
+  const lip=zu||(p.closed&&!p.holes) ? Ho-t : Math.min(p.lip,Ho-t), m=Math.max(3,Math.min(10,p.B*0.15));
   const win = lip < Ho-t-1;
   const cw=Math.min(12,p.B*0.4);
   // Löcher nur dort, wo man von vorne durch das Sichtfenster über der Lippe herankommt (Kopf passt durch, 2 mm Luft)
-  const acc = win ? {x0:cx-(iw/2-m)+sc.dk/2+2, x1:cx+(iw/2-m)-sc.dk/2-2, z0:t+lip+sc.dk/2+2, z1:Ho,
+  const acc = zu ? {x0:cx-iw/2+zug+1, x1:cx+iw/2-zug-1, z0:t+zug+2, z1:Ho-zug-2, msg:"Der Köcher ist zu klein für Schraublöcher mit Zugang von vorne. Größer machen oder anders befestigen."}
+    : win ? {x0:cx-(iw/2-m)+sc.dk/2+2, x1:cx+(iw/2-m)-sc.dk/2-2, z0:t+lip+sc.dk/2+2, z1:Ho,
     msg:"Die Lippe vorne würde die Schraublöcher verdecken, man käme mit dem Schraubendreher nicht heran. Lippe niedriger oder die Schale höher machen."}
     : {x0:1,x1:0,z0:1,z1:0,msg:"Die Vorderwand ist ganz geschlossen und würde die Schraublöcher verdecken. Lippe niedriger oder die Schale höher machen."};
   const plan=screwPlan(p,sc,0,Wo,0,Ho,warn,acc), holes=plan.pts;
@@ -43,6 +47,7 @@ function buildKoecher(p){
     d=Math.max(d,-ext(rr2(x,y,cx,cy,iw/2,id/2,ri),z,t,Ho+5));
     if(win) d=Math.max(d,-box3(x,y,z,cx-(iw/2-m),cx+(iw/2-m),cy,Do+5,t+lip,Ho+5));
     d=screwCut(d,x,y,z,holes,sc,-5,cy,tb);
+    if(zu) for(const [hx,hz] of holes) d=Math.max(d,-Math.max(Math.hypot(x-hx,z-hz)-zug,cy-y,y-Dt-5));
     if(p.slot) d=Math.max(d,-box3(x,y,z,cx-cw/2,cx+cw/2,cy-id*0.15,Do+5,-5,t+0.01));
     return d; };
   const rs=Math.max(0.01,Math.min(ri,Math.min(iw,id)/2-0.01));
@@ -53,6 +58,7 @@ function buildKoecher(p){
     `  translate([0, 0, wand]) linear_extrude(Ho) translate([cx, cy]) rr(iw, id, ri);`];
   if(win) L.push(`  // Sichtfenster vorne, Lippe ${f2(lip)} mm`,`  translate([cx - ${f2(iw/2-m)}, cy, wand + ${f2(lip)}]) cube([${f2(iw-2*m)}, Do, Ho]);`);
   L.push(...screwSCAD(holes,sc,"cy + 1","rueck","cy - rueck"));
+  if(zu&&holes.length){ L.push(`  // Zugang zu den Schrauben durch die Vorderwand`); for(const [hx,hz] of holes) L.push(`  translate([${f2(hx)}, cy, ${f2(hz)}]) rotate([-90, 0, 0]) cylinder(d = ${f2(2*zug)}, h = Do);`); }
   if(p.slot) L.push(`  // Kabelschlitz`,`  translate([cx - ${f2(cw/2)}, cy - ${f2(id*0.15)}, -1]) cube([${f2(cw)}, Do, wand + 1.01]);`);
   L.push(`}`);
   const ghost=[{k:"rr",cx,cy,w:p.B,d:p.T,r:Math.max(0,ri-p.s),z0:t,z1:t+p.H}];

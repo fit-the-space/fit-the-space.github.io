@@ -61,10 +61,17 @@ function ausrichten(m,aufrecht=false,stand=null,liegend=false){
   else if(liegend){ const hoehe=d=>{ let a=1e9,z=-1e9; for(let i=0;i<p.length;i+=3){ const s=p[i]*d[0]+p[i+1]*d[1]+p[i+2]*d[2]; if(s<a)a=s; if(s>z)z=s; } return z-a; };
     // Prompt 148: „stehend“ (Köcher) – die längste Richtung senkrecht (Löffel, Kochlöffel, Pinsel); dazu die Hauptachse der Punkte,
     // weil lange, gebogene Teile keine ebene Fläche quer zur Länge haben
-    const K=kand.slice(); if(liegend==="stehend"){ const a=hauptachse(p); K.push(a,a.map(x=>-x)); }
+    // Prompt 149: „stecken“ (Lose im Köcher) – wie stehend, aber mit dem dünnen Ende nach unten (Löffel mit dem Stiel)
+    const hoch=liegend==="stehend"||liegend==="stecken";
+    const K=kand.slice(); if(hoch){ const a=hauptachse(p); K.push(a,a.map(x=>-x)); }
+    // Breite des unteren Fünftels in Richtung d (d zeigt nach unten): mittlerer Abstand der Punkte von ihrer Mitte quer zu d
+    const breiteUnten=d=>{ let max=-1e9,min=1e9; for(let i=0;i<p.length;i+=3){ const s=p[i]*d[0]+p[i+1]*d[1]+p[i+2]*d[2]; if(s>max)max=s; if(s<min)min=s; }
+      const grenze=max-(max-min)*0.2, P=[]; for(let i=0;i<p.length;i+=3){ const s=p[i]*d[0]+p[i+1]*d[1]+p[i+2]*d[2]; if(s>=grenze) P.push([p[i]-s*d[0],p[i+1]-s*d[1],p[i+2]-s*d[2]]); }
+      if(!P.length) return 0; const m=[0,1,2].map(j=>P.reduce((a,q)=>a+q[j],0)/P.length); return P.reduce((a,q)=>a+Math.hypot(q[0]-m[0],q[1]-m[1],q[2]-m[2]),0)/P.length; };
     const H=K.map(d=>({d,h:hoehe(d)})), hmin=Math.min(...H.map(x=>x.h)), hmax=Math.max(...H.map(x=>x.h));
-    for(const {d,h} of H){ if(liegend==="stehend"?h<hmax*0.97-0.5:h>hmin*1.03+0.5) continue; const r=auflage(d), nah=r.a>0&&r.d[0]*d[0]+r.d[1]*d[1]+r.d[2]*d[2]>0.985, wert=r.a-ueberhang(d)+(liegend==="stehend"?h*1e-6:0);
-      if(!wahl||wert>wahl.wert) wahl={d:nah?r.d:d,aussen:Math.max(r.a,1e-6),wert}; } }
+    for(const {d,h} of H){ if(hoch?h<hmax*0.97-0.5:h>hmin*1.03+0.5) continue; const r=auflage(d), nah=r.a>0&&r.d[0]*d[0]+r.d[1]*d[1]+r.d[2]*d[2]>0.985;
+      const wert=liegend==="stecken"?-breiteUnten(d):r.a-ueberhang(d)+(hoch?h*1e-6:0);
+      if(!wahl||wert>wahl.wert) wahl={d:liegend!=="stecken"&&nah?r.d:d,aussen:Math.max(r.a,1e-6),wert}; } }
   else{
     for(const d of kand){ let r=auflage(d); if(r.a>0){ const r2=auflage(r.d); if(r2.a>=r.a*0.9) r=r2; }
       if(!(r.a>0)) continue;

@@ -346,7 +346,7 @@ function kisteLayout(w,v,zellen){
 }
 /* Vor dem Bauen: Maße aus den Gegenständen übernehmen (Köcher immer, Kiste bei „Passend“), Halter kennt seinen Gegenstand */
 function gegenstandVorbereiten(v){
-  const k=state.kette, g=grundVon(k);
+  const k=state.kette, g=grundVon(k); delete v._zu;   // Prompt 149: Köcher vorne zu nur bei „Lose im Köcher“
   if(g&&g.b==="fuss"&&lageVon(k)!=="gegenstand") v._gw=0;   // Fuß ohne Gegenstand: kein Platzhalter
   if(!g||lageVon(k)!=="gegenstand") return null;
   const e=gegenstaende(k)[0], d=e&&NETZE.get(e.id);
@@ -390,7 +390,7 @@ function koecherLoseLayout(lx,v,k){
     return {e,d,n,ab,breite:n*dx+(n-1)*ab+2*w.luft,tiefe:dy+2*w.luft,hoehe:dz}; });
   const innenB=F.reduce((s,f)=>s+f.breite,0)+(F.length-1)*wand, innenT=Math.max(...F.map(f=>f.tiefe)), maxH=Math.max(...F.map(f=>f.hoehe));
   let x=0; for(const f of F){ f.x0=x; x+=f.breite+wand; }
-  v.B=Math.ceil(innenB-2*v.s); v.T=Math.ceil(innenT-2*v.s); v.H=Math.ceil(maxH); v.hs=Math.max(10,Math.round(maxH*w.hoehe/100)); v._H=v.H;
+  v.B=Math.ceil(innenB-2*v.s); v.T=Math.ceil(innenT-2*v.s); v.H=Math.ceil(maxH); v.hs=Math.max(10,Math.round(maxH*w.hoehe/100)); v._H=v.H; v._zu=true;
   return {koecherLose:{w,F,innenB,innenT,maxH,wand}}; }
 function koecherLoseAnwenden(model,v,A,info){
   const {w,F,wand}=A, g=(model.ghost||[]).find(x=>x.k==="rr"); if(!g){ info.push([true,"Köcher wartet auf den Grundkörper …"]); return; }
