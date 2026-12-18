@@ -3794,3 +3794,22 @@ Der Code für Prompt 119 entstand in einem anderen Chat und kam als ZIP-Datei in
 **Dateien:** js/ui/drucker.js, css/style.css, index.html und Testseiten (v=134), prompt-log.md
 
 **Commit-Nachricht:** Prompt 134: Druckerauswahl mit Kästen je Hersteller, eigene Maße oben
+
+---
+
+## Prompt 135 – Knopf heißt „Projekt im Konto speichern“ (18.12.2026)
+
+**Prompts:**
+> Der Button im Konto speichern bezieht sich hierbei auf das Bauteil oder auf den Drucker?
+
+(mit einem Bildschirmfoto der Druckerauswahl, darunter der Knopf)
+
+> Ja, umbenennen
+
+**Antwort:** Der Knopf speichert das ganze Projekt (Arbeitsschritte mit Werten, Anordnung, geladene Netze) im Konto – den Drucker nicht. Der Drucker wird nur im Browser gemerkt. Weil der Knopf direkt unter der Druckerauswahl steht, war das missverständlich.
+
+**Ergebnis:** Der Knopf heißt jetzt „Projekt im Konto speichern“. Auf 320 px Breite geprüft, nichts ragt heraus. Nur Text in index.html, keine neue Versionsnummer nötig.
+
+**Dateien:** index.html, prompt-log.md
+
+**Commit-Nachricht:** Prompt 135: Knopf heißt „Projekt im Konto speichern“
