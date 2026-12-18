@@ -3887,3 +3887,24 @@ Der Code für Prompt 119 entstand in einem anderen Chat und kam als ZIP-Datei in
 **Dateien:** js/kette/kette.js, js/ui/kette-liste.js, docs/design-und-uebernahme.md, index.html und Testseiten (v=138), prompt-log.md
 
 **Commit-Nachricht:** Prompt 138: Bauschritte statt Operationen, Pfeile nur wenn die Reihenfolge zählt
+
+---
+
+## Prompt 139 – Rückgängig nimmt auch ein geladenes Netz zurück (18.12.2026)
+
+**Prompt:**
+> Ich habe gerade einen Fehler entdeckt. Ich habe dieses Teil als Gegenstand hereingeladen in den Köcher und wollte dann auf rückgängig gehen, um das Teil wieder rauszuwerfen. Das ging aber nicht.
+
+(mit einem Bildschirmfoto: Köcher mit nutprofil_20x20_nut5.stl als Gegenstand)
+
+**Ursache:** Der Verlauf für „Rückgängig“ merkt sich nur die Kette und die Werte. Das geladene Netz selbst liegt (weil es groß ist) getrennt im Speicher und wurde beim Zurückgehen nicht angefasst – deshalb blieb es stehen.
+
+**Ergebnis:**
+- Jedes Laden bekommt eine Nummer, die in der Kette steht und so im Verlauf mitwandert. Rückgängig und Wiederholen stellen damit das passende Netz her: zurück vor das Laden → Netz weg; Wiederholen → Netz wieder da (die letzten acht geladenen Netze bleiben dafür im Speicher).
+- Wird ein Netz geladen, das selbst das Bauteil werden soll, und steht noch ein Grundkörper in der Kette, holt ein Rückgängig jetzt den Grundkörper zurück und nimmt das Netz weg (vorher blieb das Netz).
+
+**Geprüft:** Köcher mit Quader als Gegenstand: laden → Rückgängig (Netz weg) → Wiederholen (Netz wieder da). Box mit Netz „wird verändert“: laden (Box geht raus) → Rückgängig (Box zurück, Netz weg) → Wiederholen. Konsole ohne neue Fehler.
+
+**Dateien:** js/netz/netze.js, js/kette/verlauf.js, index.html und Testseiten (v=139), prompt-log.md
+
+**Commit-Nachricht:** Prompt 139: Rückgängig nimmt auch ein geladenes Netz zurück

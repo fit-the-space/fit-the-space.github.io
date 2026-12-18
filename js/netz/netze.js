@@ -4,6 +4,15 @@
    Ablauf beim Laden: lesen → (bei mehr als 100.000 Dreiecken) ausdünnen → kleine Löcher schließen → ausrichten →
    im Hintergrund Abstandsfeld und dünnste Wand. */
 const NETZE=new Map();
+/* Prompt 139: Rückgängig muss auch das Netz zurückholen. Jedes Laden bekommt eine Nummer (e.nv), die in der Kette steht und
+   damit im Verlauf mitwandert. Die aufbereiteten Netze bleiben unter ihrer Nummer im Speicher (NETZ_STAENDE, die letzten
+   acht), damit Wiederholen sie zurückbringt. verlaufNetze() stellt nach Rückgängig/Wiederholen den passenden Stand her. */
+const NETZ_STAENDE=new Map(); let netzNr=0;
+function verlaufNetze(){
+  for(const e of state.kette.eingaben){ if(e.art!=="netz") continue; const jetzt=NETZE.get(e.id);
+    if(!e.nv){ if(jetzt&&jetzt.nv) NETZE.delete(e.id); continue; }   // in diesem Stand war noch nichts geladen
+    if(!jetzt||jetzt.nv!==e.nv){ const alt=NETZ_STAENDE.get(e.nv); if(alt) NETZE.set(e.id,alt); else NETZE.delete(e.id); } }
+}
 /* Lizenzen in einfachen Worten; die Abkürzung steht nur in Klammern dahinter (Creative Commons, siehe Lastenheft Abschnitt 5) */
 const LIZENZEN=[["eigen","Mein eigenes Modell oder Scan"],["cc0","Frei verwendbar (CC0)"],["cc-by","Frei mit Namensnennung (CC BY)"],["cc-by-sa","Namensnennung, gleiche Lizenz weitergeben (CC BY-SA)"],["cc-by-nc","Namensnennung, nicht verkaufen (CC BY-NC)"],["cc-by-nd","Ändern verboten (CC BY-ND)"],["unbekannt","Weiß ich nicht"]];
 const LIZENZ_KURZ={eigen:"eigenes Modell",cc0:"frei verwendbar (CC0)","cc-by":"frei mit Namensnennung (CC BY)","cc-by-sa":"Namensnennung, gleiche Lizenz (CC BY-SA)","cc-by-nc":"Namensnennung, nicht kommerziell (CC BY-NC)","cc-by-nd":"Ändern verboten (CC BY-ND)",unbekannt:"Lizenz unbekannt"};
@@ -36,7 +45,8 @@ function netzAlsBauteil(h="du"){
    geht aus der Kette, die Meldung nennt ihn, „↶ Rückgängig“ holt ihn zurück. */
 function netzVorGrund(e){
   if(!e||e.rolle!=="modell"||!grundVon(state.kette)) return;
-  verlaufMerken(true);   // Stand mit Grundkörper sichern
+  // Stand mit Grundkörper sichern – Prompt 139: ohne das eben geladene Netz, damit Rückgängig auch das Laden zurücknimmt
+  { const {nv,name}=e; delete e.nv; e.name=""; verlaufMerken(true); e.nv=nv; e.name=name; }
   const k=state.kette; k.eingaben=[e,...k.eingaben.filter(x=>x!==e&&x.art==="netz"&&x.rolle!=="modell")]; const h=e.h;   // e zuerst: netzAlsBauteil nimmt das erste Netz
   netzAlsBauteil(h); e.h=h; }
 /* faktor (Prompt 72): STL kennt keine Einheit, die App liest Millimeter. War die Datei in cm, Zoll oder m gespeichert,
@@ -57,8 +67,9 @@ async function netzLaden(e,datei,melde,faktor=1){
   const loch=loecherSchliessen(netz);
   // Prompt 96: Netz vor dem Ausrichten behalten – eine andere Standfläche braucht dann kein neues Laden und Ausdünnen
   const basis={pos:netz.pos.slice(),idx:netz.idx};
-  const d=netzHinstellen(e,{name:datei.name, datei, faktor, n0, n:netz.idx.length/3, zelle, abweichung:typeof abweichung==="number"?abweichung:0, loch, basis},netz);
-  e.name=datei.name; delete e.umriss; renderAll();   // eine STL ersetzt einen Umriss vom Foto
+  const nv=Date.now().toString(36)+"-"+(++netzNr);
+  const d=netzHinstellen(e,{name:datei.name, datei, faktor, n0, n:netz.idx.length/3, zelle, abweichung:typeof abweichung==="number"?abweichung:0, loch, basis, nv},netz);
+  e.name=datei.name; e.nv=nv; delete e.umriss; renderAll();   // eine STL ersetzt einen Umriss vom Foto
   return d;
 }
 /* Prompt 96: Netz ausrichten (Standfläche automatisch, vom Nutzer gewählt oder aufrecht wegen Fuß), einordnen und
@@ -70,6 +81,7 @@ function netzHinstellen(e,fest,netz){
   const d={...fest, netz, lage, lageKey:standSchluessel(e), bb, dims:[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]], feld:null, wand:null, feldFehler:""};
   try{ d.einordnung=netzEinordnen(netz); }catch(err){ d.einordnung=null; }
   NETZE.set(e.id,d);
+  if(d.nv){ NETZ_STAENDE.delete(d.nv); NETZ_STAENDE.set(d.nv,d); while(NETZ_STAENDE.size>8) NETZ_STAENDE.delete(NETZ_STAENDE.keys().next().value); }
   // Abstandsfeld im Hintergrund; danach die dünnste Wand (nur, wenn inzwischen nicht neu hingestellt wurde)
   feldBerechnen(netz).then(F=>{ if(NETZE.get(e.id)!==d) return; if(fest.silhouette) F.silhouette=fest.silhouette; d.feld=F; d.wand=netzWandstaerke(netz,F); renderAll(); }).catch(err=>{ if(NETZE.get(e.id)!==d) return; d.feldFehler=err.message; renderAll(); });
   return d;
@@ -77,7 +89,7 @@ function netzHinstellen(e,fest,netz){
 // Passt die Lage nicht mehr zur Eingabe (Standfläche gewählt, Fuß dazu oder weg, Rückgängig), neu hinstellen. Aus renderAll.
 function standAbgleichen(){
   for(const e of state.kette.eingaben){ if(e.art!=="netz") continue; if(e.umriss){ umrissAbgleichen(e); continue; } const d=NETZE.get(e.id);
-    if(d&&d.basis&&d.lageKey!==standSchluessel(e)){ const {name,datei,faktor,n0,n,zelle,abweichung,loch,basis}=d; netzHinstellen(e,{name,datei,faktor,n0,n,zelle,abweichung,loch,basis}); } } }
+    if(d&&d.basis&&d.lageKey!==standSchluessel(e)){ const {name,datei,faktor,n0,n,zelle,abweichung,loch,basis,nv}=d; netzHinstellen(e,{name,datei,faktor,n0,n,zelle,abweichung,loch,basis,nv}); } } }
 /* Richtung aus der Vorschau (jetzige Lage) in Datei-Koordinaten: R ist eine Drehung, also R⁻¹ = Rᵀ */
 function richtungInDatei(d,v){ const R=d.lage.R||[[1,0,0],[0,1,0],[0,0,1]]; return [0,1,2].map(j=>R[0][j]*v[0]+R[1][j]*v[1]+R[2][j]*v[2]); }
 function standSetzen(e,richtungJetzt){
