@@ -145,7 +145,7 @@ function gliedText(eintrag){
     const M=f==="kreis"?`Ø ${n(v[s+"B"])} mm`:`${n(v[s+"B"])} × ${n(v[s+"H"])} mm`;
     return `Querschnitt ${s.toUpperCase()} · ${({kreis:"Kreis",rechteck:"Rechteck",langloch:"Langloch"})[f]||""} ${M} · ${art}`; }
   if(eintrag.op) return opText(eintrag);
-  const B=KAT_B[eintrag.b], art=B.operation?"Operation":B.art==="grundkoerper"?"Grundkörper":"Baustein";
+  const B=KAT_B[eintrag.b], art=B.operation?"Bauschritt":B.art==="grundkoerper"?"Grundkörper":"Zusatz";   // Prompt 176: Wörter der Wortliste
   if(eintrag.b==="uebergang") return `Übergang · ${n(v.ue)} mm lang, Wand ${n(v.t)} mm`;
   let extra="";
   if(eintrag.b==="deckel") extra=({steck:"Steckdeckel",schiebe:"Schiebedeckel",einlege:"Einlegedeckel"})[v.lid]||"";

@@ -81,7 +81,11 @@ function ketteZeichnen(box,voll){
   k.glieder.filter(x=>x.op!=="fach"&&x.op!=="lose").forEach((x,i)=>lo.appendChild(gliedZeile(x,i+1,voll,pk)));
   /* Prompt 173: Der Knopf steht dort, wo der neue Bauschritt erscheint – am Ende der Bauschritte, die Auswahl klappt darunter auf.
      Vorher stand „+ Ergänzen“ oben neben „Bauplan“, die Bauschritte unten: Man sah nicht, dass beides zusammengehört. */
-  if(voll){ const ohneAlles=!g&&!netzEingabe(k), wort=ohneAlles?"Grundkörper wählen":"Bauschritt hinzufügen";
+  /* Prompt 176: Beim Weg „Modell ändern“ erst die STL laden – vorher weiß die App nicht, was zum Modell passt (ein Deckel für ein
+     oben geschlossenes Teil gab nach dem Laden eine Grenze). Bis dahin ist der Knopf gesperrt und sagt, warum. */
+  const mne=!g&&netzEingabe(k), modellFehlt=voll&&mne&&mne.rolle==="modell"&&!NETZE.has(mne.id);
+  if(modellFehlt){ katalogOffen=false; const p=document.createElement("button"); p.type="button"; p.className="eingabe-karte neu bauschritt-neu"; p.disabled=true; p.textContent="+ Bauschritt hinzufügen – geht, sobald das Modell geladen ist"; box.appendChild(p); }
+  else if(voll){ const ohneAlles=!g&&!netzEingabe(k), wort=ohneAlles?"Grundkörper wählen":"Bauschritt hinzufügen";
     const plus=document.createElement("button"); plus.type="button"; plus.className="eingabe-karte neu bauschritt-neu"; plus.dataset.anker="bauschritt-neu"; plus.textContent=(katalogOffen?"− ":"+ ")+wort; plus.setAttribute("aria-expanded",String(katalogOffen));
     plus.addEventListener("click",()=>{ katalogOffen=!katalogOffen; renderKette(); }); box.appendChild(plus);
     if(katalogOffen) box.appendChild(katalogZeichnen()); }

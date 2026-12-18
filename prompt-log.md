@@ -4953,3 +4953,43 @@ Geprüft am Handy 390 × 844: fünfmal zwischen allen drei Arten gewechselt, Rei
 **Dateien:** js/ui/kette-liste.js, js/ui/eingaben.js, index.html und Testseiten (v=175), manifest.webmanifest, prompt-log.md
 
 **Commit-Nachricht:** Prompt 175: Linke Spalte bleibt beim Aufklappen ruhig
+
+---
+
+## Prompt 176 – Andere sollen sich ein Konto anlegen können (Entscheidung, Vorbereitung) (18.12.2026)
+
+**Prompts:**
+> Ich würde jetzt gerne noch hinzufügen, dass sich andere Leute ein Konto anlegen können bei meiner App, damit ich sie auch testen lassen kann. Wie geht das?
+
+> b
+
+**Stand:** Die App kann Konten schon anlegen („Neues Konto anlegen“ erscheint von selbst, sobald Supabase es erlaubt, Prompt 117). In Supabase ist „Allow new users to sign up“ aus (/auth/v1/settings: disable_signup true), weil Supabase ohne eigenen Mail-Dienst Bestätigungsmails nur an das eigene Team schickt.
+
+**Zwei Wege vorgeschlagen:** A Testkonten selbst im Supabase-Dashboard anlegen („Add user“, „Auto Confirm User“) – sofort, ohne Mail-Dienst, aber ohne „Passwort vergessen“. B Selbst registrieren mit Mail-Dienst Brevo (SMTP in Supabase), dann Registrierung einschalten. Abgeraten: Registrierung ohne Mail-Bestätigung (öffentliche App, erfundene Adressen). Empfehlung A für wenige Tester; Lioba wählte **B**.
+
+**Vorbereitet:** datenbank/mail-vorlagen.md – deutsche Texte für „Confirm signup“, „Reset Password“, „Change Email Address“. Klickanleitung für Brevo (Absender bestätigen, SMTP-Schlüssel) und Supabase (Custom SMTP, Vorlagen). Der Schalter bleibt aus, bis datenschutz.html fertig ist (Verantwortliche Person, Vertragspartner Supabase, Mail-Dienst Brevo). **Offen:** Lioba richtet Brevo und Supabase ein und schickt die Angaben für die Datenschutzerklärung; der SMTP-Schlüssel kommt nie zu Claude oder ins Repository.
+
+---
+
+## Prompt 177 – Bauschritte beim Modell erst nach dem Laden (18.12.2026)
+
+**Prompts:**
+> Mir ist noch ein Fehler in der App aufgefallen. Man kann Bauschritte hinzufügen, ohne dass ein STL geladen ist. Das führt dazu, wenn ich jetzt zum Beispiel einen Deckel auswähle bei den Bauschritten und ein Bauteil lade, was überhaupt keinen Deckel haben kann, dass es zu einer Fehlermeldung kommt. Es sollte also zuerst ein Bauteil geladen werden und dann die Bauschritte erlaubt werden aufzumachen.
+
+> Online stellen
+
+**Nachgestellt:** Weg „Modell ändern“ ohne STL: Die Auswahl bot Deckel, Stapelrand, Bohrung vergrößern, Aussparung ändern … (netzPasst sagt ohne Netz „passt“). Deckel gewählt, dann endkappe_30.stl geladen → Grenze „Deckel passt nicht zu diesem Teil: Das Teil ist oben nicht offen“.
+
+**Änderung:**
+- js/ui/kette-liste.js: Beim Modell ohne geladene STL ist der Knopf gesperrt: „+ Bauschritt hinzufügen – geht, sobald das Modell geladen ist“; die Auswahl geht nicht auf. Nach dem Laden normal, nur Passendes (Endkappe: kein Deckel). Box, Köcher usw. unverändert.
+- css/style.css: Aussehen des gesperrten Knopfs.
+- Nebenbei gefunden und behoben: js/main.js – Vorschau ohne STL sagte „Wähle im Schritt Wunsch einen Grundkörper“, jetzt „Noch kein Modell. Lade die STL bei „Modell“.“ (zuerst „links“ – stimmt am Handy nicht, geändert); js/ui/vorschau3d.js – das Maß des vorigen Teils blieb oben rechts stehen; js/kette/kette.js – Zeile „Deckel · Baustein“ → „Zusatz“ (Wortliste), „Operation“ → „Bauschritt“.
+- **Fehler beim Bauen:** Ein Zeilenkommentar (//) in einer einzeiligen Funktion machte den Rest der Zeile in vorschau3d.js unwirksam (Datei brach ab, Fehler „view is not defined“). Durch node --check und den Test sofort bemerkt, als /* … */ geschrieben.
+
+**Geprüft:** Laptop und Handy 390 dunkel: Knopf gesperrt ohne STL, nach dem Laden frei; Spiegeln hinzugefügt; Maß-Anzeige leer ohne Teil, „B 30 · T 30 · H 11 mm“ nach dem Laden; kein waagrechtes Scrollen; keine Fehler in der Konsole.
+
+**Bilder:** 176-vorher-deckel-grenze-laptop.jpg, 176-gesperrt-laptop.jpg, 176-gesperrt-handy-dunkel.jpg, 176-noch-kein-modell-handy-dunkel.jpg (Nummer 176 im Namen, gehören zu Prompt 177)
+
+**Dateien:** js/ui/kette-liste.js, css/style.css, js/main.js, js/ui/vorschau3d.js, js/kette/kette.js, datenbank/mail-vorlagen.md (Prompt 176), index.html und Testseiten (v=177), manifest.webmanifest, prompt-log.md
+
+**Commit-Nachricht:** Prompt 176–177: Mail-Vorlagen, Bauschritte beim Modell erst nach dem Laden
