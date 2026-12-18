@@ -4496,3 +4496,28 @@ Abgelegt in `datenbank/startteile/` (nicht im Repository), teile.json jetzt mit 
 **Dateien:** index.html, datenschutz.html, vermittler/kern.js, js/katalog/katalog.js, js/kette/kette.js, js/chat/chat.js, js/ui/(anordnung, eingaben, kette-liste, pruefung, schritte, wandansicht).js, js/operationen/(operationen, sdfops, aussparung).js, js/netz/(netze, umriss).js, js/main.js, Testseiten (v=159), prompt-log.md
 
 **Commit-Nachricht:** Prompt 159: Einheitliche Wörter – Bauplan, Box, Gegenstand und Modell
+
+---
+
+## Prompt 160 – Punkt 4 der Prüfung: Wortliste (18.12.2026)
+
+**Prompts:**
+> Ja, anlegen
+
+> Online stellen
+
+**Anlass:** Der Leitfaden „Feinschliff“ fragt bei der Gestaltung: Ist die Regel aufgeschrieben (Wortliste, auf die CLAUDE.md verweist)? Bisher gab es nur Grundsatz 7 in docs/design-und-uebernahme.md („keine CAD-Begriffe“).
+
+**Neu:** docs/wortliste.md
+- Regel: ein Wort für eine Sache; neue Wörter zuerst in die Liste, dann ganze Wendungen in der App ersetzen.
+- Tabelle mit 27 Begriffen (Bedeutung und „nicht verwenden“): Schritt, Bauplan, Eingaben, Bauschritt, Grundkörper, Zusatz, Box, Kasten, Schublade/Kiste/Regalfach, Gegenstand, Modell, Scan, Scan oder STL, STL, Bauteil, Teil, Halterung, Halter, Maße, Größe, Grenze, Neu beginnen, Alle Teile entfernen, Entfernen, Löschen, Mit der Kamera ansehen, Kamera-Ansicht – mit den Entscheidungen aus Prompt 159.
+- Interne Wörter (Kette, Glied, Netz, Operation, Baustein, Etappe) nur im Code, nie in Oberfläche oder Chat-Antwort.
+- Schreibweisen: du-Form, „30 mm“, „×“, Dezimalkomma, deutsche Anführungszeichen, „–“ und „…“, kein „ß“ in Großbuchstaben-Knöpfen, Aufbau von Meldungen, Erklärungen hinter dem „i“.
+
+**Verlinkt:** CLAUDE.md (neuer Absatz „Wortwahl“ unter „Zuerst lesen“), docs/design-und-uebernahme.md (Grundsatz 7).
+
+**Geprüft:** Keine Änderung an der App, deshalb kein neuer Browser-Test und keine neue Versionsnummer.
+
+**Dateien:** docs/wortliste.md (neu), CLAUDE.md, docs/design-und-uebernahme.md, prompt-log.md
+
+**Commit-Nachricht:** Prompt 160: Wortliste angelegt und in CLAUDE.md verlinkt

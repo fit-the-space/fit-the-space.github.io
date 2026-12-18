@@ -4,6 +4,8 @@ Neue Web-App aus zwei eigenen Prototypen: Fill the Space (`../fill-the-space.git
 
 **Zuerst lesen:** `docs/design-und-uebernahme.md` (verbindliche Spezifikation: Design, Dateien, offene FRAGEN, Etappen) und `Fit-the-Space_Aufgabe-6.pdf` (Lastenheft und Design Brief).
 
+**Wortwahl:** `docs/wortliste.md` ist verbindlich für jeden sichtbaren Text (ein Wort für eine Sache, z. B. Bauplan, Bauschritt, Box, Kasten, Gegenstand, Modell, „Scan oder STL“; du-Form, „30 mm“, „×“). Neue oder geänderte Wörter zuerst dort eintragen.
+
 ## Arbeitsweise
 
 - Antworten auf Deutsch. Lioba arbeitet nicht mit dem Terminal, sondern mit GitHub Desktop – keine Terminal-Befehle von ihr verlangen, Klickanleitungen geben.

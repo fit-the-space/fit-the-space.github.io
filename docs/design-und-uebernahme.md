@@ -32,6 +32,7 @@ stehen im Katalog, sind aber als „später“ markiert und nicht wählbar.
    Prüfung und noch einmal beim Export.
 7. **Sprache:** sachlich, Begriffe aus dem 3D-Druck (Wandstärke, Spiel, Überhang, Slicer, Bauraum), keine CAD-Begriffe
    (nicht „Extrusion“, „Boolesche Operation“, „Feature“). Großbuchstaben-Stellen ohne „ß“ (Regel aus Fill the Space).
+   Welche Wörter gelten (Bauplan, Bauschritt, Box, Gegenstand, Modell …), steht in `docs/wortliste.md` (Prompt 160).
 
 ---
 
