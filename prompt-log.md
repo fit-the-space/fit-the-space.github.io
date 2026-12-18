@@ -3564,3 +3564,34 @@ Der Code für Prompt 119 entstand in einem anderen Chat und kam als ZIP-Datei in
 **Dateien:** icons/ (vier PNG), manifest.webmanifest, index.html und Testseiten (v=125), prompt-log.md
 
 **Commit-Nachricht:** Prompt 125: App-Symbol mit gelbem Viereck
+
+---
+
+## Prompt 126 – 19 neue Teile für die Datenbank (18.12.2026)
+
+**Prompts:**
+> Ich würde gerne noch ein paar mehr Daten anlegen und ich habe auch noch die Frage, ich habe die Daten ja jetzt selber hochgeladen. Wenn ein anderer Nutzer sich jetzt einwählt, könnte er diese Datenbank sehen?
+
+> Fertige Teile für alle
+
+> Die von Fitze Space, die Vorschläge, die du gerade gesagt hast, kannst du auf jeden Fall machen. Ich denke nur, du hast ja für Shapes to Scan diverse Datensätze selber gebaut. Und ich denke mir, dass man sowas ja auch dann für Fitze Space schon anlegen kann. Dinge, die man vielleicht nicht so einfach damit herstellen kann, die aber sinnvoll sind zu nutzen.
+
+> Alle 19
+
+**Antwort auf die Frage (aus datenbank/schema.sql):** Teile in der Datenbank sieht und lädt jeder angemeldete Nutzer, ändern und löschen darf nur die Administration. Eigene Projekte sieht nur, wer sie gespeichert hat. Ohne Anmeldung ist nichts zu sehen. Deshalb gehören eigene Scans oder Teile mit persönlichen Angaben nur in Projekte.
+
+**Ergebnis:** 19 neue Teile, vorher als Übersicht gezeigt und von Lioba alle gewählt:
+- **Mit Fit the Space gebaut (9):** Stapelbox, Sortiereinsatz für die Schublade, Box mit Steckdeckel, Stiftköcher, Köcher für SKÅDIS, Konsole mit Schlitz, Werkzeugleiste, Leiste mit Türhaken, Schild „WERKSTATT“. Erzeugt über die Arbeitsschritte und den Export der App.
+- **Eigens modelliert (10):** Kabeldurchführung Ø 60 mit Deckel, Rohrschelle Ø 20, Kabelclip, Regalbodenträger Ø 5, Flachverbinder, T-Verbinder, Schlüssellochaufhänger, Abstandshülse, Kappe für Rundrohr Ø 22. Gebaut mit der CAD-Bibliothek manifold (nur auf dem Rechner, nicht in der App).
+- Alle mit Name, Kategorie, Beschreibung, Lizenz CC BY und Urheber „FIT THE SPACE“ in `datenbank/startteile/teile.json` (jetzt 27 Teile). Der Ordner bleibt außerhalb des Repositorys.
+- **Hochladen macht Lioba selbst** in der App („Teile“ → „Teile hinzufügen“ → alle Dateien des Ordners); schon vorhandene Teile werden übersprungen. README angepasst.
+
+**Entscheidung:** Ein Fuß ohne Gegenstand ist nur eine Platte und wurde weggelassen. Verrauschte Scans und reine Testkörper aus Shape the Scan bleiben draußen.
+
+**Geprüft:** alle 27 Dateien mit dem Leser der App eingelesen (wie beim Hochladen), Maße wie angegeben, alle unter 10 MB, Texte nicht zu lang; die eigenen Teile sind geschlossene Körper. **Nicht geprüft:** Hochladen in die echte Datenbank (macht Lioba), Probedruck (z. B. ob die Kabeldurchführung stramm sitzt).
+
+**Bild:** 126-neue-teile.png
+
+**Dateien:** datenbank/README.md, prompt-log.md (die Teile selbst nur lokal)
+
+**Commit-Nachricht:** Prompt 126: 19 neue Teile für die Datenbank vorbereitet
