@@ -54,8 +54,11 @@ function wandansichtGlb(){
   if(wandansichtAlle()){
     /* Alle Teile der Anordnung: an dieselbe Stelle wie in der 3D-Ansicht der Wand (x von rechts her, weil die x-Achse der
        Halterungen von vorne gesehen nach links zeigt), Netze aus dem Zwischenspeicher der Anordnung */
-    const [CW]=planDims(), zwei=state.format==="3mf", teile=[];
-    for(const it of state.plan.halterung.items){ const r=planRect(it), b=r.e.bb, dx=CW-r.a-r.w-b[0], dz=r.b-b[4];
+    /* Prompt 153: Die Gruppe beginnt wie ein einzelnes Teil bei x = 0 und z = 0. Mit den Lagen auf der Wandfläche (bis zu
+       einem Meter vom Nullpunkt) stand sie in der Kamera weit neben dem Bild und ließ sich nicht aufhängen. */
+    const [CW]=planDims(), zwei=state.format==="3mf", teile=[], R=state.plan.halterung.items.map(planRect);
+    const x0=Math.min(...R.map(r=>CW-r.a-r.w)), z0=Math.min(...R.map(r=>r.b));
+    for(const r of R){ const b=r.e.bb, dx=CW-r.a-r.w-b[0]-x0, dz=r.b-b[4]-z0;
       teile.push({mesh:netzVerschoben(simplifyMesh(r.e.mesh,0.03),dx,dz),farbe:zwei&&r.e.textMesh?state.farben.teil:"#a4d63a"});
       if(r.e.textMesh) teile.push({mesh:netzVerschoben(simplifyMesh(r.e.textMesh,0.03),dx,dz),farbe:zwei?state.farben.text:"#111111"}); }
     return glbAus(teile); }

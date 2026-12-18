@@ -4269,3 +4269,22 @@ Abgelegt in `datenbank/startteile/` (nicht im Repository), teile.json jetzt mit 
 **Dateien:** js/ui/wandansicht.js, index.html und Testseiten (v=152), prompt-log.md
 
 **Commit-Nachricht:** Prompt 152: Kamera-Ansicht mit allen Teilen der Wand
+
+---
+
+## Prompt 153 – Kamera mit mehreren Teilen: Gruppe lag neben dem Bild (18.12.2026)
+
+**Prompts:**
+> Mit einem Teil funktioniert es, aber mit mehreren nicht. Wenn ich die Kamera aufmache, bei einem Teil habe ich automatisch das eine Bauteil schon in meinem Screen als Vorschau, muss nur noch die Wand identifizieren. Wenn ich jetzt zum Beispiel 3 Köcher aufhängen will, sehe ich die 3 Köcher nicht, aber muss die Wand trotzdem identifizieren. Es wird dann auch nichts aufgehangen.
+
+> Online stellen
+
+**Fehler von Claude (Prompt 152):** Im Modell für die Kamera lagen die Teile an ihrer Stelle auf der eingetragenen Wandfläche, bis zu 93 cm seitlich und 41 cm über dem Nullpunkt. Die Kamera setzt den Nullpunkt dorthin, wo man hinzeigt – die Köcher lagen außerhalb des Bildes. Im Test fiel das nicht auf, weil die Vorschau im Kamera-Fenster sich von selbst auf das Modell ausrichtet und der Test-Browser keine echte Kamera hat.
+
+**Behoben:** Die Gruppe beginnt jetzt wie ein einzelnes Teil bei 0 (links und unten), die Abstände zwischen den Teilen bleiben. Nachgemessen: Modell 262 × 172 × 29 mm ab dem Nullpunkt.
+
+**Noch offen:** Test mit echter Kamera durch Lioba.
+
+**Dateien:** js/ui/wandansicht.js, index.html und Testseiten (v=153), prompt-log.md
+
+**Commit-Nachricht:** Prompt 153: Kamera mit mehreren Teilen am Nullpunkt
