@@ -113,6 +113,7 @@ async function wandansichtOeffnen(){
   if(!wandansichtMoeglich()) return;
   const D=$("wandDialog"), los=$("wandLos"), lauf=++WANDANSICHT.lauf, gilt=()=>lauf===WANDANSICHT.lauf&&D.open;
   $("wandTitel").textContent=kameraBoden()?"In meiner Schublade":"An meiner Wand";
+  $("wandTippZeile").hidden=true; tippsZeigen();
   $("wandBild").innerHTML=""; los.hidden=false; los.disabled=true; wandansichtStatus("Wird vorbereitet …"); if(!D.open) D.showModal();
   try{
     await Promise.all([import(new URL(WANDANSICHT.src,document.baseURI).href),new Promise(r=>setTimeout(r,60))]); await customElements.whenDefined("model-viewer"); if(!gilt()) return;
@@ -133,16 +134,33 @@ async function wandansichtOeffnen(){
     if(!mv.canActivateAR){ los.hidden=true; wandansichtStatus(WANDANSICHT.gesperrt?WAND_GESPERRT:wandansichtGrund(),true); return; }
     const n=alle?plan().items.length:0;
     los.disabled=false; los.onclick=()=>mv.activateAR();
-    wandansichtStatus(boden?(alle?`${n>1?`Alle ${n} Boxen`:"Die Box"} wie in deinem Kasten. `+BODEN_HINWEIS.kasten:BODEN_HINWEIS.eine)
-      :(n>1?`Alle ${n} Teile, mit den Abständen wie in deiner Anordnung. `:n===1?"Das Teil aus deiner Anordnung. ":"")+WAND_HINWEIS[wandArt()]);
+    wandansichtStatus(boden?(alle?`${n>1?`Alle ${n} Boxen`:"Die Box"} wie in deinem Kasten, mit einem dunklen Rahmen in seinen Innenmaßen.`:"Deine Box in echter Größe.")
+      :n>1?`Alle ${n} Teile, mit den Abständen wie in deiner Anordnung.`:n===1?"Das Teil aus deiner Anordnung, in echter Größe.":"Deine Halterung in echter Größe.");
+    kameraTipps(boden,alle);
   }catch(e){ console.error(e); if(gilt()){ los.hidden=true; wandansichtStatus("Die Kamera-Ansicht ließ sich nicht laden. Prüf die Internetverbindung und versuch es noch einmal.",true); } }
 }
 const WAND_GESPERRT="Die Kamera ließ sich nicht starten. Erlaube der Seite den Zugriff auf die Kamera und lade die Seite neu. Dein Bauteil bleibt erhalten.";
-const BODEN_HINWEIS={kasten:"Zieh die Schublade weit auf und halte die Kamera schräg von oben auf ihren Boden. Dann den dunklen Rahmen mit dem Finger verschieben und drehen, bis er genau an den Innenkanten liegt.",
-  eine:"Halte die Kamera schräg von oben auf den Boden der Schublade oder auf einen Tisch. Mit dem Finger lässt sich die Box verschieben und drehen."};
-const WAND_HINWEIS={wand:"Stell dich etwa einen Meter vor die Wand. Eine einfarbige, glatte Wand erkennt die Kamera schlecht – such eine Stelle mit Bild, Steckdose oder Kante.",
-  tuer:"Halte die Kamera auf die Schranktür. Die Halterung erscheint ohne den Haken hinter der Tür.",
-  skadis:"Halte die Kamera auf die Lochplatte. Die Halterung erscheint ohne die Haken hinter der Platte."};
+/* Prompt 155: Anleitung in Schritten hinter dem „i“ (vorher ein langer Satz in der Meldung). Passt die Größe nicht, liegt es
+   am Abstand – in welche Richtung, sagt die Anleitung bewusst nicht, das kann beides sein. */
+const GROESSE_TIPP="Wirkt alles zu groß oder zu klein, den Abstand ändern und es noch einmal versuchen. Die Größe selbst ist immer echt.";
+function kameraTipps(boden,alle){
+  const L=boden?[
+    alle?"Die Schublade weit aufziehen und etwa 50 cm Abstand halten.":"Die Schublade weit aufziehen oder einen Tisch nehmen und etwa 50 cm Abstand halten.",
+    `Das Handy schräg von oben auf ${alle?"den Boden der Schublade":"die Fläche"} richten und langsam hin und her bewegen, bis sie erkannt ist.`,
+    GROESSE_TIPP,
+    `Mit einem Finger verschieben, mit zwei Fingern drehen. Größer oder kleiner ziehen geht nicht.`,
+    ...(alle?["Den dunklen Rahmen genau an die Innenkanten der Schublade legen."]:[])
+  ]:[
+    ({wand:"Etwa einen Meter Abstand zur Wand halten.",tuer:"Etwa einen Meter Abstand zur Schranktür halten. Der Haken hinter der Tür wird nicht gezeigt.",skadis:"Etwa einen Meter Abstand zur Lochplatte halten. Die Haken hinter der Platte werden nicht gezeigt."})[wandArt()],
+    "Auf eine Stelle mit Bild, Steckdose oder Kante zielen. Eine glatte, einfarbige Fläche erkennt die Kamera schlecht.",
+    "Das Handy langsam hin und her bewegen, bis die Fläche erkannt ist.",
+    GROESSE_TIPP,
+    "Mit einem Finger verschieben. Größer oder kleiner ziehen geht nicht."
+  ];
+  const ol=$("wandTipps"); ol.innerHTML=""; for(const t of L){ const li=document.createElement("li"); li.textContent=t; ol.appendChild(li); }
+  $("wandTippZeile").hidden=false; tippsZeigen(); }
+const tippsZeigen=()=>{ const an=infoOffen.has("kamera-tipps"); $("wandTipps").hidden=!an||$("wandTippZeile").hidden; $("wandTippKnopf").setAttribute("aria-expanded",String(an)); };
+$("wandTippKnopf").addEventListener("click",()=>{ if(infoOffen.has("kamera-tipps")) infoOffen.delete("kamera-tipps"); else infoOffen.add("kamera-tipps"); tippsZeigen(); });
 $("wandAnsicht").addEventListener("click",wandansichtOeffnen);
 $("wandZu").addEventListener("click",()=>$("wandDialog").close());
 $("wandDialog").addEventListener("close",()=>{ WANDANSICHT.lauf++; $("wandBild").innerHTML=""; if(WANDANSICHT.url){ URL.revokeObjectURL(WANDANSICHT.url); WANDANSICHT.url=null; } });

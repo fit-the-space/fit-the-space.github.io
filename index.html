@@ -11,14 +11,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fit the Space">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=154">
-<link rel="icon" type="image/svg+xml" href="icons/symbol.svg?v=154">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=154">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=155">
+<link rel="icon" type="image/svg+xml" href="icons/symbol.svg?v=155">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=155">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Bebas+Neue&family=Roboto+Slab:wght@400;700&family=Nunito:wght@400;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=154">
-<link rel="stylesheet" href="css/startbild.css?v=154">
-<link rel="stylesheet" href="css/konto.css?v=154">
+<link rel="stylesheet" href="css/style.css?v=155">
+<link rel="stylesheet" href="css/startbild.css?v=155">
+<link rel="stylesheet" href="css/konto.css?v=155">
 </head>
 <body data-schritt="wunsch">
 
@@ -171,7 +171,7 @@
 <dialog class="konto" id="konto" aria-labelledby="kontoTitel"><div class="konto-kopf"><h2 id="kontoTitel">Anmelden</h2><button type="button" class="konto-zu" id="kontoZu" aria-label="Schließen">✕</button></div><div class="konto-inhalt" id="kontoInhalt"></div></dialog>
 
 <!-- Prompt 118: Halterung durch die Handy-Kamera an der Wand (js/ui/wandansicht.js) -->
-<dialog class="konto" id="wandDialog" aria-labelledby="wandTitel"><div class="konto-kopf"><h2 id="wandTitel">An meiner Wand</h2><button type="button" class="konto-zu" id="wandZu" aria-label="Schließen">✕</button></div><div class="konto-inhalt"><div class="wand-bild" id="wandBild"></div><p class="konto-meldung" id="wandStatus" role="status"></p><p class="hint">Die App sieht dein Kamerabild nicht und speichert nichts davon.</p><button type="button" class="btn primary" id="wandLos" disabled>Kamera öffnen</button></div></dialog>
+<dialog class="konto" id="wandDialog" aria-labelledby="wandTitel"><div class="konto-kopf"><h2 id="wandTitel">An meiner Wand</h2><button type="button" class="konto-zu" id="wandZu" aria-label="Schließen">✕</button></div><div class="konto-inhalt"><div class="wand-bild" id="wandBild"></div><p class="konto-meldung" id="wandStatus" role="status"></p><div class="info-zeile" id="wandTippZeile" hidden><span class="hint">So klappt es mit der Kamera – Anleitung unter dem „i“.</span><button type="button" class="info-knopf" id="wandTippKnopf" aria-label="Info: Anleitung zur Kamera" aria-controls="wandTipps" aria-expanded="false">i</button></div><ol class="hint info-text kamera-tipps" id="wandTipps" hidden></ol><p class="hint">Die App sieht dein Kamerabild nicht und speichert nichts davon.</p><button type="button" class="btn primary" id="wandLos" disabled>Kamera öffnen</button></div></dialog>
 
 <!-- Prompt 118: Gegenstand auf einem Blatt Papier fotografieren (js/ui/foto.js) -->
 <dialog class="konto" id="fotoDialog" aria-labelledby="fotoTitel"><div class="konto-kopf"><h2 id="fotoTitel">Gegenstand fotografieren</h2><button type="button" class="konto-zu" id="fotoZu" aria-label="Schließen">✕</button></div><div class="konto-inhalt">
@@ -185,77 +185,77 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- Rechnen: Formen, Dreiecksnetz, Beschriftung (aus Fill the Space) -->
-<script src="js/geometrie/formen.js?v=154"></script>
-<script src="js/geometrie/netz.js?v=154"></script>
-<script src="js/geometrie/schrift.js?v=154"></script>
+<script src="js/geometrie/formen.js?v=155"></script>
+<script src="js/geometrie/netz.js?v=155"></script>
+<script src="js/geometrie/schrift.js?v=155"></script>
 <!-- Bauteilarten aus Fill the Space: Grundkörper und Zusätze der Kette -->
-<script src="js/halterungen/register.js?v=154"></script>
-<script src="js/halterungen/befestigung.js?v=154"></script>
-<script src="js/halterungen/schrauben.js?v=154"></script>
-<script src="js/halterungen/empfehlung.js?v=154"></script>
-<script src="js/halterungen/koecher.js?v=154"></script>
-<script src="js/halterungen/konsole.js?v=154"></script>
-<script src="js/halterungen/leiste.js?v=154"></script>
-<script src="js/halterungen/platten.js?v=154"></script>
-<script src="js/halterungen/formhalter.js?v=154"></script>
-<script src="js/boxen/grundform.js?v=154"></script>
-<script src="js/boxen/sortierkasten.js?v=154"></script>
-<script src="js/boxen/deckelbox.js?v=154"></script>
-<script src="js/operationen/uebergang.js?v=154"></script>
+<script src="js/halterungen/register.js?v=155"></script>
+<script src="js/halterungen/befestigung.js?v=155"></script>
+<script src="js/halterungen/schrauben.js?v=155"></script>
+<script src="js/halterungen/empfehlung.js?v=155"></script>
+<script src="js/halterungen/koecher.js?v=155"></script>
+<script src="js/halterungen/konsole.js?v=155"></script>
+<script src="js/halterungen/leiste.js?v=155"></script>
+<script src="js/halterungen/platten.js?v=155"></script>
+<script src="js/halterungen/formhalter.js?v=155"></script>
+<script src="js/boxen/grundform.js?v=155"></script>
+<script src="js/boxen/sortierkasten.js?v=155"></script>
+<script src="js/boxen/deckelbox.js?v=155"></script>
+<script src="js/operationen/uebergang.js?v=155"></script>
 <!-- Export -->
-<script src="js/export/stl.js?v=154"></script>
-<script src="js/export/vereinfachen.js?v=154"></script>
-<script src="js/export/dreimf.js?v=154"></script>
-<script src="js/export/download.js?v=154"></script>
-<script src="js/export/druckbett.js?v=154"></script>
+<script src="js/export/stl.js?v=155"></script>
+<script src="js/export/vereinfachen.js?v=155"></script>
+<script src="js/export/dreimf.js?v=155"></script>
+<script src="js/export/download.js?v=155"></script>
+<script src="js/export/druckbett.js?v=155"></script>
 <!-- Katalog und Kette -->
-<script src="js/katalog/katalog.js?v=154"></script>
-<script src="js/drucker/vorlagen.js?v=154"></script>
-<script src="js/kette/kette.js?v=154"></script>
+<script src="js/katalog/katalog.js?v=155"></script>
+<script src="js/drucker/vorlagen.js?v=155"></script>
+<script src="js/kette/kette.js?v=155"></script>
 <!-- Netze: STL lesen, ausdünnen, ausrichten, Abstandsfeld (Etappe 2) -->
-<script src="js/netz/stl-lesen.js?v=154"></script>
-<script src="js/netz/ausduennen.js?v=154"></script>
-<script src="js/netz/ausrichten.js?v=154"></script>
-<script src="js/netz/abstandsfeld.js?v=154"></script>
-<script src="js/netz/netze.js?v=154"></script>
-<script src="js/netz/suche.js?v=154"></script>
-<script src="js/netz/schnitt.js?v=154"></script>
-<script src="js/netz/umriss.js?v=154"></script>
-<script src="js/foto/blatt.js?v=154"></script>
+<script src="js/netz/stl-lesen.js?v=155"></script>
+<script src="js/netz/ausduennen.js?v=155"></script>
+<script src="js/netz/ausrichten.js?v=155"></script>
+<script src="js/netz/abstandsfeld.js?v=155"></script>
+<script src="js/netz/netze.js?v=155"></script>
+<script src="js/netz/suche.js?v=155"></script>
+<script src="js/netz/schnitt.js?v=155"></script>
+<script src="js/netz/umriss.js?v=155"></script>
+<script src="js/foto/blatt.js?v=155"></script>
 <!-- Operationen der Kette (Etappe 3) -->
-<script src="js/operationen/operationen.js?v=154"></script>
-<script src="js/operationen/sdfops.js?v=154"></script>
-<script src="js/operationen/aussparung.js?v=154"></script>
-<script src="js/netz/einordnen.js?v=154"></script>
+<script src="js/operationen/operationen.js?v=155"></script>
+<script src="js/operationen/sdfops.js?v=155"></script>
+<script src="js/operationen/aussparung.js?v=155"></script>
+<script src="js/netz/einordnen.js?v=155"></script>
 <!-- Oberfläche -->
-<script src="js/ui/dom.js?v=154"></script>
-<script src="js/ui/info.js?v=154"></script>
-<script src="js/ui/symbole.js?v=154"></script>
+<script src="js/ui/dom.js?v=155"></script>
+<script src="js/ui/info.js?v=155"></script>
+<script src="js/ui/symbole.js?v=155"></script>
 <!-- Chat und Vermittler (Etappe 4) -->
-<script src="js/konfig.js?v=154"></script>
-<script src="js/chat/vermittler.js?v=154"></script>
-<script src="js/chat/chat.js?v=154"></script>
-<script src="js/ui/vorschau3d.js?v=154"></script>
-<script src="js/zustand.js?v=154"></script>
-<script src="js/kette/verlauf.js?v=154"></script>
-<script src="js/ui/drucker.js?v=154"></script>
-<script src="js/ui/pruefung.js?v=154"></script>
-<script src="js/ui/formular.js?v=154"></script>
-<script src="js/ui/kette-liste.js?v=154"></script>
-<script src="js/ui/eingaben.js?v=154"></script>
-<script src="js/ui/anordnung.js?v=154"></script>
-<script src="js/ui/schritte.js?v=154"></script>
-<script src="js/ui/export.js?v=154"></script>
-<script src="js/ui/wandansicht.js?v=154"></script>
-<script src="js/ui/foto.js?v=154"></script>
-<script src="js/main.js?v=154"></script>
+<script src="js/konfig.js?v=155"></script>
+<script src="js/chat/vermittler.js?v=155"></script>
+<script src="js/chat/chat.js?v=155"></script>
+<script src="js/ui/vorschau3d.js?v=155"></script>
+<script src="js/zustand.js?v=155"></script>
+<script src="js/kette/verlauf.js?v=155"></script>
+<script src="js/ui/drucker.js?v=155"></script>
+<script src="js/ui/pruefung.js?v=155"></script>
+<script src="js/ui/formular.js?v=155"></script>
+<script src="js/ui/kette-liste.js?v=155"></script>
+<script src="js/ui/eingaben.js?v=155"></script>
+<script src="js/ui/anordnung.js?v=155"></script>
+<script src="js/ui/schritte.js?v=155"></script>
+<script src="js/ui/export.js?v=155"></script>
+<script src="js/ui/wandansicht.js?v=155"></script>
+<script src="js/ui/foto.js?v=155"></script>
+<script src="js/main.js?v=155"></script>
 <!-- Startbild und Film (Prompt 41) -->
-<script src="js/start/zeichnen.js?v=154"></script>
-<script src="js/start/film.js?v=154"></script>
-<script src="js/start/filme.js?v=154"></script>
-<script src="js/start/startbild.js?v=154"></script>
+<script src="js/start/zeichnen.js?v=155"></script>
+<script src="js/start/film.js?v=155"></script>
+<script src="js/start/filme.js?v=155"></script>
+<script src="js/start/startbild.js?v=155"></script>
 <!-- Konto und Datenbank (Prompt 116) -->
-<script src="js/konto/verbindung.js?v=154"></script>
-<script src="js/konto/konto.js?v=154"></script>
+<script src="js/konto/verbindung.js?v=155"></script>
+<script src="js/konto/konto.js?v=155"></script>
 </body>
 </html>

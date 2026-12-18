@@ -127,6 +127,7 @@ label.num input{font:600 15px var(--mono);font-variant-numeric:tabular-nums;colo
 .info-zeile .karte-kopf,.info-zeile .eingabe-karte{flex:1;min-width:0;width:auto}
 .karte-kopf-info{display:flex;flex-direction:column;gap:8px}
 .info-text{border-left:3px solid var(--accent);padding-left:8px;line-height:1.45}
+ol.kamera-tipps{margin:6px 0 10px;padding-left:28px} ol.kamera-tipps li+li{margin-top:4px}   /* Prompt 155: Anleitung zur Kamera */
 .slider .info-text{grid-column:1/-1;margin:4px 0}
 .glied-aktionen .info-knopf{margin-left:auto}
 @media (max-width:820px){ .info-knopf{width:24px;height:24px;font-size:12px} .info-knopf::after{inset:-10px} }

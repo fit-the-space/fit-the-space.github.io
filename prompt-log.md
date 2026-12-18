@@ -4320,3 +4320,30 @@ Abgelegt in `datenbank/startteile/` (nicht im Repository), teile.json jetzt mit 
 **Dateien:** js/ui/wandansicht.js, index.html und Testseiten (v=154), prompt-log.md
 
 **Commit-Nachricht:** Prompt 154: Boxen in der Schublade mit der Kamera ansehen
+
+---
+
+## Prompt 155 – Anleitung zur Kamera hinter dem „i“ (18.12.2026)
+
+**Prompts:**
+> Ich finde, es funktioniert ganz gut. Es ist nur ein bisschen schwer zu verstehen, wie das Kameraelement bewegt werden muss, damit der richtige Maßstab rauskommt. Zuerst hatte ich da ein viel zu kleines Bild, aber beim zweiten Mal mit mehr Abstand und besseren Drehbewegungen ging es dann.
+
+**Antwort von Claude:** Die Größe ist immer echt; wirkt es zu klein, steht es weiter weg (meist eine andere Fläche erkannt). Vorschlag: kurze Anleitung in Schritten im Kamera-Fenster, für Schublade und Wand.
+
+> Ja, du kannst die Anleitung gerne einbauen. Gerne auch wieder unter einem Info-Button, nur für den Fall, dass es zu dominant in der App ist. Mit einem Hinweis, dass da die Erklärung ist. Zu Punkt 3 in der Schublade würde ich nicht sagen, dass man zu weit weg ist oder dass auf den Boden projiziert wird. Ich würde einfach sagen, dass man vielleicht den Abstand ändern müsste und es nochmal versuchen sollte. Weil das kann ja auch in die andere Richtung falsch sein.
+
+> Online stellen
+
+**Ergebnis:**
+- Im Kamera-Fenster die Zeile „So klappt es mit der Kamera – Anleitung unter dem ‚i‘“ mit Info-Knopf; die Schritte erscheinen erst nach dem Antippen.
+- Drei Anleitungen: Schublade mit Kasten (5 Schritte, zuletzt Rahmen an die Innenkanten), einzelne Box (4 Schritte, Schublade oder Tisch), Wand (5 Schritte; bei Schranktür und SKÅDIS: Haken hinten werden nicht gezeigt).
+- Punkt 3 wie gewünscht ohne Richtung: „Wirkt alles zu groß oder zu klein, den Abstand ändern und es noch einmal versuchen. Die Größe selbst ist immer echt.“
+- Die Meldung darüber ist kurz (was gezeigt wird); die Anleitung erscheint nur, wenn das Handy die Kamera-Ansicht öffnen kann.
+
+**Geprüft:** 390 × 844 hell, 320 × 568 dunkel, nichts ragt heraus, keine neuen Fehler. Für die Bilder die Anleitung von Hand eingeblendet (Test-Browser ohne Kamera).
+
+**Bilder:** 155-anleitung-schublade.jpg, 155-anleitung-wand-dunkel.jpg
+
+**Dateien:** index.html, css/style.css, js/ui/wandansicht.js, Testseiten (v=155), prompt-log.md
+
+**Commit-Nachricht:** Prompt 155: Anleitung zur Kamera hinter dem i
