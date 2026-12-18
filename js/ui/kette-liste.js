@@ -110,8 +110,12 @@ function gliedZeile(e,nr,voll,pk){
   b.setAttribute("aria-expanded",String(gewaehlt));
   const sym=istEingabe?e.art:(e.op||e.b);
   b.innerHTML=symbol(sym);
-  const txt=document.createElement("span"); txt.className="glied-text"; txt.textContent=(nr?nr+". ":"")+gliedText(e); b.appendChild(txt);
+  // Prompt 142: Bei der Befestigung sagt die Zeile, dass man hier die Art wählt (vorher nur „Befestigung · Schrauben“)
+  const text=voll&&e.b==="befestigung"?gliedText(e).replace(/^Befestigung/,"Befestigungsart wählen"):gliedText(e);
+  const txt=document.createElement("span"); txt.className="glied-text"; txt.textContent=(nr?nr+". ":"")+text; b.appendChild(txt);
   const h=document.createElement("span"); h.className="herkunft "+e.h; h.textContent=HERKUNFT[e.h]||""; b.appendChild(h);
+  // Prompt 142: Pfeil wie bei den Eingabe-Karten – zeigt, dass sich die Zeile aufklappen lässt
+  if(voll){ const p=document.createElement("i"); p.className="pfeil"; p.setAttribute("aria-hidden","true"); p.textContent=gewaehlt?"▾":"▸"; b.appendChild(p); }
   b.addEventListener("click",()=>{ if(!voll){ state.schritt="anpassen"; k.wahl=e.id; renderAll(); return; }
     k.wahl=gewaehlt?null:e.id; renderKette(); });
   li.appendChild(b);

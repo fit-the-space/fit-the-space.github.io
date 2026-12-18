@@ -3957,3 +3957,28 @@ Der Code für Prompt 119 entstand in einem anderen Chat und kam als ZIP-Datei in
 **Dateien:** js/ui/vorschau3d.js, css/style.css, index.html und Testseiten (v=141), prompt-log.md
 
 **Commit-Nachricht:** Prompt 141: Maß-Zeile mit B · T · H statt Pfeil
+
+---
+
+## Prompt 142 – „Befestigungsart wählen“ und Aufklapp-Pfeil an den Bauschritten (18.12.2026)
+
+**Prompts:**
+> Beim Befestigung Schrauben finde ich ein bisschen missverständlich, dass man da ja eigentlich die Befestigungsart umändern kann. Wenn das Fenster eingeklappt ist, sieht man das nicht. Deshalb würde ich an der Stelle nicht Befestigung Schrauben hinschreiben, sondern Befestigungsart auswählen.
+
+(mit einem Bildschirmfoto der Zeile „2. Befestigung · Schrauben“, rosa Pfeil)
+
+> Online stellen
+
+**Ergebnis:**
+- Die Zeile heißt „Befestigungsart wählen · Schrauben“ – Liobas Text vorne, die aktuelle Wahl bleibt dahinter sichtbar.
+- Jeder Bauschritt hat rechts einen kleinen Pfeil ▸ (aufgeklappt ▾) wie die Karten Maße und Netz darüber – so sieht man, dass sich die Zeile öffnen lässt.
+
+**Fehler von Claude:** In der Antwort mit dem Entwurf stand „Befestigung wählen“, gebaut (und im Bild zu sehen) war „Befestigungsart wählen“. Online ist „Befestigungsart wählen“.
+
+**Geprüft:** 390 × 844 hell, 320 × 568 dunkel (Zeile bricht auf dem Handy in zwei Zeilen um, nichts ragt heraus); Konsole ohne neue Fehler.
+
+**Bild:** 142-befestigungsart-waehlen.jpg
+
+**Dateien:** js/ui/kette-liste.js, css/style.css, index.html und Testseiten (v=142), prompt-log.md
+
+**Commit-Nachricht:** Prompt 142: Befestigungsart wählen und Aufklapp-Pfeil an den Bauschritten

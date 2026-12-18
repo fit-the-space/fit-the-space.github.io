@@ -417,7 +417,7 @@ body[data-schritt="wunsch"] .view{display:none}
 .karte-kopf b{flex:1;font:700 13px var(--body)}
 /* Prompt 40: Eingaben-Karten im Schritt Anpassen, Kopf zum Auf- und Zuklappen */
 button.karte-kopf{width:100%;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:32px}
-button.karte-kopf .pfeil{font-style:normal;font-size:13px;color:var(--muted)}
+.glied .pfeil,button.karte-kopf .pfeil{font-style:normal;font-size:13px;color:var(--muted)}
 .kette .eingabe-karten{margin:4px 0 8px}
 .eingabe-karte.zu{gap:4px}
 .eingabe-karte.zu .netz-kurz{padding-left:28px;color:var(--muted)}
