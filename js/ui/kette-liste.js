@@ -48,7 +48,7 @@ function ketteZeichnen(box,voll){
 
   // Eingaben
   // Grenzen aus der letzten Chat-Antwort stehen unter der passenden Gruppe (Eingaben, Operationen, Ergebnis)
-  const chatGrenzen=wo=>{ for(const f of (k.chatGrenzen||[]).filter(f=>f.glied===wo)) box.appendChild(grenzeKasten({...f,kopf:`Grenze vom Chat · ${({eingabe:"Eingabe",operation:"Operation",ergebnis:"Ergebnis"})[wo]}`})); };
+  const chatGrenzen=wo=>{ for(const f of (k.chatGrenzen||[]).filter(f=>f.glied===wo)) box.appendChild(grenzeKasten({...f,kopf:`Grenze vom Chat · ${({eingabe:"Eingabe",operation:"Bauschritt",ergebnis:"Ergebnis"})[wo]}`})); };
   gruppe("Eingaben");
   // Prompt 40: Im Schritt Anpassen stehen hier die Karten (Maße, Netz, Querschnitt, Normteil) – der frühere Schritt Eingaben
   if(voll&&k.eingaben.length){ const ek=document.createElement("div"); ek.className="eingabe-karten"; eingabenZeichnen(ek); box.appendChild(ek); }
@@ -96,7 +96,7 @@ function ketteZeichnen(box,voll){
 
 function grenzeKasten(f){
   const d=document.createElement("div"); d.className="grenze";
-  const h=document.createElement("b"); h.textContent="! "+(f.kopf||`Grenze · ${({eingabe:"Eingabe",operation:"Operation",ergebnis:"Ergebnis"})[f.glied]||"Arbeitsschritte"}`);
+  const h=document.createElement("b"); h.textContent="! "+(f.kopf||`Grenze · ${({eingabe:"Eingabe",operation:"Bauschritt",ergebnis:"Ergebnis"})[f.glied]||"Arbeitsschritte"}`);
   const p=document.createElement("p"); p.textContent=f.text;
   d.append(h,p);
   if(f.alternative){ const a=document.createElement("p"); a.className="alt"; a.textContent="Stattdessen: "+f.alternative; d.appendChild(a); }
@@ -182,7 +182,7 @@ function katalogZeichnen(){
     (g?Z.nurFuer&&Z.nurFuer.includes(g.b):netzModell&&Z.auchNetz&&netzPasst(id).ok));
   gruppen.push(["Zusätze",zus.map(([id,Z])=>[id,Z,"zusatz"])]);
   const ops=Object.entries(KATALOG.operationen).filter(([id,O])=>O.bereit&&!O.erzeugt&&!opMoeglich(id)&&!k.glieder.some(x=>x.op===id)&&!["einlegen","gegenstueck","fach","lose"].includes(id));
-  gruppen.push(["Operationen",ops.map(([id,O])=>[id,O,"op"])]);
+  gruppen.push(["Bauschritte",ops.map(([id,O])=>[id,O,"op"])]);   /* Prompt 157: wie die Überschrift in der Liste */
   let leer=true;
   for(const [titel,liste] of gruppen){ if(!liste.length) continue; leer=false;
     const s=document.createElement("span"); s.className="group-label"; s.textContent=titel; box.appendChild(s);

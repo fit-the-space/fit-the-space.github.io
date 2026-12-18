@@ -68,6 +68,9 @@ label.num input{font:600 15px var(--mono);font-variant-numeric:tabular-nums;colo
 .check{display:flex;gap:8px;align-items:center;font-size:14px}
 .check input{accent-color:var(--accent);width:16px;height:16px}
 .hint{font-size:12px;color:var(--muted);margin:0}
+/* Prompt 157: Zahl im Feld wurde korrigiert – kurz sagen, warum */
+.hint.zahl-korrektur{color:var(--ink);margin:4px 0 2px}
+.hint.zahl-korrektur::before{content:"! ";font-weight:700}
 .warn{font-size:12px;color:var(--ink);background:var(--soft);border-radius:2px;padding:6px 8px;margin:0}
 .view{display:flex;flex-direction:column;gap:12px;min-width:0}
 .bed{position:relative;background:var(--bed);border:2px solid var(--line);border-radius:14px;aspect-ratio:4/3;max-width:100%;overflow:hidden;touch-action:none;cursor:grab}

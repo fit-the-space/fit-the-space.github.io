@@ -10,6 +10,33 @@ function rangeLimits(v){ const T=HALTERUNGEN[state.type]; return T?T.fields.filt
    gedreht werden, also gilt die größere Seite des Druckbetts), "z" = Höhe. Wandplatte und Fuß liegen beim Druck flach. */
 const BAU_ACHSEN={sortierkasten:{L:"xy",B:"xy",H:"z"}, deckelbox:{L:"xy",B:"xy",H:"z"}, wandplatte:{W:"xy",Hp:"xy"}, fuss:{L:"xy",B:"xy"}, koecher:{hs:"z"}};
 function bauGrenze(k){ const a=(BAU_ACHSEN[state.type]||{})[k]; if(!a) return null; const b=state.bed; return a==="z"?b.z:Math.max(b.x,b.y); }
+/* Prompt 157: Unmögliche Zahlen (leer, 0, negativ, zu groß, halbe Fächer) werden beim Verlassen des Felds sichtbar korrigiert:
+   Das Feld zeigt danach den Wert, mit dem die App rechnet, und darunter steht kurz, warum. Der Hinweis hängt an der id des
+   Felds und übersteht so das Neuzeichnen; er verschwindet, sobald im Feld wieder getippt wird. */
+let zahlHinweis=null;   // {id, text}
+const zahlText=(x,u)=>`${(Math.round(x*10)/10).toLocaleString("de-DE")}${u?" "+u:""}`;
+function zahlKorrigiert(roh,alt,min,max,u,ganz){
+  const t=String(roh).trim(), x=parseFloat(t.replace(",","."));
+  if(!t||!isFinite(x)) return {wert:alt,grund:`Keine Zahl – es bleibt bei ${zahlText(alt,u)}.`};
+  if(x<min) return {wert:min,grund:`Mindestens ${zahlText(min,u)} – auf ${zahlText(min,u)} gesetzt.`};
+  if(x>max) return {wert:max,grund:`Höchstens ${zahlText(max,u)} – auf ${zahlText(max,u)} gesetzt.`};
+  if(ganz&&Math.round(x)!==x){ const r=Math.min(max,Math.max(min,Math.round(x))); return {wert:r,grund:`Nur ganze Zahlen – auf ${zahlText(r,u)} gesetzt.`}; }
+  return {wert:x,grund:null};
+}
+function zahlHinweisSetzen(i,grund){ zahlHinweis=grund&&i.id?{id:i.id,text:grund}:null; zahlHinweisZeigen(); }
+function zahlHinweisZeigen(){
+  for(const e of document.querySelectorAll(".zahl-korrektur")) e.remove();
+  const i=zahlHinweis&&document.getElementById(zahlHinweis.id); if(!i) return;
+  const p=document.createElement("p"); p.className="hint zahl-korrektur"; p.setAttribute("role","status"); p.textContent=zahlHinweis.text;
+  (i.closest(".nums")||i.closest("label")||i).after(p);
+}
+// Für alle Zahlenfelder: beim Tippen Hinweis weg, beim Verlassen (change) prüfen; uebernehmen(wert) setzt den korrigierten Wert
+function zahlFeld(i,{alt,min,max,u="mm",ganz=false,uebernehmen}){
+  i.addEventListener("input",()=>{ if(zahlHinweis&&zahlHinweis.id===i.id){ zahlHinweis=null; zahlHinweisZeigen(); } });
+  i.addEventListener("change",()=>{ const k=zahlKorrigiert(i.value,alt(),min,max,u,ganz);
+    i.value=String(Math.round(k.wert*10)/10); zahlHinweisSetzen(i,k.grund); uebernehmen(k.wert); });
+  i.addEventListener("keydown",ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); i.blur(); } });
+}
 function felderZeichnen(box,felder){
   const v=state.v[state.type]; shownLimits=rangeLimits(v);
   const T=HALTERUNGEN[state.type], neuZeichnen=()=>{ renderFields(); schedule(); };
@@ -63,7 +90,9 @@ function felderZeichnen(box,felder){
       const r=document.createElement("div"); r.className="nums"+(f.row.filter(c=>!c.show||c.show(v)).length===2?" two":"");
       f.row.forEach(c=>{ if(c.show&&!c.show(v)) return; const l=document.createElement("label"); l.className="num"; const u=c.u??"mm"; l.textContent=c.lab?c.lab(v):c.l;
         const i=document.createElement("input"); i.type="number"; i.id=`f-${state.type}-${c.k}`; i.min=c.min; i.max=c.max; i.step=c.step||0.5; i.value=v[c.k]; i.inputMode="decimal";
-        i.addEventListener("input",()=>{ const x=parseFloat(i.value); if(isFinite(x)&&x>0){ v[c.k]=Math.min(c.max,Math.max(c.min,x)); feldGeaendert(c.k); schedule(); } });
+        const ganz=u===""&&c.step===1;   /* Anzahlen (Fächer, Löcher) nur ganz */
+        i.addEventListener("input",()=>{ const x=parseFloat(i.value); if(isFinite(x)&&x>0){ const y=Math.min(c.max,Math.max(c.min,x)); v[c.k]=ganz?Math.round(y):y; feldGeaendert(c.k); schedule(); } });
+        zahlFeld(i,{alt:()=>v[c.k],min:c.min,max:c.max,u,ganz,uebernehmen:w=>{ if(v[c.k]!==w){ v[c.k]=w; feldGeaendert(c.k); schedule(); } }});
         const w=document.createElement("span"); w.className="inp"; if(u) w.dataset.u=u; w.appendChild(i); l.appendChild(w); r.appendChild(l);
         if(bauGrenze(c.k)!=null) l.dataset.mass=c.k; });
       box.appendChild(r);
@@ -96,6 +125,7 @@ function renderFields(){
   const focus=document.activeElement&&document.activeElement.id&&document.activeElement.closest(".panel")?document.activeElement.id:null;
   renderKette();   // zeichnet auch die Eingaben-Karten (Prompt 40)
   if(focus&&$(focus)) $(focus).focus();
+  zahlHinweisZeigen();
 }
 function renderAll(){
   if(typeof standAbgleichen==="function") standAbgleichen();   // Prompt 96: Lage des Netzes passend zur Eingabe

@@ -4370,3 +4370,56 @@ Abgelegt in `datenbank/startteile/` (nicht im Repository), teile.json jetzt mit 
 **Dateien:** css/style.css, index.html und Testseiten (v=156), prompt-log.md
 
 **Commit-Nachricht:** Prompt 156: Schrittliste auf dem Handy sichtbar
+
+---
+
+## Prompt 157 – Prüfung nach dem Leitfaden „Feinschliff“: Zahlen korrigieren, Meldungen angleichen (18.12.2026)
+
+**Prompts:**
+> (PDF „Interaktionstechnologien #11 Feinschliff“ angehängt) Das ist ein Leitfaden, den wir letztens so ein bisschen an die Hand gegeben bekommen haben, um unsere App zu kontrollieren, ob sie gut ist. Die Dinge, die du selber ausführen kannst hier, würde ich bitten, dass du das einmal kontrollierst.
+
+> 1 kannst du alleine beheben. 2 würde ich dann gerne Schritt für Schritt mit dir durchgehen und dann geht's weiter.
+
+> Ja, so
+
+> Ja, beide so
+
+> Ja, so
+
+> Ja, so
+
+> Ja, so
+
+> Ja, so
+
+> Ja, so
+
+> Online stellen
+
+**Prüfung (ohne Änderung):** Nach den acht Schlussfragen des Leitfadens.
+- Automatische Tests: Vermittler (48), Umriss vom Foto (9 von 9), Zugriffsregeln der Datenbank (40 von 40) – alle bestanden.
+- IT-Sicherheit: kein geheimer Schlüssel im Repository oder in seiner Geschichte; Rechte prüft die Datenbank; Fotos, Scans und Netze bleiben im Browser; Konto selbst löschbar; das Sprachmodell kann nur antworten, der Vermittler lässt nur Katalog-Bausteine durch.
+- Chat ohne Netz: klarer Hinweis, von Hand geht es weiter.
+- Gefundene Mängel: (1) unmögliche Zahlen wurden still verändert, (2) Meldungen nannten alte Knöpfe und interne Wörter („+ Baustein“, „Etappe 3“, „Operation“), (3) mehrere Wörter für dieselbe Sache, (4) keine Wortliste, (5) kleine Gestaltungsfehler, (6) die Zurück-Taste des Browsers verlässt die App. Nur Lioba kann prüfen: Zweck, Sicherung der Datenbank, Grenzen der Dienste, echte Geräte.
+
+**Punkt 1 – Zahlen:** Eine unmögliche Zahl (leer, 0, negativ, zu groß, halbe Fächer) wird beim Verlassen des Felds korrigiert. Das Feld zeigt den Wert, mit dem die App rechnet, darunter steht z. B. „! Mindestens 30 mm – auf 30 mm gesetzt.“ Gilt für alle Zahlenfelder: Maße, Anordnung, eigene Drucker-Maße, Umriss vom Foto, Aussparung, Größe eines Netzes.
+
+**Punkt 2 – Meldungen (einzeln mit Lioba abgestimmt):**
+- a „Stapelrand über ‚+ Baustein‘ ergänzen“ → „Befestigung über ‚+ Ergänzen‘ hinzufügen“ (Pflicht ist nur die Befestigung, mein Beispiel war falsch)
+- a2 „Köcher braucht den Baustein Befestigung“ → „Köcher braucht eine Befestigung“
+- b „Im Katalog unter ‚Bausteine‘ …“ → „Über ‚+ Ergänzen‘ einen Grundkörper wählen.“
+- c „… erst mit der Operation ‚Vereinigen‘ verbinden (Etappe 3)“ → „… passen nicht zusammen. Einen Fuß oder eine Wandplatte fügst du über den Arbeitsschritt ‚Fuß oder Wandplatte‘ hinzu.“
+- d „… kommt in einer späteren Etappe“ → „… gibt es in der App noch nicht.“
+- e „den Baustein ‚Stapelrand‘“ → „den Zusatz ‚Stapelbar‘“ (Hilfetext und Hinweis im Kasten)
+- f1 Gruppe „Operationen“ unter „+ Ergänzen“ → „Bauschritte“
+- f2 „! Grenze · Operation“ → „! Grenze · Bauschritt“ (auch beim Chat)
+
+**Offen:** Punkte 3–6 (Wortwahl, Wortliste, Gestaltung, Zurück-Taste) folgen in den nächsten Prompts; dazu die Seitenbeschreibung in index.html („Eingaben und Bausteinen“).
+
+**Geprüft:** 1280 × 800 hell, 320 × 568 dunkel; Meldungen in der App nachgesehen; keine neuen Fehler.
+
+**Bilder:** 157-zahl-korrigiert-laptop.jpg, 157-zahl-korrigiert-handy.jpg
+
+**Dateien:** js/ui/formular.js, js/ui/anordnung.js, js/ui/drucker.js, js/ui/eingaben.js, js/netz/umriss.js, js/operationen/aussparung.js, js/kette/kette.js, js/ui/kette-liste.js, css/style.css, index.html und Testseiten (v=157), prompt-log.md
+
+**Commit-Nachricht:** Prompt 157: Zahlen sichtbar korrigieren, Meldungen angleichen

@@ -133,8 +133,8 @@ function netzGroesseBlock(e,d,karte){
   const z=document.createElement("div"); z.className="netz-groesse-zeile";
   const lab=document.createElement("label"); lab.className="num"; lab.textContent="Größe · längste Seite (mm)";
   const i=document.createElement("input"); i.type="number"; i.min="0.5"; i.max="5000"; i.step="any"; i.inputMode="decimal"; i.value=String(Math.round(L*10)/10);
-  i.addEventListener("change",()=>tun(parseFloat(String(i.value).replace(",","."))));
-  i.addEventListener("keydown",ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); i.blur(); } });
+  i.id="netz-groesse-"+(e.id||"");
+  zahlFeld(i,{alt:()=>L,min:0.5,max:5000,uebernehmen:tun});   /* Prompt 157: korrigiert mit Hinweis */
   lab.appendChild(i); z.append(...mitInfo(lab,"Größe","Eine STL-Datei speichert keine Einheit; die App liest Millimeter. Ändert sich die Größe, wird das Teil in alle Richtungen gleich vergrößert oder verkleinert. Die Datei selbst bleibt, wie sie ist."));
   w.appendChild(z);
   // Prompt 92: keine Knöpfe „war in cm / Zoll / m“ mehr (verwirrend) – alles in mm, die Maße stehen in der Vorschau am Bauteil

@@ -10,7 +10,7 @@ const PLAN_ART={
   halterung:{kind:"wand", b:"von unten", gap:20, raster:100,
     hint:"Teile mit der Maus oder dem Finger verschieben, sie rasten an den Kanten der anderen Teile ein. Ein angetipptes Teil ist ausgewählt: Änderungen in den Arbeitsschritten gelten dann nur für dieses Teil. Für eine weitere Halterung wieder „Teil hinzufügen“ oder „Duplizieren“ drücken und das neue Teil anpassen. Auf eine freie Stelle tippen hebt die Auswahl auf. Mit „Neu anfangen“ lässt sich eine andere Wandart beginnen."},
   box:{kind:"kasten", name:"Kasten", knopf:"Im Kasten", kurz:"Kasten", ort:"im Kasten", rand:"des Kastens", dazu:"In den Kasten legen", size:[["L","Länge"],["B","Breite"],["H","Höhe"]], b:"von vorne", gap:0, raster:50,
-    hint:"Trag die Innenmaße deines Kastens ein, z. B. einer Schublade, Kiste oder eines Regalfachs. „Teil hinzufügen“ stellt die Box aus den Arbeitsschritten hinein, die Ansicht zeigt sie von oben, vorne ist unten. Boxen mit der Maus oder dem Finger verschieben, sie rasten an den Kanten der anderen Boxen ein. „Drehen“ dreht die ausgewählte Box um 90°. „Stapeln“ stellt die ausgewählte Box auf eine andere, am liebsten auf eine gleich große. Das geht nur mit Boxen und Schalen, die in den Arbeitsschritten den Baustein „Stapelrand“ haben, und nur mit Boxen der gleichen Art (mit oder ohne Deckel) und gleicher Länge und Breite, genau übereinander; die Höhe darf verschieden sein. Am einfachsten: Box auswählen, „Duplizieren“, dann „Stapeln“. In der Ansicht von oben ist jede gestapelte Box etwas kleiner gezeichnet und mit ▲ markiert: Wer die oberste Box zieht, nimmt sie vom Stapel; wer die untere Box am Rand greift, verschiebt den ganzen Stapel. Stapelboxen greifen mit ihrem Fuß in die Box darunter, wenn beide gleich groß sind. Ein angetipptes Teil ist ausgewählt: Änderungen in den Arbeitsschritten gelten dann nur für diese Box. Auf eine freie Stelle tippen hebt die Auswahl auf."}
+    hint:"Trag die Innenmaße deines Kastens ein, z. B. einer Schublade, Kiste oder eines Regalfachs. „Teil hinzufügen“ stellt die Box aus den Arbeitsschritten hinein, die Ansicht zeigt sie von oben, vorne ist unten. Boxen mit der Maus oder dem Finger verschieben, sie rasten an den Kanten der anderen Boxen ein. „Drehen“ dreht die ausgewählte Box um 90°. „Stapeln“ stellt die ausgewählte Box auf eine andere, am liebsten auf eine gleich große. Das geht nur mit Boxen und Schalen, die in den Arbeitsschritten den Zusatz „Stapelbar“ haben, und nur mit Boxen der gleichen Art (mit oder ohne Deckel) und gleicher Länge und Breite, genau übereinander; die Höhe darf verschieden sein. Am einfachsten: Box auswählen, „Duplizieren“, dann „Stapeln“. In der Ansicht von oben ist jede gestapelte Box etwas kleiner gezeichnet und mit ▲ markiert: Wer die oberste Box zieht, nimmt sie vom Stapel; wer die untere Box am Rand greift, verschiebt den ganzen Stapel. Stapelboxen greifen mit ihrem Fuß in die Box darunter, wenn beide gleich groß sind. Ein angetipptes Teil ist ausgewählt: Änderungen in den Arbeitsschritten gelten dann nur für diese Box. Auf eine freie Stelle tippen hebt die Auswahl auf."}
 };
 // Wandarten nach Befestigung
 const WAND_ART={
@@ -184,7 +184,10 @@ function numField(label,val,min,max,on){
   const l=document.createElement("label"); l.className="num"; l.textContent=label;
   const w=document.createElement("span"); w.className="inp"; w.dataset.u="mm";
   const i=document.createElement("input"); i.type="number"; i.min=min; i.max=max; i.step=1; i.value=val; i.inputMode="decimal";
-  i.addEventListener("input",()=>{ const x=parseFloat(i.value); if(isFinite(x)&&x>=min) on(Math.min(max,x)); });
+  let jetzt=+val; i.addEventListener("focus",()=>{ const x=parseFloat(i.value); if(isFinite(x)) jetzt=x; });   /* Positionen setzt auch die Auswahl */
+  i.id=i.id||"plan-"+String(label).toLowerCase().replace(/[^a-zäöüß0-9]+/g,"-");
+  i.addEventListener("input",()=>{ const x=parseFloat(i.value); if(isFinite(x)&&x>=min){ jetzt=Math.min(max,x); on(jetzt); } });
+  zahlFeld(i,{alt:()=>jetzt,min,max,uebernehmen:w=>{ if(w!==jetzt){ jetzt=w; on(w); } }});   /* Prompt 157 */
   w.appendChild(i); l.appendChild(w); return l;
 }
 // Beschriftung der Knöpfe; ändert sich mit der Wandart, deshalb bei jedem Neuberechnen
@@ -277,7 +280,7 @@ function drawPlan(){
   $("planStack").textContent=it&&it.stack?"Auf den Boden":"Stapeln";
   $("planPos").hidden=!it;
   if(it){ const ins=$("planPos").querySelectorAll("input"); [it.a,it.b].forEach((x,k)=>{ if(document.activeElement!==ins[k]) ins[k].value=Math.round(x); }); ins[1].disabled=A.art==="tuer"; }
-  const nichtStapelbar = it&&!wand&&!stapelbar(meR) ? (HALTERUNGEN[it.type].fields.some(f=>f.k==="stack") ? " Zum Stapeln in den Arbeitsschritten den Baustein „Stapelrand“ ergänzen." : "") : "";
+  const nichtStapelbar = it&&!wand&&!stapelbar(meR) ? (HALTERUNGEN[it.type].fields.some(f=>f.k==="stack") ? " Zum Stapeln in den Arbeitsschritten den Zusatz „Stapelbar“ ergänzen." : "") : "";
   $("planSel").textContent = planMsg ? planMsg : it ? `Teil ${nr(it)} ist ausgewählt. Änderungen in den Arbeitsschritten gelten nur für dieses Teil. Zum Verschieben ziehen.${nichtStapelbar}` : P.items.length ? `Kein Teil ausgewählt. Gestrichelt: was „${$("planAdd").textContent}“ aus den Arbeitsschritten dort hinlegt. Ein Teil antippen, um es zu verschieben oder zu ändern.` : `Noch leer. Gestrichelt siehst du, wo das Teil aus den Arbeitsschritten hinkäme. Stell in den Arbeitsschritten ${wand?"eine Halterung":"eine Box"} ein und drück „${$("planAdd").textContent}“. Oder unter „Einzelteil“ das Teil ansehen und dort „${A.dazu}“ drücken.`;
   planMsg="";
   const fs=$("formSel"); fs.hidden=false;

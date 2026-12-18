@@ -48,7 +48,8 @@ function umrissAendern(e,neu){ verlaufMerken(true); e.umriss={...e.umriss,...neu
 function umrissFelder(e){
   const u=e.umriss, w=document.createElement("div"); w.className="umriss-felder"; const z=document.createElement("div"); z.className="nums two";
   const feld=(text,wert,von,bis,tun)=>{ const l=document.createElement("label"), i=document.createElement("input"); l.className="num"; l.textContent=text; i.type="number"; i.step="any"; i.min=von; i.max=bis; i.inputMode="decimal"; i.value=String(Math.round(wert*10)/10);
-    i.addEventListener("change",()=>{ const v=zahlLesen(i.value); if(v>0) tun(Math.max(von,Math.min(bis,v))); else i.value=String(Math.round(wert*10)/10); }); i.addEventListener("keydown",ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); i.blur(); } }); l.appendChild(i); return l; };
+    i.id="umriss-"+(e.id||"")+"-"+text.replace(/\W+/g,"");
+    zahlFeld(i,{alt:()=>wert,min:von,max:bis,uebernehmen:tun}); l.appendChild(i); return l; };   /* Prompt 157: korrigiert mit Hinweis */
   const L=umrissGroesse(u.pts)[0];
   z.append(feld("Tiefe (mm)",u.tiefe,...UMRISS_TIEFE,v=>umrissAendern(e,{tiefe:v})),feld("Länge (mm)",L,5,1000,v=>{ if(Math.abs(v-L)>.05) umrissAendern(e,{pts:umrissSkalieren(u.pts,v/L)}); }));
   w.append(z,segment("Lage",[["liegt","Wie im Foto"],["steht","Hochkant"],["kopf","Auf dem Kopf"]],u.lage,v=>umrissAendern(e,{lage:v}),"„Wie im Foto“ passt für Kisten und Schubladen, „Hochkant“ für einen Halter an der Wand."));

@@ -50,8 +50,10 @@ function renderDrucker(){
   const nums=document.createElement("div"); nums.className="nums";
   const wert={...state.bed};
   for(const [k,l] of [["x","Länge"],["y","Breite"],["z","Höhe"]]){ const lab=document.createElement("label"); lab.className="num"; lab.textContent=l;
-    const w=document.createElement("span"); w.className="inp"; w.dataset.u="mm"; const i=document.createElement("input"); i.type="number"; i.min=50; i.max=1000; i.step=1; i.value=wert[k]; i.inputMode="decimal";
-    i.addEventListener("input",()=>{ const x=parseFloat(i.value); if(isFinite(x)&&x>=50){ wert[k]=Math.min(1000,x); drucker.gewaehlt={id:"eigen",name:"Eigene Maße",...wert}; state.bed={...wert}; druckerSpeichern(); for(const el of document.querySelectorAll(".drucker-name")) el.textContent=druckerText(); schedule(); } });
+    const w=document.createElement("span"); w.className="inp"; w.dataset.u="mm"; const i=document.createElement("input"); i.type="number"; i.min=50; i.max=1000; i.step=1; i.value=wert[k]; i.inputMode="decimal"; i.id="drucker-eigen-"+k;
+    const setze=x=>{ wert[k]=x; drucker.gewaehlt={id:"eigen",name:"Eigene Maße",...wert}; state.bed={...wert}; druckerSpeichern(); for(const el of document.querySelectorAll(".drucker-name")) el.textContent=druckerText(); schedule(); };
+    i.addEventListener("input",()=>{ const x=parseFloat(i.value); if(isFinite(x)&&x>=50) setze(Math.min(1000,x)); });
+    zahlFeld(i,{alt:()=>wert[k],min:50,max:1000,uebernehmen:x=>{ if(x!==wert[k]) setze(x); }});   /* Prompt 157 */
     w.appendChild(i); lab.appendChild(w); nums.appendChild(lab); }
   eigenBox.appendChild(nums);
   const f=document.createElement("form"); f.className="field-btn";

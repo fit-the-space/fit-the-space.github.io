@@ -184,8 +184,8 @@ function ketteAbgleichen(){
 function pruefeKette(k){
   const fehler=[], g=grundVon(k);
   const ne=k.eingaben.find(e=>e.art==="netz"), modellNetz=ne&&ne.rolle==="modell";
-  if(!g&&!modellNetz) fehler.push({id:null,glied:"eingabe",text:KATALOG.grenzen.keine_eingabe.text,alternative:ne?"Einen Grundkörper wählen, in den der Gegenstand kommt, oder das Netz auf „Wird verändert“ stellen.":"Im Katalog unter „Bausteine“ einen Grundkörper wählen."});
-  if(g&&modellNetz) fehler.push({id:ne.id,glied:"operation",text:"Ein Netz, das verändert wird, und ein Grundkörper lassen sich erst mit der Operation „Vereinigen“ verbinden (Etappe 3).",alternative:"Das Netz als „Gegenstand“ nutzen oder den Grundkörper entfernen.",entfernen:g.id});
+  if(!g&&!modellNetz) fehler.push({id:null,glied:"eingabe",text:KATALOG.grenzen.keine_eingabe.text,alternative:ne?"Einen Grundkörper wählen, in den der Gegenstand kommt, oder das Netz auf „Wird verändert“ stellen.":"Über „+ Ergänzen“ einen Grundkörper wählen."});
+  if(g&&modellNetz) fehler.push({id:ne.id,glied:"operation",text:"Ein Netz, das verändert wird, und ein Grundkörper passen nicht zusammen. Einen Fuß oder eine Wandplatte fügst du über den Arbeitsschritt „Fuß oder Wandplatte“ hinzu.",alternative:"Das Netz als „Gegenstand“ nutzen oder den Grundkörper entfernen.",entfernen:g.id});
   // Alle Netze prüfen (in der Kiste können mehrere Gegenstände liegen)
   for(const ne of k.eingaben.filter(e=>e.art==="netz")){ const d=NETZE.get(ne.id);
     if(!d) fehler.push({id:ne.id,glied:"eingabe",text:ne.name?`„${ne.name}“ ist nicht mehr geladen – Netze werden aus Datenschutzgründen nicht gespeichert.`:"Noch kein Netz geladen.",leer:!ne.name,alternative:ne.rolle==="gegenstand"?"Oben unter „Eingaben“ eine STL laden oder den Gegenstand fotografieren.":"STL oben unter „Eingaben“ laden."});
@@ -200,8 +200,8 @@ function pruefeKette(k){
     if(!x.op&&B&&B.auchNetz&&!g){ const ne=k.eingaben.find(e=>e.art==="netz"); if(!ne||ne.rolle!=="modell") fehler.push({id:x.id,glied:"operation",text:`${B.name} braucht einen Grundkörper oder ein Netz, das verändert wird.`,alternative:"Arbeitsschritt entfernen.",entfernen:x.id});
       else if(!netzPasst(x.b).ok) fehler.push({id:x.id,glied:"operation",text:`${B.name} passt nicht zu diesem Teil: ${netzPasst(x.b).grund}`,alternative:"Arbeitsschritt entfernen.",entfernen:x.id}); continue; }
     if(!B||B.stufe!=="muss") fehler.push({id:x.id,glied:"operation",text:`„${x.b}“ steht nicht im Katalog.`,alternative:"Arbeitsschritt entfernen.",entfernen:x.id});
-    else if(!B.bereit) fehler.push({id:x.id,glied:"operation",text:`${B.name} kommt in einer späteren Etappe.`,alternative:"Arbeitsschritt entfernen.",entfernen:x.id});
+    else if(!B.bereit) fehler.push({id:x.id,glied:"operation",text:`${B.name} gibt es in der App noch nicht.`,alternative:"Arbeitsschritt entfernen.",entfernen:x.id});
     else if(g&&B.nurFuer&&!B.nurFuer.includes(g.b)) fehler.push({id:x.id,glied:"operation",text:`${B.name} passt nicht zu ${KAT_B[g.b].name}.`,alternative:"Arbeitsschritt entfernen oder anderen Grundkörper wählen.",entfernen:x.id}); }
-  if(g) for(const [zb,Z] of Object.entries(KAT_B)) if(Z.pflicht&&Z.nurFuer.includes(g.b)&&!hatZusatz(k,zb)) fehler.push({id:g.id,glied:"operation",text:`${KAT_B[g.b].name} braucht den Baustein ${Z.name}.`,alternative:`${Z.name} über „+ Baustein“ ergänzen.`,zusatz:zb});
+  if(g) for(const [zb,Z] of Object.entries(KAT_B)) if(Z.pflicht&&Z.nurFuer.includes(g.b)&&!hatZusatz(k,zb)) fehler.push({id:g.id,glied:"operation",text:`${KAT_B[g.b].name} braucht eine ${Z.name}.`,alternative:`${Z.name} über „+ Ergänzen“ hinzufügen.`,zusatz:zb});
   return {ok:!fehler.length, fehler};
 }
