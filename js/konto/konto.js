@@ -76,12 +76,54 @@ function kontoTeile(){
   const aus=[], T=KONTO.teile; if(!T) return aus;
   if(!T.length) aus.push(el("p","hint","Noch keine Teile in der Datenbank."));
   const ul=el("ul","konto-liste");
-  for(const t of T){ const li=el("li"), s=el("div","konto-text"); s.append(el("strong","",t.name),el("small","",[t.kategorie,kontoMasse(t.masse)].filter(Boolean).join(" · ")),el("small","",t.beschreibung));
-    li.append(s,kontoKnopf("Laden",()=>teilLaden(t)));
-    if(DB.rolle==="admin") li.append(kontoLoeschKnopf("t"+t.id,t.name,async()=>{ await dbLoeschen("teile",t.id); await dbDateienLoeschen("teile",[t.datei]); await kontoLaden(); return `„${t.name}“ ist gelöscht.`; }));
+  for(const t of T){ const li=el("li","mit-bild"), s=el("div","konto-text");
+    // Prompt 128: Beschreibung hinter dem Info-Knopf, damit die Liste kurz bleibt
+    const [zeile,info]=mitInfo(el("strong","",t.name),t.name,t.beschreibung,"teil:"+t.id);
+    s.append(zeile,el("small","",[t.kategorie,kontoMasse(t.masse)].filter(Boolean).join(" · ")),...(info?[info]:[]));
+    li.append(vorschauFeld(t),s,kontoKnopf("Laden",()=>teilLaden(t)));
+    if(DB.rolle==="admin") li.append(kontoLoeschKnopf("t"+t.id,t.name,async()=>{ await dbLoeschen("teile",t.id); await dbDateienLoeschen("teile",[t.datei,vorschauPfad(t.datei)]); VORSCHAU.delete(t.datei); await kontoLaden(); return `„${t.name}“ ist gelöscht.`; }));
     ul.appendChild(li); }
   aus.push(ul); if(DB.rolle==="admin") aus.push(kontoTeilNeu()); return aus;
 }
+
+/* ---------- Vorschaubilder der Teile (Prompt 128) ----------
+   Je Teil ein kleines PNG (160 × 160 px) in der Ablage „teile“ unter vorschau/<Name>.png. Es entsteht im Browser beim
+   Hochladen; für ältere Teile erzeugt die Administratorin die fehlenden mit einem Knopf. Die Datenbank bleibt unverändert,
+   die Zugriffsregeln der Ablage gelten auch für die Bilder (lesen: angemeldet, schreiben: Administration). */
+const VORSCHAU=new Map();   // datei → Object-URL, "" = kein Bild, Promise = wird geladen
+const vorschauPfad=d=>"vorschau/"+d.replace(/\.stl$/i,"")+".png";
+let vorschauLaeuft=0; const vorschauWarten=[];
+function vorschauFeld(t){
+  const f=el("div","konto-bild"); f.dataset.vorschau=t.datei; f.setAttribute("aria-hidden","true");
+  const u=VORSCHAU.get(t.datei);
+  if(typeof u==="string"){ if(u) f.appendChild(Object.assign(el("img"),{src:u,alt:""})); return f; }
+  if(!u) VORSCHAU.set(t.datei,new Promise(ok=>{ vorschauWarten.push(()=>dbDateiLaden("teile",vorschauPfad(t.datei)).then(b=>URL.createObjectURL(b),()=>"").then(x=>{ VORSCHAU.set(t.datei,x); vorschauEinsetzen(t.datei); ok(x); })); vorschauWeiter(); }));
+  return f;
+}
+// höchstens vier Bilder gleichzeitig laden
+function vorschauWeiter(){ while(vorschauLaeuft<4&&vorschauWarten.length){ vorschauLaeuft++; vorschauWarten.shift()().finally(()=>{ vorschauLaeuft--; vorschauWeiter(); }); } }
+function vorschauEinsetzen(datei){ const u=VORSCHAU.get(datei); if(!u) return;
+  for(const f of document.querySelectorAll("#konto .konto-bild")) if(f.dataset.vorschau===datei&&!f.firstChild) f.appendChild(Object.assign(el("img"),{src:u,alt:""})); }
+// Bild aus der STL: grün, schräg von vorne oben, durchsichtiger Hintergrund (passt zu hell und dunkel)
+let vorschauR=null;
+function vorschauBild(puffer){
+  const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(stlLesen(puffer),3));
+  g.computeVertexNormals(); g.computeBoundingBox(); g.computeBoundingSphere(); const c=g.boundingBox.getCenter(new THREE.Vector3()); g.translate(-c.x,-c.y,-c.z);
+  if(!vorschauR){ vorschauR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); vorschauR.setPixelRatio(1); vorschauR.setSize(320,320); vorschauR.setClearColor(0x000000,0); }
+  const sc=new THREE.Scene(), mat=new THREE.MeshStandardMaterial({color:0xa4d63a,roughness:.7,metalness:0,side:THREE.DoubleSide});
+  sc.add(new THREE.Mesh(g,mat),new THREE.HemisphereLight(0xffffff,0x555555,.85)); const l=new THREE.DirectionalLight(0xffffff,.7); l.position.set(1,-2,3); sc.add(l);
+  const r=g.boundingSphere.radius, k=new THREE.PerspectiveCamera(30,1,r/10,r*20); k.up.set(0,0,1); k.position.set(r*2.1,-r*2.9,r*2.3); k.lookAt(0,0,0);
+  vorschauR.render(sc,k); g.dispose(); mat.dispose();
+  const cv=Object.assign(document.createElement("canvas"),{width:160,height:160}), x=cv.getContext("2d"); x.imageSmoothingQuality="high"; x.drawImage(vorschauR.domElement,0,0,160,160);
+  return new Promise((ok,nein)=>cv.toBlob(b=>b?ok(b):nein(new Error("Vorschaubild")),"image/png"));
+}
+async function vorschauSpeichern(datei,puffer){ const b=await vorschauBild(puffer); await dbDateiSpeichern("teile",vorschauPfad(datei),b,"image/png");
+  const alt=VORSCHAU.get(datei); if(typeof alt==="string"&&alt) URL.revokeObjectURL(alt); VORSCHAU.set(datei,URL.createObjectURL(b)); }
+// Nur Administratorin: Bilder für Teile ohne Vorschau nachträglich erzeugen
+function vorschauErgaenzen(){ kontoTun("Vorschaubilder werden gesucht …",async()=>{
+  const da=new Set(await dbDateiListe("teile","vorschau")), fehlt=KONTO.teile.filter(t=>!da.has(vorschauPfad(t.datei).slice(9)));
+  for(const [i,t] of fehlt.entries()){ kontoMelden(`Vorschaubild ${i+1} von ${fehlt.length}: „${t.name}“ …`); await vorschauSpeichern(t.datei,await (await dbDateiLaden("teile",t.datei)).arrayBuffer()); }
+  return fehlt.length?`${fehlt.length} Vorschaubilder erzeugt.`:"Alle Teile haben schon ein Vorschaubild."; }); }
 // Löschen immer in zwei Schritten: erst „Löschen“, dann „Wirklich löschen?“
 function kontoLoeschKnopf(key,name,tun){ const frage=KONTO.loeschen===key, b=kontoKnopf(frage?"Wirklich löschen?":"Löschen",()=>{ if(!frage){ KONTO.loeschen=key; kontoZeichnen(); const n=document.querySelector("#konto .sicher"); if(n) n.focus(); return; } KONTO.loeschen=""; kontoTun("Wird gelöscht …",tun); },"btn small"+(frage?" sicher":"")); b.setAttribute("aria-label",frage?`${name} wirklich löschen`:`${name} löschen`); return b; }
 function teilLaden(t){ kontoTun(`„${t.name}“ wird geladen …`,async()=>{
@@ -108,6 +150,7 @@ function kontoTeilNeu(){
     f.onsubmit=ev=>{ ev.preventDefault(); const t={name:n.value.trim(),kategorie:k.value.trim(),beschreibung:b.value.trim(),urheber:u.value.trim(),lizenz:w.value,
         datei:(n.value.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"").slice(0,60)||"teil")+"_"+Date.now().toString(36)+".stl"};
       kontoTun("Teil wird hochgeladen …",async()=>{ await teilSpeichern(s,t); await kontoLaden(); return `„${t.name}“ ist in der Datenbank.`; }); }; });
+  d.append(kontoKnopf("Fehlende Vorschaubilder erzeugen",vorschauErgaenzen));
   return d;
 }
 async function teilSpeichern(datei,t){
@@ -116,6 +159,7 @@ async function teilSpeichern(datei,t){
   await dbDateiSpeichern("teile",t.datei,puffer);
   try{ await dbAnlegen("teile",{name:t.name,beschreibung:t.beschreibung||"",kategorie:t.kategorie||"Sonstiges",lizenz:t.lizenz||"cc-by",urheber:t.urheber||"",datei:t.datei,groesse:datei.size,masse:[0,2,4].map(i=>Math.round((bb[i+1]-bb[i])*10)/10)}); }
   catch(e){ try{ await dbDateienLoeschen("teile",[t.datei]); }catch(x){} throw e; }
+  try{ await vorschauSpeichern(t.datei,puffer); }catch(e){ console.warn("Vorschaubild",e); }   // ohne Bild bleibt das Teil trotzdem nutzbar
 }
 
 /* ---------- Eigene Projekte ---------- */

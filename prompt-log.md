@@ -3619,3 +3619,34 @@ Der Code für Prompt 119 entstand in einem anderen Chat und kam als ZIP-Datei in
 **Dateien:** datenbank/README.md, prompt-log.md (die Teile selbst nur lokal)
 
 **Commit-Nachricht:** Prompt 127: Nutprofile mit Zubehör für die Datenbank vorbereitet
+
+---
+
+## Prompt 128 – Vorschaubilder der Teile, Beschreibung hinter Info-Knopf (18.12.2026)
+
+**Vorher (ohne Änderung, nicht eigens protokolliert):** Lioba hat die Datenschutzerklärung zurückgestellt; die Prüfung „alle Daten hochgeladen?“ ergab 42 von 42 Teilen, gleiche Dateigröße wie im Ordner.
+
+**Fehler dabei:** Zum Prüfen habe ich `dbSitzung()` ohne Angabe aufgerufen. Die Funktion liest nicht nur, sondern löscht ohne Angabe die Sitzung. Lioba war dadurch im Browser-Fenster der App abgemeldet und musste sich neu anmelden. Daten waren nicht betroffen.
+
+**Prompts:**
+> Ich habe mich wieder angemeldet. Kannst du die Datenbank so organisieren, dass man eventuell ein kleines Vorschaubild dieser Daten sieht?
+
+> Du kannst das gerne online stellen. Ich finde nur beim Handy müssten gerade da die Textinfos unter einem Info-Button verschwinden, weil sonst scrollt man ja ohne Ende, weil man ständig den Text im Weg hat. Sowas würde ich auch generell immer sagen, je mehr Text hinter einem Info-Button versteckt ist, desto übersichtlicher wird Desktop und App.
+
+**Ergebnis:**
+- **Vorschaubild je Teil:** Beim Hochladen zeichnet die App ein PNG (160 × 160 px, grün, schräg von oben, durchsichtiger Hintergrund) und legt es in der Ablage „teile“ unter `vorschau/<Name>.png` ab. Die Liste lädt die Bilder nach (höchstens vier gleichzeitig).
+- **Knopf „Fehlende Vorschaubilder erzeugen“** (nur Administration, unter „Teile hinzufügen“): lädt jede STL ohne Bild, zeichnet es und speichert es. Für die 42 vorhandenen Teile.
+- **Löschen** eines Teils löscht sein Bild mit.
+- **Beschreibung hinter dem Info-Knopf:** In der Liste stehen nur Bild, Name, Kategorie und Maße; die Beschreibung öffnet das „i“ neben dem Namen (gleicher Info-Knopf wie in den Arbeitsschritten).
+- **Datenbank unverändert:** Die Ablage „teile“ nimmt auch Bilder an; es gelten dieselben Regeln (lesen angemeldet, schreiben Administration).
+- Kleinigkeit: In der lokalen `teile.json` stehen Dezimalzahlen der Profilteile jetzt mit Komma (8,2 mm statt 8.2 mm). In der Datenbank steht noch der Punkt.
+
+**Grundsatz für später:** Längere Texte gehören hinter einen Info-Knopf (Liobas Wunsch, gilt für Desktop und App).
+
+**Geprüft (mit tests/konto-mock.js, nicht mit der echten Datenbank):** Hochladen mit Bild, nachträgliches Erzeugen (2 erzeugt, zweiter Klick: „Alle Teile haben schon ein Vorschaubild“), Info-Knopf auf und zu, 390 × 844 hell, 320 × 568 dunkel (nichts ragt heraus), 1280 × 800, Konsole ohne Fehler. **Nicht geprüft:** echte Datenbank, iPhone.
+
+**Bilder:** 128-vorschaubilder-handy.jpg (erster Stand, Beschreibung noch offen), 128-info-knopf-handy.jpg
+
+**Dateien:** js/konto/konto.js, js/konto/verbindung.js, css/konto.css, tests/konto-mock.js, index.html und Testseiten (v=128), prompt-log.md
+
+**Commit-Nachricht:** Prompt 128: Vorschaubilder der Teile und Beschreibung hinter Info-Knopf

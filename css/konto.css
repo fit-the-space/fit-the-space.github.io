@@ -24,6 +24,13 @@
 .konto-wahl button{min-height:44px}
 .konto-liste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .konto-liste li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:2px solid var(--line);border-radius:10px;padding:10px 12px}
+/* Prompt 128: Vorschaubild links neben dem Teil */
+.konto-bild{flex:0 0 64px;height:64px;align-self:flex-start;border-radius:8px;background:var(--soft);overflow:hidden}
+.konto-bild img{width:100%;height:100%;object-fit:contain;display:block}
+.konto-liste li.mit-bild .konto-text{flex-basis:120px}
+.konto-liste li.mit-bild .konto-text strong{hyphens:auto;overflow-wrap:break-word;min-width:0}
+.konto-liste li.mit-bild .info-zeile{min-width:0}
+.konto-liste li.mit-bild .info-knopf{flex:none}
 .konto-text{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
 .konto-text small,.konto-wer small{color:var(--muted);font-size:12px}
 .konto .btn.small{min-height:44px;box-shadow:none;border-color:var(--line)}

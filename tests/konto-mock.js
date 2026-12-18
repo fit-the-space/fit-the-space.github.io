@@ -26,7 +26,7 @@
       if(me==="POST"){ const z={id:crypto.randomUUID(),nutzer:id,geaendert:new Date().toISOString(),...b}; M.projekte.push(z); return J([z],201); }
       if(me==="PATCH"){ meine.forEach(x=>Object.assign(x,b)); return J(meine); } M.projekte=M.projekte.filter(x=>!meine.includes(x)); return J(null); }
     if(p==="/rest/v1/rpc/konto_loeschen"){ if([...M.dateien.keys()].some(k=>k.startsWith("eigene/"+id))) return J({message:"dateien_vorhanden"},400); M.projekte=M.projekte.filter(x=>x.nutzer!==id); delete M.nutzer[ich[0]]; return J(null); }
-    if(p==="/storage/v1/object/list/eigene") return J([...M.dateien.keys()].filter(k=>k.startsWith("eigene/"+b.prefix+"/")).map(k=>({id:k,name:k.split("/").pop()})));
+    let l; if(l=p.match(/^\/storage\/v1\/object\/list\/(.+)$/)) return J([...M.dateien.keys()].filter(k=>k.startsWith(l[1]+"/"+b.prefix+"/")).map(k=>({id:k,name:k.split("/").pop()})));
     let m; if(m=p.match(/^\/storage\/v1\/object\/authenticated\/(.+)$/)) return M.dateien.has(m[1])?new Response(M.dateien.get(m[1])):J({error:"not_found"},400);
     if(m=p.match(/^\/storage\/v1\/object\/(.+)$/)){ if(me==="DELETE"){ b.prefixes.forEach(x=>M.dateien.delete(m[1]+"/"+x)); return J([]); } M.dateien.set(m[1],o.body); return J({Key:m[1]}); }
     return J({message:"unbekannt "+p},404); };

@@ -68,7 +68,9 @@ const dbAnlegen=async(tabelle,zeile)=>(await dbMit("/rest/v1/"+tabelle,{methode:
 const dbAendern=async(tabelle,id,werte)=>(await dbMit(`/rest/v1/${tabelle}?id=eq.${id}`,{methode:"PATCH",daten:werte,kopf:{Prefer:"return=representation"}}))[0]||null;
 const dbLoeschen=(tabelle,id)=>dbMit(`/rest/v1/${tabelle}?id=eq.${id}`,{methode:"DELETE"});
 const dbDateiLaden=(ablage,pfad)=>dbMit(`/storage/v1/object/authenticated/${ablage}/${pfad}`,{art:"blob"});
-const dbDateiSpeichern=(ablage,pfad,inhalt)=>dbMit(`/storage/v1/object/${ablage}/${pfad}`,{methode:"POST",roh:new Blob([inhalt],{type:"model/stl"}),kopf:{"Content-Type":"model/stl","x-upsert":"true"}});
+const dbDateiSpeichern=(ablage,pfad,inhalt,typ="model/stl")=>dbMit(`/storage/v1/object/${ablage}/${pfad}`,{methode:"POST",roh:new Blob([inhalt],{type:typ}),kopf:{"Content-Type":typ,"x-upsert":"true"}});
+// Dateinamen in einem Ordner der Ablage (Prompt 128: vorhandene Vorschaubilder)
+const dbDateiListe=async(ablage,ordner)=>(await dbMit(`/storage/v1/object/list/${ablage}`,{methode:"POST",daten:{prefix:ordner,limit:1000,offset:0}})).filter(d=>d.id).map(d=>d.name);
 const dbDateienLoeschen=(ablage,pfade)=>pfade.length?dbMit(`/storage/v1/object/${ablage}`,{methode:"DELETE",daten:{prefixes:pfade}}):null;
 async function dbEigeneDateien(){ const ich=DB.sitzung.user.id; return (await dbMit("/storage/v1/object/list/eigene",{methode:"POST",daten:{prefix:ich,limit:100,offset:0}})).filter(d=>d.id).map(d=>ich+"/"+d.name); }
 async function dbKontoLoeschen(){ await dbDateienLoeschen("eigene",await dbEigeneDateien()); await dbMit("/rest/v1/rpc/konto_loeschen",{methode:"POST",daten:{}}); dbSitzung(null); }
