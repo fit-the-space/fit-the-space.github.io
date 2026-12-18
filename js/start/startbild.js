@@ -9,7 +9,11 @@ const START_BILDER=[
     ${cBlase(34,52,300,70,["Türschild für Mia"],84,146,30)}${cGruppe(206,196,1,cSchild(190,84,42),-3)}`},
   {film:"halter", text:"Wandhalter", vb:"0 0 400 260", bild:()=>`<rect x="-400" y="-400" width="1200" height="1060" fill="${CF.papier}"/>${Array.from({length:9},(_,i)=>`<path d="M-400 ${i*70-210}H800${Array.from({length:9},(_,j)=>`M${j*140-400+(i%2)*70} ${i*70-210}v70`).join("")}" stroke="${CF.grau}" stroke-width="5"/>`).join("")}${cGruppe(206,146,1.12,cHalter())}`},
   {film:"adapter", text:"Adapter für Rohre", vb:"0 0 400 260", bild:()=>`<rect x="-400" y="-400" width="1200" height="1060" fill="${CF.grau}"/>${cRaster(60,230,190)}${cGruppe(200,150,1,cRohrL()+cRohrR()+cAdapter(),-5)}`},
-  {film:"stl", text:"STL ändern", vb:"0 0 400 260", bild:()=>`<rect x="-400" y="-400" width="1200" height="1060" fill="${CF.gruen}"/>${cRaster(360,230,190)}${cBox({x:218,y:138,L:200,B:88,H:52,w:8,farben:[CF.weiss,CF.grau,CF.grau2]})}${cGruppe(140,214,1,`<path d="M-92 0L-62 -24V-9H62V-24L92 0L62 24V9H-62V24Z" fill="${CF.gelb}" ${cStrich(5)}/>`,30)}`}
+  {film:"stl", text:"STL ändern", vb:"0 0 400 260", bild:()=>`<rect x="-400" y="-400" width="1200" height="1060" fill="${CF.gruen}"/>${cRaster(360,230,190)}${cBox({x:218,y:138,L:200,B:88,H:52,w:8,farben:[CF.weiss,CF.grau,CF.grau2]})}${cGruppe(140,214,1,`<path d="M-92 0L-62 -24V-9H62V-24L92 0L62 24V9H-62V24Z" fill="${CF.gelb}" ${cStrich(5)}/>`,30)}`},
+  /* Prompt 165: Handy vor der Wand, auf dem Bildschirm hängt der Halter */
+  {film:"foto", text:"Foto und Kamera", vb:"0 0 400 260", bild:()=>`<rect x="-400" y="-400" width="1200" height="1060" fill="${CF.gelb}"/>${cMauer(-420,-40,1240,360,56)}
+    <rect x="246" y="40" width="96" height="70" fill="${CF.weiss}" ${cStrich(5)}/><path d="M258 100L278 70L296 90L312 60L330 100" fill="none" ${cStrich(5)}/>
+    ${cGruppe(200,150,1,`<rect x="-62" y="-98" width="124" height="196" rx="20" fill="${CF.schwarz}" ${cStrich(5)}/><rect x="-50" y="-84" width="100" height="168" rx="12" fill="${CF.weiss}"/><rect x="-50" y="-84" width="100" height="168" rx="12" fill="${CF.gelb}" fill-opacity=".25"/>${cGruppe(0,6,.62,cHalterTeil())}`,-4)}`}
 ];
 const startOffen=()=>!$("startbild").hidden;
 const nochLeer=()=>!state.kette.glieder.length&&!state.kette.eingaben.length;

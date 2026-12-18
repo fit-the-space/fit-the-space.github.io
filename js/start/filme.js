@@ -146,4 +146,71 @@
         +cAn("pop",.1,.5,lochkasten(320,340,350,[CF.gruen,CF.gruen2,CF.gruen3],150,cVon(1.2,.9,0,-460,0,0,`<g transform="matrix(.866 .5 -.866 .5 320 306)">${cGruppe(0,0,1.22,cWerkzeug(CF.gelb))}</g>`)))
         +cDaumen(2.8,790,390)+cAn("pop",2.3,.4,cKnall(650,110,160,76,"PASST!",40))}
   ]};
+
+  /* ---------- Foto und Kamera (Prompt 165) ----------
+     Ein Weg ohne Messschieber: Gegenstand auf einem Blatt fotografieren, Umriss übernehmen, Halter darum, dann mit der
+     Handy-Kamera in echter Größe an der Wand ansehen. Texte wie in foto.js und wandansicht.js; ändern sie sich, hier mitziehen. */
+  const ROT="#e5484d", TISCH="#5b5b55";
+  // Handy von vorn, Mitte im Ursprung; inhalt wird auf den Bildschirm (b × h) zugeschnitten
+  const handy=(b,h,inhalt)=>{ const id="cfh"+(++cNr), r=b*.13;
+    return `<rect x="${-b/2-14+8}" y="${-h/2-14+9}" width="${b+28}" height="${h+28}" rx="${r+12}" fill="${CF.schwarz}"/><rect x="${-b/2-14}" y="${-h/2-14}" width="${b+28}" height="${h+28}" rx="${r+12}" fill="${CF.schwarz}" ${cStrich(5)}/>
+      <clipPath id="${id}"><rect x="${-b/2}" y="${-h/2}" width="${b}" height="${h}" rx="${r}"/></clipPath><g clip-path="url(#${id})"><rect x="${-b/2}" y="${-h/2}" width="${b}" height="${h}" fill="${CF.weiss}"/>${inhalt}</g>
+      <rect x="-22" y="${-h/2-6}" width="44" height="8" rx="4" fill="#333"/>`; };
+  // Blatt mit Fernbedienung von oben; (0,0) = Mitte des Blatts, A4 hochkant
+  const blatt=(s=1,umriss=0)=>cGruppe(0,0,s,`<rect x="-105" y="-148" width="210" height="297" fill="${CF.weiss}" ${cStrich(4)}/>`+cGruppe(0,10,.9,cFernbedienung())
+    +(umriss?cAn("da",umriss,.4,`<rect x="-32" y="-96" width="64" height="150" rx="16" fill="none" stroke="${ROT}" stroke-width="7"/>`):""));
+  // Wand mit Bild und Steckdose: die Kamera braucht etwas, woran sie die Wand erkennt
+  const wandMitBild=(x,y,b,h)=>cMauer(x,y,b,h)+`<rect x="${x+b*.62}" y="${y+h*.16}" width="${b*.22}" height="${b*.16}" fill="${CF.gelb}" ${cStrich(6)}/><path d="M${x+b*.65} ${y+h*.16+b*.13}L${x+b*.7} ${y+h*.16+b*.07}L${x+b*.74} ${y+h*.16+b*.11}L${x+b*.78} ${y+h*.16+b*.05}L${x+b*.82} ${y+h*.16+b*.13}" fill="none" ${cStrich(5)}/>`
+    +`<rect x="${x+b*.12}" y="${y+h*.78}" width="44" height="44" rx="8" fill="${CF.weiss}" ${cStrich(5)}/><circle cx="${x+b*.12+15}" cy="${y+h*.78+22}" r="4" fill="${CF.schwarz}"/><circle cx="${x+b*.12+29}" cy="${y+h*.78+22}" r="4" fill="${CF.schwarz}"/>`;
+  FILME.foto={name:"Foto und Kamera", szenen:[
+    {name:"Ohne Messschieber", dauer:6, text:"Keinen Messschieber zur Hand? Ein Foto vom Gegenstand reicht.",
+      bild:()=>grund(CF.gelb)+cRaster(860,60,260)
+        +cAn("pop",.1,.5,cGruppe(300,330,1.9,cFernbedienung(),-8))
+        +cAn("pop",1,.4,cNotiz(560,60,340,116,["Wie groß ist","die eigentlich?"],32))
+        +cVon(2.2,.8,460,120,0,0,cGruppe(700,360,1,handy(150,250,`<rect x="-75" y="-125" width="150" height="250" fill="${TISCH}"/>`+cGruppe(0,0,.62,`<rect x="-105" y="-148" width="210" height="297" fill="${CF.weiss}" ${cStrich(4)}/>`))+cHand(84,50,"griff",{s:.9,dreh:-4})))
+        +cAn("pop",3.4,.4,cKnall(470,470,130,62,"FOTO!",34,CF.weiss))},
+    {name:"Aufs Papier legen", dauer:8, text:"Wähle „Gegenstand fotografieren“. Leg ein weißes Blatt auf einen dunkleren Tisch und den Gegenstand ganz darauf.",
+      bild:()=>grund(TISCH)+cAn("rein",.1,.5,cKarte(40,40,330,120,CF.gruen)+cText(205,94,"GEGENSTAND",24,{titel:true,mitte:true})+cText(205,128,"FOTOGRAFIEREN",24,{titel:true,mitte:true}))
+        +cTipp(.9,300,130,2)
+        +cAn("pop",2.2,.45,cGruppe(640,280,1.55,`<rect x="-105" y="-148" width="210" height="297" fill="${CF.weiss}" ${cStrich(4)}/>`))
+        +cVon(3.3,1.1,380,-460,0,0,cGruppe(640,295,1.4,cFernbedienung()))+cVon(3.3,1.1,380,-460,0,0,cVon(4.8,.7,0,0,380,-460,cHand(640,330,"halten",{s:1.1,dreh:180})))
+        +cAn("pop",5.3,.4,cKnall(250,400,170,70,"GANZ DRAUF!",26,CF.weiss))},
+    {name:"Fotografieren", dauer:8.5, text:"Fotografiere gerade von oben, aus etwa einem Meter. Alle vier Ecken des Blatts müssen im Bild sein, ohne Blitz.",
+      bild:()=>grund(CF.papier)+cRaster(200,300,260)
+        // von der Seite: Handy über dem Blatt, Blick nach unten
+        +`<rect x="40" y="440" width="420" height="40" rx="6" fill="${TISCH}" ${cStrich(5)}/><rect x="100" y="430" width="300" height="10" fill="${CF.weiss}" ${cStrich(4)}/><rect x="190" y="410" width="120" height="20" rx="8" fill="${CF.schwarz}"/>`
+        +cAn("da",1,.4,`<path d="M250 150L100 430H400Z" fill="${CF.gelb}" fill-opacity=".45" stroke="${CF.schwarz}" stroke-width="4" stroke-dasharray="14 10"/>`)
+        +cVon(.2,.8,0,-300,0,0,`<rect x="170" y="128" width="160" height="22" rx="8" fill="${CF.schwarz}"/>`+cHand(170,124,"griff",{s:.75,dreh:-4,links:true}))
+        +cText(250,520,"etwa 1 m",28,{mitte:true})
+        // Bildschirm: Blatt mit vier Ecken
+        +cAn("rein",.3,.5,cGruppe(720,270,1,handy(260,440,`<rect x="-130" y="-220" width="260" height="440" fill="${TISCH}"/>`+blatt(.95)
+          +[[-100,-141],[100,-141],[100,141],[-100,141]].map(([x,y],i)=>cAn("pop",2.2+i*.45,.35,`<circle cx="${x}" cy="${y}" r="15" fill="${CF.gelb}" ${cStrich(4)}/>`)).join("")
+          +`<circle cx="0" cy="186" r="24" fill="${CF.weiss}" ${cStrich(5)}/>`+cAn("da",5.2,.05,cAn("fort",5.35,.5,`<rect x="-130" y="-220" width="260" height="440" fill="${CF.weiss}"/>`)))))
+        +cTipp(4.4,720,456,6.2)+cAn("pop",5.4,.4,cKnall(470,90,140,66,"KLICK!",34))},
+    {name:"Umriss prüfen", dauer:9.5, text:"Die App findet den Umriss. Prüf die rote Linie, wähl „Halterung“, trag ein, wie hoch der Gegenstand ist, und tipp auf „Übernehmen“.",
+      bild:()=>grund(CF.grau)+cRaster(760,270,300,.12)
+        +cAn("rein",.1,.5,cKarte(40,40,330,460,TISCH)+cGruppe(205,270,1.32,blatt(1,1.2)))
+        +cAn("pop",1.6,.4,`<rect x="60" y="56" width="290" height="50" rx="12" fill="${CF.weiss}" ${cStrich(4)}/>`+cText(205,90,"Erkannt: 45 × 170 mm",24,{mitte:true}))
+        +cAn("rein",.3,.5,cKarte(410,40,510,460)+cText(440,94,"Was soll daraus werden?",26)
+          +`<rect x="440" y="116" width="450" height="60" rx="30" fill="${CF.weiss}" ${cStrich(5)}/><path d="M590 116V176M740 116V176" ${cStrich(4)}/>`
+          +cText(515,155,"Halterung",24,{mitte:true})+cText(665,155,"Box",24,{mitte:true})+cText(815,155,"Schublade",24,{mitte:true})+feld(440,214,240,"Tiefe"))
+        +cAn("da",2.6,.2,`<path d="M470 116H590V176H470A30 30 0 0 1 470 116Z" fill="${CF.gruen}" ${cStrich(5)}/>`+cText(515,155,"Halterung",24,{mitte:true}))+cTipp(2.2,560,150,3.3)
+        +wert(4,440,214,"20")
+        +cAn("pop",4.8,.45,cAn("druck",6,.4,cKnopf(440,364,330,76,"ÜBERNEHMEN",26)))+cTipp(5.4,640,402,6.8)
+        +cAn("pop",7,.4,cKnall(800,330,100,62,"OK!",34))},
+    {name:"Halter darum", dauer:7, text:"Daraus wird ein Halter, der genau um die Fernbedienung passt. Befestigung und Maße änderst du wie gewohnt.",
+      bild:()=>grund(CF.gruen)+cStrahlen(660,290,900,"#b6e056",18)
+        +cAn("rein",.1,.5,cKarte(40,110,400,300)+cText(70,168,"Dein Bauplan",26,{titel:true})
+          +cAn("da",.8,.3,cText(70,232,"Gegenstand vom Foto",26))+cAn("da",1.4,.3,cText(70,284,"45 × 170 × 20 mm",24,{fett:false}))
+          +cAn("da",2,.3,cText(70,356,"Halter um den Gegenstand",26)))
+        +cAn("pop",2.6,.5,cGruppe(670,300,1.8,cHalter()))+cAn("pop",4,.4,cKnall(820,96,124,64,"GENAU!",31))},
+    {name:"Mit der Kamera ansehen", dauer:10, text:"Tipp auf „Mit der Kamera ansehen“ und richte das Handy auf deine Wand, etwa einen Meter entfernt. Der Halter erscheint in echter Größe.",
+      bild:()=>grund(CF.papier)+wandMitBild(0,0,960,540)
+        +cAn("pop",.2,.45,cAn("druck",1.3,.4,cKnopf(36,36,520,76,"MIT DER KAMERA ANSEHEN",22)))+cTipp(.8,300,76,2)
+        +cVon(2.2,.9,0,560,0,0,cAn("huepf",3.3,1.4,cGruppe(560,300,1,handy(230,380,
+          `<g transform="translate(-560 -300)">${wandMitBild(0,0,960,540)}</g><rect x="-115" y="-190" width="230" height="380" fill="${CF.gelb}" fill-opacity=".12"/>`
+          +cAn("pop",4.8,.5,cGruppe(-10,20,.9,cHalterTeil())))+cHand(124,70,"griff",{s:1,dreh:-4})),"animation-iteration-count:2"))
+        +cAn("pop",6.2,.4,cKnall(250,330,190,74,"ECHTE GRÖSSE!",24,CF.gelb))+cAn("pop",7.2,.4,cNotiz(40,420,330,80,["Langsam bewegen"],28))},
+    cfDruckSzene("halter")
+  ]};
 }

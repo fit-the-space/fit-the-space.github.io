@@ -6,10 +6,11 @@
 /* Kopf wie in der App (Prompt 47): gleiche Regeln (header, h1) aus style.css, gleiche Höhe, gleicher Platz */
 .startbild>.start-seite{padding-top:28px;gap:22px}
 .start-kopf p{position:relative;z-index:1;display:flex;align-items:center;min-height:36px;margin:26px 0 0;font-size:17px;line-height:1.3;font-weight:600;max-width:calc(100% - 230px)}   /* Platz für das Symbol */
-/* Comic-Seite: ein großes Bild, vier kleine. Jedes Bild ist ein Knopf und startet seinen Film. */
-.start-comic{position:relative;flex:1 1 auto;display:grid;grid-template-columns:1.5fr 1fr 1fr;grid-template-rows:minmax(180px,1fr) minmax(180px,1fr);gap:12px}
+/* Comic-Seite: ein großes Bild, fünf kleine (Prompt 165: Variante A – großes Bild oben links über 2 × 2 Felder, die kleinen
+   rechts daneben und darunter). Jedes Bild ist ein Knopf und startet seinen Film. */
+.start-comic{position:relative;flex:1 1 auto;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:repeat(3,minmax(130px,1fr));gap:12px}
 .comic-feld{position:relative;display:block;overflow:hidden;min-width:0;min-height:0;margin:0;padding:0;background:#efefea;color:#111;text-align:left;cursor:pointer;border:3px solid var(--line);border-radius:8px;box-shadow:5px 5px 0 var(--shadow)}
-.comic-feld.gross{grid-row:1/3}
+.comic-feld.gross{grid-row:1/3;grid-column:1/3}
 .comic-feld svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
 .comic-text{position:absolute;left:0;top:0;background:#fff;color:#111;border:solid #111;border-width:0 3px 3px 0;border-radius:0 0 8px 0;padding:6px 12px;font:700 15px/1.25 var(--body)}
 .gross .comic-text{font:800 20px/1.2 var(--display);padding:12px 18px}
@@ -46,8 +47,9 @@
   .startbild>.start-film{gap:12px;padding-top:14px}
   .startbild>.start-seite{gap:14px}
   .start-kopf p{font-size:15px}
-  .start-comic{grid-template-columns:1fr 1fr;grid-template-rows:minmax(190px,1.5fr) minmax(112px,1fr) minmax(112px,1fr);gap:10px}
+  .start-comic{grid-template-columns:1fr 1fr;grid-template-rows:minmax(190px,1.5fr) repeat(3,minmax(104px,1fr));gap:10px}
   .comic-feld.gross{grid-row:auto;grid-column:1/3}
+  .start-comic>.comic-feld:last-child{grid-column:1/3}   /* fünftes kleines Bild breit unten (Prompt 165) */
   .comic-feld{box-shadow:3px 3px 0 var(--shadow)}
   .comic-text{font-size:13px;padding:4px 8px}
   .gross .comic-text{font-size:15px;padding:8px 12px}

@@ -4638,3 +4638,40 @@ Die Adresse der Seite bleibt gleich, das Aussehen ändert sich nicht.
 **Dateien:** js/operationen/operationen.js, js/main.js, index.html und Testseiten (v=164), manifest.webmanifest, prompt-log.md
 
 **Commit-Nachricht:** Prompt 164: Strecken merkt sich jede Richtung
+
+---
+
+## Prompt 165 – Neuer Film „Foto und Kamera“ (18.12.2026)
+
+**Prompts:**
+> Bei den Videos würde ich jetzt noch mal gucken, ob wir vielleicht ein Video machen können mit dem Aufnehmen von einem Teil mit der Kamera und wie man das mit der Kamera an die Wand wirft. Vielleicht kann man das in einem Video vereinen.
+
+> Eigener Film
+
+> Variante A
+
+> Online stellen
+
+**Vorgehen:** Erst nachgesehen, wie die Filme gebaut sind (gezeichnete SVG-Szenen, film.js/filme.js/zeichnen.js) und wie Fotografieren (foto.js) und Kamera-Ansicht (wandansicht.js) in der App ablaufen. Ablauf mit sieben Szenen vorgeschlagen und gefragt, ob eigener Film oder im Film „Wandhalter“. Lioba: eigener Film. Dann gezeichnet, Szenen einzeln angesehen, zwei Varianten der Startseite gezeigt (165-varianten-startseite.png), Lioba: Variante A.
+
+**Der Film (js/start/filme.js, FILME.foto, etwa 59 s):**
+1. Ohne Messschieber – „Wie groß ist die eigentlich?“, Handy in der Hand
+2. Aufs Papier legen – „Gegenstand fotografieren“, weißes Blatt auf dunklerem Tisch
+3. Fotografieren – von der Seite: Handy etwa 1 m über dem Blatt; Bildschirm: vier Ecken, Auslöser, „KLICK!“
+4. Umriss prüfen – rote Linie, „Erkannt: 45 × 170 mm“, „Halterung“, Tiefe 20 mm, „Übernehmen“
+5. Halter darum – im Bauplan „Gegenstand vom Foto“ und „Halter um den Gegenstand“
+6. Mit der Kamera ansehen – der Bildschirm zeigt die Wand dahinter wie eine Kamera, darauf der Halter, „ECHTE GRÖSSE!“, „Langsam bewegen“
+7. Speichern und drucken (bekannte Druck-Szene)
+Texte aus den Hinweisen der App übernommen. Neu gezeichnet: Handy, Blatt, Wand mit Bild und Steckdose.
+
+**Startseite (css/startbild.css, js/start/startbild.js):** Sechste Kachel „Foto und Kamera“. Laptop: großes Bild oben links über 2 × 2 Felder, fünf gleich große kleine rechts daneben und darunter. Handy: neue Kachel breit unter den vier kleinen.
+
+**Fehler (ehrlich):** Beim Ändern per PowerShell hieß eine Liste $P und der Dateipfad $p – PowerShell unterscheidet das nicht. Dadurch entstand eine falsche Datei „System.Object[] …“ im Projektordner; sofort gelöscht, filme.js war nicht betroffen. Außerdem saßen die Hände in Szene 1 und 6 zuerst in der Gruppe des Handys und waren weit verschoben; in Szene 3 lief der Arm durch das Handy – beim Ansehen der Szenen gefunden und korrigiert.
+
+**Geprüft:** Alle Szenen einzeln angesehen; Startseite 1280 × 800 dunkel (sechs Kacheln ohne Scrollen), 390 × 844 und 320 × 568 hell (kein waagrechtes Scrollen, Filmauswahl mit sechs Bildchen passt); keine Fehler in der Konsole.
+
+**Bilder:** 165-film-szenen.png, 165-varianten-startseite.png, 165-startseite-laptop-dunkel.png, 165-film-klein.jpg
+
+**Dateien:** js/start/filme.js, js/start/startbild.js, css/startbild.css, index.html und Testseiten (v=165), manifest.webmanifest, prompt-log.md
+
+**Commit-Nachricht:** Prompt 165: Neuer Film „Foto und Kamera“
