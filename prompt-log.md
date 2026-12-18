@@ -3595,3 +3595,27 @@ Der Code für Prompt 119 entstand in einem anderen Chat und kam als ZIP-Datei in
 **Dateien:** datenbank/README.md, prompt-log.md (die Teile selbst nur lokal)
 
 **Commit-Nachricht:** Prompt 126: 19 neue Teile für die Datenbank vorbereitet
+
+---
+
+## Prompt 127 – Nutprofile mit Zubehör für die Datenbank (18.12.2026)
+
+**Prompts:**
+> Könntest du auch noch ein Item-Profil oder ein Bosch-Profil erzeugen? In mehreren Größen. Und zugehörige Bauteile dazu?
+
+> Alle 15 ablegen
+
+**Ergebnis:** 15 Teile, vorher als Übersicht gezeigt, in `datenbank/startteile` abgelegt (jetzt 42 Teile, Kategorie „Nutprofile“):
+- **Nutprofile** im Raster wie item: 20 × 20 mit Nut 5, 30 × 30 mit Nut 6, 40 × 40 mit Nut 8, je 100 mm lang (in der App mit „Strecken“ auf jede Länge).
+- **Zubehör je Größe:** Nutenstein mit Sechskant für eine Mutter (M4, M5, M6), Winkel mit Führungen in der Nut, Endkappe mit vier Zapfen, Nutabdeckung (rastet hinter der Wand ein).
+- Gebaut mit der CAD-Bibliothek manifold auf dem Rechner, Lizenz CC BY, Urheber „FIT THE SPACE“.
+
+**Entscheidung:** Raster von item, weil die Größen 20/30/40 mit Nut 5/6/8 verbreitet sind. Bosch Rexroth hat andere Nuten (z. B. Nut 8 bei 30, Nut 10 bei 40/45) und wurde nicht gezeichnet. Die Nuten sind nachempfunden, nicht an Originalen gemessen; die Beschreibung sagt, dass gedruckte Profile weniger tragen als Aluminium.
+
+**Geprüft:** Nutenstein, Endkappe und Nutabdeckung rechnerisch im Profil platziert: Sie schneiden das Profil nicht und liegen ganz in der Nut. Alle 15 Dateien mit dem Leser der App eingelesen, Maße wie angegeben. **Nicht geprüft:** Probedruck, Passung in echte Aluprofile, Hochladen in die Datenbank (macht Lioba).
+
+**Bild:** 127-nutprofile.png
+
+**Dateien:** datenbank/README.md, prompt-log.md (die Teile selbst nur lokal)
+
+**Commit-Nachricht:** Prompt 127: Nutprofile mit Zubehör für die Datenbank vorbereitet

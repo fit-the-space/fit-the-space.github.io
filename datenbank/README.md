@@ -40,7 +40,7 @@ Claude die Projekt-Adresse (`https://….supabase.co`) und den **Publishable key
 **Nie weitergeben:** den „secret key“ (`sb_secret_…`), „service_role“ und das Datenbank-Passwort.
 
 ## 8. Startteile hochladen
-In der App als Administratorin anmelden → „Teile“ → „Teile hinzufügen“ → alle Dateien aus dem Ordner `datenbank/startteile` auf einmal auswählen (27 STL und `teile.json`). Der Ordner liegt nur auf deinem Rechner. Teile, die schon in der Datenbank sind, überspringt die App; nach einer Ergänzung (Prompt 126: 19 neue Teile) also einfach wieder alle Dateien wählen.
+In der App als Administratorin anmelden → „Teile“ → „Teile hinzufügen“ → alle Dateien aus dem Ordner `datenbank/startteile` auf einmal auswählen (42 STL und `teile.json`). Der Ordner liegt nur auf deinem Rechner. Teile, die schon in der Datenbank sind, überspringt die App; nach einer Ergänzung (Prompt 126: 19 neue Teile, Prompt 127: 15 Teile für Nutprofile) also einfach wieder alle Dateien wählen.
 
 ## Gut zu wissen
 - Kostenlos sind 0,5 GB Datenbank und 1 GB Dateien. Je Konto sind 20 Projekte und 30 STL-Dateien möglich.
