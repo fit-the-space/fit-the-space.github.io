@@ -3527,3 +3527,40 @@ Der Code für Prompt 119 entstand in einem anderen Chat und kam als ZIP-Datei in
 **Dateien:** icons/ (vier PNG), manifest.webmanifest, index.html und Testseiten (v=123), prompt-log.md
 
 **Commit-Nachricht:** Prompt 123: App-Symbol mit schräger Schrift
+
+---
+
+## Prompt 124 – Varianten mit größerem Viereck, erst zeigen (18.12.2026)
+
+**Prompt:**
+> Also das Ding mit dem Viereck in der Mitte finde ich eigentlich gar nicht so schlecht. Könntest du, bevor du das pusht, mir erst die Varianten zeigen? Vielleicht könnte man ja das Viereck ein bisschen größer machen. Das mit der schrägen Schrift sieht man kaum als Unterschied, finde ich.
+
+**Fehler:** In Prompt 123 habe ich die schräge Schrift selbst ausgewählt und sofort gepusht, ohne Lioba die Varianten zu zeigen. Sie hätte das Viereck gewählt. Ab jetzt werden Gestaltungsänderungen erst als Bild gezeigt und erst nach ihrer Wahl gepusht.
+
+**Ergebnis:** Sechs Varianten mit gelbem Viereck (Platte mit Loch) gezeigt, groß und in echter Symbolgröße, nichts eingebaut: wie in Prompt 123, mittel, groß, groß mit Schatten, sehr groß, groß auf den Kreisen. Empfohlen: groß mit Schatten.
+
+**Bild:** 124-logo-viereck-varianten.png
+
+---
+
+## Prompt 125 – App-Symbol mit gelbem Viereck (18.12.2026)
+
+**Prompts:**
+> Eigentlich finde ich 6 gut. Ich würde nur den Kreis da drunter wegnehmen. Der muss da nicht noch rausgucken.
+
+> 6a
+
+**Zwischenschritt:** Vier Abwandlungen von Nr. 6 gezeigt: wie vorhin, innerer Ring weg (6a), Viereck etwas größer, zwei Ringe weg. Lioba hat 6a gewählt.
+
+**Ergebnis:**
+- Das App-Symbol zeigt rechts unten ein gelbes Viereck mit Loch und schwarzem Schatten, wie die Platten oben in der App. Es liegt in den Kreisen; der Ring direkt darum ist weggenommen.
+- Die Schrift steht wieder gerade (die schräge Schrift aus Prompt 123 ist zurückgenommen).
+- Das Symbol im Browser-Tab ist unverändert (Kreise mit gelbem Punkt).
+
+**Geprüft:** alle Symbole als Bild, auch die Android-Fassung mit Rand; die App lädt sie ohne Fehler. **Nicht geprüft:** auf dem Startbildschirm eines Handys.
+
+**Bild:** 125-logo-variante-6.png
+
+**Dateien:** icons/ (vier PNG), manifest.webmanifest, index.html und Testseiten (v=125), prompt-log.md
+
+**Commit-Nachricht:** Prompt 125: App-Symbol mit gelbem Viereck
