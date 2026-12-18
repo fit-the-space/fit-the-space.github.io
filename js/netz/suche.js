@@ -219,7 +219,7 @@ function sucheDatenbank(w,titel,laden){
   titel("Fit the Space – Datenbank");
   const p=t=>{ const x=document.createElement("p"); x.className="hint"; x.textContent=t; w.appendChild(x); return x; };
   if(!DB.sitzung){ const x=p("Geprüfte Teile, die zur App passen – mit kostenlosem Konto. ");
-    const a=document.createElement("button"); a.type="button"; a.className="konto-link"; a.textContent="Anmelden"; a.addEventListener("click",()=>kontoOeffnen("teile")); x.appendChild(a); return; }
+    const a=document.createElement("button"); a.type="button"; a.className="konto-link"; a.textContent="Anmelden"; a.addEventListener("click",()=>kontoOeffnen("teile",true)); x.appendChild(a); return; }
   if(!KONTO.teile){ sucheDatenbankLaden(); p(DB_SUCHE.fehler===SUCHE.begriff?"Die Datenbank ist gerade nicht erreichbar.":"Sucht in der Datenbank …"); return; }
   const woerter=SUCHE.begriff.toLowerCase().split(/\s+/).filter(Boolean);
   const T=KONTO.teile.filter(t=>{ const s=[t.name,t.kategorie,t.beschreibung].join(" ").toLowerCase(); return woerter.every(x=>s.includes(x)); });

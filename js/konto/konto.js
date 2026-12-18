@@ -18,8 +18,9 @@ async function kontoLaden(){
   await dbRolle();
   [KONTO.teile,KONTO.projekte]=await Promise.all([dbLesen("teile","select=*&order=kategorie,name"),dbLesen("projekte","select=id,name,geaendert&order=geaendert.desc")]);
 }
-function kontoOeffnen(bereich){
-  if(bereich) KONTO.bereich=bereich; KONTO.meldung=""; KONTO.loeschen="";
+/* zurueck (Prompt 131): aus der Suche geöffnet – nach dem Anmelden schließt sich das Fenster, die Treffer stehen wieder da */
+function kontoOeffnen(bereich,zurueck=false){
+  if(bereich) KONTO.bereich=bereich; KONTO.meldung=""; KONTO.loeschen=""; KONTO.zurueck=zurueck;
   if(!$("konto").open) $("konto").showModal(); kontoZeichnen();
   if(DB.sitzung&&!KONTO.wiederher) kontoTun("Wird geladen …",kontoLaden);
   else if(!KONTO.registrieren) dbRegistrierungOffen().then(an=>{ if(!an) return; KONTO.registrieren=true;
@@ -49,7 +50,7 @@ function kontoAnmeldung(){
   f.addEventListener("submit",ev=>{ ev.preventDefault(); const e=ie.value.trim(), p=ip.value; KONTO.email=e;
     if(mail) return kontoTun("Wird geschickt …",async()=>{ await dbPasswortMail(e); KONTO.form="anmelden"; return "Gibt es zu dieser Adresse ein Konto, ist jetzt eine Mail mit einem Link unterwegs."; });
     if(neu) return kontoTun("Konto wird angelegt …",async()=>{ kontoPasswortGut(p); const a=await dbRegistrieren(e,p); KONTO.form="anmelden"; if(a&&a.access_token){ dbSitzung(a); await kontoLaden(); return "Dein Konto ist angelegt."; } return "Fast fertig: Klick auf den Link in der Mail, die wir dir geschickt haben. Danach kannst du dich anmelden."; });
-    kontoTun("Wird angemeldet …",async()=>{ await dbAnmelden(e,p); await kontoLaden(); }); });
+    kontoTun("Wird angemeldet …",async()=>{ await dbAnmelden(e,p); if(KONTO.zurueck){ KONTO.zurueck=false; KONTO.teile=null; $("konto").close(); setTimeout(renderAll); return; } await kontoLaden(); }); });
   const wahl=el("div","konto-wege"), weg=(text,form)=>wahl.appendChild(kontoKnopf(text,()=>{ KONTO.form=form; KONTO.meldung=""; kontoZeichnen(); },"konto-link"));
   if(KONTO.form!=="anmelden") weg("Zur Anmeldung","anmelden"); else { if(KONTO.registrieren) weg("Neues Konto anlegen","neu"); weg("Passwort vergessen","mail"); }
   return [el("p","hint",mail?"Wir schicken dir einen Link für ein neues Passwort.":"Mit Konto kannst du fertige Teile laden und eigene Projekte speichern. Alles andere geht auch ohne."),f,wahl];

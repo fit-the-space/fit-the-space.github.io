@@ -3706,3 +3706,20 @@ Der Code für Prompt 119 entstand in einem anderen Chat und kam als ZIP-Datei in
 **Dateien:** js/netz/suche.js, js/konto/konto.js, css/style.css, index.html und Testseiten (v=130), prompt-log.md
 
 **Commit-Nachricht:** Prompt 130: Eigene Datenbank in der Suche ganz oben
+
+---
+
+## Prompt 131 – Nach dem Anmelden aus der Suche zurück zu den Treffern (18.12.2026)
+
+**Prompt:**
+> Das funktioniert gut. Das Einzige, was ich noch kritisieren würde, wenn ich mich jetzt an dieser Stelle anmelde, kommen das Anmeldefenster und wenn ich dann angemeldet bin, kommt die Liste der Daten, die ich in der Datenbank habe. Also was quasi bei meinem Anmeldekonto ist. In dem Fall finde ich das ein bisschen unschön, denn ich will ja die Box suchen und dann auf das Fenster mit den gesuchten Teilen zurückkommen.
+
+**Ergebnis:** Wird das Konto-Fenster über „Anmelden“ in der Suche geöffnet, schließt es sich nach erfolgreicher Anmeldung von selbst; die Suche zeigt sofort die Treffer aus der Datenbank. Über den Konto-Knopf oben bleibt alles wie bisher (nach der Anmeldung die Teile-Liste).
+
+**Fehler beim Testen:** Die erste Fassung verließ sich darauf, dass das Schließen des Fensters die Suche neu zeichnet (Ereignis „close“). Im Test kam dieses Ereignis nach dem Schließen per Programm nicht an, die Suche zeigte weiter „Anmelden“. Behoben: nach dem Schließen wird die Seite ausdrücklich neu gezeichnet.
+
+**Geprüft (mit Test-Ersatz der Datenbank, 390 × 844):** Anmelden aus der Suche → Fenster zu, Treffer da; Anmelden über das Konto → Fenster bleibt offen mit Teile-Liste. Keine neuen Fehler in der Konsole. Keine Gestaltungsänderung, deshalb ohne Entwurf direkt online. **Nicht geprüft:** mit der echten Datenbank und auf dem iPhone.
+
+**Dateien:** js/konto/konto.js, js/netz/suche.js, index.html und Testseiten (v=131), prompt-log.md
+
+**Commit-Nachricht:** Prompt 131: Nach Anmeldung aus der Suche zurück zu den Treffern
