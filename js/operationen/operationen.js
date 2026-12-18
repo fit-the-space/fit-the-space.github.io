@@ -54,8 +54,8 @@ function opText(x){ const O=KATALOG.operationen[x.op]; if(!O) return x.op; const
   if(x.op==="unterteilen") return `Unterteilen · ${w.nx} × ${w.ny} Teile`;
   if(x.op==="bohrung"){ const n=((x.p&&x.p.bohrungen)||[]).length; return `Bohrung vergrößern · ${n?n+" × auf "+normVon(state.kette):"noch keine gewählt"}`; }
   if(x.op==="aussparung"){ const L=(x.p&&x.p.aussparungen)||[]; return `Aussparung ändern · ${!L.length?"noch keine gewählt":L.length>1?L.length+" Stellen":aussparungMass(L[0])+(aussparungGeaendert(L[0])?" → "+aussparungMass(L[0],true):"")+" mm"}`; }
-  if(x.op==="abziehen") return `Abziehen · ${({bohrung:`Bohrung ${normVon(state.kette)}`,mulde:`Mulde ${n(w.laenge)} × ${n(w.breite)} × ${n(w.tiefe)} mm`,kanal:`Kanal ${n(w.breite)} mm breit, ${n(w.tiefe)} mm tief`})[w.form]} von ${w.richtung}`;
-  if(x.op==="versetzen") return `Versetzen · ${w.betrag>0?"+":""}${n(w.betrag)} mm`;
+  if(x.op==="abziehen") return `Ausschneiden · ${({bohrung:`Bohrung ${normVon(state.kette)}`,mulde:`Mulde ${n(w.laenge)} × ${n(w.breite)} × ${n(w.tiefe)} mm`,kanal:`Kanal ${n(w.breite)} mm breit, ${n(w.tiefe)} mm tief`})[w.form]} von ${w.richtung}`;
+  if(x.op==="versetzen") return `Dicker oder dünner · ${w.betrag>0?"+":""}${n(w.betrag)} mm`;
   if(x.op==="grundformen"){ const b=((x.p&&x.p.bohrungen)||[]).length; return `Grundformen finden · Auflage, Rand, Schnittebene${b?`, ${b} Bohrung${b>1?"en":""}`:""}`; }
   if(x.op==="spiegeln") return `Spiegeln · ${w.achse==="y"?"vorne ↔\uFE0E hinten":"links ↔\uFE0E rechts"}`;
   if(x.op==="vereinigen") return w.mit==="fuss"?"Fuß darunter":"Wandplatte dahinter";
@@ -284,8 +284,8 @@ function modellOps(model,v,glieder,ne,nd,vor){
       if(d>0) modellVerschieben(model,d);   // damit das Teil wieder auf z = 0 steht
       model.dims=model.dims.map(v=>v+2*d); if(model.printDims) model.printDims=model.printDims.map(v=>v+2*d);
       if(model.minWand) model.minWand=Math.max(0,model.minWand+2*d); model.versetzt=(model.versetzt||0)+d;
-      info.push(model.minWand!=null&&model.minWand<KATALOG.wandMin?[false,`Versetzen um ${mmDE(d)} mm macht die Wände zu dünn`,`Die dünnste Wand wäre etwa ${mmDE(Math.round(model.minWand*10)/10)} mm. Weniger versetzen oder die Wandstärke erhöhen.`]
-        :[true,`Versetzt um ${d>0?"+":""}${mmDE(d)} mm – ${d>0?"Wände dicker, Öffnungen enger":"Wände dünner, Öffnungen weiter"}`]); }
+      info.push(model.minWand!=null&&model.minWand<KATALOG.wandMin?[false,`„Dicker oder dünner“ um ${mmDE(d)} mm macht die Wände zu dünn`,`Die dünnste Wand wäre etwa ${mmDE(Math.round(model.minWand*10)/10)} mm. Einen kleineren Betrag wählen oder die Wandstärke erhöhen.`]
+        :[true,`${d>0?"Dicker":"Dünner"} um ${d>0?"+":""}${mmDE(d)} mm – ${d>0?"Wände dicker, Öffnungen enger":"Wände dünner, Öffnungen weiter"}`]); }
     if(x.op==="spiegeln"){ modellSpiegeln(model,w.achse); info.push([true,`Gespiegelt (${w.achse==="y"?"vorne ↔\uFE0E hinten":"links ↔\uFE0E rechts"})${model.text?", Beschriftung bleibt lesbar":""}`]); }
     if(x.op==="gegenstueck"){
       if(!nd||!nd.feld){ info.push([true,"Gegenstück wartet auf das Abstandsfeld des Gegenstands …"]); continue; }
@@ -533,7 +533,7 @@ function netzSdfOps(nd,m,sdf,info,schluessel){
         info.push(loch.length?[true,`Wandplatte dahinter: ${mmDE(d)} mm stark, 2 Senklöcher für 4-mm-Schrauben links und rechts`]:[false,"Wandplatte ohne Schraublöcher",`Für Schraublöcher den Überstand auf mindestens 12 mm stellen (jetzt ${mmDE(r)} mm).`]); } }
     if(x.op==="abziehen"){ const ak=abziehKoerper(w,bb), g=f; f=(X,Y,Z)=>Math.max(g(X,Y,Z),-ak.f(X,Y,Z)); abziehInfo(w,ak,g,info); }
     if(x.op==="versetzen"){ const d=w.betrag, g=f; f=(X,Y,Z)=>g(X,Y,Z)-d; if(d>0) bb=bb.map((v,i)=>v+(i%2?d:-d));
-      info.push([true,`Versetzt um ${d>0?"+":""}${mmDE(d)} mm – ${d>0?"Wände dicker, Öffnungen enger":"Wände dünner, Öffnungen weiter"}`]); }
+      info.push([true,`${d>0?"Dicker":"Dünner"} um ${d>0?"+":""}${mmDE(d)} mm – ${d>0?"Wände dicker, Öffnungen enger":"Wände dünner, Öffnungen weiter"}`]); }
     if(x.op==="bohrung"){ const lst=(x.p&&x.p.bohrungen)||[], norm=normVon(state.kette), dn=KATALOG.normteile[norm]||4.5; w.norm=norm;
       if(!lst.length) info.push([true,"Bohrung vergrößern: In der Vorschau auf eine Bohrung klicken"]);
       for(const [i,B] of lst.entries()){ const rn=Math.max(dn/2,B.r), rand=randAbstand(f0,B.punkt,B.achse,rn), g=f, P=B.punkt, A=B.achse;

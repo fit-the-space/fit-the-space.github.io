@@ -37,11 +37,9 @@ function ketteZeichnen(box,voll){
   const t=document.createElement("span"); t.className="titel"; t.textContent="Bauplan";
   // Prompt 54: Erklärung des Schritts hinter dem „i“, oben im Kopf der Seite stehen nur Knöpfe
   const [titel,info]=voll?mitInfo(t,"Bauplan",SCHRITTE.find(s=>s.id==="anpassen").hint,"kette"):[t]; kopf.appendChild(titel);
-  if(voll){ const plus=document.createElement("button"); plus.type="button"; plus.className="btn small"; plus.textContent=katalogOffen?"Fertig":"+ Ergänzen"; plus.setAttribute("aria-expanded",String(katalogOffen));
-    plus.addEventListener("click",()=>{ katalogOffen=!katalogOffen; renderKette(); }); kopf.appendChild(plus); }
+  // Prompt 173: Kein „+ Ergänzen“ mehr im Kopf – „+ Bauschritt hinzufügen“ steht unter den Bauschritten (siehe unten)
   box.appendChild(kopf); if(info) box.appendChild(info);
   { const L=AUSGANGSLAGEN.find(x=>x.id===lageVon(k)); if(L){ const p=document.createElement("p"); p.className="lage-zeile"; p.textContent="Ausgangslage: "+L.name; box.appendChild(p); } }
-  if(voll&&katalogOffen) box.appendChild(katalogZeichnen());
 
   const gruppe=txt=>{ const s=document.createElement("span"); s.className="group-label"; s.textContent=txt; box.appendChild(s); };
   const liste=()=>{ const ol=document.createElement("ol"); ol.className="glieder"; box.appendChild(ol); return ol; };
@@ -61,13 +59,19 @@ function ketteZeichnen(box,voll){
   /* Prompt 138: „Bauschritte“ statt „Operationen · Reihenfolge zählt“. Die Erklärung zur Reihenfolge steht nur dann hinter
      dem „i“, wenn sie wirklich etwas ändert (reihenfolgeWichtig in kette.js). */
   if(voll&&reihenfolgeWichtig(k)){ const s=document.createElement("span"); s.className="group-label"; s.textContent="Bauschritte";
-    const [z,ip]=mitInfo(s,"Bauschritte","Diese Schritte verändern das Modell nacheinander, von oben nach unten. Beispiel: Erst versetzen, dann eine Bohrung abziehen – die Bohrung behält ihr Maß. Umgekehrt wird auch die Bohrung um den Betrag enger oder weiter. Mit ↑ ↓ stellst du die Reihenfolge um.","bauschritte");
+    const [z,ip]=mitInfo(s,"Bauschritte","Diese Schritte verändern das Modell nacheinander, von oben nach unten. Beispiel: Erst „Dicker oder dünner“, dann eine Bohrung ausschneiden – die Bohrung behält ihr Maß. Umgekehrt wird auch die Bohrung um den Betrag enger oder weiter. Mit ↑ ↓ stellst du die Reihenfolge um.","bauschritte");
     box.append(z,...(ip?[ip]:[])); }
   else gruppe("Bauschritte");
   const lo=liste();
-  if(!k.glieder.length){ const li=document.createElement("li"); li.className="glied fehlt"; li.textContent=voll?"Noch leer – im Schritt Wunsch einen Weg wählen":"Noch leer – wähle links, womit du anfangen möchtest"; lo.appendChild(li); }
+  if(!k.glieder.length&&!voll){ const li=document.createElement("li"); li.className="glied fehlt"; li.textContent="Noch leer – wähle links, womit du anfangen möchtest"; lo.appendChild(li); }
   // Prompt 146: Das Fach hat keinen eigenen Bauschritt mehr – seine Einstellungen stehen in den Karten „Maße“ und bei jedem Gegenstand
   k.glieder.filter(x=>x.op!=="fach"&&x.op!=="lose").forEach((x,i)=>lo.appendChild(gliedZeile(x,i+1,voll,pk)));
+  /* Prompt 173: Der Knopf steht dort, wo der neue Bauschritt erscheint – am Ende der Bauschritte, die Auswahl klappt darunter auf.
+     Vorher stand „+ Ergänzen“ oben neben „Bauplan“, die Bauschritte unten: Man sah nicht, dass beides zusammengehört. */
+  if(voll){ const ohneAlles=!g&&!netzEingabe(k), wort=ohneAlles?"Grundkörper wählen":"Bauschritt hinzufügen";
+    const plus=document.createElement("button"); plus.type="button"; plus.className="eingabe-karte neu bauschritt-neu"; plus.textContent=(katalogOffen?"− ":"+ ")+wort; plus.setAttribute("aria-expanded",String(katalogOffen));
+    plus.addEventListener("click",()=>{ katalogOffen=!katalogOffen; renderKette(); }); box.appendChild(plus);
+    if(katalogOffen) box.appendChild(katalogZeichnen()); }
   chatGrenzen("operation");
 
   // Ergebnis
@@ -183,11 +187,13 @@ function katalogZeichnen(){
   const zus=Object.entries(KAT_B).filter(([id,Z])=>Z.art==="zusatz"&&Z.bereit&&!Z.pflicht&&!hatZusatz(k,id)&&
     (g?Z.nurFuer&&Z.nurFuer.includes(g.b):netzModell&&Z.auchNetz&&netzPasst(id).ok));
   gruppen.push(["Zusätze",zus.map(([id,Z])=>[id,Z,"zusatz"])]);
-  const ops=Object.entries(KATALOG.operationen).filter(([id,O])=>O.bereit&&!O.erzeugt&&!opMoeglich(id)&&!k.glieder.some(x=>x.op===id)&&!["einlegen","gegenstueck","fach","lose"].includes(id));
+  const ops=Object.entries(KATALOG.operationen).filter(([id,O])=>O.bereit&&!O.erzeugt&&!opMoeglich(id)&&!k.glieder.some(x=>x.op===id)&&!["einlegen","gegenstueck","fach","lose","grundformen"].includes(id));
+  // Prompt 173: „Grundformen finden“ ändert das Teil nicht (zeigt nur, was erkannt wird) – kein Bauschritt zum Hinzufügen
   gruppen.push(["Bauschritte",ops.map(([id,O])=>[id,O,"op"])]);   /* Prompt 157: wie die Überschrift in der Liste */
-  let leer=true;
+  let leer=true; const mehrere=gruppen.filter(([,l])=>l.length).length>1;
   for(const [titel,liste] of gruppen){ if(!liste.length) continue; leer=false;
-    const s=document.createElement("span"); s.className="group-label"; s.textContent=titel; box.appendChild(s);
+    // Prompt 173: Die Auswahl steht schon unter „Bauschritte“ – Überschriften nur, wenn es mehrere Gruppen gibt
+    if(mehrere){ const s=document.createElement("span"); s.className="group-label"; s.textContent=titel; box.appendChild(s); }
     const w=document.createElement("div"); w.className="chips";
     for(const [id,E,art] of liste){ const b=document.createElement("button"); b.type="button"; b.className="chip"; b.title=E.hint||"";
       b.innerHTML=symbol(id); const t=document.createElement("span"); t.textContent=E.name; b.appendChild(t);

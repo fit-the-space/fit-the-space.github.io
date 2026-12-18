@@ -187,7 +187,7 @@ function ketteAbgleichen(){
 function pruefeKette(k){
   const fehler=[], g=grundVon(k);
   const ne=k.eingaben.find(e=>e.art==="netz"), modellNetz=ne&&ne.rolle==="modell";
-  if(!g&&!modellNetz) fehler.push({id:null,glied:"eingabe",text:KATALOG.grenzen.keine_eingabe.text,alternative:ne?"Einen Grundkörper wählen, in den der Gegenstand kommt, oder die STL auf „Wird verändert“ stellen.":"Über „+ Ergänzen“ einen Grundkörper wählen."});
+  if(!g&&!modellNetz) fehler.push({id:null,glied:"eingabe",text:KATALOG.grenzen.keine_eingabe.text,alternative:ne?"Einen Grundkörper wählen, in den der Gegenstand kommt, oder die STL auf „Wird verändert“ stellen.":"Unter „Bauschritte“ auf „+ Grundkörper wählen“ tippen."});
   if(g&&modellNetz) fehler.push({id:ne.id,glied:"operation",text:"Ein Modell und ein Grundkörper passen nicht zusammen. Einen Fuß oder eine Wandplatte fügst du über den Bauschritt „Fuß oder Wandplatte“ hinzu.",alternative:"Die STL als „Gegenstand“ nutzen oder den Grundkörper entfernen.",entfernen:g.id});
   // Alle Netze prüfen (in der Kiste können mehrere Gegenstände liegen)
   for(const ne of k.eingaben.filter(e=>e.art==="netz")){ const d=NETZE.get(ne.id);
@@ -205,6 +205,6 @@ function pruefeKette(k){
     if(!B||B.stufe!=="muss") fehler.push({id:x.id,glied:"operation",text:`„${x.b}“ steht nicht im Katalog.`,alternative:"Bauschritt entfernen.",entfernen:x.id});
     else if(!B.bereit) fehler.push({id:x.id,glied:"operation",text:`${B.name} gibt es in der App noch nicht.`,alternative:"Bauschritt entfernen.",entfernen:x.id});
     else if(g&&B.nurFuer&&!B.nurFuer.includes(g.b)) fehler.push({id:x.id,glied:"operation",text:`${B.name} passt nicht zu ${KAT_B[g.b].name}.`,alternative:"Bauschritt entfernen oder anderen Grundkörper wählen.",entfernen:x.id}); }
-  if(g) for(const [zb,Z] of Object.entries(KAT_B)) if(Z.pflicht&&Z.nurFuer.includes(g.b)&&!hatZusatz(k,zb)) fehler.push({id:g.id,glied:"operation",text:`${KAT_B[g.b].name} braucht eine ${Z.name}.`,alternative:`${Z.name} über „+ Ergänzen“ hinzufügen.`,zusatz:zb});
+  if(g) for(const [zb,Z] of Object.entries(KAT_B)) if(Z.pflicht&&Z.nurFuer.includes(g.b)&&!hatZusatz(k,zb)) fehler.push({id:g.id,glied:"operation",text:`${KAT_B[g.b].name} braucht eine ${Z.name}.`,alternative:`${Z.name} über „+ Bauschritt hinzufügen“ hinzufügen.`,zusatz:zb});
   return {ok:!fehler.length, fehler};
 }

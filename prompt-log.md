@@ -4862,3 +4862,44 @@ Geprüft am Handy 390 × 844: fünfmal zwischen allen drei Arten gewechselt, Rei
 **Dateien:** js/netz/ausrichten.js, js/netz/netze.js, js/ui/eingaben.js, index.html und Testseiten (v=172), manifest.webmanifest, prompt-log.md
 
 **Commit-Nachricht:** Prompt 172: In seiner Form aufrecht, Karten bleiben an ihrem Platz
+
+---
+
+## Prompt 173 – „+ Bauschritt hinzufügen“ unter den Bauschritten, klarere Namen (18.12.2026)
+
+**Prompts:**
+> (mit Bildschirmfoto der aufgeklappten Auswahl bei der Endkappe) Ich muss generell noch mal zu dem Button ergänzen kommen. Zum einen verstehe ich nicht alle Sachen, die da drunter stehen. Manche Sachen erschließen sich mir einfach nicht. Grundform finden und versetzen machen manchmal überhaupt keinen Sinn. Und ich verstehe nicht, was sie in dem Kontext bedeuten sollen. Was ich auch ziemlich schwierig finde, dass Ergänzen oben steht und unten sind die Bauschritte. Wenn man dann auf Ergänzen drauf tippt, gibt es oben die Buttons Und man sieht zum ersten Mal, dass es zu Bauschritten dazu zählen soll. Die Bauschritte stehen aber unten oder manchmal sind sie sogar leer unten und da steht, es gibt noch keine Bauschritte. Wie soll man verstehen, wenn man nur den Button ergänzen sieht oben, dass da weitere Bauschritte drunter stehen? Und auch der Weg von oben nach unten auf dem Bildschirm, den finde ich nicht gut.
+
+> Kannst du mir noch Laptops-Ansicht zeigen dazu? Du hast mir nur Handy-Anzeigen gezeigt.
+
+> Variante A
+
+> Online stellen
+
+**Vorgehen:** Die Erklärungen im Katalog gelesen. „Grundformen finden“ ändert das Teil gar nicht, es zeigt nur, was die App erkennt (Auflage, Rand, Schnittebene) – kein Bauschritt. „Versetzen“ macht alle Wände dicker oder dünner, „Abziehen“ schneidet Loch, Mulde oder Kanal aus – die Namen sagen das nicht. Zwei Entwürfe als Attrappe in der laufenden App: A Knopf am Ende der Bauschritte, Auswahl klappt darunter auf; B gleicher Knopf, Auswahl als Fenster (Handy von unten, Laptop neben dem Knopf). Ich hatte zuerst nur Handy-Bilder gezeigt (Fehler: die Regel „immer Laptop und Handy“ nicht beachtet); Lioba fragte nach, danach die Laptop-Bilder. Beim Bauen der Laptop-Bilder lud der Testserver einmal eine Datei nicht (TEXT_STANDARD fehlte) – nach Neuladen ohne Fehler, kein Fehler der App. Empfehlung A, Lioba: Variante A.
+
+**Änderung:**
+- js/ui/kette-liste.js: „+ Ergänzen“ im Kopf entfällt. Am Ende der Bauschritte gestrichelte Karte „+ Bauschritt hinzufügen“ (offen „−“), die Auswahl klappt direkt darunter auf; ohne Grundkörper heißt sie „+ Grundkörper wählen“. „Noch leer – im Schritt Wunsch einen Weg wählen“ entfällt. „Grundformen finden“ nicht mehr in der Auswahl (bestehende Baupläne damit laufen weiter). Gruppen-Überschriften in der Auswahl nur, wenn es mehrere Gruppen gibt (Box: „Zusätze“ und „Bauschritte“). Info-Text zu den Bauschritten mit den neuen Namen.
+- js/katalog/katalog.js: „Versetzen“ → „Dicker oder dünner“, „Abziehen“ → „Loch oder Mulde ausschneiden“ (auch im Text zum Schild).
+- js/operationen/operationen.js, js/ui/pruefung.js: Zeilen und Meldungen mit den neuen Namen („Dicker oder dünner · +0,5 mm“, „Ausschneiden · Mulde …“, „Dicker auf +… mm“).
+- js/kette/kette.js, js/ui/anordnung.js, js/ui/schritte.js: Meldungen nennen „+ Bauschritt hinzufügen“ bzw. „+ Grundkörper wählen“ statt „+ Ergänzen“.
+- css/style.css: Abstand für Knopf und Auswahl.
+- docs/wortliste.md: „Dicker oder dünner“, „Loch oder Mulde ausschneiden“, „+ Bauschritt hinzufügen“ eingetragen; „Versetzen“, „Abziehen“, „+ Ergänzen“ nicht mehr verwenden.
+
+**Geprüft:** Endkappe am Laptop: Kopf ohne Knopf, Auswahl zeigt Strecken, Fuß oder Wandplatte, Loch oder Mulde ausschneiden, Dicker oder dünner, Fase unter Überhängen, Spiegeln; ein Klick setzt „1. Dicker oder dünner · +0,5 mm“ über den Knopf und klappt die Auswahl zu. Box am Handy 390 und 320 dunkel: „Zusätze“ und „Bauschritte“, kein waagrechtes Scrollen; keine Fehler in der Konsole.
+**Nicht geprüft:** „+ Grundkörper wählen“ – ohne Grundkörper geht die App nicht zum Schritt Anpassen weiter, die Stelle war nicht erreichbar.
+
+**Bilder:** 173-entwurf-bauschritt-hinzufuegen.png (Handy), 173-entwurf-bauschritt-hinzufuegen-laptop.png, 173-bauschritt-hinzufuegen-laptop.jpg, 173-bauschritt-hinzufuegen-box-handy-dunkel.jpg
+
+**Dateien:** js/ui/kette-liste.js, js/katalog/katalog.js, js/operationen/operationen.js, js/ui/pruefung.js, js/kette/kette.js, js/ui/anordnung.js, js/ui/schritte.js, css/style.css, docs/wortliste.md, index.html und Testseiten (v=173), manifest.webmanifest, prompt-log.md
+
+**Commit-Nachricht:** Prompt 173: Bauschritt hinzufügen unter den Bauschritten, klarere Namen
+
+---
+
+### Etappen-Zusammenfassung Prompts 170–173: Ergänzen aufgeräumt, Köcher und Formhalter zusammengelegt
+
+- **Ergänzen nur an einer Stelle (170, 173):** Die doppelte Zeile „Passt zu diesem Teil“ in der Modell-Karte ist weg; „+ Ergänzen“ oben im Kopf wurde zu „+ Bauschritt hinzufügen“ am Ende der Bauschritte – der neue Schritt erscheint dort, wo man geklickt hat.
+- **Verständliche Namen (173):** „Dicker oder dünner“ statt „Versetzen“, „Loch oder Mulde ausschneiden“ statt „Abziehen“; „Grundformen finden“ (ändert nichts) nicht mehr zur Wahl.
+- **Ein Startbild weniger (171, 172):** Der Formhalter ist keine eigene Kachel mehr, sondern die dritte Art im Köcher, „In seiner Form“; Gegenstände stehen darin aufrecht, die Karten springen beim Umschalten nicht mehr.
+- **Arbeitsweise:** Entwürfe als Attrappe in der laufenden App und als Vergleichsbild; Lioba erinnerte daran, immer auch die Laptop-Ansicht zu zeigen.

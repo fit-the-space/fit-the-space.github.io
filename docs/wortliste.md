@@ -15,7 +15,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Schritt** | eine der drei Seiten: „Schritt 1 von 3 · Wunsch“, „Anpassen“, „Export“ | – |
 | **Bauplan** | die ganze Liste im Schritt Anpassen: „Dein Bauplan“, „im Bauplan“ | Arbeitsschritte, Kette |
 | **Eingaben** | Gruppe im Bauplan: Maße, Gegenstand, Modell, Querschnitt, Normteil | – |
-| **Bauschritt** | ein Eintrag im Bauplan, der das Teil formt (Grundkörper, Zusatz, Unterteilen, Mulde …); Gruppe „Bauschritte“, auch unter „+ Ergänzen“ | Arbeitsschritt, Operation, Glied, Baustein |
+| **Bauschritt** | ein Eintrag im Bauplan, der das Teil formt (Grundkörper, Zusatz, Unterteilen, Mulde …); Gruppe „Bauschritte“; neue über „+ Bauschritt hinzufügen“ am Ende der Gruppe (ohne Grundkörper: „+ Grundkörper wählen“) | Arbeitsschritt, Operation, Glied, Baustein, „+ Ergänzen“ |
 | **Grundkörper** | die Grundform: Box, Schale, Köcher, Konsole, Leiste, Schild, Adapter, Fuß | – |
 | **Zusatz** | was zum Grundkörper dazukommt: Deckel, Stapelbar (Stapelrand), Befestigung, Beschriftung | Baustein |
 | **Box** | das gedruckte Behältnis („In einer Box einlegen“, „Größe der Box“) | Kiste (für das gedruckte Teil) |
@@ -29,6 +29,8 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Bauteil** | was am Ende gedruckt wird | – |
 | **Teil** | Kurzform von Bauteil, vor allem in der Anordnung („Teil hinzufügen“, „Alle Teile entfernen“) | – |
 | **Halterung** | Oberbegriff für alles, was an Wand, SKÅDIS-Platte oder Tür hängt | – |
+| **Dicker oder dünner** | Bauschritt: alle Wände gleichmäßig dicker oder dünner, z. B. für mehr Spiel (Prompt 173) | Versetzen |
+| **Loch oder Mulde ausschneiden** | Bauschritt: Bohrung, Mulde oder Kanal aus dem Teil schneiden; im Bauplan kurz „Ausschneiden · …“ (Prompt 173) | Abziehen |
 | **Halter** | eine bestimmte Halterung, z. B. „Halter um den Gegenstand“ (Formhalter) | – |
 | **In seiner Form** | dritte Art im Köcher mit Gegenstand (neben „In einer Mulde“ und „Lose im Köcher“): Hülle in der Form des Gegenstands auf einer Rückwand; im Bauplan heißt der Grundkörper dann „Halter um den Gegenstand“ (Prompt 171) | Formhalter (nur intern) |
 | **Maße** | Zahlen in mm („Maße · Box“, „Eigene Maße“) | – |
@@ -48,7 +50,7 @@ aber nie in der Oberfläche oder in der Chat-Antwort.
 
 - **Anrede:** immer „du“ (du, dein, dir) – nie „Sie“. Der Vermittler wandelt Sie-Wendungen des Sprachmodells um.
 - **Maße:** Zahl, Leerzeichen, Einheit: „30 mm“, „20 × 15 cm“ mit „×“, nicht „x“. Komma als Dezimalzeichen: „2,4 mm“.
-- **Anführungszeichen:** deutsch „…“, Namen von Knöpfen in Anführungszeichen: „+ Ergänzen“.
+- **Anführungszeichen:** deutsch „…“, Namen von Knöpfen in Anführungszeichen: „+ Bauschritt hinzufügen“.
 - **Striche:** Gedankenstrich „–“ mit Leerzeichen, Auslassung „…“, Apostroph ’ („So geht’s“).
 - **Großbuchstaben:** Knöpfe der Klasse `.btn` stehen per CSS in Großbuchstaben, deshalb dort kein „ß“ (Grundsatz 7).
 - **Meldungen:** erst was ist, dann was man tun kann („Stattdessen: …“); bei korrigierten Zahlen „! Mindestens 30 mm – auf

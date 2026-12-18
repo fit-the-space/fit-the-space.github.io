@@ -65,7 +65,7 @@ function knopfVerdicken(mm){
   const x=state.kette.glieder.find(g=>g.op==="versetzen"), alt=x?(opWerte(x).betrag||0):0;
   const plus=Math.max(0.1,Math.ceil(((KATALOG.wandMin-mm)/2+0.05)*10)/10), neu=Math.round(Math.min(5,alt+plus)*10)/10;
   if(neu<=alt) return null;
-  return [x?`Versetzen auf +${mmDE(neu)} mm`:`Wände verdicken (+${mmDE(neu)} mm)`,()=>{
+  return [x?`Dicker auf +${mmDE(neu)} mm`:`Wände verdicken (+${mmDE(neu)} mm)`,()=>{
     if(!x) opHinzufuegen("versetzen"); const y=state.kette.glieder.find(g=>g.op==="versetzen"); if(!y) return;
     y.p={...(y.p||{}),betrag:neu}; y.h="du"; behoben(); }];
 }
@@ -93,7 +93,7 @@ function zeigePruefung(model,mesh,v,extra){
     const wand=Math.min(...[v.t,v.tb,v.P].filter(x=>typeof x==="number"))+2*(model.versetzt||0);   // Versetzen: Wände um 2 × Betrag dicker bzw. dünner
     // Netz: am Abstandsfeld gemessen (5-%-Wert der dünnsten Stellen)
     if(model.istNetz&&model.restWand<KATALOG.wandMin);   // steht schon als Warnung am Arbeitsschritt „Aussparung ändern“
-    else if(model.istNetz){ const rw=model.restWand, w=model.netzWand&&rw<(isFinite(model.netzWand.mm)?model.netzWand.mm:model.netzWand.grenze)?{...model.netzWand,mm:rw}:model.netzWand, quelle=w&&w.versetzt?`gemessen, mit Versetzen ${w.versetzt>0?"+":""}${mmT(w.versetzt)} mm`:"gemessen";
+    else if(model.istNetz){ const rw=model.restWand, w=model.netzWand&&rw<(isFinite(model.netzWand.mm)?model.netzWand.mm:model.netzWand.grenze)?{...model.netzWand,mm:rw}:model.netzWand, quelle=w&&w.versetzt?`gemessen, mit „Dicker oder dünner“ ${w.versetzt>0?"+":""}${mmT(w.versetzt)} mm`:"gemessen";
       zeilen.push(!w?[true,"Wandstärke wird gemessen …"]:!isFinite(w.mm)?[true,`Wände mindestens ${mmT(Math.round(w.grenze*10)/10)} mm dick (${quelle})`,"","Wandstärke"]:w.mm>=KATALOG.wandMin?[true,`Dünnste Wand etwa ${mmT(Math.round(w.mm*10)/10)} mm (${quelle})`,"","Wandstärke"]:
         [false,`Dünnste Wand etwa ${mmT(Math.round(w.mm*10)/10)} mm`,`Am Modell ${quelle}: Einige Stellen sind dünner als ${mmT(KATALOG.wandMin)} mm und können brüchig werden oder im Slicer verschwinden. Bei Scans können auch Rauschen und dünne Scan-Fehler der Grund sein. „Wände verdicken“ schiebt die ganze Oberfläche etwas nach außen – Öffnungen werden dabei etwas enger.`,knopfVerdicken(w.mm)]); }
     else if(isFinite(wand)) zeilen.push(wand>=KATALOG.wandMin-1e-9?[true,`Wandstärke ${mmT(wand)} mm`,"","Wandstärke"]:[false,`Wandstärke ${mmT(wand)} mm ist sehr dünn`,`Unter ${mmT(KATALOG.wandMin)} mm (drei Bahnen mit 0,4-mm-Düse) wird die Wand leicht brüchig oder bekommt Lücken. Wandstärke erhöhen.`,knopfWandstaerke(v,model.versetzt)]);

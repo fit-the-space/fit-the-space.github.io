@@ -7,7 +7,7 @@
 let werkzeug="masse";   // wird von anordnung.js („Teil bearbeiten“) gesetzt; hier ohne Bedeutung
 const SCHRITTE=[
   {id:"wunsch",   name:"Wunsch",   hint:"Wähle, womit du anfängst – oder beschreib deinen Wunsch."},
-  {id:"anpassen", name:"Anpassen", hint:"Oben die Maße oder die STL, darunter der Bauplan mit seinen Reglern. „+ Ergänzen“ zeigt, was zu deinem Teil passt, die Prüfung läuft mit."},
+  {id:"anpassen", name:"Anpassen", hint:"Oben die Maße oder die STL, darunter der Bauplan mit seinen Reglern. „+ Bauschritt hinzufügen“ zeigt, was zu deinem Teil passt, die Prüfung läuft mit."},
   {id:"export",   name:"Export",   hint:"Klick ein Bauteil an, um es herunterzuladen – oder speichere das ganze Druckbett."}
 ];
 /* Prompt 89: Gemerkte Bauteile – fertig gerechnete Bauteile aus früheren Arbeitsschritten (export.js, bauteilMerken).
