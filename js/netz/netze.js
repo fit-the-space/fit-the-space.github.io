@@ -79,6 +79,7 @@ async function netzLaden(e,datei,melde,faktor=1){
 function lageArtVon(e){ if(e.rolle!=="gegenstand") return false; const k=state.kette, g=grundVon(k); if(!g||lageVon(k)!=="gegenstand") return false;
   if(g.b==="box"&&k.glieder.some(x=>x.op==="fach")) return "liegend";
   if(g.b==="koecher") return k.glieder.some(x=>x.op==="lose")?"stecken":"stehend";   // Prompt 149: lose mit dem dünnen Ende nach unten
+  if(g.b==="formhalter") return "aufrecht";   // Prompt 172: In seiner Form – aufrecht auf einer ebenen Fläche
   return false; }
 const standSchluessel=e=>JSON.stringify([e.stand||null,!!e.aufrecht,lageArtVon(e)]);
 function hatInnenraum(netz,bb){

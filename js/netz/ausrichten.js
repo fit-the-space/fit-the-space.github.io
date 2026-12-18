@@ -62,8 +62,10 @@ function ausrichten(m,aufrecht=false,stand=null,liegend=false){
     // Prompt 148: „stehend“ (Köcher) – die längste Richtung senkrecht (Löffel, Kochlöffel, Pinsel); dazu die Hauptachse der Punkte,
     // weil lange, gebogene Teile keine ebene Fläche quer zur Länge haben
     // Prompt 149: „stecken“ (Lose im Köcher) – wie stehend, aber mit dem dünnen Ende nach unten (Löffel mit dem Stiel)
-    const hoch=liegend==="stehend"||liegend==="stecken";
-    const K=kand.slice(); if(hoch){ const a=hauptachse(p); K.push(a,a.map(x=>-x)); }
+    // Prompt 172: „aufrecht“ (In seiner Form) – wie stehend, aber nur auf einer ebenen Fläche (ohne Hauptachse): Die Fernbedienung
+    // steht auf ihrer Stirnseite, der Akkuschrauber auf dem Akku statt schief
+    const hoch=liegend==="stehend"||liegend==="stecken"||liegend==="aufrecht";
+    const K=kand.slice(); if(hoch&&liegend!=="aufrecht"){ const a=hauptachse(p); K.push(a,a.map(x=>-x)); }
     // Breite des unteren Fünftels in Richtung d (d zeigt nach unten): mittlerer Abstand der Punkte von ihrer Mitte quer zu d
     const breiteUnten=d=>{ let max=-1e9,min=1e9; for(let i=0;i<p.length;i+=3){ const s=p[i]*d[0]+p[i+1]*d[1]+p[i+2]*d[2]; if(s>max)max=s; if(s<min)min=s; }
       const grenze=max-(max-min)*0.2, P=[]; for(let i=0;i<p.length;i+=3){ const s=p[i]*d[0]+p[i+1]*d[1]+p[i+2]*d[2]; if(s>=grenze) P.push([p[i]-s*d[0],p[i+1]-s*d[1],p[i+2]-s*d[2]]); }

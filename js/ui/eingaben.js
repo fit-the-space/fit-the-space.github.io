@@ -18,7 +18,9 @@ function eingabenZeichnen(box){
   const k=state.kette, g=grundVon(k), pk=pruefeKette(k);
   // Prompt 171: Beim Halter um den Gegenstand dieselbe Wahl wie im Köcher, damit man zurück zu Mulde oder lose kommt
   if(g&&g.b==="formhalter"){ const c=document.createElement("div"); c.className="eingabe-karte"; c.appendChild(koecherArtSegment("form")); box.appendChild(c); }
-  for(const e of k.eingaben){
+  // Prompt 172: Maße-Karte (mit der Wahl „Wie steht der Gegenstand darin?“) immer oben, Gegenstände darunter – sonst springt die
+  // Gegenstand-Karte beim Wechsel der Art, weil der Wechsel die Maße-Eingabe hinten anhängt
+  for(const e of [...k.eingaben.filter(e=>e.art==="masse"),...k.eingaben.filter(e=>e.art!=="masse")]){
     const grenzen=pk.fehler.filter(f=>f.id===e.id).map(grenzeKasten);
     if(!eingabeOffen(e)){ const c=document.createElement("div"); c.className="eingabe-karte zu"; c.appendChild(karteKopf(e,e.rolle==="gegenstand"&&NETZE.has(e.id)?netzWort(e)+" · "+NETZE.get(e.id).name:eingabeTitel(e,g)));   // Prompt 146: welcher Gegenstand
       const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=e.rolle==="gegenstand"&&sammelGlied(k)&&NETZE.has(e.id)?fachKurz(e)+" · "+NETZE.get(e.id).dims.map(x=>mmDE(Math.round(x))).join(" × ")+" mm":gliedText(e).replace(/^(Netz|Gegenstand|Modell|Maße) · /,""); c.append(p,...grenzen); box.appendChild(c); continue; }
@@ -80,10 +82,10 @@ const KOECHER_HINWEIS={
 function koecherArtSegment(wert){
   return segment("Wie steht der Gegenstand darin?",[["gegenstueck","In einer Mulde"],["lose","Lose im Köcher"],["form","In seiner Form"]],wert,koecherArtWaehlen,KOECHER_HINWEIS[wert]); }
 function koecherArtWaehlen(art){
-  const k=state.kette, g=grundVon(k);
-  if(art==="form"){ if(g&&g.b==="formhalter") return; verlaufMerken(true); halteartWaehlen("halter"); verlaufMerken(); return; }
+  const k=state.kette, g=grundVon(k), y=window.scrollY, bleib=()=>window.scrollTo({top:y,behavior:"instant"});   // Prompt 172: nicht nach oben springen
+  if(art==="form"){ if(g&&g.b==="formhalter") return; verlaufMerken(true); halteartWaehlen("halter"); verlaufMerken(); bleib(); return; }
   if(g&&g.b==="formhalter"){ verlaufMerken(true); halteartWaehlen("koecher"); k.glieder=k.glieder.filter(x=>!SAMMEL_OPS.includes(x.op)); }
-  kisteArtWaehlen(art); }
+  kisteArtWaehlen(art); bleib(); }
 /* Bauteil für einen Gegenstand: Köcher-Maße kommen immer aus dem Gegenstand; die Kiste wahlweise passend oder in eigenen
    Maßen (z. B. Innenmaß einer vorhandenen Kiste, in die mehrere Gegenstände sollen). Liefert true, wenn die Felder entfallen. */
 function masseAutomatisch(c,g){
@@ -165,7 +167,7 @@ function standBlock(e,d){
   const p=document.createElement("p"); p.className="hint";
   p.textContent=standKlick?"Klick in der Vorschau auf die Fläche, auf der das Teil stehen soll.":
     d.lage.unsicher?"Die App ist nicht sicher, auf welcher Seite das Teil stehen soll. Steht es falsch, klick die richtige Fläche an oder kipp es.":
-    e.stand?"Steht auf der Fläche, die du gewählt hast.":lageArtVon(e)==="liegend"?"Liegt so flach wie möglich, wie im Fach.":lageArtVon(e)==="stehend"?"Steht mit der längsten Seite nach oben, wie im Köcher.":lageArtVon(e)==="stecken"?"Steckt mit dem dünneren Ende nach unten im Köcher, z. B. ein Löffel mit dem Stiel. Andersherum: „Auf den Kopf“.":e.aufrecht?"Steht wie in der Datei, weil ein Fuß darunter kommt.":"Steht auf seiner größten ebenen Fläche. Steht es falsch, wähl selbst.";
+    e.stand?"Steht auf der Fläche, die du gewählt hast.":lageArtVon(e)==="liegend"?"Liegt so flach wie möglich, wie im Fach.":lageArtVon(e)==="stehend"?"Steht mit der längsten Seite nach oben, wie im Köcher.":lageArtVon(e)==="aufrecht"?"Steht aufrecht auf einer ebenen Fläche, die längste Seite nach oben.":lageArtVon(e)==="stecken"?"Steckt mit dem dünneren Ende nach unten im Köcher, z. B. ein Löffel mit dem Stiel. Andersherum: „Auf den Kopf“.":e.aufrecht?"Steht wie in der Datei, weil ein Fuß darunter kommt.":"Steht auf seiner größten ebenen Fläche. Steht es falsch, wähl selbst.";
   p.setAttribute("role","status"); w.appendChild(p);
   const ch=document.createElement("div"); ch.className="chips";
   const knopf=(text,tun,an)=>{ const b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent=text; if(an!=null) b.setAttribute("aria-pressed",String(an)); b.addEventListener("click",tun); ch.appendChild(b); return b; };

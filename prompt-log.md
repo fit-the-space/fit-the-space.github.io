@@ -4838,3 +4838,27 @@ Texte aus den Hinweisen der App übernommen. Neu gezeichnet: Handy, Blatt, Wand 
 **Dateien:** js/ui/eingaben.js, js/ui/schritte.js, docs/wortliste.md, index.html und Testseiten (v=171), manifest.webmanifest, prompt-log.md
 
 **Commit-Nachricht:** Prompt 171: Formhalter als „In seiner Form“ im Köcher
+
+---
+
+## Prompt 172 – „In seiner Form“: Gegenstand aufrecht, Karten springen nicht mehr (18.12.2026)
+
+**Prompts:**
+> Ja, aufrecht stellen
+
+> Der Kasten an der Seite Gegenstand und springt von oben nach unten, je nachdem, was man beim Gegenstand unten antippt. Das ist sehr verwirrend. Genau genommen, wenn man auf in seine Form klickt, springt die Boxgegenstand nach unten.
+
+> Online stellen
+
+**1. Aufrecht (js/netz/ausrichten.js, js/netz/netze.js, js/ui/eingaben.js):** Bei „In seiner Form“ legte die App Gegenstände auf ihre größte ebene Fläche – die Fernbedienung lag flach, der Halter war nur 15 mm hoch. Neue Lage „aufrecht“: längste Seite nach oben, aber nur auf einer ebenen Fläche (nicht schief wie beim Köcher, der auch die Hauptachse probiert). Hinweis in der Gegenstand-Karte: „Steht aufrecht auf einer ebenen Fläche, die längste Seite nach oben.“
+Geprüft: Fernbedienung TV 200 mm hoch, Halter 122 mm (vorher 15 mm); Akkuschrauber weiter auf dem Akku (124 mm); Schraubendreher, Gabel, kleine Fernbedienung, Akku aufrecht. Der Foto-Weg hat eine eigene Regel (flache Gegenstände hochkant) und ist nicht betroffen.
+
+**2. Springende Karten (js/ui/eingaben.js):** Zwei Ursachen gefunden. (a) Beim Wechsel von „In seiner Form“ zurück zu Mulde oder lose hängte die App die Maße-Eingabe hinten an – die Karte „Maße · Köcher“ stand dann unter dem Gegenstand. Jetzt steht die Maße-Karte mit der Wahl immer oben, die Gegenstände darunter. (b) Jeder Wechsel scrollte die Seite nach oben (halteartWaehlen). Jetzt bleibt die Seite stehen.
+Geprüft am Handy 390 × 844: fünfmal zwischen allen drei Arten gewechselt, Reihenfolge immer gleich, Seite bleibt stehen; keine Fehler in der Konsole.
+**Rest:** Die Karte oben ist je nach Art unterschiedlich hoch (bei „Lose“ zwei Regler mehr), darum rutscht die Gegenstand-Karte etwas; die Wahl selbst verschiebt sich um etwa 5 mm, weil bei „In seiner Form“ die Überschrift „Maße · Köcher“ fehlt.
+
+**Bilder:** 172-fernbedienung-aufrecht.png, 172-wahl-oben-gegenstand-darunter-handy.jpg
+
+**Dateien:** js/netz/ausrichten.js, js/netz/netze.js, js/ui/eingaben.js, index.html und Testseiten (v=172), manifest.webmanifest, prompt-log.md
+
+**Commit-Nachricht:** Prompt 172: In seiner Form aufrecht, Karten bleiben an ihrem Platz
