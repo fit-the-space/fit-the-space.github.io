@@ -4116,3 +4116,26 @@ Abgelegt in `datenbank/startteile/` (nicht im Repository), teile.json jetzt mit 
 **Dateien:** js/katalog/katalog.js, js/operationen/operationen.js, js/ui/eingaben.js, js/ui/kette-liste.js, css/style.css, index.html und Testseiten (v=146), prompt-log.md
 
 **Commit-Nachricht:** Prompt 146: Fach-Einstellungen beim Gegenstand
+
+---
+
+## Prompt 147 – Foto am Laptop nur auswählen, Hinweis aufs Handy (18.12.2026)
+
+**Prompts:**
+> Mir ist noch etwas speziell auf dem Laptop aufgefallen. Wenn man auf Foto aufnehmen geht und auf Foto auswählen, kommt man immer zu einem Dateiordner zum Öffnen. Klar, die Fotos sollen nur mit dem Handy aufgenommen werden. Allerdings müsste auf dem Laptop dann auch nur die Auswahl Öffnen zur Verfügung stehen und ein Hinweis, dass man das Foto mit dem Handy auf der App machen kann.
+
+(mit einem Bildschirmfoto des Fensters „Gegenstand fotografieren“ am Laptop mit beiden Knöpfen)
+
+> Online stellen
+
+**Ursache:** „Foto aufnehmen“ sollte schon nur am Handy erscheinen, die App fragte aber nur, ob es irgendeinen Touchscreen gibt (`any-pointer: coarse`) – Liobas Laptop hat einen.
+
+**Ergebnis:** Jetzt zählt nur ein Gerät, das hauptsächlich mit dem Finger bedient wird und keinen Mauszeiger hat (`pointer: coarse` und `hover: none`), also Handy und Tablet. Am Computer: nur „Foto auswählen“ (grün) und der Hinweis „Fotografieren geht direkt am Handy: Öffne dort fit-the-space.github.io und tipp auf ‚Foto aufnehmen'. Hier am Computer kannst du ein Foto auswählen, das du schon gemacht hast.“ Am Handy unverändert.
+
+**Geprüft:** 1280 × 800 (nur Auswählen, Hinweis sichtbar), Handy 375 × 812 mit Touch (beide Knöpfe, kein Hinweis); keine neuen Fehler in der Konsole.
+
+**Bilder:** 147-foto-laptop.png, 147-foto-handy.jpg
+
+**Dateien:** index.html, js/ui/foto.js, Testseiten (v=147), prompt-log.md
+
+**Commit-Nachricht:** Prompt 147: Foto am Laptop nur auswählen

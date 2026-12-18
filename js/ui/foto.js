@@ -13,7 +13,11 @@ const fotoMelden=(text,fehler)=>{ const p=$("fotoStatus"); p.textContent=text; p
 /* Inhalt des Fensters: ohne Foto die Anleitung, mit Foto Bild, Felder und Ziel */
 function fotoZeichnen(){
   const D=FOTO, mit=!!D.bild; $("fotoAnleitung").hidden=mit; $("fotoArbeit").hidden=!mit; $("fotoNeu").hidden=!mit; $("fotoFertig").hidden=!mit;
-  $("fotoAufnehmen").hidden=!wandansichtGeraet(); if(!mit){ fotoMelden(""); return; }
+  // Prompt 147: Aufnehmen nur an Handy und Tablet (Finger ist das Hauptgerät, kein Mauszeiger) – ein Laptop mit Touchscreen
+  // zählt nicht, dort öffnet „Aufnehmen“ nur den Dateiordner. Am Computer: nur „Foto auswählen“ und der Hinweis aufs Handy.
+  const kamera=matchMedia("(pointer:coarse) and (hover:none)").matches;
+  $("fotoAufnehmen").hidden=!kamera; $("fotoHandy").hidden=kamera; $("fotoWaehlen").classList.toggle("primary",!kamera);
+  if(!mit){ fotoMelden(""); return; }
   const f=$("fotoFelder"); f.innerHTML="";
   f.append(segment("Papier",Object.entries(BLAETTER).map(([id,[name]])=>[id,name]),D.format,v=>{ D.format=v; D.laenge=D.breite=0; fotoZeichnen(); fotoRechnen(); }));
   f.append(segment("Form",[["frei","Wie erkannt"],["rechteck","Rechteck, runde Ecken"]],D.form,v=>{ D.form=v; D.laenge=D.breite=0; fotoZeichnen(); fotoUmriss(); }));
