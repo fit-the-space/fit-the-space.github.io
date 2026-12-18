@@ -220,6 +220,10 @@ label.num input[type=text]{font:500 15px var(--body)}
   .mob-off{display:none!important}
   /* In der Anordnung zeigt das Handy nur die Anordnung, ohne Werkzeugleiste */
   body.plan-on .tools{display:none}
+  /* Prompt 163 (wie Fill the Space): Bei „Wand“ oder „Kasten“ steht die Anordnung direkt unter der 3D-Ansicht;
+     Bauplan und Prüfung sind ausgeblendet und kommen mit „Einzelteil“ oder „Teil bearbeiten“ zurück */
+  body.plan-on #plan{order:2}
+  body.plan-on .panel>section[data-schritt="anpassen"],body.plan-on .pruef-block{display:none!important}
   .panel fieldset legend{display:none}
   .grid fieldset{padding:0 2px}
   /* Umschalter Einzelteil / Wand bzw. Kasten liegt klein oben links auf der Vorschau, damit man jederzeit wechseln kann */

@@ -4586,3 +4586,32 @@ Die Adresse der Seite bleibt gleich, das Aussehen ändert sich nicht.
 - **Gestaltung (161):** „ZURÜCK“ wie „WEITER“; im dunklen Modus hatten viele Knöpfe keinen sichtbaren Rand – das fiel erst beim Untersuchen auf, der Prüfbericht hatte es als „stört eher nicht“ eingeordnet.
 - **Zurück-Taste (162):** führt durch die Schritte statt aus der App.
 - **Lehre:** Jede Wortgruppe einzeln mit Fundstellen und Varianten vorzulegen hat länger gedauert, aber Liobas Einwand zu „Scan“ hätte eine pauschale Ersetzung falsch gemacht. Beim Untersuchen am echten Bildschirm (dunkler Modus) zeigte sich ein Fehler, den die Durchsicht des Codes allein unterschätzt hatte.
+
+---
+
+## Prompt 163 – Anordnung am Handy direkt unter der 3D-Ansicht (18.12.2026)
+
+**Prompts:**
+> Eine Sache ist mir in der App noch aufgefallen. Bei Fill the Space haben wir bei Wand oder Ansicht in der Box oder beziehungsweise Kiste die Bildschirmeinstellung unterhalb der 3D-Ansicht geändert, so dass man direkt in die Anordnung im Kasten oder an der Wand gekommen ist. Das ist bei Fit the Space nicht so. Könnte man das gut umsetzen, weil sonst sieht man nicht, wenn man nicht weiß, dass es da unten gibt, die Anordnungssystematik, was man da machen muss.
+
+> Das gilt vor allem für das Handy.
+
+> Variante A
+
+> Online stellen
+
+**Untersucht:** Beide Apps nebeneinander im Browser gemessen. Am Laptop verhalten sie sich gleich. Am Handy (390 px) blendet Fill the Space bei „Wand“ alles andere aus, die Anordnung beginnt bei 522 px. In Fit the Space kamen unter der 3D-Ansicht erst Prüfung und ganzer Bauplan, die Anordnung begann erst bei etwa 1.800 px. Grund: Fill the Space zeigt am Handy nur das gewählte Werkzeug; Fit the Space hat statt der Werkzeuge den Bauplan, der immer sichtbar blieb.
+
+**Varianten (Bild 163-varianten-anordnung-handy.png):**
+- **A (gewählt, wie Fill the Space):** Bei „Wand“ oder „Kasten“ Anordnung direkt unter der 3D-Ansicht, Bauplan und Prüfung ausgeblendet; zurück mit „Einzelteil“ oder „Teil bearbeiten“.
+- B: nur umsortiert, Bauplan und Prüfung unter der Anordnung (Seite bleibt lang).
+
+**Umsetzung:** css/style.css, nur am Handy (bis 820 px): body.plan-on #plan rückt direkt hinter die 3D-Ansicht, der Bauplan (section data-schritt="anpassen") und die Prüfung sind ausgeblendet. Am Laptop keine Änderung.
+
+**Geprüft:** Köcher an der Wand 390 × 844 dunkel (Anordnung bei 520 px, „Teil hinzufügen“ und „Teil bearbeiten“ gehen, danach Bauplan und Prüfung wieder da); Box im Kasten 320 × 568 hell (kein waagrechtes Scrollen); Laptop 1280 × 800 Reihenfolge unverändert; keine Fehler in der Konsole.
+
+**Bilder:** 163-varianten-anordnung-handy.png, 163-wand-handy-dunkel.jpg, 163-kasten-klein.jpg
+
+**Dateien:** css/style.css, index.html und Testseiten (v=163), manifest.webmanifest, prompt-log.md
+
+**Commit-Nachricht:** Prompt 163: Anordnung am Handy direkt unter der 3D-Ansicht
