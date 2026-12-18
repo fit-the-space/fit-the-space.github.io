@@ -7,7 +7,7 @@
 let werkzeug="masse";   // wird von anordnung.js („Teil bearbeiten“) gesetzt; hier ohne Bedeutung
 const SCHRITTE=[
   {id:"wunsch",   name:"Wunsch",   hint:"Wähle, womit du anfängst – oder beschreib deinen Wunsch."},
-  {id:"anpassen", name:"Anpassen", hint:"Oben die Maße oder die STL, darunter die Arbeitsschritte mit ihren Reglern. „+ Ergänzen“ zeigt, was zu deinem Teil passt, die Prüfung läuft mit."},
+  {id:"anpassen", name:"Anpassen", hint:"Oben die Maße oder die STL, darunter der Bauplan mit seinen Reglern. „+ Ergänzen“ zeigt, was zu deinem Teil passt, die Prüfung läuft mit."},
   {id:"export",   name:"Export",   hint:"Klick ein Bauteil an, um es herunterzuladen – oder speichere das ganze Druckbett."}
 ];
 /* Prompt 89: Gemerkte Bauteile – fertig gerechnete Bauteile aus früheren Arbeitsschritten (export.js, bauteilMerken).
@@ -72,7 +72,7 @@ const START_ZEILEN=[
 const LAGE_GRUND={mass:["box","schale","koecher","konsole","leiste","wandplatte","fuss","uebergang"], gegenstand:["box","formhalter","koecher"]};
 /* Wie soll der Gegenstand gehalten werden? Jede Art ist ein eigener Weg; das Gegenstück steckt darin und ist kein Extra-Glied. */
 const HALTEARTEN=[
-  {id:"kiste", grund:"box", op:"einlegen", name:"In einer Kiste einlegen", text:"Die Kiste wird mit Material gefüllt, jeder Gegenstand liegt in seiner Mulde. Mehrere Gegenstände möglich, Kiste passend oder in eigenen Maßen.", sym:"box"},
+  {id:"kiste", grund:"box", op:"einlegen", name:"In einer Box einlegen", text:"Die Box wird mit Material gefüllt, jeder Gegenstand liegt in seiner Mulde. Mehrere Gegenstände möglich, Box passend oder in eigenen Maßen.", sym:"box"},
   {id:"halter", grund:"formhalter", op:null, name:"Halter um den Gegenstand", text:"Hüllen in der Form deiner Gegenstände auf einer Rückwand für Wand, Schranktür oder SKÅDIS. Auch mehrere verschiedene Gegenstände.", sym:"befestigung"},
   {id:"koecher", grund:"koecher", op:"gegenstueck", name:"In einem Köcher stehen", text:"Ein Köcher in der Größe des Gegenstands, unten mit einer Mulde in seiner Form.", sym:"koecher"}
 ];   // Prompt 79: „Auf einem Fuß stehen“ (Fuß mit Mulde) entfällt – der Fuß wird jetzt mit der STL verbunden (fussUnterModell)
@@ -139,7 +139,7 @@ function grundAusStart(b){ if(b==="fuss") return fussUnterModell();
 function gegenstandHineinlegen(H){ halteartWaehlen(H.id); }
 /* Start (Prompt 33): Die Möglichkeiten einer Karte öffnen sich direkt unter ihr, innerhalb derselben Umrandung – man sieht
    sofort, wie es weitergeht. Kurze Namen auf den Knöpfen; Erklärungen als Tooltip (title). */
-const HALTE_KURZ={kiste:"In einer Kiste",halter:"Halter darum",koecher:"Im Köcher"};
+const HALTE_KURZ={kiste:"In einer Box",halter:"Halter darum",koecher:"Im Köcher"};
 const GRUND_KURZ={uebergang:"Adapter",formhalter:"Formhalter"};
 function renderStart(){
   const box=$("startChips"); if(!box) return; box.innerHTML="";
@@ -182,7 +182,7 @@ function renderStart(){
 function neuBeginnen(){
   const n=state.plan.box.items.length+state.plan.halterung.items.length, m=GEMERKT.reduce((s,t)=>s+t.anzahl,0);
   const weg=[n?(n===1?"das Teil in der Anordnung":`alle ${n} Teile in der Anordnung`):"",m?(m===1?"das gemerkte Bauteil":`alle ${m} gemerkten Bauteile`):""].filter(Boolean).join(" und ");
-  if(weg&&!confirm(`Neu beginnen? Die Arbeitsschritte werden geleert und ${weg} entfernt. Die Arbeitsschritte lassen sich mit „Rückgängig“ zurückholen, ${n&&m?"Anordnung und gemerkte Bauteile":n?"die Anordnung":"gemerkte Bauteile"} nicht.`)) return;
+  if(weg&&!confirm(`Neu beginnen? Der Bauplan wird geleert und ${weg} entfernt. Der Bauplan lässt sich mit „Rückgängig“ zurückholen, ${n&&m?"Anordnung und gemerkte Bauteile":n?"die Anordnung":"gemerkte Bauteile"} nicht.`)) return;
   GEMERKT.length=0; zuletztGemerkt="";
   // Geladene Netze aus dem Speicher löschen (auch die Vorschau-Geometrie)
   for(const d of NETZE.values()){ for(const g of [d.geo,d.erg&&d.erg.d&&d.erg.d.geo]) if(g) g.dispose(); }

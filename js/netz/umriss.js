@@ -52,6 +52,6 @@ function umrissFelder(e){
     zahlFeld(i,{alt:()=>wert,min:von,max:bis,uebernehmen:tun}); l.appendChild(i); return l; };   /* Prompt 157: korrigiert mit Hinweis */
   const L=umrissGroesse(u.pts)[0];
   z.append(feld("Tiefe (mm)",u.tiefe,...UMRISS_TIEFE,v=>umrissAendern(e,{tiefe:v})),feld("Länge (mm)",L,5,1000,v=>{ if(Math.abs(v-L)>.05) umrissAendern(e,{pts:umrissSkalieren(u.pts,v/L)}); }));
-  w.append(z,segment("Lage",[["liegt","Wie im Foto"],["steht","Hochkant"],["kopf","Auf dem Kopf"]],u.lage,v=>umrissAendern(e,{lage:v}),"„Wie im Foto“ passt für Kisten und Schubladen, „Hochkant“ für einen Halter an der Wand."));
+  w.append(z,segment("Lage",[["liegt","Wie im Foto"],["steht","Hochkant"],["kopf","Auf dem Kopf"]],u.lage,v=>umrissAendern(e,{lage:v}),"„Wie im Foto“ passt für Boxen und Schubladen, „Hochkant“ für einen Halter an der Wand."));
   return w; }
 const zahlLesen=t=>parseFloat(String(t).replace(",","."));

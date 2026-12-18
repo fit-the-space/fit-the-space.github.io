@@ -91,7 +91,7 @@ function netzAnzeigen(ne,nd){
   bedAlert(model,model.alerts);
   if(!nd.stats) nd.stats=meshStats(nd.netz);
   if(nd.ergStats&&nd.erg) nd.stats=nd.ergStats;
-  const rec={mat:MATERIALIEN[0],walls:3,infill:0.15,text:"PLA · 3 Wände, 15 % Füllung",detail:"Standardwert für ein aufbereitetes Netz; Festigkeit und Belastung werden nicht geprüft."};
+  const rec={mat:MATERIALIEN[0],walls:3,infill:0.15,text:"PLA · 3 Wände, 15 % Füllung",detail:"Standardwert für eine aufbereitete STL; Festigkeit und Belastung werden nicht geprüft."};
   werteZeigen(model,rec,{vol:Math.abs(nd.stats.vol),area:nd.stats.area});
   $("warn").hidden=true;
   current={model, area:nd.stats.area, h:nd.feld?nd.feld.h:0.5, netz:nd, netzErg:nd.erg, streckInfo:nd.erg&&nd.erg.streck, mesh:erg.alle, textMesh:null, st:nd.stats, rec};

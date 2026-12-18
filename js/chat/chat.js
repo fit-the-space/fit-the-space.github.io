@@ -5,8 +5,8 @@
    state.chat = [{von:"du"|"app", text, ort, …}] – bleibt nur im Browser. */
 let chatWartet=false, chatNeu=new Set(), chatNeuUhr=null, chatAnzahl=-1;
 const CHAT_MAX=30;
-const AUSFALL_TEXT="Der Chat ist gerade nicht erreichbar. Du kannst die Arbeitsschritte selbst zusammenstellen.";
-const ABLEHNEN_ALT="Arbeitsschritt weglassen oder im Schritt Anpassen selbst ergänzen.";
+const AUSFALL_TEXT="Der Chat ist gerade nicht erreichbar. Du kannst den Bauplan selbst zusammenstellen.";
+const ABLEHNEN_ALT="Bauschritt weglassen oder im Schritt Anpassen selbst ergänzen.";
 
 /* ---------- Senden ---------- */
 function chatSenden(ort,feld){
@@ -27,7 +27,7 @@ function chatSenden(ort,feld){
       m.abweichungen=[...(m.abweichungen||[]),`${n} ${n>1?"Teile":"Teil"} ${A.kind==="wand"?"an die Wand gehängt":"in den Kasten gelegt"}`]; } }
     state.chat.push(m); if(state.chat.length>CHAT_MAX) state.chat=state.chat.slice(-CHAT_MAX);
     if(springen){ schrittWechseln("anpassen");
-      // Am Handy steht die Vorschau oben: gleich zu den Arbeitsschritten (Maße und Zusätze) scrollen
+      // Am Handy steht die Vorschau oben: gleich zum Bauplan (Maße und Zusätze) scrollen
       // (abzüglich der mitlaufenden Vorschau #bed, sonst liegt sie über den Maßen)
       if(matchMedia("(max-width: 820px)").matches) setTimeout(()=>{ const z=$("ketteAnpassen"), bed=$("bed"); if(!z) return;
         const oben=bed&&getComputedStyle(bed).position==="sticky"?bed.getBoundingClientRect().height+12:8;
@@ -137,7 +137,7 @@ function bauraumNachrechnen(text,d,erg){
 const grenzeAusChat=g=>{ const G=KATALOG.grenzen[g.grenze]||{}; return {glied:g.glied,text:G.text||g.grenze,alternative:g.alternative||G.alternative||""}; };
 function gliedName(id){
   const k=state.kette, e=k.eingaben.find(x=>x.id===id); if(e) return (KATALOG.eingaben[e.art]||{}).name||"Eingabe";
-  const x=k.glieder.find(y=>y.id===id); return x&&KG(x)?KG(x).name:"Arbeitsschritte";
+  const x=k.glieder.find(y=>y.id===id); return x&&KG(x)?KG(x).name:"Bauplan";
 }
 const katalogName=id=>(KAT_B[id]||KATALOG.operationen[id]||{}).name||id;
 
@@ -149,7 +149,7 @@ function vorschlagUebernehmen(d){
   verlaufMerken(true);   // Stand vor dem Vorschlag sichern (Rückgängig)
   const vorher=JSON.stringify({kette:state.kette,type:state.type,v:state.v}), altIds=new Set([...state.kette.eingaben,...state.kette.glieder].map(x=>x.id+"|"+(x.op||x.b||x.art)));
   const ablehnen=(glied,text,alternative)=>{ if(!erg.abgelehnt) erg.abgelehnt={glied,text,alternative:alternative||""}; };
-  try{ ketteAufbauen(kv,erg,ablehnen); }catch(e){ ablehnen("Arbeitsschritte","Der Vorschlag ließ sich nicht aufbauen.",ABLEHNEN_ALT); }
+  try{ ketteAufbauen(kv,erg,ablehnen); }catch(e){ ablehnen("Bauplan","Der Vorschlag ließ sich nicht aufbauen.",ABLEHNEN_ALT); }
   if(!erg.abgelehnt){
     // Fehler an einem einzelnen Zusatz oder einer Operation: dieses Glied weglassen und neu prüfen; nur Fehler am Grundkörper,
     // an Eingaben oder an der ganzen Kette führen zur Ablehnung
@@ -198,7 +198,7 @@ function ketteAufbauen(kv,erg,ablehnen){
   // Prompt 75: Ein Netz, das selbst das Bauteil ist, und ein Grundkörper schließen sich aus (bis es „Vereinigen“ gibt).
   // „Modell ändern“: der Grundkörper fällt weg. Sonst wird das Netz zum Gegenstand, der Grundkörper bleibt.
   if(grund.length&&k.eingaben.some(e=>e.art==="netz"&&e.rolle==="modell")){
-    if(kv.lage==="modell"){ weglassen(erg,KAT_B[grund[0].id].name,"Das Netz aus der STL ist selbst das Bauteil."); kv.glieder=kv.glieder.filter(g=>g!==grund[0]); grund.length=0; }
+    if(kv.lage==="modell"){ weglassen(erg,KAT_B[grund[0].id].name,"Die STL ist selbst das Bauteil."); kv.glieder=kv.glieder.filter(g=>g!==grund[0]); grund.length=0; }
     else for(const e of k.eingaben) if(e.art==="netz") e.rolle="gegenstand"; }
   // Der Grundkörper muss zur Ausgangslage passen (z. B. keine Konsole für einen geladenen Gegenstand)
   if(grund.length&&LAGE_GRUND[kv.lage]&&!LAGE_GRUND[kv.lage].includes(grund[0].id)){ const L=AUSGANGSLAGEN.find(x=>x.id===kv.lage);
@@ -282,10 +282,10 @@ function blaseApp(m){
     k.addEventListener("click",()=>sucheAusChat(m.suchbegriff)); b.appendChild(k); }
   if(m.gesucht){ const s=document.createElement("p"); s.className="chat-status"; s.textContent="✓ Die Treffer stehen im Schritt Anpassen unter „Eingaben“. Ein Klick lädt das Modell."; b.appendChild(s); }
   if(m.fehlt&&m.fehlt.includes("netz")&&m.uebernommen){ const s=document.createElement("p"); s.className="chat-status";
-    s.textContent="Dafür fehlt noch ein Netz (STL oder Scan). Du lädst es im Schritt Anpassen unter „Eingaben“."; b.appendChild(s); }
+    s.textContent="Dafür fehlt noch ein Scan oder eine STL. Du lädst sie im Schritt Anpassen unter „Eingaben“."; b.appendChild(s); }
   if(m.fehlt&&m.fehlt.includes("querschnitt")&&m.uebernommen){ const s=document.createElement("p"); s.className="chat-status";
     s.textContent="Lade im Schritt Anpassen die Scans der beiden Anschlüsse (STL) – oder trag die gemessenen Maße ein."; b.appendChild(s); }
-  if(m.uebernommen){ const s=document.createElement("p"); s.className="chat-status"; s.textContent=m.gesprungen?"✓ In die Arbeitsschritte übernommen. Hier im Schritt Anpassen änderst du Maße und Zusätze.":"✓ In die Arbeitsschritte übernommen. Weiter geht es unten mit „Weiter“ – oder ändere sie mit „Bearbeiten“."; b.appendChild(s);
+  if(m.uebernommen){ const s=document.createElement("p"); s.className="chat-status"; s.textContent=m.gesprungen?"✓ In den Bauplan übernommen. Hier im Schritt Anpassen änderst du Maße und Zusätze.":"✓ In den Bauplan übernommen. Weiter geht es unten mit „Weiter“ – oder ändere ihn mit „Bearbeiten“."; b.appendChild(s);
     for(const a of m.abweichungen||[]){ const z=document.createElement("p"); z.className="chat-status"; z.textContent="Abweichung: "+a; b.appendChild(z); } }
   for(const w of m.weggelassen||[]){ const p=document.createElement("p"); p.className="chat-status weg"; p.textContent=`Weggelassen: ${w.glied} – ${w.grund}`; b.appendChild(p); }
   if(m.abgelehnt){ b.appendChild(grenzeKasten({kopf:`Nicht übernommen · ${m.abgelehnt.glied}`,text:m.abgelehnt.text,alternative:m.abgelehnt.alternative}));

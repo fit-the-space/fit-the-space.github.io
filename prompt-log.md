@@ -4444,3 +4444,55 @@ Abgelegt in `datenbank/startteile/` (nicht im Repository), teile.json jetzt mit 
 **Dateien:** js/ui/schritte.js, index.html und Testseiten (v=158), prompt-log.md
 
 **Commit-Nachricht:** Prompt 158: Neu bauen auf der Startseite zuklappbar
+
+---
+
+## Prompt 159 – Punkt 3 der Prüfung: einheitliche Wörter (18.12.2026)
+
+**Prompts:**
+> Ja, Punkt 3 starten
+
+> A: Bauplan
+
+> Ja, so
+
+> Also ein gescannter Gegenstand sollte immer scan heißen. Ich finde die Kombination aus dem Wort und in Klammern dahinter STL nicht schlecht. Allerdings gibt es ja auch andere Dateiformate. Ich weiß nicht, ob man da pauschal alles ändern kann. Finde ich gerade sehr schwierig. Vielleicht versucht man da mehr ins Detail zu gehen erstmal.
+
+> Ja, so
+
+> Ja, so
+
+> Ja, so
+
+> Ja, so
+
+> Ja, so
+
+> Ja, so
+
+> Ja, so
+
+> Online stellen
+
+**Vorgehen:** Jede Wortgruppe einzeln: Fundstellen gezählt, Varianten gezeigt, Lioba entscheidet, dann ganze Wendungen ersetzt (nicht nur das Wort), damit die Grammatik stimmt.
+
+**Entscheidungen:**
+- **Schritt / Arbeitsschritte / Bauschritte** (58 / 50 / 9 Zeilen): Variante A gewählt. „Schritt 1 von 3“ bleibt für die Seiten, die Liste heißt **Bauplan** („Dein Bauplan“, „im Bauplan“), darin „Eingaben“ und „Bauschritte“; ein Eintrag ist ein „Bauschritt“ („Bauschritt entfernen“). Etwa 60 Stellen, auch Datenschutzseite und die Regel für den Chat im Vermittler.
+- **Box / Kiste / Kasten / Schublade:** Box = das gedruckte Teil (u. a. „In einer Box einlegen“, „Größe der Box“, „Anzahl in der Box“), Kasten = Ort in der Anordnung, Kiste und Schublade nur noch als echte Orte. Chatfeld: „z. B. stapelbare Box 20 × 15 cm“.
+- **Netz / Modell / Scan / STL:** Liobas Einwand: ein gescannter Gegenstand soll „Scan“ heißen, „Wort (STL)“ gefällt, aber es gibt andere Formate. Nachgesehen: Die App nimmt nur STL an, und sie weiß nicht, ob eine STL ein Scan ist – nur, wofür sie benutzt wird. Deshalb Name nach dem Zweck, in fünf Situationen einzeln abgestimmt (34 Stellen):
+  1. Karte eines Gegenstands: „Gegenstand · loeffel.stl“
+  2. Karte eines Modells: „Modell · halter.stl“, „Details zum Modell“, „Modell entfernen“ (beim Gegenstand entsprechend)
+  3. Laden: „+ Modell (STL) laden“, „Noch kein Modell/Gegenstand geladen.“, „Dafür fehlt noch ein Scan oder eine STL.“
+  4. Datenschutz: „Scans, STL-Dateien, Dateinamen und dein Drucker werden nicht mitgeschickt.“
+  5. Meldungen: je nach Zweck „Modell“, „Gegenstand“, ausdrücklich „Scan“ (z. B. „offene Stellen im Scan“), bei der Datei „STL“; im Katalog heißt die Eingabe „Scan oder STL“.
+- **Neu beginnen / Neu anfangen:** Die Knöpfe tun Verschiedenes. Der Knopf in der Anordnung heißt jetzt „Alle Teile entfernen“.
+- **Kamera:** „An meiner Wand ansehen“ / „In meiner Schublade ansehen“ → „Mit der Kamera ansehen“ (passt zu „Kamera-Ansicht“ in den Meldungen; Fenstertitel bleiben).
+- Bauteil/Teil/Halterung/Halter und Maße/Größe bleiben; sie kommen in die Wortliste (Punkt 4).
+
+**Geprüft:** Vermittler-Test alle bestanden; Köcher mit Esslöffel und Gabel, Modell ändern mit STL, Box im Kasten; 1280 × 800 hell, 390 × 844 hell und dunkel, 320 × 568 dunkel; kein „Netz“ mehr sichtbar; keine Fehler in der Konsole.
+
+**Bilder:** 159-bauplan-laptop.jpg, 159-bauplan-handy-dunkel.jpg, 159-gegenstand-karte-laptop.jpg, 159-gegenstand-im-bauplan-handy.jpg, 159-alle-teile-entfernen-klein.jpg
+
+**Dateien:** index.html, datenschutz.html, vermittler/kern.js, js/katalog/katalog.js, js/kette/kette.js, js/chat/chat.js, js/ui/(anordnung, eingaben, kette-liste, pruefung, schritte, wandansicht).js, js/operationen/(operationen, sdfops, aussparung).js, js/netz/(netze, umriss).js, js/main.js, Testseiten (v=159), prompt-log.md
+
+**Commit-Nachricht:** Prompt 159: Einheitliche Wörter – Bauplan, Box, Gegenstand und Modell

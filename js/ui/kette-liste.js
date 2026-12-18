@@ -8,12 +8,12 @@ const HERKUNFT={chat:"vom Chat",du:"von dir"};
    Kette, dazu Grenzen und ein Weg zum Bearbeiten. Ohne Glieder bleibt die Zeile leer (und unsichtbar). */
 function ketteKurzZeichnen(box){
   const k=state.kette, pk=pruefeKette(k), teile=[];
-  for(const e of k.eingaben) teile.push({id:e.id,text:e.art==="querschnitt"?`Querschnitt ${e.seite.toUpperCase()}`:(KATALOG.eingaben[e.art]||{}).name||e.art});
+  for(const e of k.eingaben) teile.push({id:e.id,text:e.art==="querschnitt"?`Querschnitt ${e.seite.toUpperCase()}`:e.art==="netz"?netzWort(e):(KATALOG.eingaben[e.art]||{}).name||e.art});
   for(const x of k.glieder) teile.push({id:x.id,text:KG(x)?KG(x).name:(x.op||x.b)});
   const grenzen=[...(k.chatGrenzen||[]).map(f=>({...f,kopf:"Grenze vom Chat"})),...pk.fehler.filter(f=>!f.warnung&&(k.eingaben.length||k.glieder.length))];
   if(!teile.length&&!grenzen.length) return;
   const z=document.createElement("div"); z.className="kette-kurz-zeile";
-  const t=document.createElement("span"); t.className="group-label"; t.textContent="Deine Arbeitsschritte"; z.appendChild(t);
+  const t=document.createElement("span"); t.className="group-label"; t.textContent="Dein Bauplan"; z.appendChild(t);
   teile.forEach((p,i)=>{ if(i){ const a=document.createElement("span"); a.className="kurz-pfeil"; a.setAttribute("aria-hidden","true"); a.textContent="→"; z.appendChild(a); }
     const s=document.createElement("span"); s.className="kurz-glied"+(typeof chatNeu!=="undefined"&&chatNeu.has(p.id)?" neu":""); s.textContent=p.text; z.appendChild(s); });
   if(teile.length&&schrittErreichbar("anpassen")){ const b=document.createElement("button"); b.type="button"; b.className="btn small"; b.textContent="Bearbeiten"; b.addEventListener("click",()=>schrittWechseln("anpassen")); z.appendChild(b); }
@@ -34,9 +34,9 @@ function ketteZeichnen(box,voll){
   const k=state.kette, pk=pruefeKette(k), g=grundVon(k);
   // Kopf
   const kopf=document.createElement("div"); kopf.className="kette-kopf";
-  const t=document.createElement("span"); t.className="titel"; t.textContent="Arbeitsschritte";
+  const t=document.createElement("span"); t.className="titel"; t.textContent="Bauplan";
   // Prompt 54: Erklärung des Schritts hinter dem „i“, oben im Kopf der Seite stehen nur Knöpfe
-  const [titel,info]=voll?mitInfo(t,"Arbeitsschritte",SCHRITTE.find(s=>s.id==="anpassen").hint,"kette"):[t]; kopf.appendChild(titel);
+  const [titel,info]=voll?mitInfo(t,"Bauplan",SCHRITTE.find(s=>s.id==="anpassen").hint,"kette"):[t]; kopf.appendChild(titel);
   if(voll){ const plus=document.createElement("button"); plus.type="button"; plus.className="btn small"; plus.textContent=katalogOffen?"Fertig":"+ Ergänzen"; plus.setAttribute("aria-expanded",String(katalogOffen));
     plus.addEventListener("click",()=>{ katalogOffen=!katalogOffen; renderKette(); }); kopf.appendChild(plus); }
   box.appendChild(kopf); if(info) box.appendChild(info);
@@ -53,7 +53,7 @@ function ketteZeichnen(box,voll){
   // Prompt 40: Im Schritt Anpassen stehen hier die Karten (Maße, Netz, Querschnitt, Normteil) – der frühere Schritt Eingaben
   if(voll&&k.eingaben.length){ const ek=document.createElement("div"); ek.className="eingabe-karten"; eingabenZeichnen(ek); box.appendChild(ek); }
   const le=voll&&k.eingaben.length?null:liste();
-  if(le&&!k.eingaben.length){ const li=document.createElement("li"); li.className="glied fehlt"; li.textContent="Maße oder Netz · noch nicht festgelegt"; le.appendChild(li); }
+  if(le&&!k.eingaben.length){ const li=document.createElement("li"); li.className="glied fehlt"; li.textContent="Maße, Gegenstand oder Modell · noch nicht festgelegt"; le.appendChild(li); }
   if(le) for(const e of k.eingaben) le.appendChild(gliedZeile(e,null,voll,pk));
   chatGrenzen("eingabe");
 
@@ -96,7 +96,7 @@ function ketteZeichnen(box,voll){
 
 function grenzeKasten(f){
   const d=document.createElement("div"); d.className="grenze";
-  const h=document.createElement("b"); h.textContent="! "+(f.kopf||`Grenze · ${({eingabe:"Eingabe",operation:"Bauschritt",ergebnis:"Ergebnis"})[f.glied]||"Arbeitsschritte"}`);
+  const h=document.createElement("b"); h.textContent="! "+(f.kopf||`Grenze · ${({eingabe:"Eingabe",operation:"Bauschritt",ergebnis:"Ergebnis"})[f.glied]||"Bauplan"}`);
   const p=document.createElement("p"); p.textContent=f.text;
   d.append(h,p);
   if(f.alternative){ const a=document.createElement("p"); a.className="alt"; a.textContent="Stattdessen: "+f.alternative; d.appendChild(a); }
@@ -193,6 +193,6 @@ function katalogZeichnen(){
       w.appendChild(b); }
     box.appendChild(w); }
   if(leer){ const p=document.createElement("p"); p.className="hint"; p.textContent="Für dieses Teil gibt es im Moment keine weiteren Ergänzungen."; box.appendChild(p); }
-  const h=document.createElement("span"); h.className="hint"; h.textContent="Anderes Teil?"; box.append(...mitInfo(h,"Anderes Teil","Einen anderen Weg, z. B. Halter statt Kiste, wählst du im Schritt Wunsch."));
+  const h=document.createElement("span"); h.className="hint"; h.textContent="Anderes Teil?"; box.append(...mitInfo(h,"Anderes Teil","Einen anderen Weg, z. B. Halter statt Box, wählst du im Schritt Wunsch."));
   return box;
 }

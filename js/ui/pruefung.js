@@ -55,7 +55,7 @@ const behoben=()=>{ renderAll(); verlaufMerken(); };
 // Kette: Arbeitsschritt bzw. Grundkörper entfernen, Pflicht-Baustein ergänzen
 function knopfKette(f){
   const k=state.kette, g=grundVon(k);
-  if(f.entfernen&&k.glieder.some(x=>x.id===f.entfernen)) return [g&&g.id===f.entfernen?`${KAT_B[g.b].name} entfernen`:"Arbeitsschritt entfernen",()=>{ gliedEntfernen(f.entfernen); verlaufMerken(); }];
+  if(f.entfernen&&k.glieder.some(x=>x.id===f.entfernen)) return [g&&g.id===f.entfernen?`${KAT_B[g.b].name} entfernen`:"Bauschritt entfernen",()=>{ gliedEntfernen(f.entfernen); verlaufMerken(); }];
   if(f.zusatz&&KAT_B[f.zusatz]) return [`${KAT_B[f.zusatz].name} ergänzen`,()=>{ zusatzHinzufuegen(f.zusatz); verlaufMerken(); }];
   return null;
 }
@@ -95,7 +95,7 @@ function zeigePruefung(model,mesh,v,extra){
     if(model.istNetz&&model.restWand<KATALOG.wandMin);   // steht schon als Warnung am Arbeitsschritt „Aussparung ändern“
     else if(model.istNetz){ const rw=model.restWand, w=model.netzWand&&rw<(isFinite(model.netzWand.mm)?model.netzWand.mm:model.netzWand.grenze)?{...model.netzWand,mm:rw}:model.netzWand, quelle=w&&w.versetzt?`gemessen, mit Versetzen ${w.versetzt>0?"+":""}${mmT(w.versetzt)} mm`:"gemessen";
       zeilen.push(!w?[true,"Wandstärke wird gemessen …"]:!isFinite(w.mm)?[true,`Wände mindestens ${mmT(Math.round(w.grenze*10)/10)} mm dick (${quelle})`,"","Wandstärke"]:w.mm>=KATALOG.wandMin?[true,`Dünnste Wand etwa ${mmT(Math.round(w.mm*10)/10)} mm (${quelle})`,"","Wandstärke"]:
-        [false,`Dünnste Wand etwa ${mmT(Math.round(w.mm*10)/10)} mm`,`Am Netz ${quelle}: Einige Stellen sind dünner als ${mmT(KATALOG.wandMin)} mm und können brüchig werden oder im Slicer verschwinden. Bei Scans können auch Rauschen und dünne Scan-Fehler der Grund sein. „Wände verdicken“ schiebt die ganze Oberfläche etwas nach außen – Öffnungen werden dabei etwas enger.`,knopfVerdicken(w.mm)]); }
+        [false,`Dünnste Wand etwa ${mmT(Math.round(w.mm*10)/10)} mm`,`Am Modell ${quelle}: Einige Stellen sind dünner als ${mmT(KATALOG.wandMin)} mm und können brüchig werden oder im Slicer verschwinden. Bei Scans können auch Rauschen und dünne Scan-Fehler der Grund sein. „Wände verdicken“ schiebt die ganze Oberfläche etwas nach außen – Öffnungen werden dabei etwas enger.`,knopfVerdicken(w.mm)]); }
     else if(isFinite(wand)) zeilen.push(wand>=KATALOG.wandMin-1e-9?[true,`Wandstärke ${mmT(wand)} mm`,"","Wandstärke"]:[false,`Wandstärke ${mmT(wand)} mm ist sehr dünn`,`Unter ${mmT(KATALOG.wandMin)} mm (drei Bahnen mit 0,4-mm-Düse) wird die Wand leicht brüchig oder bekommt Lücken. Wandstärke erhöhen.`,knopfWandstaerke(v,model.versetzt)]);
     const bett=(model.alerts||[]).find(a=>a.id==="bett"), d=model.printDims||model.dims; if(bett) bettZeile=bett.kurz;
     zeilen.push(bett?[false,bett.kurz,bett.lang,knopfBauraum()]:[true,`Außenmaß ${d.map(mmT).join(" × ")} mm passt in den Bauraum`,"","Bauraum"]);
@@ -113,7 +113,7 @@ function zeigePruefung(model,mesh,v,extra){
   const laeuft=t=>/(…|klicken)$/.test(t), gut=zeilen.filter(z=>z[0]&&!laeuft(z[1]));
   const kurz=gut.map(z=>z[3]).filter(Boolean), rest=gut.length-kurz.length;
   for(const ul of listen){ ul.innerHTML="";
-    for(const [ok,t,l,a] of zeilen){ if(ok&&!laeuft(t)||t==="Noch kein Netz geladen."&&state.schritt==="anpassen") continue; const li=zeile(ok,t,l,a); if(ok) li.className="laeuft"; if(bettZeile&&t===bettZeile) li.className="bett"; const d=li.querySelector("details"); if(d&&offen.has(d.dataset.id)) d.open=true; ul.appendChild(li); }
+    for(const [ok,t,l,a] of zeilen){ if(ok&&!laeuft(t)||/^Noch kein .+ geladen\.$/.test(t)&&state.schritt==="anpassen") continue; const li=zeile(ok,t,l,a); if(ok) li.className="laeuft"; if(bettZeile&&t===bettZeile) li.className="bett"; const d=li.querySelector("details"); if(d&&offen.has(d.dataset.id)) d.open=true; ul.appendChild(li); }
     const li=document.createElement("li"), d=document.createElement("details"), s=document.createElement("summary"), liste=document.createElement("ul"); d.className="pruef-gut";
     s.textContent=gut.length?"✓ "+[...kurz,rest?`${rest} weitere${rest>1?"":"r Punkt"}`:""].filter(Boolean).join(" · "):"Was wird nicht geprüft?"; d.append(s,liste);
     for(const z of gut) liste.appendChild(zeile(true,z[1]));

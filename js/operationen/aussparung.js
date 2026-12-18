@@ -82,7 +82,7 @@ function aussparungenRechnen(f,m,x,h,info){ const marke=netzMarke(m); const L=(x
 /* ---------- Bedienen ---------- */
 function aussparungKlick(x,nd,P){ const mesh=nd.erg&&nd.erg.vorSdf||nd.netz; x.p=x.p||{}; const L=x.p.aussparungen=x.p.aussparungen||[];
   const marke=netzMarke(mesh), da=L.findIndex(A=>{ if(A.netz!==marke) return false; const p=aussparungLage(A)(P); return p[2]>A.lo-Math.abs(A.nT-A.T)-1&&p[2]<A.hi+Math.abs(A.nT-A.T)+1&&poly2(p[0],p[1],aussparungNeu(A))<1; });
-  if(da>=0){ ketteMeldung=`Das ist Aussparung ${da+1}. Ihr Maß änderst du im Arbeitsschritt.`; renderKette(); return; }
+  if(da>=0){ ketteMeldung=`Das ist Aussparung ${da+1}. Ihr Maß änderst du im Bauschritt.`; renderKette(); return; }
   if(L.length>=AUSSPARUNG_MAX){ ketteMeldung=`Höchstens ${AUSSPARUNG_MAX} Aussparungen in einem Teil.`; renderKette(); return; }
   const A=aussparungFinden(mesh,P); if(A.fehler){ ketteMeldung=A.fehler; renderKette(); return; }
   A.netz=netzMarke(mesh); verlaufMerken(true); L.push(A); x.h="du"; ketteMeldung=""; nd.ergKey=null; renderAll(); verlaufMerken(); }

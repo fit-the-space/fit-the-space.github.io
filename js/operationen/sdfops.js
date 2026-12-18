@@ -68,7 +68,7 @@ function faseInfo(r){
     z.push([false,`Fase an ${n(u.length)} nicht möglich – Stützstruktur nötig`,
       (hohl?"Unter dem Überhang liegt weiteres Material, z. B. der Boden einer offenen Box. Eine Schräge würde den Hohlraum dazwischen ausfüllen."
            :`Der Überhang ragt etwa ${mmDE(frei)} mm frei hinaus. Eine Schräge darunter wäre über ${mmDE(Math.round(frei*1.3))} mm hoch und ein großer Klotz.`)
-      +" Diese Stelle bleibt deshalb ohne Fase. Schalte im Slicer die Stützstruktur ein (sie wird nach dem Druck abgebrochen) oder leg das Teil anders hin. Steht die Fase nur dafür in den Arbeitsschritten, kannst du sie entfernen."]); }
+      +" Diese Stelle bleibt deshalb ohne Fase. Schalte im Slicer die Stützstruktur ein (sie wird nach dem Druck abgebrochen) oder leg das Teil anders hin. Steht die Fase nur dafür im Bauplan, kannst du sie entfernen."]); }
   return z;
 }
 /* Bohrung erkennen, wo geklickt wurde (örtlich, wie in Shape the Scan, aber ohne Server):

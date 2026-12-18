@@ -36,7 +36,7 @@ function exportTeile(){
     for(const [i,t] of (r?r.teile:[]).entries()){ const n=druckNetz(t.mesh,"Boden unten"); out.push({...g,key:`netz${nd.name}${ops}:${i}`,netzTeil:t.mesh,teilTitel:t.name,dims:[n.w,n.d,n.h]}); } }
   return [...GEMERKT,...out];
 }
-/* Prompt 89: „Merken und weiteres Bauteil bauen“. Das Bauteil aus den Arbeitsschritten (auch jedes Stück davon) wird mit seinem
+/* Prompt 89: „Merken und weiteres Bauteil bauen“. Das Bauteil aus dem Bauplan (auch jedes Stück davon) wird mit seinem
    fertigen Modell festgehalten (info, vorschau) und steht danach in GEMERKT (schritte.js); die Arbeitsschritte beginnen neu.
    Gleiches noch einmal merken zählt die Anzahl hoch.
    Prompt 90: Gemerkt wird alles, was noch nicht gemerkt ist – auch die Teile der Anordnung im Kasten und an der Wand (mit ihrer

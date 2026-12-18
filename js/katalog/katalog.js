@@ -4,19 +4,19 @@ const KATALOG = {
   "ueberhangWinkel": 45,
   "eingaben": {
     "masse":      {"name": "Maße", "glied": "eingabe", "stufe": "muss", "bereit": true,  "hint": "Hauptmaße des Gegenstands oder des Grundkörpers in Millimetern."},
-    "netz":       {"name": "Netz", "glied": "eingabe", "stufe": "muss", "bereit": true,  "hint": "Eigener Scan oder Online-Modell im STL-Format; wird ausgedünnt und ausgerichtet."},
-    "normteil":   {"name": "Normteil", "glied": "eingabe", "stufe": "muss", "bereit": true,  "hint": "Maße aus einer Tabelle: Schraube M3 bis M8 mit dem Durchgangsloch nach ISO 273 (mittel). Kommt in die Arbeitsschritte, sobald eine Bohrung darin ist."},
+    "netz":       {"name": "Scan oder STL", "glied": "eingabe", "stufe": "muss", "bereit": true,  "hint": "Eigener Scan oder Online-Modell im STL-Format; wird ausgedünnt und ausgerichtet."},
+    "normteil":   {"name": "Normteil", "glied": "eingabe", "stufe": "muss", "bereit": true,  "hint": "Maße aus einer Tabelle: Schraube M3 bis M8 mit dem Durchgangsloch nach ISO 273 (mittel). Kommt in den Bauplan, sobald eine Bohrung darin ist."},
     "querschnitt":{"name": "Querschnitt", "glied": "eingabe", "stufe": "muss", "bereit": true,  "hint": "Kreis, Rechteck oder Langloch mit dem gemessenen Maß eines Anschlusses – oder aus dem Scan (STL), geschnitten, wo der Querschnitt gleich bleibt. Für Adapter."},
     "raumscan":   {"name": "Raum-Scan", "glied": "eingabe", "stufe": "spaeter", "bereit": false, "hint": "Scan einer Nische oder eines Fachs."}
   },
   "operationen": {
-    "grundformen": {"name": "Grundformen finden", "stufe": "muss", "bereit": true, "braucht": ["netz"], "hint": "Zeigt, was im Netz erkannt wird: Auflagefläche, oberen Rand, Schnittebene (Bereich mit gleichbleibendem Querschnitt) und Bohrungen, die du in der Vorschau anklickst. Ändert die Form nicht."},
+    "grundformen": {"name": "Grundformen finden", "stufe": "muss", "bereit": true, "braucht": ["netz"], "hint": "Zeigt, was am Gegenstand erkannt wird: Auflagefläche, oberen Rand, Schnittebene (Bereich mit gleichbleibendem Querschnitt) und Bohrungen, die du in der Vorschau anklickst. Ändert die Form nicht."},
     "strecken":    {"name": "Strecken", "stufe": "muss", "bereit": true, "braucht": ["netzModell"], "hint": "An einer Schnittebene verlängern oder verkürzen; nur der Bereich mit gleichbleibendem Querschnitt wird länger, Bohrungen bleiben rund.",
                     "p": {"achse": {"typ": "seg", "l": "Richtung", "o": [["auto", "Automatisch"], ["x", "Länge"], ["y", "Breite"], ["z", "Höhe"]], "std": "auto"},
                           "mass": {"typ": "range", "l": "Neues Maß", "u": "mm", "step": 0.5, "dyn": true, "hilfe": "Gesamtmaß in der gewählten Richtung. Grenzen ergeben sich aus dem Modell und dem Bauraum."},
                           "lage": {"typ": "range", "l": "Lage der Schnittebene", "u": "%", "min": 5, "max": 95, "step": 1, "dyn": true, "hilfe": "Voreingestellt: Mitte des längsten Bereichs mit gleichbleibendem Querschnitt."}}},
-    "einlegen":    {"name": "Einlegen (Inlay)", "stufe": "muss", "bereit": true, "braucht": ["netzGegenstand"], "nurFuer": ["box"], "hint": "Die Kiste wird mit Material gefüllt; jeder Gegenstand liegt passgenau in seiner Mulde. Mehrere Gegenstände werden nebeneinander angeordnet.",
-                    "p": {"groesse": {"typ": "seg", "l": "Größe der Kiste", "o": [["auto", "Passend zu den Gegenständen"], ["eigen", "Eigene Maße"]], "std": "auto"},
+    "einlegen":    {"name": "Einlegen (Inlay)", "stufe": "muss", "bereit": true, "braucht": ["netzGegenstand"], "nurFuer": ["box"], "hint": "Die Box wird mit Material gefüllt; jeder Gegenstand liegt passgenau in seiner Mulde. Mehrere Gegenstände werden nebeneinander angeordnet.",
+                    "p": {"groesse": {"typ": "seg", "l": "Größe der Box", "o": [["auto", "Passend zu den Gegenständen"], ["eigen", "Eigene Maße"]], "std": "auto"},
                           "rand": {"typ": "range", "l": "Rand und Abstand", "u": "mm", "min": 2, "max": 30, "step": 1, "std": 6, "hilfe": "Material zwischen den Gegenständen und bis zur Wand."},
                           "spiel": {"typ": "range", "l": "Spiel", "u": "mm", "min": 0.1, "max": 1.5, "step": 0.05, "std": 0.4, "hilfe": "Luft rundum, damit der Gegenstand leicht hineingeht."},
                           "tiefe": {"typ": "range", "l": "Einlegetiefe", "u": "%", "min": 10, "max": 100, "step": 5, "std": 60, "hilfe": "Wie tief die Gegenstände in der Mulde liegen, in Prozent ihrer Höhe."},
@@ -40,7 +40,7 @@ const KATALOG = {
                     "p": {"spiel": {"typ": "range", "l": "Spiel", "u": "mm", "min": 0.1, "max": 1.5, "step": 0.05, "std": 0.3, "hilfe": "Luft rundum zwischen Gegenstand und Mulde. 0,2–0,4 mm passen für die meisten FDM-Drucker."},
                           "tiefe": {"typ": "range", "l": "Tiefe der Mulde", "u": "%", "min": 5, "max": 60, "step": 5, "std": 20, "hilfe": "Wie tief der Gegenstand unten in der Mulde steht, in Prozent seiner Höhe."},
                           "boden": {"typ": "range", "l": "Boden unter dem Gegenstand", "u": "mm", "min": 1.2, "max": 10, "step": 0.2, "std": 2}}},
-    "vereinigen":  {"name": "Fuß oder Wandplatte", "stufe": "muss", "bereit": true, "braucht": ["netzModell"], "hint": "Das Netz mit einem Fuß darunter oder einer Wandplatte dahinter zu einem Teil verbinden. Der Fuß hält Teile, die sonst umkippen; die Prüfung sagt, ab welcher Neigung es kippt.",
+    "vereinigen":  {"name": "Fuß oder Wandplatte", "stufe": "muss", "bereit": true, "braucht": ["netzModell"], "hint": "Das Modell mit einem Fuß darunter oder einer Wandplatte dahinter zu einem Teil verbinden. Der Fuß hält Teile, die sonst umkippen; die Prüfung sagt, ab welcher Neigung es kippt.",
                     "p": {"mit": {"typ": "seg", "l": "Verbinden mit", "o": [["fuss", "Fuß darunter"], ["wandplatte", "Wandplatte dahinter"]], "std": "fuss"},
                           "dicke": {"typ": "range", "l": "Stärke", "u": "mm", "min": 2, "max": 10, "step": 0.5, "std": 3},
                           "rand": {"typ": "range", "l": "Überstand rundum", "u": "mm", "min": 0, "max": 60, "step": 1, "std": 5}}},
@@ -119,7 +119,7 @@ const KATALOG = {
     "feine_details":          {"glied": "operation", "text": "Details unter der Rechengenauigkeit gehen verloren, z. B. feine Gewinde.", "alternative": "Normteil-Bohrung statt Gewinde"},
     "lizenz_keine_aenderung": {"glied": "eingabe",   "text": "Die Lizenz des Modells erlaubt keine Änderung.", "alternative": "Modell mit CC0 oder CC BY"},
     "unsicher_gescannt":      {"glied": "eingabe",   "text": "Bereiche des Scans sind unvollständig und als unsicher markiert.", "alternative": "neu scannen oder Maße eingeben"},
-    "freiform":               {"glied": "eingabe",   "text": "Erkannt werden nur Grundformen, Freiformflächen werden nicht zurückgeführt.", "alternative": "Gegenstück aus dem Netz statt Maßänderung"}
+    "freiform":               {"glied": "eingabe",   "text": "Erkannt werden nur Grundformen, Freiformflächen werden nicht zurückgeführt.", "alternative": "Gegenstück aus dem Scan statt Maßänderung"}
   },
   "nichtGeprueft": "Festigkeit, Passung am echten Gegenstand",
   "normteile": {"M3": 3.4, "M4": 4.5, "M5": 5.5, "M6": 6.6, "M8": 9}

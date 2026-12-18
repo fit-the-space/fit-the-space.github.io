@@ -1,5 +1,5 @@
 /* ---------- „An meiner Wand ansehen“: die Halterung durch die Handy-Kamera in echter Größe an der Wand (Prompt 118) ----------
-   Gezeigt wird die Halterung aus den Arbeitsschritten oder, bei offener Anordnung an der Wand, alle Teile dort (Prompt 152). Die Anzeige übernimmt model-viewer
+   Gezeigt wird die Halterung aus dem Bauplan oder, bei offener Anordnung an der Wand, alle Teile dort (Prompt 152). Die Anzeige übernimmt model-viewer
    (js/extern/, Apache-2.0); die Datei wird erst beim ersten Antippen geladen.
    Das Modell entsteht als GLB nur im Speicher des Geräts und wird nirgends hochgeladen. Deshalb gibt es am Android-Handy
    nur „webxr“ (Chrome) und nicht Googles „scene-viewer“: Diese App kann nur Modelle öffnen, die auf einem Server liegen.
@@ -16,7 +16,7 @@ const kameraBoden=()=>bereichVon(state.type)==="box";
 const wandansichtAlle=()=>state.page===bereichVon(state.type)&&planAn()&&plan().items.length>0;
 const wandansichtMoeglich=()=>!!(current&&current.model&&!current.netz&&!current.model.beispiel&&grundVon(state.kette)&&["halterung","box"].includes(bereichVon(state.type))&&state.schritt==="anpassen"&&(!planAn()||wandansichtAlle()));
 function wandansichtKnopf(){ const b=$("wandAnsicht"); b.hidden=!(wandansichtGeraet()&&wandansichtMoeglich());
-  if(!b.hidden) b.textContent=kameraBoden()?"In meiner Schublade ansehen":"An meiner Wand ansehen"; }
+  if(!b.hidden) b.textContent="Mit der Kamera ansehen";   /* Prompt 159: ein Wort für beide, passend zu „Kamera-Ansicht“ */ }
 // Quader als Netz (mm), Dreiecke nach außen gedreht
 function quaderNetz(x0,x1,y0,y1,z0,z1){ const pos=[]; for(let i=0;i<8;i++) pos.push(i&1?x1:x0,i&2?y1:y0,i&4?z1:z0);
   return {pos:new Float32Array(pos),idx:new Uint32Array([0,2,3,0,3,1, 4,5,7,4,7,6, 0,1,5,0,5,4, 2,6,7,2,7,3, 0,4,6,0,6,2, 1,3,7,1,7,5])}; }

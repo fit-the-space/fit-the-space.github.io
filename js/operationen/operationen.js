@@ -9,12 +9,12 @@
 /* ---------- Kette: Operationen ergänzen, prüfen, beschriften ---------- */
 function opMoeglich(id){
   const k=state.kette, g=grundVon(k), ne=netzEingabe(k), O=KATALOG.operationen[id]; if(!O||!O.bereit) return "Kommt in einer späteren Etappe";
-  if(O.braucht.includes("netzModell")&&!(ne&&ne.rolle==="modell"&&!g)) return "Braucht ein Netz, das verändert wird (Ausgangslage „Modell ändern“)";
+  if(O.braucht.includes("netzModell")&&!(ne&&ne.rolle==="modell"&&!g)) return "Braucht ein Modell (Ausgangslage „Modell ändern“)";
   if(O.braucht.includes("netzModell")&&!netzPasst(id).ok) return netzPasst(id).grund;
   if(O.braucht.includes("netzGegenstand")&&!(ne&&ne.rolle==="gegenstand")) return "Braucht einen geladenen Gegenstand (Ausgangslage „Bauteil für einen Gegenstand“)";
   if(O.nurFuer&&!(g&&O.nurFuer.includes(g.b))) return g?`Passt nicht zu ${KAT_B[g.b].name}`:"Braucht einen Grundkörper";
-  if(O.braucht.includes("netz")&&!ne) return "Braucht ein geladenes Netz (Scan oder STL)";
-  if(O.braucht.includes("teil")&&!g&&!(ne&&ne.rolle==="modell")) return "Braucht einen Grundkörper oder ein Netz, das verändert wird";
+  if(O.braucht.includes("netz")&&!ne) return "Braucht einen Scan oder eine STL";
+  if(O.braucht.includes("teil")&&!g&&!(ne&&ne.rolle==="modell")) return "Braucht einen Grundkörper oder ein Modell";
   if(O.braucht.includes("ohneGegenstand")&&lageVon(k)==="gegenstand") return "Ein Teil für einen Gegenstand wird nicht gespiegelt – es muss zum Gegenstand passen";
   return "";
 }
@@ -35,7 +35,7 @@ function normteilFelder(e){
   const w=document.createElement("div"); w.style.cssText="display:flex;flex-direction:column;gap:4px";
   const l=document.createElement("span"); l.className="seg-label"; l.textContent="Schraube"; const s=document.createElement("div"); s.className="seg"; s.setAttribute("role","group"); s.setAttribute("aria-label","Schraube");
   for(const n of Object.keys(KATALOG.normteile)){ const b=document.createElement("button"); b.type="button"; b.textContent=n; b.setAttribute("aria-pressed",String(normVon(state.kette)===n)); b.addEventListener("click",()=>normteilWaehlen(e,n)); s.appendChild(b); }
-  w.append(...mitInfo(l,"Schraube",`Für die Bohrung in den Arbeitsschritten: Das Loch wird ${mmDE(KATALOG.normteile[normVon(state.kette)])} mm groß (ISO 273, mittel), die Schraube geht leicht hindurch.`),s); return w;
+  w.append(...mitInfo(l,"Schraube",`Für die Bohrung im Bauplan: Das Loch wird ${mmDE(KATALOG.normteile[normVon(state.kette)])} mm groß (ISO 273, mittel), die Schraube geht leicht hindurch.`),s); return w;
 }
 function opHinzufuegen(id,h="du"){
   const grund=opMoeglich(id); if(grund){ ketteMeldung=`${KATALOG.operationen[id].name}: ${grund}.`; renderAll(); return; }
@@ -43,11 +43,11 @@ function opHinzufuegen(id,h="du"){
   if(!x){ x={id:"g"+(++k.n),op:id,h,p:{}}; k.glieder.push(x); }
   k.wahl=x.id; ketteMeldung=""; renderAll();
 }
-function opPruefen(x,k){ const grund=opMoeglich(x.op); return grund?{text:`${KATALOG.operationen[x.op].name}: ${grund}.`,alternative:"Arbeitsschritt entfernen oder die Ausgangslage ändern."}:null; }
+function opPruefen(x,k){ const grund=opMoeglich(x.op); return grund?{text:`${KATALOG.operationen[x.op].name}: ${grund}.`,alternative:"Bauschritt entfernen oder die Ausgangslage ändern."}:null; }
 function opText(x){ const O=KATALOG.operationen[x.op]; if(!O) return x.op; const w=opWerte(x), n=v=>mmDE(Math.round(v*10)/10);
   if(x.op==="strecken"){ const s=current&&current.streckInfo; return s?`Strecken · ${s.achsName} ${n(s.alt)} → ${n(s.neu)} mm`:"Strecken"; }
   if(x.op==="gegenstueck") return `Mulde am Boden · ${Math.round(w.tiefe)} % tief, Spiel ${n(w.spiel)} mm`;
-  if(x.op==="einlegen"){ const anz=gegenstaende(state.kette).reduce((s,e)=>s+(e.anzahl||1),0); return `Einlegen · ${anz} Gegenst${anz>1?"ände":"and"}, Kiste ${w.groesse==="eigen"?"eigene Maße":"passend"}`; }
+  if(x.op==="einlegen"){ const anz=gegenstaende(state.kette).reduce((s,e)=>s+(e.anzahl||1),0); return `Einlegen · ${anz} Gegenst${anz>1?"ände":"and"}, Box ${w.groesse==="eigen"?"eigene Maße":"passend"}`; }
   if(x.op==="fach"&&gegenstaende(state.kette).length>1){ const G=gegenstaende(state.kette), anz=G.reduce((s,e)=>s+Math.max(1,Math.round(e.anzahl||1)),0); return `Fach · ${G.length} Fächer mit Trennwänden, ${anz} Stück, Box ${w.groesse==="eigen"?"eigene Maße":"passend"}`; }
   if(x.op==="fach"){ const e=gegenstaende(state.kette)[0]; return `Fach · ${e?fachKurz(e):"1 Stück"}, ${n(w.luft)} mm Luft`; }
   if(x.op==="lose"){ const G=gegenstaende(state.kette), anz=G.reduce((s,e)=>s+Math.max(1,Math.round(e.anzahl||1)),0); return `Lose im Köcher · ${G.length>1?G.length+" Fächer, ":""}${anz} Stück, ${Math.round(w.hoehe)} % hoch`; }
@@ -257,7 +257,7 @@ function modellOps(model,v,glieder,ne,nd,vor){
   const info=[];
   if(vor) einlegenAnwenden(model,v,vor,info);
   for(const x of glieder){ if(!x.op) continue; const w=opWerte(x);
-    if(x.op==="grundformen"){ if(nd&&nd.netz) info.push(...grundformenErkennen(nd.netz,nd,x).info.map(z=>[z[0],"Gegenstand · "+z[1],z[2]])); else info.push([true,"Grundformen: wartet auf das Netz des Gegenstands …"]); continue; }
+    if(x.op==="grundformen"){ if(nd&&nd.netz) info.push(...grundformenErkennen(nd.netz,nd,x).info.map(z=>[z[0],"Gegenstand · "+z[1],z[2]])); else info.push([true,"Grundformen: wartet auf den Gegenstand …"]); continue; }
     if(x.op==="abziehen"){ const ak=abziehKoerper(w,model.bb), f0=model.f, cut=ak.f;
       if(model.teile){ const t0=model.teile[0].f; model.teile[0]={...model.teile[0],f:(a,b,c)=>Math.max(t0(a,b,c),-cut(a,b,c))}; const T=model.teile; model.f=(a,b,c)=>Math.min(...T.map(t=>t.f(a,b,c))); }
       else model.f=(a,b,c)=>Math.max(f0(a,b,c),-cut(a,b,c));
@@ -460,8 +460,8 @@ function einlegenAnwenden(model,v,vor,info){
     return s; };
   if(model.teile){ model.teile[0]={...model.teile[0],f:fNeu}; const rest=model.teile.slice(1); model.f=(x,y,z)=>Math.min(fNeu(x,y,z),...rest.map(t=>t.f(x,y,z))); } else model.f=fNeu;
   model.ghost=mulden.map(m=>({k:"netz",d:m.d,x:m.x,y:m.y,z:gz,z0:gz})); model.gegenstueck={gz,fuellOben};
-  info.push([true,`Inlay: ${L.pos.length} Gegenst${L.pos.length>1?"ände":"and"} in passenden Mulden (${mmDE(sp)} mm Spiel, ${Math.round(w.tiefe)} % tief), Kiste ${mmDE(v.L)} × ${mmDE(v.B)} × ${mmDE(v.H)} mm`]);
-  if(L.nicht) info.push([false,`${L.nicht} Gegenst${L.nicht>1?"ände passen":"and passt"} nicht in die Kiste`,"Kiste größer machen, den Rand verkleinern, die Anzahl verringern – oder „Größe der Kiste: Passend zu den Gegenständen“ wählen."]);
+  info.push([true,`Inlay: ${L.pos.length} Gegenst${L.pos.length>1?"ände":"and"} in passenden Mulden (${mmDE(sp)} mm Spiel, ${Math.round(w.tiefe)} % tief), Box ${mmDE(v.L)} × ${mmDE(v.B)} × ${mmDE(v.H)} mm`]);
+  if(L.nicht) info.push([false,`${L.nicht} Gegenst${L.nicht>1?"ände passen":"and passt"} nicht in die Box`,"Box größer machen, den Rand verkleinern, die Anzahl verringern – oder „Größe der Box: Passend zu den Gegenständen“ wählen."]);
 }
 
 // Innenboden und Innenraum des Grundkörpers (Box/Schale aus grundform.js, Köcher aus dem Platzhalter des Bauteils)
@@ -530,7 +530,7 @@ function netzSdfOps(nd,m,sdf,info,schluessel){
     if(x.op==="fase"){ const mm0=polygonize(f,bb,F.h), r=faseAnwenden(f,mm0,{dir:"Boden unten",bb},F.h);
       f=r.f; info.push(...faseInfo(r)); }
   }
-  info.push([true,`Neu berechnet mit ${mmDE(Math.round(F.h*100)/100)} mm Rasterweite – feinere Details des Netzes können dabei weicher werden`]);
+  info.push([true,`Neu berechnet mit ${mmDE(Math.round(F.h*100)/100)} mm Rasterweite – feinere Details des Modells können dabei weicher werden`]);
   return polygonize(f,bb,F.h);
 }
 /* Bohrung auswählen: aktiv, solange im Schritt Anpassen das Glied „Bohrung vergrößern“ aufgeklappt ist */
