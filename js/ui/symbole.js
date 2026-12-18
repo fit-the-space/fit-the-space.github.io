@@ -8,6 +8,7 @@ const SYMBOLE={
   raumscan:'<path d="M3 20V8l9-5 9 5v12z"/><path d="M8 20v-6h8v6"/>',
   grundformen:'<circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
   strecken:'<path d="M12 4v16"/><path d="M3 12h6M6 9l-3 3 3 3M21 12h-6M18 9l3 3-3 3"/>',
+  fach:'<path d="M3 7v13h18V7"/><path d="M7 16h10M7 12h10"/>',   // Prompt 144: offene Box mit liegenden Stücken
   gegenstueck:'<path d="M3 14h7v-4h4v4h7v6H3z"/><path d="M10 4h4v4h-4z"/>',
   vereinigen:'<path d="M4 4h10v10H4z"/><path d="M10 10h10v10H10z"/>',
   aussparung:'<path d="M3 4h18v16H3z"/><path d="M9 9h6v6H9z"/><path d="M9 12H6M15 12h3"/>',

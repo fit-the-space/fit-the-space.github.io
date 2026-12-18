@@ -4022,3 +4022,40 @@ Abgelegt in `datenbank/startteile/` (nicht im Repository), teile.json jetzt mit 
 **Dateien:** prompt-log.md, prompt-log-bilder/143-gegenstaende.jpg (die STL nur lokal)
 
 **Commit-Nachricht:** Prompt 143: Zehn Gegenstände für die Datenbank
+
+---
+
+## Prompt 144 – Box als Fach um Gegenstände herum (übereinander, nebeneinander oder beides) (18.12.2026)
+
+**Prompts:**
+> Aus meiner Sicht müsste es bei den Boxen noch eine weitere Funktion geben. Es gibt ja die Funktion, dass die Box sich anpasst an ein Bauteil. Das wäre vielleicht für Spiele sinnvoll, wenn ein kompliziertes Teil in einer Packung fixiert werden soll durch die Box. Aber es müsste auch eine Box erzeugt werden um Teile herum, weil ich zum Beispiel viele Gabeln in ein Fach reinlegen möchte. Ich habe dir hierzu mal ein Beispielbild, was gerade geht, geschickt und hoffe, du verstehst meinen Gedankengang.
+
+(mit einem Bildschirmfoto: Gabel in einer passgenauen Mulde)
+
+> Mit Schritt 1 anfangen
+
+> Kann man auch beides machen, anklicken? Ich meine, übereinander und nebeneinander?
+
+> Online stellen
+
+**Vorschlag von Claude:** Neue Art „Lose im Fach“ neben dem bisherigen Inlay, in zwei Schritten: 1. ein Gegenstand, ein Fach mit Anzahl und Richtung; 2. mehrere Gegenstände mit Trennwänden (Besteckeinsatz) und eigene Außenmaße. Lioba wählte Schritt 1.
+
+**Ergebnis:**
+- In der Karte „Maße · Box“ (wenn ein Gegenstand darin liegt): „Wie liegt der Gegenstand darin?“ – „In einer Mulde“ (bisheriges Inlay) oder „Lose im Fach“.
+- Fach = leere Box, Innenmaß aus dem Gegenstand plus Luft. Neuer Bauschritt „Fach“ (Katalog-Operation `fach`) mit: Mehrere Stücke (Übereinander / Nebeneinander / Beides), Stapel nebeneinander (bei „Beides“), Höhe je weiteres Stück (Vorschlag: flache lange Teile wie Besteck etwa ein Viertel ihrer Höhe, sonst ganze Höhe), Abstand zwischen den Stücken, Luft rundum (5 mm), Luft oben (3 mm). Anzahl beim Gegenstand, bis 40.
+- Im Fach liegt der Gegenstand so flach wie möglich (neue Option „liegend“ beim Ausrichten) – sonst stand der Schraubendreher auf seinem Griff.
+- Die Vorschau zeigt die Stücke grau in der Box (bis 24).
+
+**Fehler von Claude:** Im ersten Test stand der Schraubendreher im Fach aufrecht, weil die App ein Teil auf seine größte ebene Fläche stellt. Vor dem Zeigen behoben (liegend).
+
+**Beispiele:** 12 Gabeln übereinander → Box 227 × 43 × 51 mm; 6 Schraubendreher nebeneinander → 215 × 204 × 35 mm; 12 Gabeln in 3 Stapeln → 227 × 105 × 27 mm.
+
+**Geprüft:** 1280 × 800, 390 × 844 hell, 320 × 568 dunkel (drei Knöpfe passen nebeneinander, nichts ragt heraus); Konsole ohne Fehler; katalog.js bleibt gültiges JSON.
+
+**Bilder:** 144-fach-gabeln.jpg, 144-fach-schraubendreher.jpg, 144-fach-auswahl-handy.jpg, 144-fach-regler-handy.jpg, 144-fach-beides-handy.jpg
+
+**Dateien:** js/katalog/katalog.js, js/operationen/operationen.js, js/ui/eingaben.js, js/ui/schritte.js, js/ui/kette-liste.js, js/ui/symbole.js, js/netz/ausrichten.js, js/netz/netze.js, index.html und Testseiten (v=144), prompt-log.md
+
+**Offen (Schritt 2):** mehrere verschiedene Gegenstände mit Trennwänden (Besteckeinsatz), eigene Außenmaße für eine vorhandene Schublade.
+
+**Commit-Nachricht:** Prompt 144: Box als Fach um Gegenstände herum

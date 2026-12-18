@@ -74,10 +74,10 @@ async function netzLaden(e,datei,melde,faktor=1){
 }
 /* Prompt 96: Netz ausrichten (Standfläche automatisch, vom Nutzer gewählt oder aufrecht wegen Fuß), einordnen und
    unter der Eingabe ablegen. Ein neues Objekt, damit keine Zwischenergebnisse der alten Lage (Ergebnis, Abstandsfeld …) bleiben. */
-const standSchluessel=e=>JSON.stringify([e.stand||null,!!e.aufrecht]);
+const standSchluessel=e=>JSON.stringify([e.stand||null,!!e.aufrecht,!!e.liegend]);
 function netzHinstellen(e,fest,netz){
   netz=netz||{pos:fest.basis.pos.slice(),idx:fest.basis.idx};
-  const lage=fest.lage||ausrichten(netz,!!e.aufrecht,e.stand||null), bb=netzBox(netz);
+  const lage=fest.lage||ausrichten(netz,!!e.aufrecht,e.stand||null,!!e.liegend), bb=netzBox(netz);
   const d={...fest, netz, lage, lageKey:standSchluessel(e), bb, dims:[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]], feld:null, wand:null, feldFehler:""};
   try{ d.einordnung=netzEinordnen(netz); }catch(err){ d.einordnung=null; }
   NETZE.set(e.id,d);

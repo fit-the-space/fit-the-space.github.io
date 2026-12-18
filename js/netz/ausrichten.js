@@ -27,7 +27,8 @@ function drehen(m,R){ const p=m.pos; for(let i=0;i<p.length;i+=3){ const x=p[i],
 // Rückgabe R: gesamte Drehung (Datei → jetzt), damit sich eine Richtung aus der Vorschau in die Datei zurückrechnen lässt.
 // unsicher: die ebene Auflage ist klein gegenüber der Grundfläche (z. B. Auto auf der Seitenwand) – die App fragt dann nach.
 const matMal=(A,B)=>[0,1,2].map(i=>[0,1,2].map(j=>A[i][0]*B[0][j]+A[i][1]*B[1][j]+A[i][2]*B[2][j]));
-function ausrichten(m,aufrecht=false,stand=null){
+// liegend (Prompt 144, Fach): so hinlegen, dass das Teil möglichst flach ist (z. B. Schraubendreher auf der Seite statt auf dem Griff)
+function ausrichten(m,aufrecht=false,stand=null,liegend=false){
   const {n,fl}=netzNormalen(m), p=m.pos, t=m.idx, b=netzBox(m), groesse=Math.hypot(b[1]-b[0],b[3]-b[2],b[5]-b[4]);
   // Normalen in Fächer (je 6°) sortieren, Fläche je Fach aufsummieren
   const faecher=new Map();
@@ -57,6 +58,10 @@ function ausrichten(m,aufrecht=false,stand=null){
   if(stand){ const L=Math.hypot(...stand)||1, d0=stand.map(x=>x/L), r=auflage(d0);
     // an der Auflagefläche nachschärfen, aber nur wenn sie fast in dieselbe Richtung zeigt (sonst kippt ein Rad das Teil schief)
     const nah=r.a>0&&r.d[0]*d0[0]+r.d[1]*d0[1]+r.d[2]*d0[2]>0.985; wahl={d:nah?r.d:d0,aussen:r.a,wert:0}; }
+  else if(liegend){ const hoehe=d=>{ let a=1e9,z=-1e9; for(let i=0;i<p.length;i+=3){ const s=p[i]*d[0]+p[i+1]*d[1]+p[i+2]*d[2]; if(s<a)a=s; if(s>z)z=s; } return z-a; };
+    const H=kand.map(d=>({d,h:hoehe(d)})), hmin=Math.min(...H.map(x=>x.h));
+    for(const {d,h} of H){ if(h>hmin*1.03+0.5) continue; const r=auflage(d), nah=r.a>0&&r.d[0]*d[0]+r.d[1]*d[1]+r.d[2]*d[2]>0.985, wert=r.a-ueberhang(d);
+      if(!wahl||wert>wahl.wert) wahl={d:nah?r.d:d,aussen:Math.max(r.a,1e-6),wert}; } }
   else{
     for(const d of kand){ let r=auflage(d); if(r.a>0){ const r2=auflage(r.d); if(r2.a>=r.a*0.9) r=r2; }
       if(!(r.a>0)) continue;
