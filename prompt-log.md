@@ -4244,3 +4244,28 @@ Abgelegt in `datenbank/startteile/` (nicht im Repository), teile.json jetzt mit 
 **Dateien:** js/halterungen/koecher.js, js/katalog/katalog.js, index.html und Testseiten (v=151), prompt-log.md
 
 **Commit-Nachricht:** Prompt 151: Köcher-Schraublöcher in Lasche oben oder seitlich
+
+---
+
+## Prompt 152 – Kamera-Ansicht zeigt alle Teile der Wand-Anordnung (18.12.2026)
+
+**Prompts:**
+> Jetzt generell erstmal eine Frage, ich habe es noch nicht getestet oder ich wüsste auch nicht wie. Kann man verschiedene Bauteile gleichzeitig an die Wand projizieren? Und auch noch eine andere Frage, kann man verschiedene Kisten in eine Box rein projizieren mit dem Handy? Nur eine Frage.
+
+**Antwort von Claude:** In der App ja (Anordnung „An die Wand hängen“ mit mehreren Halterungen, „In den Kasten legen“ mit mehreren Boxen), mit der Handykamera nein: „An meiner Wand ansehen“ zeigte immer nur ein Teil und war bei offener Anordnung ausgeblendet; für Boxen gibt es keine Kamera-Ansicht. Beides nachrüstbar, die Wand ist der kleinere Schritt. Bei Boxen müsste man sie in der Schublade selbst mit dem Finger einpassen, weil die Kamera die Kanten nicht erkennt.
+
+> Ja, bauen
+
+> Online stellen
+
+**Ergebnis:**
+- Bei offener Anordnung an der Wand mit mindestens einem Teil gibt es „An meiner Wand ansehen“ auch dort. Die Kamera zeigt alle Teile als eine Gruppe in echter Größe, mit den Abständen wie in der Anordnung (auch an SKÅDIS-Platte und Schranktür, Haken hinten weggelassen).
+- Hinweis im Kamera-Fenster, z. B. „Alle 3 Teile, mit den Abständen wie in deiner Anordnung.“ In der Einzelansicht bleibt es bei einem Teil.
+
+**Geprüft:** Handy-Ansicht mit 3 Köchern (51, 86, 86 mm breit, 20 mm Abstand): Modell 262 mm breit, passt zur Anordnung; keine neuen Fehler. **Nicht geprüft:** das echte Kamerabild (der Test-Browser hat keine Kamera) – Lioba testet auf dem Handy.
+
+**Bilder:** 152-anordnung-knopf.jpg, 152-kamera-drei-teile.jpg
+
+**Dateien:** js/ui/wandansicht.js, index.html und Testseiten (v=152), prompt-log.md
+
+**Commit-Nachricht:** Prompt 152: Kamera-Ansicht mit allen Teilen der Wand

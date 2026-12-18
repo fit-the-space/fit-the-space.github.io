@@ -1,5 +1,5 @@
 /* ---------- „An meiner Wand ansehen“: die Halterung durch die Handy-Kamera in echter Größe an der Wand (Prompt 118) ----------
-   Gezeigt wird immer genau eine Halterung, die aus den Arbeitsschritten. Die Anzeige übernimmt model-viewer
+   Gezeigt wird die Halterung aus den Arbeitsschritten oder, bei offener Anordnung an der Wand, alle Teile dort (Prompt 152). Die Anzeige übernimmt model-viewer
    (js/extern/, Apache-2.0); die Datei wird erst beim ersten Antippen geladen.
    Das Modell entsteht als GLB nur im Speicher des Geräts und wird nirgends hochgeladen. Deshalb gibt es am Android-Handy
    nur „webxr“ (Chrome) und nicht Googles „scene-viewer“: Diese App kann nur Modelle öffnen, die auf einem Server liegen.
@@ -9,7 +9,9 @@
 const WANDANSICHT={src:"js/extern/model-viewer-4.4.0.min.js", url:null, lauf:0, gesperrt:false};   // gesperrt: Nach einer Absage (z. B. Kamera nicht erlaubt) lässt model-viewer bis zum Neuladen keinen Versuch mehr zu
 // Nur an Geräten mit Touch-Bedienung anbieten; am Computer gibt es keine Kamera, die man an die Wand hält
 const wandansichtGeraet=()=>matchMedia("(any-pointer:coarse)").matches;
-const wandansichtMoeglich=()=>!!(current&&current.model&&!current.netz&&!current.model.beispiel&&grundVon(state.kette)&&bereichVon(state.type)==="halterung"&&state.schritt==="anpassen"&&!planAn());
+// Prompt 152: Ist die Anordnung an der Wand offen und hängt dort mindestens ein Teil, zeigt die Kamera alle Teile mit ihren Abständen
+const wandansichtAlle=()=>state.page==="halterung"&&planAn()&&state.plan.halterung.items.length>0;
+const wandansichtMoeglich=()=>!!(current&&current.model&&!current.netz&&!current.model.beispiel&&grundVon(state.kette)&&bereichVon(state.type)==="halterung"&&state.schritt==="anpassen"&&(!planAn()||wandansichtAlle()));
 function wandansichtKnopf(){ $("wandAnsicht").hidden=!(wandansichtGeraet()&&wandansichtMoeglich()); }
 
 /* Netz → Punkte, Normalen und Dreiecke für das GLB. Kanten über 35° bleiben scharf, Rundungen glatt.
@@ -46,7 +48,17 @@ function glbAus(teile){
   const kopf=new Uint32Array([0x46546C67,2,12+8+js.length+8+off,js.length,0x4E4F534A]);
   return new Blob([kopf,js,new Uint32Array([off,0x004E4942]),...bin],{type:"model/gltf-binary"});
 }
+// Netz um (dx, 0, dz) verschieben (mm, Koordinaten der Halterung)
+const netzVerschoben=(mesh,dx,dz)=>{ const p=Float32Array.from(mesh.pos); for(let i=0;i<p.length;i+=3){ p[i]+=dx; p[i+2]+=dz; } return {pos:p,idx:mesh.idx}; };
 function wandansichtGlb(){
+  if(wandansichtAlle()){
+    /* Alle Teile der Anordnung: an dieselbe Stelle wie in der 3D-Ansicht der Wand (x von rechts her, weil die x-Achse der
+       Halterungen von vorne gesehen nach links zeigt), Netze aus dem Zwischenspeicher der Anordnung */
+    const [CW]=planDims(), zwei=state.format==="3mf", teile=[];
+    for(const it of state.plan.halterung.items){ const r=planRect(it), b=r.e.bb, dx=CW-r.a-r.w-b[0], dz=r.b-b[4];
+      teile.push({mesh:netzVerschoben(simplifyMesh(r.e.mesh,0.03),dx,dz),farbe:zwei&&r.e.textMesh?state.farben.teil:"#a4d63a"});
+      if(r.e.textMesh) teile.push({mesh:netzVerschoben(simplifyMesh(r.e.textMesh,0.03),dx,dz),farbe:zwei?state.farben.text:"#111111"}); }
+    return glbAus(teile); }
   const m=current.model, zwei=!!m.text&&state.format==="3mf", tx=current.textMesh;
   // Auf die Oberfläche schieben und ebene Flächen zusammenfassen: scharfe Kanten und eine kleine Datei fürs Handy
   return glbAus([{mesh:simplifyMesh(snapToSurface(current.mesh,m.f),0.03),farbe:zwei?state.farben.teil:"#a4d63a"},...(tx?[{mesh:simplifyMesh(tx,0.03),farbe:zwei?state.farben.text:"#111111"}]:[])]);
@@ -70,7 +82,7 @@ async function wandansichtOeffnen(){
     if(WANDANSICHT.url) URL.revokeObjectURL(WANDANSICHT.url);
     WANDANSICHT.url=URL.createObjectURL(wandansichtGlb());
     const mv=document.createElement("model-viewer");
-    for(const [k,w] of Object.entries({ar:"","ar-modes":"webxr quick-look","ar-placement":"wall","ar-scale":"fixed","camera-controls":"","camera-orbit":"30deg 70deg auto","interaction-prompt":"none","shadow-intensity":"0",alt:"Deine Halterung von vorne"})) mv.setAttribute(k,w);
+    for(const [k,w] of Object.entries({ar:"","ar-modes":"webxr quick-look","ar-placement":"wall","ar-scale":"fixed","camera-controls":"","camera-orbit":"30deg 70deg auto","interaction-prompt":"none","shadow-intensity":"0",alt:wandansichtAlle()?"Deine Halterungen an der Wand, von vorne":"Deine Halterung von vorne"})) mv.setAttribute(k,w);
     const leer=document.createElement("span"); leer.slot="ar-button"; mv.appendChild(leer);   // eigener Knopf unter dem Bild statt des eingebauten
     mv.addEventListener("ar-status",e=>{ const s=e.detail.status;
       if(s==="failed"){ WANDANSICHT.gesperrt=true; if(gilt()){ los.hidden=true; wandansichtStatus(WAND_GESPERRT,true); } }
@@ -80,7 +92,8 @@ async function wandansichtOeffnen(){
     for(let i=0;i<15&&!mv.canActivateAR;i++) await new Promise(r=>setTimeout(r,100));   // model-viewer fragt das Gerät erst ab
     if(!gilt()) return;
     if(!mv.canActivateAR){ los.hidden=true; wandansichtStatus(WANDANSICHT.gesperrt?WAND_GESPERRT:wandansichtGrund(),true); return; }
-    los.disabled=false; los.onclick=()=>mv.activateAR(); wandansichtStatus(WAND_HINWEIS[mountOf(state.v[state.type])]);
+    const n=wandansichtAlle()?state.plan.halterung.items.length:0;
+    los.disabled=false; los.onclick=()=>mv.activateAR(); wandansichtStatus((n>1?`Alle ${n} Teile, mit den Abständen wie in deiner Anordnung. `:n===1?"Das Teil aus deiner Anordnung. ":"")+WAND_HINWEIS[wandArt()]);
   }catch(e){ console.error(e); if(gilt()){ los.hidden=true; wandansichtStatus("Die Wandansicht ließ sich nicht laden. Prüf die Internetverbindung und versuch es noch einmal.",true); } }
 }
 const WAND_GESPERRT="Die Kamera ließ sich nicht starten. Erlaube der Seite den Zugriff auf die Kamera und lade die Seite neu. Deine Halterung bleibt erhalten.";
