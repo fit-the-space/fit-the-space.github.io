@@ -37,23 +37,45 @@ function draw(){ if(!renderer)return; const w=bed.clientWidth, h=bed.clientHeigh
    kleines Schild in der Mitte der Linie. Die Schilder sind HTML über der Vorschau und wandern bei jedem draw() mit.
    Linien vorne-unten (Breite), links-unten (Tiefe) und vorne-rechts (Höhe), passend zum Blick von vorne links. */
 let masse=null, masseEbene=null;
+/* Prompt 140: Maße lassen sich ausblenden (Knopf unten rechts bzw. auf dem Handy oben rechts). Ohne eigene Wahl:
+   auf dem Laptop an, auf dem Handy aus – dort verdecken sie sonst das kleine Bild. Ausgeblendet zeigt der Knopf die Maße kurz. */
+let masseAn=null;
+const masseSichtbar=()=>masseAn===null?!schmal.matches:masseAn;
+function masseKnopfSetzen(s){ const k=$("masseKnopf"); if(!k) return; if(!s){ k.hidden=true; return; }
+  const an=masseSichtbar(), r=v=>mmDE(Math.round(v));
+  k.hidden=false; k.setAttribute("aria-pressed",String(an));
+  k.textContent=an?"Maße ausblenden":`${r(s.x)} × ${r(s.y)} × ${r(s.z)} mm`;
+  k.title=an?"Maßlinien ausblenden":"Maßlinien am Bauteil zeigen"; }
+$("masseKnopf")?.addEventListener("click",()=>{ masseAn=!masseSichtbar(); if(masse) for(const m of masse) m.lin.visible=masseSichtbar(); masseKnopfSetzen(masse&&masse.s); draw(); });
+schmal.addEventListener("change",()=>{ if(masseAn===null&&masse){ for(const m of masse) m.lin.visible=masseSichtbar(); masseKnopfSetzen(masse.s); } });
 function masseSetzen(box){
   if(!masseEbene){ masseEbene=document.createElement("div"); masseEbene.className="masse-ebene"; masseEbene.setAttribute("aria-hidden","true"); bed.appendChild(masseEbene); }
-  masseEbene.innerHTML=""; masse=null; if(!box||box.isEmpty()) return;
+  masseEbene.innerHTML=""; masse=null; masseKnopfSetzen(null); if(!box||box.isEmpty()) return;
   const a=box.min, b=box.max, s=box.getSize(new THREE.Vector3()), off=Math.max(s.x,s.y,s.z)*0.06+2, z0=a.z+0.2;
   const L=[["B",s.x,[a.x,a.y-off,z0],[b.x,a.y-off,z0]],["T",s.y,[a.x-off,a.y,z0],[a.x-off,b.y,z0]],["H",s.z,[b.x+off,a.y-off,a.z],[b.x+off,a.y-off,b.z]]];
   const mat=new THREE.LineBasicMaterial({color:new THREE.Color(cssColor("--ink")),depthTest:false,transparent:true,opacity:0.7});
   masse=L.map(([k,wert,p,q])=>{ const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute([...p,...q],3));
-    const lin=new THREE.Line(g,mat); lin.renderOrder=5; group.add(lin);
+    const lin=new THREE.Line(g,mat); lin.renderOrder=5; lin.visible=masseSichtbar(); group.add(lin);
     const el=document.createElement("span"); el.className="mass-schild"; el.textContent=`${k} ${mmDE(Math.round(wert*10)/10)} mm`; masseEbene.appendChild(el);
-    return {el, mitte:new THREE.Vector3((p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2)}; });
+    return {el, lin, mitte:new THREE.Vector3((p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2)}; });
+  masse.s=s; masse.ecken=[0,1,2,3,4,5,6,7].map(i=>new THREE.Vector3(i&1?b.x:a.x,i&2?b.y:a.y,i&4?b.z:a.z)); masseKnopfSetzen(s);
   // Für Screenreader steht dasselbe in der Legende (siehe .legend)
   const t=$("masseText"); if(t) t.textContent=`Maße: Breite ${mmDE(Math.round(s.x*10)/10)}, Tiefe ${mmDE(Math.round(s.y*10)/10)}, Höhe ${mmDE(Math.round(s.z*10)/10)} mm`;
 }
 function masseZeichnen(){ if(!masse) return; const w=bed.clientWidth, h=bed.clientHeight, [oben,unten]=freiraum(), klemme=(v,a,b)=>Math.max(a,Math.min(b,v));
+  if(!masseSichtbar()){ for(const m of masse) m.el.hidden=true; return; }
   // Schilder bleiben ganz im Bild und neben den Umschaltern; liegt die Linie weit außerhalb (stark vergrößert), verschwinden sie
-  const L=[]; for(const m of masse){ const v=m.mitte.clone().project(camera), x=(v.x+1)/2*w, y=(1-v.y)/2*h; m.el.hidden=v.z>1||x<-20||x>w+20||y<-20||y>h+20; if(m.el.hidden) continue;
-    const bw=m.el.offsetWidth/2+5, bh=m.el.offsetHeight/2+4; L.push({el:m.el,x:klemme(x,bw,w-bw),y:klemme(y,oben+bh,h-unten-bh),bw,bh}); }
+  // Prompt 140: Umriss des Bauteils auf dem Bildschirm (konvexe Hülle der acht Ecken). Jede Zahl rückt von der Mitte weg nach
+  // außen, bis sie das Bauteil nicht mehr verdeckt – sie steht dann neben dem Teil an ihrer Maßlinie.
+  const bild=v3=>{ const v=v3.clone().project(camera); return [(v.x+1)/2*w,(1-v.y)/2*h]; };
+  const hull=(()=>{ const P=masse.ecken.map(bild).sort((p,q)=>p[0]-q[0]||p[1]-q[1]), kr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]), H=[];
+    for(const r of [P,[...P].reverse()]){ const t=[]; for(const p of r){ while(t.length>=2&&kr(t[t.length-2],t[t.length-1],p)<=0) t.pop(); t.push(p); } t.pop(); H.push(...t); } return H; })();
+  const innen=(x,y)=>{ let s=0; for(let i=0;i<hull.length;i++){ const a=hull[i], c=hull[(i+1)%hull.length], z=(c[0]-a[0])*(y-a[1])-(c[1]-a[1])*(x-a[0]); if(z<0) return false; s++; } return s>2; };
+  const mx=hull.reduce((t,p)=>t+p[0],0)/hull.length, my=hull.reduce((t,p)=>t+p[1],0)/hull.length;
+  const L=[]; for(const m of masse){ const v=m.mitte.clone().project(camera); let x=(v.x+1)/2*w, y=(1-v.y)/2*h; m.el.hidden=v.z>1||x<-20||x>w+20||y<-20||y>h+20; if(m.el.hidden) continue;
+    const bw=m.el.offsetWidth/2+5, bh=m.el.offsetHeight/2+4; let dx=x-mx, dy=y-my; const d=Math.hypot(dx,dy)||1; dx/=d; dy/=d;
+    for(let n=0;n<80&&[[x,y],[x-bw,y-bh],[x+bw,y-bh],[x-bw,y+bh],[x+bw,y+bh]].some(([px,py])=>innen(px,py));n++){ x+=dx*4; y+=dy*4; }
+    L.push({el:m.el,x:klemme(x,bw,w-bw),y:klemme(y,oben+bh,h-unten-bh),bw,bh}); }
   // Liegen zwei Schilder übereinander, rückt das obere nach oben
   L.sort((p,q)=>q.y-p.y); L.forEach((p,i)=>{ for(const q of L.slice(0,i)) if(Math.abs(p.x-q.x)<p.bw+q.bw-6&&q.y-p.y<p.bh+q.bh-5) p.y=q.y-(p.bh+q.bh-5); p.el.style.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%)`; }); }
 function ghostMesh(gs,mat){

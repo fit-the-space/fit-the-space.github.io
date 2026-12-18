@@ -3908,3 +3908,31 @@ Der Code für Prompt 119 entstand in einem anderen Chat und kam als ZIP-Datei in
 **Dateien:** js/netz/netze.js, js/kette/verlauf.js, index.html und Testseiten (v=139), prompt-log.md
 
 **Commit-Nachricht:** Prompt 139: Rückgängig nimmt auch ein geladenes Netz zurück
+
+---
+
+## Prompt 140 – Maße in der Vorschau leiser und zum Ausblenden (18.12.2026)
+
+**Prompts:**
+> Sehr gut, hat geklappt. Jetzt noch eine Frage wegen der Maße. Die sehen oft sehr stark im Weg aus und blockieren vor allem auf dem Handy ein bisschen das Bild. Manchmal sind sie nötig, aber oft sind sie auch durch die Darstellung nicht gerade sehr hilfreich. Gibt's da eine bessere Alternative?
+
+(mit einem Bildschirmfoto: Köcher, das Schild „H 102,4 mm“ liegt mitten auf dem Teil)
+
+> Ja, A + B zeigen
+
+> Online stellen
+
+**Vorschläge von Claude:** A – Maße zum Ein- und Ausblenden (Laptop an, Handy aus, ausgeblendet eine kurze Zeile), B – leise wie in einer technischen Zeichnung, neben dem Teil statt darauf, C – nur eine Zeile, Linien erst beim Antippen. Empfehlung A + B; Lioba wählte A + B.
+
+**Ergebnis:**
+- Die Zahlen haben keinen Kasten mehr: klein, mit hellem Schein in der Farbe der Vorschau.
+- Jede Zahl rückt von der Mitte des Teils nach außen, bis sie den Umriss des Bauteils auf dem Bildschirm nicht mehr verdeckt – auch beim Drehen.
+- Knopf in der Vorschau (Laptop unten rechts, Handy oben rechts unter der Legende): „Maße ausblenden“ bzw. ausgeblendet „⟷ 51 × 29 × 172 mm“; ein Tipp blendet Linien und Zahlen ein. Ohne eigene Wahl: Laptop an, Handy aus.
+
+**Geprüft:** 1280 × 800 hell, 390 × 844 hell (aus und nach dem Antippen an), 320 × 568 dunkel; Knopf bleibt im Bild, nichts ragt heraus, Konsole ohne neue Fehler.
+
+**Bilder:** 140-masse-laptop.png, 140-masse-handy-aus.jpg, 140-masse-handy-an.jpg, 140-masse-handy-dunkel.jpg
+
+**Dateien:** js/ui/vorschau3d.js, css/style.css, index.html und Testseiten (v=140), prompt-log.md
+
+**Commit-Nachricht:** Prompt 140: Maße in der Vorschau leiser und zum Ausblenden

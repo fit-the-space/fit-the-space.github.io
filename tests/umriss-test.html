@@ -5,7 +5,7 @@
 <p>Künstliche Fotos mit bekannten Maßen: schräg aufgenommenes Blatt, ungleiches Licht, Schatten, Rauschen. Geprüft wird, wie weit der erkannte Umriss vom wahren abweicht. Echte Fotos ersetzt das nicht.</p>
 <p id="summe"></p><table id="t"><tr><th>Foto</th><th>Ecken (px)</th><th>Länge × Breite (mm)</th><th>größte Abweichung (mm)</th><th>Zeit (ms)</th></tr></table><div id="bilder"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="../js/geometrie/formen.js?v=139"></script><script src="../js/netz/schnitt.js?v=139"></script><script src="../js/operationen/operationen.js?v=139"></script><script src="../js/netz/umriss.js?v=139"></script><script src="../js/foto/blatt.js?v=139"></script>
+<script src="../js/geometrie/formen.js?v=140"></script><script src="../js/netz/schnitt.js?v=140"></script><script src="../js/operationen/operationen.js?v=140"></script><script src="../js/netz/umriss.js?v=140"></script><script src="../js/foto/blatt.js?v=140"></script>
 <script>
 const kreis=(cx,cy,r)=>Array.from({length:90},(_,i)=>[cx+r*Math.cos(i*Math.PI/45),cy+r*Math.sin(i*Math.PI/45)]);
 const um=(P,g,cx,cy)=>{ const c=Math.cos(g*Math.PI/180), s=Math.sin(g*Math.PI/180); return P.map(([x,y])=>[cx+c*x-s*y,cy+s*x+c*y]); };
