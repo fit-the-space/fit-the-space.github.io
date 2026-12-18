@@ -4197,3 +4197,26 @@ Abgelegt in `datenbank/startteile/` (nicht im Repository), teile.json jetzt mit 
 **Dateien:** js/halterungen/koecher.js, js/operationen/operationen.js, js/netz/ausrichten.js, js/netz/netze.js, js/ui/eingaben.js, index.html und Testseiten (v=149), prompt-log.md
 
 **Commit-Nachricht:** Prompt 149: Loser Köcher vorne zu, Stiel nach unten
+
+---
+
+## Prompt 150 – Richtung im losen Köcher: nebeneinander, hintereinander, beides (18.12.2026)
+
+**Prompts:**
+> Könnte man bei den Köchern auch einbauen, in welche Richtung sie eingestapelt werden sollen, wie bei den Boxen?
+
+> Online stellen
+
+**Ergebnis:**
+- Beim Gegenstand im losen Köcher neue Wahl „Mehrere Stücke“: Nebeneinander (eine Reihe, wie bisher), Hintereinander (eine Reihe von vorne nach hinten) oder Beides mit „Reihen hintereinander“ (2–6). Je Gegenstand einzeln, jeder in seinem Fach.
+- Der Köcher rechnet Breite und Tiefe daraus; Infozeile und zugeklappte Karte sagen z. B. „6 Stück in 2 Reihen hintereinander“.
+
+**Beispiel (6 Teelöffel, innen):** nebeneinander 203 × 16 mm, hintereinander 38 × 71 mm, beides mit 2 Reihen 104 × 27 mm.
+
+**Geprüft:** 1280 × 800, 390 × 844 hell, 320 × 568 dunkel; nichts ragt heraus; keine neuen Fehler in der Konsole; katalog.js bleibt gültiges JSON.
+
+**Bilder:** 150-zwei-reihen.png, 150-handy.jpg
+
+**Dateien:** js/katalog/katalog.js, js/operationen/operationen.js, index.html und Testseiten (v=150), prompt-log.md
+
+**Commit-Nachricht:** Prompt 150: Richtung im losen Köcher

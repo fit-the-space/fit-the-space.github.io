@@ -378,16 +378,19 @@ function fachGliedVon(fx,e){ const op=fx.op; if(!e[op]){ e[op]={}; for(const [k,
 const fachWerteVon=(fx,e)=>opWerte(fachGliedVon(fx,e));
 const sammelGlied=k=>k.glieder.find(x=>x.op==="fach"||x.op==="lose");
 function fachKurz(e){ const fx=sammelGlied(state.kette); if(!fx) return ""; const w=fachWerteVon(fx,e), n=Math.max(1,Math.round(e.anzahl||1));
-  if(fx.op==="lose") return `${n} Stück${n>1?" nebeneinander":""}`;
+  if(fx.op==="lose"){ const reihen=w.richtung==="hinter"?n:w.richtung==="beides"?Math.min(n,Math.round(w.reihen)):1; return `${n} Stück${n>1?" "+koecherWie({n,reihen,spalten:Math.ceil(n/reihen)}):""}`; }
   return `${n} Stück${n>1?({neben:" nebeneinander",stapel:" übereinander",beides:` in ${Math.min(n,Math.round(w.stapelzahl))} Stapeln`})[w.richtung]:""}`; }
 /* Prompt 148: Lose im Köcher. Jeder Gegenstand bekommt ein Fach (nebeneinander in x, Trennwand so dick wie die Wand), darin
    stehen seine Stücke nebeneinander. Innenmaß = Fächer plus Luft; über p.B/p.T (plus Spiel) an buildKoecher, Höhe der Schale
    = Prozent des höchsten Gegenstands. */
+const koecherWie=f=>f.reihen===1?"nebeneinander":f.spalten===1?"hintereinander":`in ${f.reihen} Reihen hintereinander`;
 function koecherLoseLayout(lx,v,k){
   const w=opWerte(lx), G=gegenstaende(k).map(e=>({e,d:NETZE.get(e.id)})).filter(x=>x.d); if(!G.length) return null;
   const wand=v.t;
-  const F=G.map(({e,d})=>{ const n=Math.max(1,Math.round(e.anzahl||1)), ab=fachWerteVon(lx,e).abstand, [dx,dy,dz]=d.dims;
-    return {e,d,n,ab,breite:n*dx+(n-1)*ab+2*w.luft,tiefe:dy+2*w.luft,hoehe:dz}; });
+  // Prompt 150: je Gegenstand nebeneinander (eine Reihe), hintereinander (eine Spalte) oder beides (Reihen × Spalten)
+  const F=G.map(({e,d})=>{ const n=Math.max(1,Math.round(e.anzahl||1)), we=fachWerteVon(lx,e), ab=we.abstand, [dx,dy,dz]=d.dims;
+    const reihen=we.richtung==="hinter"?n:we.richtung==="beides"?Math.min(n,Math.round(we.reihen)):1, spalten=Math.ceil(n/reihen);
+    return {e,d,n,ab,reihen,spalten,breite:spalten*dx+(spalten-1)*ab+2*w.luft,tiefe:reihen*dy+(reihen-1)*ab+2*w.luft,hoehe:dz}; });
   const innenB=F.reduce((s,f)=>s+f.breite,0)+(F.length-1)*wand, innenT=Math.max(...F.map(f=>f.tiefe)), maxH=Math.max(...F.map(f=>f.hoehe));
   let x=0; for(const f of F){ f.x0=x; x+=f.breite+wand; }
   v.B=Math.ceil(innenB-2*v.s); v.T=Math.ceil(innenT-2*v.s); v.H=Math.ceil(maxH); v.hs=Math.max(10,Math.round(maxH*w.hoehe/100)); v._H=v.H; v._zu=true;
@@ -395,12 +398,13 @@ function koecherLoseLayout(lx,v,k){
 function koecherLoseAnwenden(model,v,A,info){
   const {w,F,wand}=A, g=(model.ghost||[]).find(x=>x.k==="rr"); if(!g){ info.push([true,"Köcher wartet auf den Grundkörper …"]); return; }
   const iw=v.B+2*v.s, id=v.T+2*v.s, x0=g.cx-iw/2, y0=g.cy-id/2, z0=g.z0, oben=v.t+v.hs, zeigMax=24;
-  model.ghost=[]; for(const f of F){ const [dx,dy]=f.d.dims; for(let i=0;i<Math.min(f.n,zeigMax);i++) model.ghost.push({k:"netz",d:f.d,x:x0+f.x0+w.luft+i*(dx+f.ab),y:g.cy-dy/2,z:z0,z0}); }
+  model.ghost=[]; for(const f of F){ const [dx,dy]=f.d.dims, belegt=f.reihen*dy+(f.reihen-1)*f.ab, yA=g.cy-belegt/2;
+    for(let i=0;i<Math.min(f.n,zeigMax);i++){ const sp=i%f.spalten, r=Math.floor(i/f.spalten); model.ghost.push({k:"netz",d:f.d,x:x0+f.x0+w.luft+sp*(dx+f.ab),y:yA+r*(dy+f.ab),z:z0,z0}); } }
   if(F.length>1){ const waende=F.slice(1).map(f=>x0+f.x0-wand);
     const f0=model.teile?model.teile[0].f:model.f, fNeu=(x,y,z)=>{ let s=f0(x,y,z); for(const xw of waende) s=Math.min(s,box3(x,y,z,xw,xw+wand,y0-0.5,y0+id+0.5,z0-0.5,oben)); return s; };
     if(model.teile){ model.teile[0]={...model.teile[0],f:fNeu}; const rest=model.teile.slice(1); model.f=(x,y,z)=>Math.min(fNeu(x,y,z),...rest.map(q=>q.f(x,y,z))); } else model.f=fNeu; }
   const n=F.reduce((s,f)=>s+f.n,0), m=x=>mmDE(Math.round(x));
-  info.push([true,`${F.length>1?`${F.length} Fächer mit Trennwänden, `:""}${n} Stück${n>1?" nebeneinander":""}: innen ${m(iw)} × ${m(id)} mm, Köcher ${m(v.hs)} mm hoch (${Math.round(w.hoehe)} % des Gegenstands)`]); }
+  info.push([true,`${F.length>1?`${F.length} Fächer mit Trennwänden, `:""}${n} Stück${F.length===1&&n>1?" "+koecherWie(F[0]):""}: innen ${m(iw)} × ${m(id)} mm, Köcher ${m(v.hs)} mm hoch (${Math.round(w.hoehe)} % des Gegenstands)`]); }
 function fachLayout(fx,v,k){
   const w=opWerte(fx), G=gegenstaende(k).map(e=>({e,d:NETZE.get(e.id)})).filter(x=>x.d); if(!G.length) return null;
   const wand=v.t, boden=(v.stack?BOX_FUSS:0)+v.tb, deckel=hatZusatz(k,"deckel")?3:0;
