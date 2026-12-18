@@ -48,10 +48,10 @@
         +cAn("rein",.1,.5,cKarte(50,40,370,450)+cText(84,94,"Maße · Box",27,{titel:true})+feld(84,146,300,"Länge")+feld(84,262,300,"Breite")+feld(84,378,300,"Höhe"))
         +wert(1.2,84,146,"160")+wert(2.8,84,262,"110")+wert(4.4,84,378,"80")+`<g id="cfWachs"></g>`+cAn("pop",6.1,.4,cKnall(800,92,124,64,"GENAU!",32)),
       lauf:(t,svg)=>{ const L=70+150*cfStufe(t,1.3,2.4), B=70+90*cfStufe(t,2.9,4), H=20+95*cfStufe(t,4.5,5.6); cfSetz(svg,"cfWachs",t<.6?"":cBox({x:690,y:360,L,B,H,w:9})); }},
-    {name:"Zusätze", dauer:8.5, text:"Tippe an, was du noch brauchst: stapelbar, mit Deckel oder mit Beschriftung.",
+    {name:"Zusätze", dauer:8.5, text:"Tippe unter „Zusätze“ an, was du noch brauchst: Stapelrand, Deckel oder Beschriftung.",
       bild:()=>{ const E=EXTRA, box=y=>cBox({x:E.x,y,L:E.L,B:E.B,H:E.H,w:9}); return grund(CF.gruen)+cRaster(90,70,260)
-        +cAn("rein",.1,.5,cKarte(50,90,400,350)+cText(84,146,"Zusätze",27,{titel:true})+pille(84,176,240,"Stapelbar")+pille(84,256,240,"Mit Deckel")+pille(84,336,240,"Beschriftung"))
-        +cAn("da",1.6,.1,pille(84,176,240,"✓ Stapelbar",true))+cAn("da",3.9,.1,pille(84,256,240,"✓ Mit Deckel",true))
+        +cAn("rein",.1,.5,cKarte(50,90,400,350)+cText(84,146,"Zusätze",27,{titel:true})+pille(84,176,240,"Stapelrand")+pille(84,256,240,"Deckel")+pille(84,336,240,"Beschriftung"))
+        +cAn("da",1.6,.1,pille(84,176,240,"✓ Stapelrand",true))+cAn("da",3.9,.1,pille(84,256,240,"✓ Deckel",true))
         +cAn("pop",.4,.5,box(430))+cVon(1.8,.7,0,-520,0,0,cAn("da",1.7,.1,box(430-E.H)))
         +cVon(4.1,.7,0,-520,0,0,cAn("da",4,.1,quader({x:E.x,y:430-2*E.H,L:E.L+8,B:E.B+8,H:16})))
         +cAn("pop",5.2,.4,cKnall(840,88,104,60,"ZACK!",30))+cVon(3,.7,0,0,0,80,cTipp(.7,300,212,4.6)); }},

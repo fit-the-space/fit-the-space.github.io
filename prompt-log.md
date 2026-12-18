@@ -4675,3 +4675,24 @@ Texte aus den Hinweisen der App übernommen. Neu gezeichnet: Handy, Blatt, Wand 
 **Dateien:** js/start/filme.js, js/start/startbild.js, css/startbild.css, index.html und Testseiten (v=165), manifest.webmanifest, prompt-log.md
 
 **Commit-Nachricht:** Prompt 165: Neuer Film „Foto und Kamera“
+
+---
+
+## Prompt 166 – Filme mit der App abgeglichen: Zusätze im Box-Film (18.12.2026)
+
+**Prompts:**
+> Sind die Inhalte in den anderen Videos denn noch mit der App parallel übereinstimmend nach den letzten Änderungen?
+
+> Ja, anpassen
+
+> Online stellen
+
+**Vorgehen:** Alle Texte und gezeichneten Knöpfe der Filme (film.js, filme.js) gesammelt und mit der laufenden App verglichen: Startseite („Neu bauen“, „Modell ändern“, „Box“, „Köcher“, „Adapter“), Schritte („1 · Wunsch“, „2 · Anpassen“, „3 · Export“), „STL speichern“, „Im Kasten“, „An der Wand“, „Teil hinzufügen“, „STL hier ablegen“, „Strecken“, Befestigungen (Schrauben, Türhaken, SKÅDIS). Alte Wörter aus den Prompts 159–164 („Kiste“, „Netz“, „Arbeitsschritt“) kommen in keinem Film vor.
+
+**Einzige Abweichung:** Im Film „Ordnung nach Maß“, Szene „Zusätze“, hießen die Knöpfe „Stapelbar“ und „Mit Deckel“; in der App heißen sie unter „Zusätze“ „Deckel“, „Stapelrand“, „Beschriftung“. Geändert auf „Stapelrand“ und „Deckel“, Text: „Tippe unter „Zusätze“ an, was du noch brauchst: Stapelrand, Deckel oder Beschriftung.“ Ablauf der Szene (erst stapeln, dann Deckel) unverändert.
+
+**Geprüft:** Szene im Browser angesehen, keine Fehler in der Konsole.
+
+**Dateien:** js/start/filme.js, index.html und Testseiten (v=166), manifest.webmanifest, prompt-log.md
+
+**Commit-Nachricht:** Prompt 166: Box-Film nennt die Zusätze wie die App
