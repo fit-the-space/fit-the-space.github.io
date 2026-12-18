@@ -4779,3 +4779,30 @@ Texte aus den Hinweisen der App übernommen. Neu gezeichnet: Handy, Blatt, Wand 
 - **Filme (165, 166):** Neuer Film „Foto und Kamera“: Gegenstand fotografieren, Umriss prüfen, Halter, mit der Kamera an der Wand ansehen. Startseite mit sechs Bildern (Variante A). Alle Filme mit der App abgeglichen; im Box-Film heißen die Zusätze jetzt wie in der App.
 - **„+ Ergänzen“ (168, 169):** Ergänzt nur noch – kein Wechsel des Grundkörpers mehr; Bauschritte für Aussparung und Bohrung nur, wenn das Modell ein Loch oder Fach hat.
 - **Lehre:** Eine Änderung, die nur mit gesetzten Werten getestet wurde (164), kann beim echten Ziehen anders wirken. Seit 169 teste ich Regler auch mit echtem Ziehen im Browser. Außerdem: Eine Aussage über das Verhalten der App (167, „Weiter warnt“) erst prüfen, dann schreiben.
+
+---
+
+## Prompt 170 – Nichts doppelt: Ergänzen nur noch an einer Stelle (18.12.2026)
+
+**Prompts:**
+> Was ich auch noch wichtig finde, die Sachen bei Ergänzen dürfen sich nicht doppeln. Das heißt, wenn ich unten schon gestreckt habe und oben auf Ergänzen klicke und kann dann da nochmal Strecken auswählen, finde ich das albern. Das sollte nur einmal vorkommen.
+
+> Oben siehst du, was aufgeklappt wird bei Plus ergänzen. (mit Bildschirmfoto 170-doppelt-strecken.webp: „Strecken“ oben in „+ Ergänzen“ und unten in der Modell-Karte unter „Passt zu diesem Teil“)
+
+> Die Doppelung, die du oben genannt hast, musst du mir nochmal erläutern und eventuell müssen wir die auch wegfallen lassen.
+
+> Online stellen
+
+**Vorgehen:** Zuerst nachgestellt, ob „+ Ergänzen“ einen schon vorhandenen Bauschritt nochmal anbietet – das tat es nicht. Ich habe Lioba gefragt, welche Stelle sie meint, und zwei Doppelungen genannt. Ihr Bildschirmfoto zeigte die erste: „Strecken“ stand gleichzeitig in „+ Ergänzen“ und in der Modell-Karte („Passt zu diesem Teil“: Strecken, Aussparung ändern, Fuß darunter, bei Kästen auch Stapelbar machen, Deckel dazu). Die zweite: „Fuß darunter“ (Modell-Karte) und „Fuß oder Wandplatte“ („+ Ergänzen“) sind derselbe Bauschritt unter zwei Namen.
+
+**Änderung:**
+- js/ui/eingaben.js: Zeile „Passt zu diesem Teil“ in der Modell-Karte entfernt. Ergänzen nur noch über „+ Ergänzen“.
+- js/ui/kette-liste.js: „Fuß oder Wandplatte“ am Modell macht jetzt dasselbe wie früher „Fuß darunter“ (Modell bleibt aufrecht wie in der Datei, Prompt 96). Die Erklärung „Warum nicht …?“ (früher in der Modell-Karte) steht zugeklappt unten in „+ Ergänzen“.
+
+**Geprüft:** Endkappe 30 (Zeile weg; „Fuß oder Wandplatte“ → Fuß im Bauplan, Modell aufrecht, Eintrag verschwindet aus dem Menü; „Warum nicht …“ mit vier Gründen), Box mit Deckel (Deckel angeboten, Grund für fehlenden Stapelrand), Handy 390 × 844 ohne waagrechtes Scrollen, keine Fehler in der Konsole.
+
+**Bilder:** 170-doppelt-strecken.webp, 170-ergaenzen-einzig-handy.jpg
+
+**Dateien:** js/ui/eingaben.js, js/ui/kette-liste.js, index.html und Testseiten (v=170), manifest.webmanifest, prompt-log.md
+
+**Commit-Nachricht:** Prompt 170: Ergänzen nur noch an einer Stelle

@@ -191,10 +191,18 @@ function katalogZeichnen(){
     const w=document.createElement("div"); w.className="chips";
     for(const [id,E,art] of liste){ const b=document.createElement("button"); b.type="button"; b.className="chip"; b.title=E.hint||"";
       b.innerHTML=symbol(id); const t=document.createElement("span"); t.textContent=E.name; b.appendChild(t);
-      b.addEventListener("click",()=>{ katalogOffen=false; if(art==="op") opHinzufuegen(id); else if(art==="grund") grundWaehlen(id); else zusatzHinzufuegen(id); });
+      /* Prompt 170: Fuß am Modell wie früher „Fuß darunter“ in der Modell-Karte: Modell bleibt aufrecht wie in der Datei (Prompt 96) */
+      b.addEventListener("click",()=>{ katalogOffen=false; if(art==="op"&&id==="vereinigen"&&netzModell) fussUnterModell(); else if(art==="op") opHinzufuegen(id); else if(art==="grund") grundWaehlen(id); else zusatzHinzufuegen(id); });
       w.appendChild(b); }
     box.appendChild(w); }
   if(leer){ const p=document.createElement("p"); p.className="hint"; p.textContent="Für dieses Teil gibt es im Moment keine weiteren Ergänzungen."; box.appendChild(p); }
+  /* Prompt 170: Warum etwas bei diesem Modell fehlt (vorher in der Modell-Karte), zugeklappt */
+  const E=netzModell&&(netzDaten(netzEingabe(k))||{}).einordnung;
+  if(E){ const nicht=["stapelrand","deckel","strecken","aussparung","bohrung"].filter(id=>E[id]&&!E[id].ok&&!k.glieder.some(x=>x.op===id||x.b===id));
+    if(nicht.length){ const name=id=>(KAT_B[id]||KATALOG.operationen[id]).name, dt=document.createElement("details"); dt.className="info"; const su=document.createElement("summary");
+      su.textContent="Warum nicht "+nicht.map(id=>"„"+name(id)+"“").join(", ")+"?"; dt.appendChild(su);
+      const gesagt=new Set(); for(const id of nicht){ if(gesagt.has(E[id].grund)) continue; gesagt.add(E[id].grund); const p=document.createElement("p"); p.className="hint"; p.textContent=E[id].grund; dt.appendChild(p); }
+      box.appendChild(dt); } }
   const h=document.createElement("span"); h.className="hint"; h.textContent="Anderes Teil?"; box.append(...mitInfo(h,"Anderes Teil","Einen anderen Weg, z. B. Halter statt Box, wählst du im Schritt Wunsch."));
   return box;
 }

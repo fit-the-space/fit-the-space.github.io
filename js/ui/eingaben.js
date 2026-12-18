@@ -211,24 +211,8 @@ function netzKarte(e){
       wr.append(sp,o,i); c.appendChild(wr);
       // Prompt 146: wie die Stücke im Fach liegen – direkt beim Gegenstand, nicht unten in den Bauschritten
       if(imFach){ const fx=sg, f=document.createElement("div"); f.className="fach-felder"; opFelderZeichnen(f,fachGliedVon(fx,e),d=>d.je); c.appendChild(f); } }    // Was sich am Netz machen lässt: direkt ergänzen (wie „+ Operation“) und weiter zum Anpassen
-    // Nur anbieten, was zu diesem Teil passt (einordnen.js): Stapelrand und Deckel nur bei Behältern, Strecken nur mit gleichbleibendem Querschnitt
-    if(e.rolle==="modell"&&!g){ const E=d.einordnung, w=document.createElement("div"); w.className="zusatz-schalter vorschlag"; const s=document.createElement("span"); s.className="seg-label";
-      const alle=[["stapelrand","Stapelbar machen",()=>zusatzHinzufuegen("stapelrand")],["deckel","Deckel dazu",()=>zusatzHinzufuegen("deckel")],["strecken","Strecken",()=>opHinzufuegen("strecken")],["aussparung","Aussparung ändern",()=>opHinzufuegen("aussparung")],
-        ["vereinigen","Fuß darunter",()=>fussUnterModell()]];   // Prompt 79: passt immer – für Teile, die sonst umkippen
-      const passend=alle.filter(([id])=>!E||!E[id]||E[id].ok), nicht=alle.filter(([id])=>E&&E[id]&&!E[id].ok);
-      s.textContent=E&&E.behaelter?"Das sieht aus wie ein Kasten – soll er stapelbar werden oder einen Deckel bekommen?":"Passt zu diesem Teil"; w.appendChild(s);
-      const ch=document.createElement("div"); ch.className="chips";
-      for(const [id,name,tun] of passend){
-        const da=state.kette.glieder.some(x=>x.op===id||x.b===id), b=document.createElement("button"); b.type="button"; b.className="chip"; b.setAttribute("aria-pressed",String(da));
-        b.innerHTML=symbol(id==="vereinigen"?"fuss":id); const sp=document.createElement("span"); sp.textContent=(da?"✓ ":"")+name; b.appendChild(sp);
-        // Prompt 96: „✓ Fuß darunter“ nimmt den Fuß wieder weg
-        if(da&&id==="vereinigen"){ b.title="Klicken nimmt den Fuß wieder weg"; b.setAttribute("aria-label","Fuß darunter ist an – klicken nimmt ihn wieder weg"); b.addEventListener("click",()=>fussEntfernen()); ch.appendChild(b); continue; }
-        b.addEventListener("click",()=>{ if(!da) tun(); state.schritt="anpassen"; renderAll(); window.scrollTo({top:0,behavior:"smooth"}); }); ch.appendChild(b); }
-      if(passend.length) w.appendChild(ch); else { const p=document.createElement("p"); p.className="hint"; p.textContent="Für dieses Teil passen weder Stapelrand, Deckel noch Strecken. Du kannst es so speichern."; w.appendChild(p); }
-      // Warum etwas fehlt, steht zugeklappt darunter
-      if(nicht.length){ const dt=document.createElement("details"); dt.className="info"; const su=document.createElement("summary"); su.textContent="Warum nicht "+nicht.map(([,n])=>"„"+n+"“").join(", ")+"?"; dt.appendChild(su);
-        for(const [id] of nicht){ const p=document.createElement("p"); p.className="hint"; p.textContent=E[id].grund; dt.appendChild(p); } w.appendChild(dt); }
-      c.appendChild(w); }
+    /* Prompt 170: Die Zeile „Passt zu diesem Teil“ (Strecken, Aussparung, Fuß darunter …) stand hier doppelt zu „+ Ergänzen“ und ist
+       entfallen. Alles Ergänzen läuft über „+ Ergänzen“ im Bauplan; dort steht auch, warum etwas fehlt. */
     // Einzelheiten zugeklappt. Lizenzangaben gibt es hier bewusst nicht: Wer eine eigene Datei lädt, ist selbst für ihre
     // Lizenz verantwortlich. Bei Modellen aus der Online-Suche (Prompt 69) stehen Lizenz, Urheber und Quelle oben sichtbar.
     const det=document.createElement("details"); det.className="info netz-details"; const su=document.createElement("summary"); su.textContent=e.rolle==="modell"?"Details zum Modell":"Details zum Gegenstand"; det.appendChild(su);
