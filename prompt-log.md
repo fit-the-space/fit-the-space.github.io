@@ -3813,3 +3813,22 @@ Der Code für Prompt 119 entstand in einem anderen Chat und kam als ZIP-Datei in
 **Dateien:** index.html, prompt-log.md
 
 **Commit-Nachricht:** Prompt 135: Knopf heißt „Projekt im Konto speichern“
+
+---
+
+## Prompt 136 – Kein Warnkasten, solange noch kein Netz geladen ist (18.12.2026)
+
+**Prompt:**
+> Was ich hierbei doof finde, ist, dass automatisch eine Warnhinweis kommt, obwohl noch nichts eingegeben wurde. Warum machst du das?
+
+(mit einem Bildschirmfoto der leeren Netz-Karte, darunter der Kasten „! Grenze · Eingabe – Noch kein Netz geladen“)
+
+**Ursache:** Die Prüfung der Arbeitsschritte meldet eine leere Netz-Eingabe als Grenze, damit man nicht ohne Netz weitergeht. Diese Meldung wurde auch in der offenen Netz-Karte gezeigt – direkt unter dem Ablagefeld, das schon sagt, was zu tun ist. In der laufenden Prüfung rechts war sie im Schritt Anpassen bereits ausgeblendet, in der Karte nicht.
+
+**Ergebnis:** In der offenen Netz-Karte erscheint der Kasten nicht mehr, solange noch nie ein Netz geladen war. War ein Netz geladen und ist nach dem Neuladen der Seite weg („… ist nicht mehr geladen“), erscheint der Hinweis weiter. Die Prüfung selbst bleibt unverändert.
+
+**Geprüft:** leere Netz-Karte ohne Kasten; Fall „nicht mehr geladen“ zeigt den Hinweis; Konsole ohne neue Fehler. Keine Gestaltungsänderung, deshalb direkt online.
+
+**Dateien:** js/kette/kette.js, js/ui/eingaben.js, index.html und Testseiten (v=136), prompt-log.md
+
+**Commit-Nachricht:** Prompt 136: Kein Warnkasten bei leerer Netz-Eingabe

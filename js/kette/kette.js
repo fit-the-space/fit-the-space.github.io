@@ -180,7 +180,7 @@ function pruefeKette(k){
   if(g&&modellNetz) fehler.push({id:ne.id,glied:"operation",text:"Ein Netz, das verändert wird, und ein Grundkörper lassen sich erst mit der Operation „Vereinigen“ verbinden (Etappe 3).",alternative:"Das Netz als „Gegenstand“ nutzen oder den Grundkörper entfernen.",entfernen:g.id});
   // Alle Netze prüfen (in der Kiste können mehrere Gegenstände liegen)
   for(const ne of k.eingaben.filter(e=>e.art==="netz")){ const d=NETZE.get(ne.id);
-    if(!d) fehler.push({id:ne.id,glied:"eingabe",text:ne.name?`„${ne.name}“ ist nicht mehr geladen – Netze werden aus Datenschutzgründen nicht gespeichert.`:"Noch kein Netz geladen.",alternative:ne.rolle==="gegenstand"?"Oben unter „Eingaben“ eine STL laden oder den Gegenstand fotografieren.":"STL oben unter „Eingaben“ laden."});
+    if(!d) fehler.push({id:ne.id,glied:"eingabe",text:ne.name?`„${ne.name}“ ist nicht mehr geladen – Netze werden aus Datenschutzgründen nicht gespeichert.`:"Noch kein Netz geladen.",leer:!ne.name,alternative:ne.rolle==="gegenstand"?"Oben unter „Eingaben“ eine STL laden oder den Gegenstand fotografieren.":"STL oben unter „Eingaben“ laden."});
     if(ne.lizenz==="cc-by-nd"&&modellNetz) fehler.push({id:ne.id,glied:"eingabe",text:KATALOG.grenzen.lizenz_keine_aenderung.text,alternative:"Ein Modell mit CC0 oder CC BY suchen – oder das Netz nur als Gegenstand nutzen."});
     if(d&&d.loch.offen.length) fehler.push({id:ne.id,glied:"eingabe",warnung:true,text:`${d.loch.offen.length} größere offene Stelle${d.loch.offen.length>1?"n":""} im Netz – ${KATALOG.grenzen.unsicher_gescannt.text}`,alternative:KATALOG.grenzen.unsicher_gescannt.alternative}); }
   // Querschnitt „aus dem Scan“ ohne geladenen Scan: Hinweis am Glied (bis dahin gilt das gemessene Maß)

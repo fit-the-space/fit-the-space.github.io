@@ -18,7 +18,8 @@ function eingabenZeichnen(box){
     const grenzen=pk.fehler.filter(f=>f.id===e.id).map(grenzeKasten);
     if(!eingabeOffen(e)){ const c=document.createElement("div"); c.className="eingabe-karte zu"; c.appendChild(karteKopf(e,eingabeTitel(e,g)));
       const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=gliedText(e).replace(/^(Netz|Maße) · /,""); c.append(p,...grenzen); box.appendChild(c); continue; }
-    if(e.art==="netz"){ const c=netzKarte(e); c.append(...grenzen); box.appendChild(c); continue; }
+    // Prompt 136: In der offenen Netz-Karte kein Warnkasten „Noch kein Netz geladen“ – das Ablagefeld darüber sagt es schon
+    if(e.art==="netz"){ const c=netzKarte(e); c.append(...pk.fehler.filter(f=>f.id===e.id&&!f.leer).map(grenzeKasten)); box.appendChild(c); continue; }
     if(e.art==="normteil"){ const c=document.createElement("div"); c.className="eingabe-karte"; c.appendChild(karteKopf(e,"Normteil · Schraube"));
       c.append(normteilFelder(e),...grenzen); box.appendChild(c); continue; }
     const c=document.createElement("div"); c.className="eingabe-karte";
