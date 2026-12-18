@@ -30,28 +30,34 @@ function renderDrucker(){
       x.addEventListener("click",()=>{ drucker.eigene=drucker.eigene.filter(e=>e!==d); if(drucker.gewaehlt&&drucker.gewaehlt.id===d.id) drucker.gewaehlt=null; druckerSetzen(drucker.gewaehlt); });
       li.appendChild(x); }
     return li; };
-  const titel=t=>{ const h=document.createElement("span"); h.className="group-label"; h.textContent=t; box.appendChild(h); };
-  if(drucker.eigene.length){ titel("Meine Drucker"); const ul=document.createElement("ul"); ul.className="drucker-liste"; for(const d of drucker.eigene) ul.appendChild(zeile(d,d.name,true)); box.appendChild(ul); }
-  titel("Vorlagen");
-  const HERSTELLER=["Bambu Lab","Prusa","Creality","Anycubic","Elegoo"], ul=document.createElement("ul"); ul.className="drucker-liste";
-  let vorher="";
-  for(const d of DRUCKER_VORLAGEN){ const h=HERSTELLER.find(x=>d.name.startsWith(x+" "))||"";
-    if(h!==vorher&&h){ const k=document.createElement("li"); k.className="drucker-hersteller"; k.textContent=h; ul.appendChild(k); } vorher=h;
+  const titel=(t,zu=box)=>{ const h=document.createElement("span"); h.className="group-label"; h.textContent=t; zu.appendChild(h); };
+  /* Prompt 134: Eigene Maße stehen gleich oben unter der Druckerzeile (eingeklappt), damit „Fertig“ und „Speichern“
+     zusammen zu sehen sind. Vorlagen je Hersteller in einem eigenen Kasten. */
+  const HERSTELLER=["Bambu Lab","Prusa","Creality","Anycubic","Elegoo"], hersteller=d=>HERSTELLER.find(x=>d.name.startsWith(x+" "))||"";
+  const eigenBox=document.createElement("details"); eigenBox.className="drucker-eigen"; eigenBox.open=!!drucker.eigenOffen||(drucker.gewaehlt&&drucker.gewaehlt.id==="eigen");
+  eigenBox.addEventListener("toggle",()=>{ drucker.eigenOffen=eigenBox.open; });
+  const sum=document.createElement("summary"); sum.textContent="Eigene Maße eingeben"; eigenBox.appendChild(sum);
+  box.appendChild(eigenBox);
+  if(drucker.eigene.length){ const k=document.createElement("div"); k.className="drucker-gruppe drucker-meine"; titel("Meine Drucker",k); const ul=document.createElement("ul"); ul.className="drucker-liste"; for(const d of drucker.eigene) ul.appendChild(zeile(d,d.name,true)); k.appendChild(ul); box.appendChild(k); }
+  // Je Hersteller ein Kasten mit Kopfzeile, die Kästen nebeneinander, soweit Platz ist
+  const raster=document.createElement("div"); raster.className="drucker-raster";
+  let ul=null, vorher=null;
+  for(const d of DRUCKER_VORLAGEN){ const h=hersteller(d);
+    if(h!==vorher){ const k=document.createElement("div"); k.className="drucker-gruppe"; const kopf=document.createElement("span"); kopf.className="drucker-hersteller"; kopf.textContent=h||"Weitere"; ul=document.createElement("ul"); ul.className="drucker-liste"; k.append(kopf,ul); raster.appendChild(k); vorher=h; }
     ul.appendChild(zeile(d,h?d.name.slice(h.length+1):d.name,false)); }
-  box.appendChild(ul);
+  box.appendChild(raster);
   // Eigene Maße: wirken sofort, lassen sich unter einem Namen speichern
-  const h=document.createElement("span"); h.className="group-label"; h.textContent="Eigene Maße"; box.appendChild(h);
   const nums=document.createElement("div"); nums.className="nums";
   const wert={...state.bed};
   for(const [k,l] of [["x","Länge"],["y","Breite"],["z","Höhe"]]){ const lab=document.createElement("label"); lab.className="num"; lab.textContent=l;
     const w=document.createElement("span"); w.className="inp"; w.dataset.u="mm"; const i=document.createElement("input"); i.type="number"; i.min=50; i.max=1000; i.step=1; i.value=wert[k]; i.inputMode="decimal";
     i.addEventListener("input",()=>{ const x=parseFloat(i.value); if(isFinite(x)&&x>=50){ wert[k]=Math.min(1000,x); drucker.gewaehlt={id:"eigen",name:"Eigene Maße",...wert}; state.bed={...wert}; druckerSpeichern(); for(const el of document.querySelectorAll(".drucker-name")) el.textContent=druckerText(); schedule(); } });
     w.appendChild(i); lab.appendChild(w); nums.appendChild(lab); }
-  box.appendChild(nums);
+  eigenBox.appendChild(nums);
   const f=document.createElement("form"); f.className="field-btn";
   const n=document.createElement("input"); n.type="text"; n.placeholder="Name, z. B. Mein Drucker"; n.maxLength=40; n.className="name-feld"; n.setAttribute("aria-label","Name des Druckers");
   const s=document.createElement("button"); s.type="submit"; s.className="btn small"; s.textContent="Als meinen Drucker speichern";
   f.addEventListener("submit",e=>{ e.preventDefault(); const name=n.value.trim()||"Mein Drucker", d={id:"eigen-"+Date.now(),name,...state.bed}; drucker.eigene.push(d); druckerSetzen({id:d.id}); });
-  f.append(n,s); box.appendChild(f);
+  f.append(n,s); eigenBox.appendChild(f);
 }
 for(const b of document.querySelectorAll(".drucker-aendern")) b.addEventListener("click",()=>{ drucker.offen=!drucker.offen; renderDrucker(); if(drucker.offen) $("druckerWahl").scrollIntoView({block:"nearest",behavior:"smooth"}); });

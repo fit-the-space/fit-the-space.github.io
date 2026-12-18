@@ -3766,3 +3766,31 @@ Der Code für Prompt 119 entstand in einem anderen Chat und kam als ZIP-Datei in
 **Dateien:** datenbank/startteile/teile.json (lokal), prompt-log.md
 
 **Commit-Nachricht:** Prompt 133: Markenname aus Profil-Beschreibungen entfernt
+
+---
+
+## Prompt 134 – Druckerauswahl: Kästen je Hersteller, eigene Maße oben (18.12.2026)
+
+**Prompts:**
+> Die Druckeransicht gefällt mir überhaupt nicht. Irgendwie habe ich den Eindruck, dass jetzt alle Drucker von Bambu Labs sind, weil es keine Abgrenzung mehr gibt. Da war die Ansicht vorher wirklich besser. Was ich total doof finde, ist, man kann zwar seine Drucker speichern, aber es gibt oben eine Zeile für den Drucker, wo man fertig drucken kann, und unten eine Zeile für Speichern. Auf meinem Bildschirm kann man gar nicht oben und unten gleichzeitig sehen. Also ich denke, diese zwei Zeilen sollten in irgendeiner Form näher beieinander liegen für die Auswahl, weil sonst scrollt man sich blöd.
+
+(mit zwei Bildschirmfotos der Druckerliste aus Prompt 129 am Laptop)
+
+> Variante A
+
+**Kritik an Prompt 129:** Die Hersteller standen nur als kleine graue Zwischenzeilen in einer durchgehenden Liste; über die ganze Breite des Laptops wirkte alles wie eine Gruppe. Die Liste war sehr hoch, „Fertig“ (oben) und „Als meinen Drucker speichern“ (unten) passten nicht zusammen auf den Bildschirm.
+
+**Vorgehen:** Zwei Entwürfe gezeigt – A: je Hersteller ein Kasten, eigene Maße oben; B: ein Auswahlfeld mit Gruppen. Lioba wählte A.
+
+**Ergebnis:**
+- „Eigene Maße eingeben“ steht gleich unter der Druckerzeile mit „Fertig“, eingeklappt; aufgeklappt sind Maße, Name, Speichern und Fertig zusammen zu sehen.
+- Je Hersteller ein umrandeter Kasten mit grauer Kopfzeile; die Kästen stehen nebeneinander, soweit Platz ist (Laptop: zwei Spalten), auf dem Handy untereinander. Zeilen am Laptop niedriger, auf dem Handy 44 px zum Antippen.
+- „Meine Drucker“ als eigene Liste darüber, mit „Löschen“ am Zeilenende.
+
+**Geprüft:** 1024 × 768 hell, 390 × 844 hell, 320 × 568 dunkel; Speichern eines eigenen Druckers und Löschen ausprobiert; nichts ragt heraus, Konsole ohne Fehler. Dabei behoben: Text in den Zeilen stand oben statt mittig; auf dem Handy fehlte der Abstand nach „−“. **Nicht geprüft:** iPhone.
+
+**Bilder:** 134-variante-a-kaesten.png, 134-variante-a-eigene-masse.png, 134-variante-b-auswahlfeld.png
+
+**Dateien:** js/ui/drucker.js, css/style.css, index.html und Testseiten (v=134), prompt-log.md
+
+**Commit-Nachricht:** Prompt 134: Druckerauswahl mit Kästen je Hersteller, eigene Maße oben
