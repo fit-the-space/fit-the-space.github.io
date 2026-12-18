@@ -4746,3 +4746,36 @@ Texte aus den Hinweisen der App übernommen. Neu gezeichnet: Handy, Blatt, Wand 
 **Dateien:** js/ui/kette-liste.js, index.html und Testseiten (v=168), manifest.webmanifest, prompt-log.md
 
 **Commit-Nachricht:** Prompt 168: „+ Ergänzen“ ersetzt den Grundkörper nicht mehr
+
+---
+
+## Prompt 169 – Strecken-Regler lässt sich wieder ziehen, „Aussparung ändern“ nur mit Loch oder Fach (18.12.2026)
+
+**Prompts:**
+> Ich hatte hier mit der Klappe mal ein bisschen rumgespielt und dabei auf Aussparen Ergänzung angeklickt und weiß nicht so genau, was das in dem Zusammenhang eigentlich bringen soll. Außerdem habe ich festgestellt, dass der Regler zum Verlängern des Bauteils sich nur ganz schwer bewegen lässt, fast gar nicht. Man muss klicken, damit das funktioniert. Also ich meine das Verlängern, Verbreitern und Erhöhen mit der Fläche und den Reglern.
+
+> Online stellen
+
+(Dazu Liobas Bildschirmfoto: Endkappe 40 × 40 mm, Bauschritt „Aussparung ändern · noch keine gewählt“, Meldung „Hier wurde keine Aussparung erkannt“ – 169-ausgangslage-endkappe.webp)
+
+**1. Regler beim Strecken – Fehler aus Prompt 164 (ehrlich):** In Prompt 164 habe ich die Bauplan-Liste nach jedem Rechnen neu zeichnen lassen, sobald sich Richtung, altes oder neues Maß änderte. Beim Ziehen ändert sich das neue Maß bei jedem Schritt – renderKette ersetzte dabei den Regler, den man gerade zog, und der Zug brach nach dem ersten Schritt ab. Nachgewiesen: Nach einem einzigen input-Ereignis war der Regler nicht mehr im Dokument.
+**Änderung (js/main.js):** Nur ein Wechsel der Richtung zeichnet die Liste sofort neu. Ein neues Maß zeichnet sie erst, wenn nicht mehr gezogen wird (Zeiger losgelassen bzw. change am Regler) – gilt für den Regler und für das Ziehen an der Fläche in der Vorschau.
+**Geprüft:** Mit echtem Ziehen in der Vorschau des Browsers: Länge der Endkappe in einem Zug 40 → 97 mm, danach Zeile „1. Strecken · Länge 40 → 97 mm“ richtig.
+
+**2. „Aussparung ändern“ bei der Endkappe:** Der Bauschritt macht ein vorhandenes Loch, eine Tasche oder ein Fach größer oder kleiner. Die Endkappe hat nur eine Platte mit vier Zapfen – nichts mit Wänden ringsum. Das Menü bot ihn trotzdem an, weil bei geladenen Modellen nicht geprüft wurde, ob es überhaupt eine Aussparung gibt.
+**Änderung (js/netz/netze.js):** Beim Laden werden je Richtung 7 Schnitte durch das Modell gelegt (hatInnenraum). Zeigt keiner einen Innenumriss, bietet „+ Ergänzen“ weder „Aussparung ändern“ noch „Bohrung vergrößern“ an.
+**Geprüft an 9 Startteilen:** ohne die beiden Bauschritte: Endkappe 40, Nutabdeckung; mit: Abstandshülse, Box mit Deckel, Flansch, Kabelclip, Flachverbinder, Halter schräg, Kabeldurchführung. Keine Fehler in der Konsole.
+
+**Bilder:** 169-ausgangslage-endkappe.webp, 169-strecken-regler-gezogen.jpg, 169-endkappe-ohne-aussparung.jpg
+
+**Dateien:** js/main.js, js/netz/netze.js, index.html und Testseiten (v=169), manifest.webmanifest, prompt-log.md
+
+**Commit-Nachricht:** Prompt 169: Strecken-Regler ziehbar, Aussparung nur bei Loch oder Fach
+
+### Etappen-Zusammenfassung: Handy, Filme und Ergänzen (Prompt 163–169)
+
+- **Handy (163, 167):** Bei „Wand“ oder „Kasten“ steht die Anordnung direkt unter der 3D-Ansicht wie in Fill the Space. Im Schritt Anpassen kommt der Bauplan vor Prüfung und Drucker.
+- **Modell strecken (164, 169):** Mehrere Richtungen nacheinander (erst Länge, dann Höhe) bleiben erhalten. Die Änderung dafür hatte einen Folgefehler – der Regler ließ sich kaum ziehen –, den Lioba beim Ausprobieren fand und der in 169 behoben ist.
+- **Filme (165, 166):** Neuer Film „Foto und Kamera“: Gegenstand fotografieren, Umriss prüfen, Halter, mit der Kamera an der Wand ansehen. Startseite mit sechs Bildern (Variante A). Alle Filme mit der App abgeglichen; im Box-Film heißen die Zusätze jetzt wie in der App.
+- **„+ Ergänzen“ (168, 169):** Ergänzt nur noch – kein Wechsel des Grundkörpers mehr; Bauschritte für Aussparung und Bohrung nur, wenn das Modell ein Loch oder Fach hat.
+- **Lehre:** Eine Änderung, die nur mit gesetzten Werten getestet wurde (164), kann beim echten Ziehen anders wirken. Seit 169 teste ich Regler auch mit echtem Ziehen im Browser. Außerdem: Eine Aussage über das Verhalten der App (167, „Weiter warnt“) erst prüfen, dann schreiben.

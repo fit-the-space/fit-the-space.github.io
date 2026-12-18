@@ -81,11 +81,17 @@ function lageArtVon(e){ if(e.rolle!=="gegenstand") return false; const k=state.k
   if(g.b==="koecher") return k.glieder.some(x=>x.op==="lose")?"stecken":"stehend";   // Prompt 149: lose mit dem dünnen Ende nach unten
   return false; }
 const standSchluessel=e=>JSON.stringify([e.stand||null,!!e.aufrecht,lageArtVon(e)]);
+function hatInnenraum(netz,bb){
+  for(const ax of [2,1,0]) for(let i=1;i<8;i++) if(innenUmrisse(netz,ax,bb[2*ax]+(bb[2*ax+1]-bb[2*ax])*i/8+1.3e-4).innen.length) return true;
+  return false; }
 function netzHinstellen(e,fest,netz){
   netz=netz||{pos:fest.basis.pos.slice(),idx:fest.basis.idx};
   const lage=fest.lage||ausrichten(netz,!!e.aufrecht,e.stand||null,lageArtVon(e)), bb=netzBox(netz);
   const d={...fest, netz, lage, lageKey:standSchluessel(e), bb, dims:[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]], feld:null, wand:null, feldFehler:""};
   try{ d.einordnung=netzEinordnen(netz); }catch(err){ d.einordnung=null; }
+  /* Prompt 169: „Aussparung ändern“ und „Bohrung vergrößern“ nur anbieten, wenn das Modell überhaupt ein Loch oder Fach hat:
+     7 Schnitte je Richtung; zeigt keiner einen Innenumriss (Loch in der Schnittfläche), gibt es nichts zu ändern. */
+  try{ if(d.einordnung&&!hatInnenraum(netz,bb)){ const nein={ok:false,grund:"Das Modell hat kein Loch und kein Fach mit Wänden ringsum."}; d.einordnung.aussparung=nein; d.einordnung.bohrung=nein; } }catch(err){}
   NETZE.set(e.id,d);
   if(d.nv){ NETZ_STAENDE.delete(d.nv); NETZ_STAENDE.set(d.nv,d); while(NETZ_STAENDE.size>8) NETZ_STAENDE.delete(NETZ_STAENDE.keys().next().value); }
   // Abstandsfeld im Hintergrund; danach die dünnste Wand (nur, wenn inzwischen nicht neu hingestellt wurde)

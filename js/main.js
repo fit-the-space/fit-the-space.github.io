@@ -78,6 +78,14 @@ function update(){
 
 /* Fit the Space: Kette ohne Grundkörper, nur ein geladenes Netz. Wird es verändert, ist das aufbereitete Netz das Bauteil
    (grün, prüfbar, speicherbar); als Gegenstand wird es nur grau gezeigt, bis ein Grundkörper dazukommt. */
+/* Prompt 169: Liste neu zeichnen, sobald nicht mehr gezogen wird (Zeiger losgelassen, Regler verlassen) */
+let zeigerUnten=false, ketteWartet=false;
+document.addEventListener("pointerdown",()=>{ zeigerUnten=true; },true);
+function ketteWartendZeichnen(){ if(!ketteWartet||zeigerUnten) return; const a=document.activeElement; if(a&&a.type==="range"&&a.closest(".panel")&&a.matches(":active")) return; ketteWartet=false; renderKette(); }
+for(const ev of ["pointerup","pointercancel"]) document.addEventListener(ev,()=>{ zeigerUnten=false; setTimeout(ketteWartendZeichnen,0); },true);
+document.addEventListener("change",e=>{ if(e.target&&e.target.type==="range") setTimeout(ketteWartendZeichnen,0); },true);
+function ketteNachZiehen(){ ketteWartet=true; if(!zeigerUnten&&!(document.activeElement&&document.activeElement.type==="range")) ketteWartendZeichnen(); }
+
 function netzAnzeigen(ne,nd){
   const bauteil=ne.rolle==="modell", streckVorher=current&&current.streckInfo;   /* vor netzErgebnis merken, das current.streckInfo selbst setzt */
   // Etappe 3: Strecken, Stapelrand, Deckel direkt am Netz (Ergebnis zwischengespeichert, solange sich nichts ändert)
@@ -97,7 +105,10 @@ function netzAnzeigen(ne,nd){
   const streckNeu=nd.erg&&nd.erg.streck;
   current={model, area:nd.stats.area, h:nd.feld?nd.feld.h:0.5, netz:nd, netzErg:nd.erg, streckInfo:streckNeu, mesh:erg.alle, textMesh:null, st:nd.stats, rec};
   /* Prompt 164: Nach dem Wechsel der Richtung beim Strecken stimmen Regler und Zeile im Bauplan erst nach dem Rechnen */
-  if(streckNeu&&(!streckVorher||streckVorher.achse!==streckNeu.achse||streckVorher.alt!==streckNeu.alt||streckVorher.neu!==streckNeu.neu)) renderKette();
+  /* Prompt 169: Nur ein neuer Wert (Ziehen am Regler oder an der Fläche) zeichnet die Liste erst nach dem Loslassen neu –
+     sonst ersetzt renderKette den Regler, den man gerade zieht, und der Zug bricht nach dem ersten Schritt ab. */
+  if(streckNeu&&(!streckVorher||streckVorher.achse!==streckNeu.achse)) renderKette();
+  else if(streckNeu&&(streckVorher.alt!==streckNeu.alt||streckVorher.neu!==streckNeu.neu)) ketteNachZiehen();
   zeigePruefung(bauteil?model:null, bauteil?erg.alle:null, {}, erg.info);
   renderFormat();
   if(state.schritt==="export"&&exportAnsicht()){ speichern(); verlaufMerken(); return; }
