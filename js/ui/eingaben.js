@@ -19,7 +19,7 @@ function eingabenZeichnen(box){
   for(const e of k.eingaben){
     const grenzen=pk.fehler.filter(f=>f.id===e.id).map(grenzeKasten);
     if(!eingabeOffen(e)){ const c=document.createElement("div"); c.className="eingabe-karte zu"; c.appendChild(karteKopf(e,e.rolle==="gegenstand"&&NETZE.has(e.id)?"Netz · "+NETZE.get(e.id).name:eingabeTitel(e,g)));   // Prompt 146: welcher Gegenstand
-      const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=e.rolle==="gegenstand"&&k.glieder.some(x=>x.op==="fach")&&NETZE.has(e.id)?fachKurz(e)+" · "+NETZE.get(e.id).dims.map(x=>mmDE(Math.round(x))).join(" × ")+" mm":gliedText(e).replace(/^(Netz|Maße) · /,""); c.append(p,...grenzen); box.appendChild(c); continue; }
+      const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=e.rolle==="gegenstand"&&sammelGlied(k)&&NETZE.has(e.id)?fachKurz(e)+" · "+NETZE.get(e.id).dims.map(x=>mmDE(Math.round(x))).join(" × ")+" mm":gliedText(e).replace(/^(Netz|Maße) · /,""); c.append(p,...grenzen); box.appendChild(c); continue; }
     // Prompt 136: In der offenen Netz-Karte kein Warnkasten „Noch kein Netz geladen“ – das Ablagefeld darüber sagt es schon
     if(e.art==="netz"){ const c=netzKarte(e); c.append(...pk.fehler.filter(f=>f.id===e.id&&!f.leer).map(grenzeKasten)); box.appendChild(c); continue; }
     if(e.art==="normteil"){ const c=document.createElement("div"); c.className="eingabe-karte"; c.appendChild(karteKopf(e,"Normteil · Schraube"));
@@ -38,8 +38,8 @@ function eingabenZeichnen(box){
     c.appendChild(zusatzSchalter()); c.append(...grenzen);
     box.appendChild(c);
   }
-  if(g&&((g.b==="box"&&k.glieder.some(x=>x.op==="einlegen"||x.op==="fach"))||g.b==="formhalter")&&gegenstaende(k).some(e=>NETZE.has(e.id))){ const c=document.createElement("button"); c.type="button"; c.className="eingabe-karte neu";
-    c.innerHTML=symbol("netz"); const s=document.createElement("span"); s.textContent=k.glieder.some(x=>x.op==="fach")?"+ Weiteren Gegenstand laden (eigenes Fach)":"+ Weiteren Gegenstand laden"; c.appendChild(s);   // Prompt 145
+  if(g&&((g.b==="box"&&k.glieder.some(x=>x.op==="einlegen"||x.op==="fach"))||(g.b==="koecher"&&k.glieder.some(x=>x.op==="lose"))||g.b==="formhalter")&&gegenstaende(k).some(e=>NETZE.has(e.id))){ const c=document.createElement("button"); c.type="button"; c.className="eingabe-karte neu";
+    c.innerHTML=symbol("netz"); const s=document.createElement("span"); s.textContent=sammelGlied(k)?"+ Weiteren Gegenstand laden (eigenes Fach)":"+ Weiteren Gegenstand laden"; c.appendChild(s);   // Prompt 145, 148
     c.addEventListener("click",()=>{ const e=netzHinzufuegen("gegenstand","du",true); e.rolle="gegenstand"; k.wahl=e.id; renderAll(); });   // Prompt 146: die neue Karte ist die offene
     box.appendChild(c); }
   // Prompt 38: Box, Köcher und Fuß „nach Maß“ – hier lässt sich ein Gegenstand hineinlegen (wird zur Kiste mit Mulde,
@@ -56,13 +56,17 @@ function eingabenZeichnen(box){
     c.addEventListener("click",()=>{ if(fs) return fussUnterModell(); netzHinzufuegen(g?"gegenstand":"modell"); renderAll(); if(!g) setTimeout(()=>{ const i=document.querySelector(".netz-datei"); if(i) i.click(); },50); });
     box.appendChild(c); }
 }
-// Prompt 144: zwischen Mulde (einlegen) und Fach wechseln; im Fach bekommt jeder Gegenstand ein eigenes Fach (Prompt 145)
+// Prompt 144: zwischen Mulde (einlegen) und Fach wechseln; im Fach bekommt jeder Gegenstand ein eigenes Fach (Prompt 145).
+// Prompt 148: ebenso beim Köcher zwischen Mulde am Boden (gegenstueck) und Lose im Köcher (lose). Wie die Stücke liegen
+// oder stehen, folgt daraus (lageArtVon in netze.js).
+const SAMMEL_OPS=["einlegen","fach","gegenstueck","lose"];
 function kisteArtWaehlen(art){
-  const k=state.kette, alt=k.glieder.find(x=>x.op==="einlegen"||x.op==="fach"); if(alt&&alt.op===art) return;
+  const k=state.kette, alt=k.glieder.find(x=>SAMMEL_OPS.includes(x.op)); if(alt&&alt.op===art) return;
   verlaufMerken(true);
-  k.glieder=k.glieder.filter(x=>x.op!=="einlegen"&&x.op!=="fach");
+  k.glieder=k.glieder.filter(x=>!SAMMEL_OPS.includes(x.op));
   k.glieder.push({id:"g"+(++k.n),op:art,h:"du",p:{}});
-  for(const e of gegenstaende(k)) if(art==="fach") e.liegend=true; else delete e.liegend;   // im Fach liegen die Stücke flach
+  // Mit der Mulde passt beim Köcher nur ein Gegenstand hinein – weitere herausnehmen („Rückgängig“ holt sie zurück)
+  if(art==="gegenstueck"){ const G=gegenstaende(k); if(G.length>1){ k.eingaben=k.eingaben.filter(e=>!G.slice(1).includes(e)); ketteMeldung="In der Mulde steht nur ein Gegenstand – die weiteren sind herausgenommen. „Rückgängig“ holt sie zurück."; } }
   renderAll(); verlaufMerken();
 }
 /* Bauteil für einen Gegenstand: Köcher-Maße kommen immer aus dem Gegenstand; die Kiste wahlweise passend oder in eigenen
@@ -71,7 +75,13 @@ function masseAutomatisch(c,g){
   const k=state.kette, v=state.v[state.type]; if(!g||lageVon(k)!=="gegenstand") return false;
   const n=x=>mmDE(Math.round(x));
   if(g.b==="fuss"){ const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=gegenstaende(k).some(e=>NETZE.has(e.id))?`Automatisch aus dem Gegenstand plus Rand: ${n(v.L)} × ${n(v.B)} mm`:"Die Maße kommen automatisch aus dem Gegenstand (plus Rand, im Schritt Anpassen einstellbar)."; c.appendChild(p); return true; }
-  if(g.b==="koecher"){ const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=gegenstaende(k).some(e=>NETZE.has(e.id))?`Automatisch aus dem Gegenstand: ${n(v.B)} × ${n(v.T)} × ${n(v.H)} mm`:"Die Maße kommen automatisch aus dem Gegenstand."; c.appendChild(p); return true; }
+  if(g.b==="koecher"){ const lose=k.glieder.find(x=>x.op==="lose");   // Prompt 148: Mulde am Boden oder lose
+    c.appendChild(segment("Wie steht der Gegenstand darin?",[["gegenstueck","In einer Mulde"],["lose","Lose im Köcher"]],lose?"lose":"gegenstueck",kisteArtWaehlen,
+      lose?"Ein offener Köcher ohne Mulde, so groß wie der Gegenstand plus Luft – zum Hineinstellen und Herausnehmen, auch für mehrere Stücke, z. B. Kochlöffel oder Pinsel. Jeder weitere Gegenstand bekommt ein eigenes Fach mit Trennwand. Anzahl und Abstand beim jeweiligen Gegenstand, Luft und Höhe hier.":"Der Köcher wird unten aufgefüllt, der Gegenstand steht passgenau in einer Mulde in seiner Form – immer an derselben Stelle."));
+    const p=document.createElement("p"); p.className="netz-kurz"; const masse=`${n(v.B+2*v.s+2*v.t)} × ${n(v.T+2*v.s+2*v.t)} × ${n(v.t+v.hs)} mm`;
+    p.textContent=gegenstaende(k).some(e=>NETZE.has(e.id))?(lose?`Automatisch: ${masse}`:`Automatisch aus dem Gegenstand: ${n(v.B)} × ${n(v.T)} × ${n(v.H)} mm`):"Die Maße kommen automatisch aus dem Gegenstand."; c.appendChild(p);
+    if(lose){ const f=document.createElement("div"); f.className="fach-felder"; opFelderZeichnen(f,lose,d=>d.karte&&d.typ==="range"); c.appendChild(f); }
+    return true; }
   if(g.b!=="box") return false;
   // Prompt 144: Mulde (Inlay, die Kiste wird aufgefüllt) oder Fach (leere Box, die Stücke liegen lose darin)
   const fach=k.glieder.find(x=>x.op==="fach");
@@ -141,7 +151,7 @@ function standBlock(e,d){
   const p=document.createElement("p"); p.className="hint";
   p.textContent=standKlick?"Klick in der Vorschau auf die Fläche, auf der das Teil stehen soll.":
     d.lage.unsicher?"Die App ist nicht sicher, auf welcher Seite das Teil stehen soll. Steht es falsch, klick die richtige Fläche an oder kipp es.":
-    e.stand?"Steht auf der Fläche, die du gewählt hast.":e.liegend?"Liegt so flach wie möglich, wie im Fach.":e.aufrecht?"Steht wie in der Datei, weil ein Fuß darunter kommt.":"Steht auf seiner größten ebenen Fläche. Steht es falsch, wähl selbst.";
+    e.stand?"Steht auf der Fläche, die du gewählt hast.":lageArtVon(e)==="liegend"?"Liegt so flach wie möglich, wie im Fach.":lageArtVon(e)==="stehend"?"Steht mit der längsten Seite nach oben, wie im Köcher.":e.aufrecht?"Steht wie in der Datei, weil ein Fuß darunter kommt.":"Steht auf seiner größten ebenen Fläche. Steht es falsch, wähl selbst.";
   p.setAttribute("role","status"); w.appendChild(p);
   const ch=document.createElement("div"); ch.className="chips";
   const knopf=(text,tun,an)=>{ const b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent=text; if(an!=null) b.setAttribute("aria-pressed",String(an)); b.addEventListener("click",tun); ch.appendChild(b); return b; };
@@ -184,7 +194,7 @@ function netzKarte(e){
     if(e.umriss) c.appendChild(umrissFelder(e)); else c.append(netzGroesseBlock(e,d,c),standBlock(e,d));
     // Warnungen bleiben sichtbar (unsicher gescannt, zu dünne Wand)
     const warn=[]; if(d.loch.offen.length) warn.push(`${d.loch.offen.length} größere offene Stelle${d.loch.offen.length>1?"n":""} – unsicher gescannt`);
-    if(d.wand&&isFinite(d.wand.mm)&&d.wand.mm<KATALOG.wandMin) warn.push(`Dünnste Wand nur etwa ${mmDE(Math.round(d.wand.mm*10)/10)} mm`);
+    if(e.rolle!=="gegenstand"&&d.wand&&isFinite(d.wand.mm)&&d.wand.mm<KATALOG.wandMin) warn.push(   /* Prompt 148: beim Gegenstand wird nichts gedruckt */ `Dünnste Wand nur etwa ${mmDE(Math.round(d.wand.mm*10)/10)} mm`);
     if(warn.length){ const ul=document.createElement("ul"); ul.className="erkannt"; for(const w of warn){ const li=document.createElement("li"); li.className="warn"; li.textContent=w; ul.appendChild(li); } c.appendChild(ul); }
     // Rolle nur zeigen, solange noch keine Halte-Art gewählt ist (Kiste, Halter, Köcher legen sie fest).
     // Prompt 86: auch nicht bei „Modell ändern“ – dort ist die STL schon das Bauteil, ein Umschalten zum Gegenstand ergibt
@@ -193,14 +203,14 @@ function netzKarte(e){
     if(!halteartVon(state.kette)&&!rolleFest&&!e.umriss) c.appendChild(segment("Rolle",[["modell","Wird verändert"],["gegenstand","Gegenstand (nur Bezug)"]],e.rolle,v=>{ if(v==="modell") netzAlsBauteil(); else { e.rolle=v; state.kette.lage="gegenstand"; } e.h="du"; renderAll(); },
       e.rolle==="modell"?"Die STL wird selbst zum Bauteil (grün).":`Die STL zeigt den Gegenstand (grau).${g?` „Wird verändert“ nimmt ${KAT_B[g.b].name} aus den Arbeitsschritten.`:""}`));
     // Kiste: wie oft liegt dieser Gegenstand darin?
-    const imFach=!!g&&g.b==="box"&&state.kette.glieder.some(x=>x.op==="fach");   // Prompt 144
+    const sg=g&&e.rolle==="gegenstand"&&sammelGlied(state.kette), imFach=!!sg&&(sg.op==="fach"&&g.b==="box"||sg.op==="lose"&&g.b==="koecher");   // Prompt 144, 148
     const mehrfach=g&&((g.b==="box"&&state.kette.glieder.some(x=>x.op==="einlegen"))||g.b==="formhalter"||imFach);
-    if(mehrfach){ const wr=document.createElement("div"); wr.className="slider"; const sp=document.createElement("span"); sp.textContent=g.b==="formhalter"?"Anzahl im Halter":imFach?"Anzahl im Fach":"Anzahl in der Kiste"; const o=document.createElement("output");
-      const i=document.createElement("input"); i.type="range"; i.min=1; i.max=imFach?40:12; i.step=1; i.value=e.anzahl||1; i.setAttribute("aria-label",sp.textContent); o.textContent=`${e.anzahl||1} ×`;
+    if(mehrfach){ const wr=document.createElement("div"); wr.className="slider"; const sp=document.createElement("span"); sp.textContent=g.b==="formhalter"?"Anzahl im Halter":imFach?(sg.op==="lose"?"Anzahl im Köcher":"Anzahl im Fach"):"Anzahl in der Kiste"; const o=document.createElement("output");
+      const i=document.createElement("input"); i.type="range"; i.min=1; i.max=imFach?(sg.op==="lose"?20:40):12; i.step=1; i.value=e.anzahl||1; i.setAttribute("aria-label",sp.textContent); o.textContent=`${e.anzahl||1} ×`;
       i.addEventListener("input",()=>{ e.anzahl=+i.value; o.textContent=`${e.anzahl} ×`; schedule(); }); i.addEventListener("change",()=>renderAll());
       wr.append(sp,o,i); c.appendChild(wr);
       // Prompt 146: wie die Stücke im Fach liegen – direkt beim Gegenstand, nicht unten in den Bauschritten
-      if(imFach){ const fx=state.kette.glieder.find(x=>x.op==="fach"), f=document.createElement("div"); f.className="fach-felder"; opFelderZeichnen(f,fachGliedVon(fx,e),d=>d.je); c.appendChild(f); } }    // Was sich am Netz machen lässt: direkt ergänzen (wie „+ Operation“) und weiter zum Anpassen
+      if(imFach){ const fx=sg, f=document.createElement("div"); f.className="fach-felder"; opFelderZeichnen(f,fachGliedVon(fx,e),d=>d.je); c.appendChild(f); } }    // Was sich am Netz machen lässt: direkt ergänzen (wie „+ Operation“) und weiter zum Anpassen
     // Nur anbieten, was zu diesem Teil passt (einordnen.js): Stapelrand und Deckel nur bei Behältern, Strecken nur mit gleichbleibendem Querschnitt
     if(e.rolle==="modell"&&!g){ const E=d.einordnung, w=document.createElement("div"); w.className="zusatz-schalter vorschlag"; const s=document.createElement("span"); s.className="seg-label";
       const alle=[["stapelrand","Stapelbar machen",()=>zusatzHinzufuegen("stapelrand")],["deckel","Deckel dazu",()=>zusatzHinzufuegen("deckel")],["strecken","Strecken",()=>opHinzufuegen("strecken")],["aussparung","Aussparung ändern",()=>opHinzufuegen("aussparung")],

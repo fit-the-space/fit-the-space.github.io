@@ -67,7 +67,7 @@ function ketteZeichnen(box,voll){
   const lo=liste();
   if(!k.glieder.length){ const li=document.createElement("li"); li.className="glied fehlt"; li.textContent=voll?"Noch leer – im Schritt Wunsch einen Weg wählen":"Noch leer – wähle links, womit du anfangen möchtest"; lo.appendChild(li); }
   // Prompt 146: Das Fach hat keinen eigenen Bauschritt mehr – seine Einstellungen stehen in den Karten „Maße“ und bei jedem Gegenstand
-  k.glieder.filter(x=>x.op!=="fach").forEach((x,i)=>lo.appendChild(gliedZeile(x,i+1,voll,pk)));
+  k.glieder.filter(x=>x.op!=="fach"&&x.op!=="lose").forEach((x,i)=>lo.appendChild(gliedZeile(x,i+1,voll,pk)));
   chatGrenzen("operation");
 
   // Ergebnis
@@ -181,7 +181,7 @@ function katalogZeichnen(){
   const zus=Object.entries(KAT_B).filter(([id,Z])=>Z.art==="zusatz"&&Z.bereit&&!Z.pflicht&&!hatZusatz(k,id)&&
     (g?Z.nurFuer&&Z.nurFuer.includes(g.b):netzModell&&Z.auchNetz&&netzPasst(id).ok));
   gruppen.push(["Zusätze",zus.map(([id,Z])=>[id,Z,"zusatz"])]);
-  const ops=Object.entries(KATALOG.operationen).filter(([id,O])=>O.bereit&&!O.erzeugt&&!opMoeglich(id)&&!k.glieder.some(x=>x.op===id)&&!["einlegen","gegenstueck","fach"].includes(id));
+  const ops=Object.entries(KATALOG.operationen).filter(([id,O])=>O.bereit&&!O.erzeugt&&!opMoeglich(id)&&!k.glieder.some(x=>x.op===id)&&!["einlegen","gegenstueck","fach","lose"].includes(id));
   gruppen.push(["Operationen",ops.map(([id,O])=>[id,O,"op"])]);
   let leer=true;
   for(const [titel,liste] of gruppen){ if(!liste.length) continue; leer=false;

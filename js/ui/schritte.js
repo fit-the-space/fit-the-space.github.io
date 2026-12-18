@@ -101,7 +101,7 @@ const halteartVon=k=>{ const g=grundVon(k); return g&&HALTEARTEN.find(h=>h.grund
 function halteartWaehlen(id){
   const H=HALTEARTEN.find(h=>h.id===id), k=state.kette; k.lage="gegenstand";
   grundWaehlen(H.grund);
-  k.glieder=k.glieder.filter(x=>!x.op||x.op===H.op||!["einlegen","gegenstueck","fach"].includes(x.op)&&!opBraucht(x,["netzModell"]));   // Prompt 88
+  k.glieder=k.glieder.filter(x=>!x.op||x.op===H.op||!["einlegen","gegenstueck","fach","lose"].includes(x.op)&&!opBraucht(x,["netzModell"]));   // Prompt 88
   if(!gegenstaende(k).length){ const e=netzHinzufuegen("gegenstand"); e.rolle="gegenstand"; }
   if(H.op&&!k.glieder.some(x=>x.op===H.op)){ const x={id:"g"+(++k.n),op:H.op,h:"du",p:{}}; k.glieder.push(x); }
   k.wahl=(gegenstaende(k)[0]||{}).id||null; eingabeZu.clear();   // Gegenstand-Karte offen
@@ -123,7 +123,7 @@ function lageWaehlen(id){
 // Prompt 88: auch alles, was ein Netz braucht (Fuß darunter, Strecken …) – sonst bleiben sie von „Modell ändern“ hängen
 const opBraucht=(x,was)=>{ const O=x.op&&KATALOG.operationen[x.op]; return !!O&&(O.braucht||[]).some(b=>was.includes(b)); };
 function ohneGegenstand(k){ k.lage="mass"; k.eingaben=k.eingaben.filter(e=>e.art!=="netz");
-  k.glieder=k.glieder.filter(x=>!["einlegen","gegenstueck","fach"].includes(x.op)&&!opBraucht(x,["netz","netzModell","netzGegenstand"])); }
+  k.glieder=k.glieder.filter(x=>!["einlegen","gegenstueck","fach","lose"].includes(x.op)&&!opBraucht(x,["netz","netzModell","netzGegenstand"])); }
 /* Knopf unter „Neu bauen“. Ist schon ein Gegenstand geladen und passt er zum neuen Grundkörper (Box, Köcher, Fuß),
    bleibt er drin; sonst geht es ohne Gegenstand weiter. Der Formhalter bringt immer einen Gegenstand mit. */
 function grundAusStart(b){ if(b==="fuss") return fussUnterModell();

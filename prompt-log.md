@@ -4139,3 +4139,38 @@ Abgelegt in `datenbank/startteile/` (nicht im Repository), teile.json jetzt mit 
 **Dateien:** index.html, js/ui/foto.js, Testseiten (v=147), prompt-log.md
 
 **Commit-Nachricht:** Prompt 147: Foto am Laptop nur auswählen
+
+---
+
+## Prompt 148 – „Lose im Köcher“ und Gegenstand im Köcher gerade stellen (18.12.2026)
+
+**Prompts:**
+> Gibt es bei den Wandhalterungen etwas Ähnliches wie bei der Box In einer Mulde oder Lose im Fach sozusagen.
+
+(mit einem Bildschirmfoto: Köcher mit einem Löffel, der schräg in der Mulde steht)
+
+> Ja, bauen
+
+> Online stellen
+
+**Antwort von Claude:** Bisher nicht – der Köcher hatte immer die Mulde am Boden, für genau einen Gegenstand. Vorschlag „Lose im Köcher“ wie beim Fach; dazu der Hinweis, dass der Löffel auf dem Bild schräg steht.
+
+**Ergebnis:**
+- Karte „Maße · Köcher“: „Wie steht der Gegenstand darin?“ – „In einer Mulde“ oder „Lose im Köcher“ (neue Operation `lose`, ohne eigenen Bauschritt in der Liste).
+- Lose: offener Köcher ohne Mulde, Innenmaß aus den Gegenständen plus Luft rundum (4 mm); Höhe des Köchers in Prozent des höchsten Gegenstands (60 %). Beim Gegenstand: Anzahl (bis 20) und Abstand. Mehrere Gegenstände bekommen je ein Fach mit Trennwand. Zurück zur Mulde: nur der erste Gegenstand bleibt (Meldung, „Rückgängig“ holt die anderen zurück).
+- Lage des Gegenstands folgt jetzt immer aus dem Bauteil (`lageArtVon`): im Köcher stehend (längste Seite senkrecht, auch über die Hauptachse der Punkte), im Fach liegend, sonst auf der größten ebenen Fläche. Vorher blieb „liegend“ nach einem Wechsel von der Box hängen.
+- Beim Gegenstand keine Warnung „Dünnste Wand“ mehr (er wird nicht gedruckt).
+
+**Ursache schräger Löffel:** Die App stellte den Löffel auf seine „größte ebene Fläche“ – ein Löffel hat keine richtige, also stand er schräg (und die App fragte „Steht das Teil richtig?“).
+
+**Fehler von Claude:** Wieder hat ein Kommentar eine Code-Zeile verschluckt (wie in Prompt 146); die Syntaxprüfung hat es vor dem Online-Stellen gefunden.
+
+**Beispiele:** Teelöffel in der Mulde: Köcher 30 × 22 × 144 mm, gerade; 3 Gabeln + 4 Teelöffel lose: 245 × 36 × 129 mm mit Trennwand.
+
+**Geprüft:** 1280 × 800, 390 × 844 hell, 320 × 568 dunkel (nichts ragt heraus); keine neuen Fehler in der Konsole; katalog.js bleibt gültiges JSON.
+
+**Bilder:** 148-vorher-schraeg.jpg, 148-mulde-gerade.png, 148-lose-koecher.png, 148-masse-koecher-handy.jpg, 148-gegenstand-koecher-handy.jpg
+
+**Dateien:** js/katalog/katalog.js, js/operationen/operationen.js, js/netz/ausrichten.js, js/netz/netze.js, js/ui/eingaben.js, js/ui/kette-liste.js, js/ui/schritte.js, index.html und Testseiten (v=148), prompt-log.md
+
+**Commit-Nachricht:** Prompt 148: Lose im Köcher, Gegenstand im Köcher gerade

@@ -59,8 +59,11 @@ function ausrichten(m,aufrecht=false,stand=null,liegend=false){
     // an der Auflagefläche nachschärfen, aber nur wenn sie fast in dieselbe Richtung zeigt (sonst kippt ein Rad das Teil schief)
     const nah=r.a>0&&r.d[0]*d0[0]+r.d[1]*d0[1]+r.d[2]*d0[2]>0.985; wahl={d:nah?r.d:d0,aussen:r.a,wert:0}; }
   else if(liegend){ const hoehe=d=>{ let a=1e9,z=-1e9; for(let i=0;i<p.length;i+=3){ const s=p[i]*d[0]+p[i+1]*d[1]+p[i+2]*d[2]; if(s<a)a=s; if(s>z)z=s; } return z-a; };
-    const H=kand.map(d=>({d,h:hoehe(d)})), hmin=Math.min(...H.map(x=>x.h));
-    for(const {d,h} of H){ if(h>hmin*1.03+0.5) continue; const r=auflage(d), nah=r.a>0&&r.d[0]*d[0]+r.d[1]*d[1]+r.d[2]*d[2]>0.985, wert=r.a-ueberhang(d);
+    // Prompt 148: „stehend“ (Köcher) – die längste Richtung senkrecht (Löffel, Kochlöffel, Pinsel); dazu die Hauptachse der Punkte,
+    // weil lange, gebogene Teile keine ebene Fläche quer zur Länge haben
+    const K=kand.slice(); if(liegend==="stehend"){ const a=hauptachse(p); K.push(a,a.map(x=>-x)); }
+    const H=K.map(d=>({d,h:hoehe(d)})), hmin=Math.min(...H.map(x=>x.h)), hmax=Math.max(...H.map(x=>x.h));
+    for(const {d,h} of H){ if(liegend==="stehend"?h<hmax*0.97-0.5:h>hmin*1.03+0.5) continue; const r=auflage(d), nah=r.a>0&&r.d[0]*d[0]+r.d[1]*d[1]+r.d[2]*d[2]>0.985, wert=r.a-ueberhang(d)+(liegend==="stehend"?h*1e-6:0);
       if(!wahl||wert>wahl.wert) wahl={d:nah?r.d:d,aussen:Math.max(r.a,1e-6),wert}; } }
   else{
     for(const d of kand){ let r=auflage(d); if(r.a>0){ const r2=auflage(r.d); if(r2.a>=r.a*0.9) r=r2; }
@@ -83,8 +86,16 @@ function ausrichten(m,aufrecht=false,stand=null,liegend=false){
   // Unsicher, wenn die ebene Auflage weniger als 10 % der Grundfläche ausmacht (Kart auf der Seitenwand: 5 %; Quader,
   // Winkel, Adapter, Scans der Testdaten: 16 % und mehr). Zwei gleich gute Seiten (Quader oben/unten) sind dagegen kein Problem.
   const unsicher=!wahl||(wahl.aussen||0)<0.1*(bb[1]-bb[0])*(bb[3]-bb[2]);
-  return {gedreht, auflage:wahl?wahl.aussen:0, R, unsicher:!stand&&!aufrecht&&unsicher, selbst:!!stand};
+  // liegend/stehend: die Lage folgt aus dem Bauteil (Fach, Köcher), nicht aus einer Standfläche – dann nicht nachfragen
+  return {gedreht, auflage:wahl?wahl.aussen:0, R, unsicher:!stand&&!aufrecht&&!liegend&&unsicher, selbst:!!stand};
 }
+// Hauptachse der Punkte (längste Ausdehnung): Kovarianz, Potenzmethode
+function hauptachse(p){ const n=p.length/3, schritt=Math.max(1,Math.floor(n/4000)); let mx=0,my=0,mz=0,c=0;
+  for(let i=0;i<p.length;i+=3*schritt){ mx+=p[i]; my+=p[i+1]; mz+=p[i+2]; c++; } mx/=c; my/=c; mz/=c;
+  const C=[[0,0,0],[0,0,0],[0,0,0]];
+  for(let i=0;i<p.length;i+=3*schritt){ const v=[p[i]-mx,p[i+1]-my,p[i+2]-mz]; for(let a=0;a<3;a++) for(let b=0;b<3;b++) C[a][b]+=v[a]*v[b]; }
+  let x=[0.577,0.577,0.577]; for(let k=0;k<50;k++){ const y=[0,1,2].map(a=>C[a][0]*x[0]+C[a][1]*x[1]+C[a][2]*x[2]), L=Math.hypot(...y)||1; x=y.map(v=>v/L); }
+  return x; }
 
 /* Ränder finden und kleine Löcher schließen. Liefert {geschlossen, offen:[{umfang, mitte}]} */
 function loecherSchliessen(m){

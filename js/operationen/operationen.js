@@ -50,6 +50,7 @@ function opText(x){ const O=KATALOG.operationen[x.op]; if(!O) return x.op; const
   if(x.op==="einlegen"){ const anz=gegenstaende(state.kette).reduce((s,e)=>s+(e.anzahl||1),0); return `Einlegen · ${anz} Gegenst${anz>1?"ände":"and"}, Kiste ${w.groesse==="eigen"?"eigene Maße":"passend"}`; }
   if(x.op==="fach"&&gegenstaende(state.kette).length>1){ const G=gegenstaende(state.kette), anz=G.reduce((s,e)=>s+Math.max(1,Math.round(e.anzahl||1)),0); return `Fach · ${G.length} Fächer mit Trennwänden, ${anz} Stück, Box ${w.groesse==="eigen"?"eigene Maße":"passend"}`; }
   if(x.op==="fach"){ const e=gegenstaende(state.kette)[0]; return `Fach · ${e?fachKurz(e):"1 Stück"}, ${n(w.luft)} mm Luft`; }
+  if(x.op==="lose"){ const G=gegenstaende(state.kette), anz=G.reduce((s,e)=>s+Math.max(1,Math.round(e.anzahl||1)),0); return `Lose im Köcher · ${G.length>1?G.length+" Fächer, ":""}${anz} Stück, ${Math.round(w.hoehe)} % hoch`; }
   if(x.op==="unterteilen") return `Unterteilen · ${w.nx} × ${w.ny} Teile`;
   if(x.op==="bohrung"){ const n=((x.p&&x.p.bohrungen)||[]).length; return `Bohrung vergrößern · ${n?n+" × auf "+normVon(state.kette):"noch keine gewählt"}`; }
   if(x.op==="aussparung"){ const L=(x.p&&x.p.aussparungen)||[]; return `Aussparung ändern · ${!L.length?"noch keine gewählt":L.length>1?L.length+" Stellen":aussparungMass(L[0])+(aussparungGeaendert(L[0])?" → "+aussparungMass(L[0],true):"")+" mm"}`; }
@@ -350,12 +351,14 @@ function gegenstandVorbereiten(v){
   if(!g||lageVon(k)!=="gegenstand") return null;
   const e=gegenstaende(k)[0], d=e&&NETZE.get(e.id);
   if(g.b==="formhalter"){ v.teile=gegenstaende(k).map(x=>({id:x.id,n:Math.max(1,Math.round(x.anzahl||1))})); return null; }
+  // Prompt 148: Köcher „Lose“ – offen, ohne Mulde, für ein oder mehrere Stücke nebeneinander (mehrere Gegenstände: Trennwände)
+  const lx=k.glieder.find(x=>x.op==="lose");
+  if(g.b==="koecher"&&lx) return koecherLoseLayout(lx,v,k);
   if(g.b==="koecher"&&d){ const [x,y,z]=d.dims; v.B=Math.ceil(x); v.T=Math.ceil(y); v.H=Math.ceil(z); v.hs=v.H; v._H=v.H; return null; }
   if(g.b==="fuss"){ if(d){ const [x,y,z]=d.dims; v._gw=x; v._gd=y; v._gh=z; v.L=Math.ceil(x+2*v.rand); v.B=Math.ceil(y+2*v.rand); } else v._gw=0; return null; }
   // Prompt 144: Fach – leere Box um die Stücke, Innenmaß = Gegenstand (mal Anzahl) plus Luft
   const fx=k.glieder.find(x=>x.op==="fach");
-  if(g.b==="box"&&fx){ let neu=false; for(const x of gegenstaende(k)) if(!x.liegend){ x.liegend=true; neu=true; } if(neu) setTimeout(renderAll);   // im Fach liegen die Stücke flach (standAbgleichen)
-    return fachLayout(fx,v,k); }
+  if(g.b==="box"&&fx) return fachLayout(fx,v,k);   // im Fach liegen die Stücke flach (lageArtVon in netze.js)
   const x=k.glieder.find(x=>x.op==="einlegen"); if(g.b!=="box"||!x) return null;
   const w=opWerte(x), u=k.glieder.find(y=>y.op==="unterteilen"), wu=u&&opWerte(u);
   const zellen=wu&&w.groesse==="eigen"&&Math.round(wu.nx)*Math.round(wu.ny)>1?{nx:Math.round(wu.nx),ny:Math.round(wu.ny),fuge:wu.fuge}:null;
@@ -369,11 +372,35 @@ function gegenstandVorbereiten(v){
    Je Fach: Stapel nebeneinander (sp) × Lagen übereinander; Fach-Breite = Stapel + Abstand + Luft, Länge = Gegenstand + Luft.
    „Passend“: die Box wächst mit; „Eigene Maße“ (z. B. Schublade): übriger Platz wird auf die Fächer verteilt, was nicht passt, gemeldet. */
 // Prompt 146: Einstellungen eines Gegenstands im Fach – ein Schein-Glied, dessen p die Werte des Gegenstands (e.fach) sind
-function fachGliedVon(fx,e){ if(!e.fach){ e.fach={}; for(const [k,d] of Object.entries(KATALOG.operationen.fach.p)) if(d.je&&fx&&fx.p&&fx.p[k]!==undefined) e.fach[k]=fx.p[k]; }
-  return {id:"fach-"+e.id,op:"fach",eingabe:e,p:e.fach}; }
+// Prompt 148: auch für „Lose im Köcher“ (op lose); die Werte je Gegenstand stehen je Operation getrennt (e.fach / e.lose)
+function fachGliedVon(fx,e){ const op=fx.op; if(!e[op]){ e[op]={}; for(const [k,d] of Object.entries(KATALOG.operationen[op].p)) if(d.je&&fx.p&&fx.p[k]!==undefined) e[op][k]=fx.p[k]; }
+  return {id:op+"-"+e.id,op,eingabe:e,p:e[op]}; }
 const fachWerteVon=(fx,e)=>opWerte(fachGliedVon(fx,e));
-function fachKurz(e){ const fx=state.kette.glieder.find(x=>x.op==="fach"); if(!fx) return ""; const w=fachWerteVon(fx,e), n=Math.max(1,Math.round(e.anzahl||1));
+const sammelGlied=k=>k.glieder.find(x=>x.op==="fach"||x.op==="lose");
+function fachKurz(e){ const fx=sammelGlied(state.kette); if(!fx) return ""; const w=fachWerteVon(fx,e), n=Math.max(1,Math.round(e.anzahl||1));
+  if(fx.op==="lose") return `${n} Stück${n>1?" nebeneinander":""}`;
   return `${n} Stück${n>1?({neben:" nebeneinander",stapel:" übereinander",beides:` in ${Math.min(n,Math.round(w.stapelzahl))} Stapeln`})[w.richtung]:""}`; }
+/* Prompt 148: Lose im Köcher. Jeder Gegenstand bekommt ein Fach (nebeneinander in x, Trennwand so dick wie die Wand), darin
+   stehen seine Stücke nebeneinander. Innenmaß = Fächer plus Luft; über p.B/p.T (plus Spiel) an buildKoecher, Höhe der Schale
+   = Prozent des höchsten Gegenstands. */
+function koecherLoseLayout(lx,v,k){
+  const w=opWerte(lx), G=gegenstaende(k).map(e=>({e,d:NETZE.get(e.id)})).filter(x=>x.d); if(!G.length) return null;
+  const wand=v.t;
+  const F=G.map(({e,d})=>{ const n=Math.max(1,Math.round(e.anzahl||1)), ab=fachWerteVon(lx,e).abstand, [dx,dy,dz]=d.dims;
+    return {e,d,n,ab,breite:n*dx+(n-1)*ab+2*w.luft,tiefe:dy+2*w.luft,hoehe:dz}; });
+  const innenB=F.reduce((s,f)=>s+f.breite,0)+(F.length-1)*wand, innenT=Math.max(...F.map(f=>f.tiefe)), maxH=Math.max(...F.map(f=>f.hoehe));
+  let x=0; for(const f of F){ f.x0=x; x+=f.breite+wand; }
+  v.B=Math.ceil(innenB-2*v.s); v.T=Math.ceil(innenT-2*v.s); v.H=Math.ceil(maxH); v.hs=Math.max(10,Math.round(maxH*w.hoehe/100)); v._H=v.H;
+  return {koecherLose:{w,F,innenB,innenT,maxH,wand}}; }
+function koecherLoseAnwenden(model,v,A,info){
+  const {w,F,wand}=A, g=(model.ghost||[]).find(x=>x.k==="rr"); if(!g){ info.push([true,"Köcher wartet auf den Grundkörper …"]); return; }
+  const iw=v.B+2*v.s, id=v.T+2*v.s, x0=g.cx-iw/2, y0=g.cy-id/2, z0=g.z0, oben=v.t+v.hs, zeigMax=24;
+  model.ghost=[]; for(const f of F){ const [dx,dy]=f.d.dims; for(let i=0;i<Math.min(f.n,zeigMax);i++) model.ghost.push({k:"netz",d:f.d,x:x0+f.x0+w.luft+i*(dx+f.ab),y:g.cy-dy/2,z:z0,z0}); }
+  if(F.length>1){ const waende=F.slice(1).map(f=>x0+f.x0-wand);
+    const f0=model.teile?model.teile[0].f:model.f, fNeu=(x,y,z)=>{ let s=f0(x,y,z); for(const xw of waende) s=Math.min(s,box3(x,y,z,xw,xw+wand,y0-0.5,y0+id+0.5,z0-0.5,oben)); return s; };
+    if(model.teile){ model.teile[0]={...model.teile[0],f:fNeu}; const rest=model.teile.slice(1); model.f=(x,y,z)=>Math.min(fNeu(x,y,z),...rest.map(q=>q.f(x,y,z))); } else model.f=fNeu; }
+  const n=F.reduce((s,f)=>s+f.n,0), m=x=>mmDE(Math.round(x));
+  info.push([true,`${F.length>1?`${F.length} Fächer mit Trennwänden, `:""}${n} Stück${n>1?" nebeneinander":""}: innen ${m(iw)} × ${m(id)} mm, Köcher ${m(v.hs)} mm hoch (${Math.round(w.hoehe)} % des Gegenstands)`]); }
 function fachLayout(fx,v,k){
   const w=opWerte(fx), G=gegenstaende(k).map(e=>({e,d:NETZE.get(e.id)})).filter(x=>x.d); if(!G.length) return null;
   const wand=v.t, boden=(v.stack?BOX_FUSS:0)+v.tb, deckel=hatZusatz(k,"deckel")?3:0;
@@ -415,6 +442,7 @@ function fachAnwenden(model,v,A,info){
 }
 function einlegenAnwenden(model,v,vor,info){
   if(vor.fach) return fachAnwenden(model,v,vor.fach,info);
+  if(vor.koecherLose) return koecherLoseAnwenden(model,v,vor.koecherLose,info);
   const {L,w,gz}=vor; if(!L.pos.length){ info.push([true,"Einlegen wartet auf geladene Gegenstände …"]); return; }
   const boden=(v.stack?BOX_FUSS:0)+v.tb, fuellOben=Math.min(vor.fuellOben,model.box&&model.box.lid?v.H-3:v.H), fuell=innenFuellung(model,v,boden,fuellOben);
   // Mulde = Umriss des Gegenstands von oben (Löcher gefüllt), senkrecht nach oben offen, flacher Boden auf Höhe gz

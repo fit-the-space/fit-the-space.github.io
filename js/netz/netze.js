@@ -74,10 +74,16 @@ async function netzLaden(e,datei,melde,faktor=1){
 }
 /* Prompt 96: Netz ausrichten (Standfläche automatisch, vom Nutzer gewählt oder aufrecht wegen Fuß), einordnen und
    unter der Eingabe ablegen. Ein neues Objekt, damit keine Zwischenergebnisse der alten Lage (Ergebnis, Abstandsfeld …) bleiben. */
-const standSchluessel=e=>JSON.stringify([e.stand||null,!!e.aufrecht,!!e.liegend]);
+/* Prompt 148: Wie ein Gegenstand liegen soll, folgt aus dem Bauteil: im Fach liegend (so flach wie möglich), im Köcher stehend
+   (längste Seite senkrecht), sonst auf seiner größten ebenen Fläche. Nicht gespeichert, sondern jedes Mal aus der Kette gelesen. */
+function lageArtVon(e){ if(e.rolle!=="gegenstand") return false; const k=state.kette, g=grundVon(k); if(!g||lageVon(k)!=="gegenstand") return false;
+  if(g.b==="box"&&k.glieder.some(x=>x.op==="fach")) return "liegend";
+  if(g.b==="koecher") return "stehend";
+  return false; }
+const standSchluessel=e=>JSON.stringify([e.stand||null,!!e.aufrecht,lageArtVon(e)]);
 function netzHinstellen(e,fest,netz){
   netz=netz||{pos:fest.basis.pos.slice(),idx:fest.basis.idx};
-  const lage=fest.lage||ausrichten(netz,!!e.aufrecht,e.stand||null,!!e.liegend), bb=netzBox(netz);
+  const lage=fest.lage||ausrichten(netz,!!e.aufrecht,e.stand||null,lageArtVon(e)), bb=netzBox(netz);
   const d={...fest, netz, lage, lageKey:standSchluessel(e), bb, dims:[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]], feld:null, wand:null, feldFehler:""};
   try{ d.einordnung=netzEinordnen(netz); }catch(err){ d.einordnung=null; }
   NETZE.set(e.id,d);
