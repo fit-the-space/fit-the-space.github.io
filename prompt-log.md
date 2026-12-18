@@ -4059,3 +4059,29 @@ Abgelegt in `datenbank/startteile/` (nicht im Repository), teile.json jetzt mit 
 **Offen (Schritt 2):** mehrere verschiedene Gegenstände mit Trennwänden (Besteckeinsatz), eigene Außenmaße für eine vorhandene Schublade.
 
 **Commit-Nachricht:** Prompt 144: Box als Fach um Gegenstände herum
+
+---
+
+## Prompt 145 – Fach Schritt 2: mehrere Gegenstände mit Trennwänden, eigene Außenmaße (18.12.2026)
+
+**Prompts:**
+> Schritt 2 starten
+
+> Online stellen
+
+**Ergebnis:**
+- Bei „Lose im Fach“ gibt es den Knopf „+ Weiteren Gegenstand laden (eigenes Fach)“: Jeder Gegenstand bekommt ein eigenes Fach, die Fächer liegen nebeneinander, dazwischen Trennwände so dick wie die Wand (Besteckeinsatz). Vorher wurden weitere Gegenstände beim Fach herausgenommen.
+- Je Fach eigene Anzahl und Stapel; die Höhe je weiteres Stück schlägt die App je Sorte vor (selbst eingestellt gilt sie für alle).
+- Karte „Maße · Box“: neue Wahl „Größe der Box“ – „Passend zu den Gegenständen“ oder „Eigene Maße“ (z. B. Schublade). Bei eigenen Maßen wird übrige Breite gleichmäßig auf die Fächer verteilt; passt etwas nicht (Breite, Länge, Höhe), meldet die Prüfung es mit Zahlen und Rat.
+
+**Beispiel:** je 6 Gabeln, Tafelmesser, Esslöffel → Box 241 × 127 × 33 mm mit 2 Trennwänden; in einer Box mit 100 mm Breite: „Die Fächer brauchen 123 mm Breite, innen sind nur 96 mm“.
+
+**Geprüft:** 1280 × 800, 390 × 844 hell, 320 × 568 dunkel; Konsole ohne Fehler; katalog.js bleibt gültiges JSON.
+
+**Bilder:** 145-besteck-faecher.jpg, 145-trennwaende.png, 145-eigene-masse-handy.jpg
+
+**Dateien:** js/katalog/katalog.js, js/operationen/operationen.js, js/ui/eingaben.js, index.html und Testseiten (v=145), prompt-log.md
+
+**Offen:** Fächer in mehreren Reihen hintereinander (z. B. Teelöffel hinter den Messern).
+
+**Commit-Nachricht:** Prompt 145: Fächer mit Trennwänden für mehrere Gegenstände

@@ -48,6 +48,7 @@ function opText(x){ const O=KATALOG.operationen[x.op]; if(!O) return x.op; const
   if(x.op==="strecken"){ const s=current&&current.streckInfo; return s?`Strecken · ${s.achsName} ${n(s.alt)} → ${n(s.neu)} mm`:"Strecken"; }
   if(x.op==="gegenstueck") return `Mulde am Boden · ${Math.round(w.tiefe)} % tief, Spiel ${n(w.spiel)} mm`;
   if(x.op==="einlegen"){ const anz=gegenstaende(state.kette).reduce((s,e)=>s+(e.anzahl||1),0); return `Einlegen · ${anz} Gegenst${anz>1?"ände":"and"}, Kiste ${w.groesse==="eigen"?"eigene Maße":"passend"}`; }
+  if(x.op==="fach"&&gegenstaende(state.kette).length>1){ const G=gegenstaende(state.kette), anz=G.reduce((s,e)=>s+Math.max(1,Math.round(e.anzahl||1)),0); return `Fach · ${G.length} Fächer mit Trennwänden, ${anz} Stück, Box ${w.groesse==="eigen"?"eigene Maße":"passend"}`; }
   if(x.op==="fach"){ const e=gegenstaende(state.kette)[0], anz=Math.max(1,Math.round((e&&e.anzahl)||1)); return `Fach · ${anz} Stück${anz>1?({neben:" nebeneinander",stapel:" übereinander",beides:` in ${Math.min(anz,Math.round(w.stapelzahl))} Stapeln`})[w.richtung]:""}, ${n(w.luft)} mm Luft`; }
   if(x.op==="unterteilen") return `Unterteilen · ${w.nx} × ${w.ny} Teile`;
   if(x.op==="bohrung"){ const n=((x.p&&x.p.bohrungen)||[]).length; return `Bohrung vergrößern · ${n?n+" × auf "+normVon(state.kette):"noch keine gewählt"}`; }
@@ -86,6 +87,7 @@ function opFelderZeichnen(box,x){
   const setze=(k,v,neu)=>{ x.p[k]=v; x.h="du"; if(neu) renderKette(); schedule(); };
   for(const [k,d] of Object.entries(P)){
     if(d.nur&&Object.entries(d.nur).some(([nk,werte])=>!werte.includes(w[nk]))) continue;   // z. B. Länge nur bei der Mulde
+    if(d.karte) continue;   // Prompt 145: steht in der Karte „Maße“ (z. B. Größe der Box beim Fach)
     if(d.typ==="seg"){ const wr=document.createElement("div"); wr.style.cssText="display:flex;flex-direction:column;gap:4px";
       const l=document.createElement("span"); l.className="seg-label"; l.textContent=d.l; const s=document.createElement("div"); s.className="seg";
       for(const [val,lab] of d.o){ const b=document.createElement("button"); b.type="button"; b.textContent=lab; b.setAttribute("aria-pressed",String(w[k]===val));
@@ -351,13 +353,8 @@ function gegenstandVorbereiten(v){
   if(g.b==="fuss"){ if(d){ const [x,y,z]=d.dims; v._gw=x; v._gd=y; v._gh=z; v.L=Math.ceil(x+2*v.rand); v.B=Math.ceil(y+2*v.rand); } else v._gw=0; return null; }
   // Prompt 144: Fach – leere Box um die Stücke, Innenmaß = Gegenstand (mal Anzahl) plus Luft
   const fx=k.glieder.find(x=>x.op==="fach");
-  if(g.b==="box"&&fx){ if(e&&!e.liegend){ e.liegend=true; setTimeout(renderAll); }   // im Fach liegen die Stücke flach (standAbgleichen)
-    if(!d) return null; const w=opWerte(fx), n=Math.max(1,Math.round(e.anzahl||1)), [lx,ly,lz]=d.dims;
-    // Prompt 144: Spalten (nebeneinander) × Lagen (übereinander); „Beides“ verteilt die Stücke auf mehrere Stapel
-    const sp=w.richtung==="neben"?n:w.richtung==="beides"?Math.min(n,Math.round(w.stapelzahl)):1, lagen=Math.ceil(n/sp);
-    const innen=[lx+2*w.luft, sp*ly+(sp-1)*w.abstand+2*w.luft, lz+(lagen-1)*w.stapel+w.oben], boden=(v.stack?BOX_FUSS:0)+v.tb, neben={sp,lagen};
-    v.L=Math.ceil(innen[0]+2*v.t); v.B=Math.ceil(innen[1]+2*v.t); v.H=Math.ceil(innen[2]+boden+(hatZusatz(k,"deckel")?3:0)); v.r=Math.min(v.r,6);
-    return {fach:{w,n,d,innen,boden,neben}}; }
+  if(g.b==="box"&&fx){ let neu=false; for(const x of gegenstaende(k)) if(!x.liegend){ x.liegend=true; neu=true; } if(neu) setTimeout(renderAll);   // im Fach liegen die Stücke flach (standAbgleichen)
+    return fachLayout(fx,v,k); }
   const x=k.glieder.find(x=>x.op==="einlegen"); if(g.b!=="box"||!x) return null;
   const w=opWerte(x), u=k.glieder.find(y=>y.op==="unterteilen"), wu=u&&opWerte(u);
   const zellen=wu&&w.groesse==="eigen"&&Math.round(wu.nx)*Math.round(wu.ny)>1?{nx:Math.round(wu.nx),ny:Math.round(wu.ny),fuge:wu.fuge}:null;
@@ -366,14 +363,49 @@ function gegenstandVorbereiten(v){
   if(w.groesse!=="eigen"&&L.n){ v.L=Math.ceil(L.innenL+2*v.t); v.B=Math.ceil(L.innenB+2*v.t); v.H=Math.max(10,Math.ceil(fuellOben)); v.r=Math.min(v.r,6); }
   return {L,w,gz,fuellOben};
 }
-/* Prompt 144: Fach – die Box bleibt leer; die Stücke stehen grau als Gegenstand darin (höchstens 12 gezeigt) */
-function fachAnwenden(model,v,F,info){
-  const {w,n,d,innen,boden,neben:{sp,lagen}}=F, x0=v.t+w.luft, y0=v.t+w.luft, z=boden, zeig=Math.min(n,24);
-  // Stück i liegt in Stapel i % sp, Lage ⌊i / sp⌋
-  model.ghost=Array.from({length:zeig},(_,i)=>({k:"netz",d,x:x0,y:y0+(i%sp)*(d.dims[1]+w.abstand),z:z+Math.floor(i/sp)*w.stapel,z0:z}));
-  const m=x=>mmDE(Math.round(x)), wie=n<2?"":sp===1?" übereinander":lagen===1?" nebeneinander":` in ${sp} Stapeln zu höchstens ${lagen}`;
-  info.push([true,`Fach für ${n} Stück${wie}: innen ${m(innen[0])} × ${m(innen[1])} × ${m(innen[2])} mm, Box ${mmDE(v.L)} × ${mmDE(v.B)} × ${mmDE(v.H)} mm`]);
-  if(n>zeig) info.push([true,`In der Vorschau stehen ${zeig} von ${n} Stücken`]);
+/* Prompt 144/145: Fach – leere Box; jeder Gegenstand bekommt ein eigenes Fach, die Fächer liegen nebeneinander (in y)
+   und sind durch Trennwände (so dick wie die Wand) getrennt – wie ein Besteckeinsatz.
+   Je Fach: Stapel nebeneinander (sp) × Lagen übereinander; Fach-Breite = Stapel + Abstand + Luft, Länge = Gegenstand + Luft.
+   „Passend“: die Box wächst mit; „Eigene Maße“ (z. B. Schublade): übriger Platz wird auf die Fächer verteilt, was nicht passt, gemeldet. */
+const fachFlach=d=>d.dims[2]<0.15*Math.max(d.dims[0],d.dims[1]);
+function fachLayout(fx,v,k){
+  const w=opWerte(fx), G=gegenstaende(k).map(e=>({e,d:NETZE.get(e.id)})).filter(x=>x.d); if(!G.length) return null;
+  const eigenStapel=fx.p&&fx.p.stapel!==undefined, wand=v.t, boden=(v.stack?BOX_FUSS:0)+v.tb, deckel=hatZusatz(k,"deckel")?3:0;
+  const F=G.map(({e,d})=>{ const n=Math.max(1,Math.round(e.anzahl||1)), [lx,ly,lz]=d.dims;
+    const sp=w.richtung==="neben"?n:w.richtung==="beides"?Math.min(n,Math.round(w.stapelzahl)):1, lagen=Math.ceil(n/sp);
+    // Höhe je weiteres Stück: eigener Wert gilt für alle; sonst je Gegenstand (Besteck liegt ineinander, anderes aufeinander)
+    const st=eigenStapel?w.stapel:fachFlach(d)?Math.max(2,Math.round(lz*0.25*2)/2):lz;
+    return {e,d,n,sp,lagen,st,laenge:lx+2*w.luft,breite:sp*ly+(sp-1)*w.abstand+2*w.luft,hoehe:lz+(lagen-1)*st+w.oben}; });
+  const summeB=F.reduce((s,f)=>s+f.breite,0)+(F.length-1)*wand, maxL=Math.max(...F.map(f=>f.laenge)), maxH=Math.max(...F.map(f=>f.hoehe));
+  const warn=[]; let innen;
+  if(w.groesse!=="eigen"){ innen=[maxL,summeB,maxH];
+    v.L=Math.ceil(innen[0]+2*v.t); v.B=Math.ceil(innen[1]+2*v.t); v.H=Math.ceil(innen[2]+boden+deckel); v.r=Math.min(v.r,6); }
+  else { innen=[v.L-2*v.t,v.B-2*v.t,v.H-boden-deckel]; const mm=x=>mmDE(Math.round(x));
+    if(summeB>innen[1]+0.01) warn.push([false,`Die Fächer brauchen ${mm(summeB)} mm Breite, innen sind nur ${mm(innen[1])} mm`,"Box breiter machen, weniger Stücke nebeneinander, mehr übereinander oder weniger Luft."]);
+    if(maxL>innen[0]+0.01) warn.push([false,`Der längste Gegenstand braucht ${mm(maxL)} mm, innen sind nur ${mm(innen[0])} mm`,"Box länger machen oder weniger Luft rundum."]);
+    if(maxH>innen[2]+0.01) warn.push([false,`Der höchste Stapel braucht ${mm(maxH)} mm, innen sind nur ${mm(innen[2])} mm`,"Box höher machen oder mehr Stücke nebeneinander statt übereinander."]); }
+  // übrige Breite gleichmäßig auf die Fächer verteilen
+  const extra=Math.max(0,innen[1]-summeB)/F.length; let y=0;
+  for(const f of F){ f.y0=y; f.breite+=extra; y+=f.breite+wand; }
+  return {fach:{w,F,innen,boden,wand,deckel,warn}};
+}
+function fachAnwenden(model,v,A,info){
+  const {w,F,innen,boden,wand,deckel,warn}=A, t=v.t, zeigMax=24;
+  model.ghost=[]; for(const f of F){ const [lx,ly]=f.d.dims, belegt=f.sp*ly+(f.sp-1)*w.abstand, y0=t+f.y0+(f.breite-belegt)/2, x0=t+(innen[0]-lx)/2;
+    for(let i=0;i<Math.min(f.n,zeigMax);i++) model.ghost.push({k:"netz",d:f.d,x:x0,y:y0+(i%f.sp)*(ly+w.abstand),z:boden+Math.floor(i/f.sp)*f.st,z0:boden}); }
+  // Trennwände: von Wand zu Wand in x, vom Boden bis zur Oberkante (mit Deckel 3 mm tiefer)
+  if(F.length>1){ const oben=v.H-deckel, waende=F.slice(1).map(f=>t+f.y0-wand);
+    const quader=(x,y,z,x0,x1,y0,y1,z0,z1)=>{ const qx=Math.max(x0-x,x-x1), qy=Math.max(y0-y,y-y1), qz=Math.max(z0-z,z-z1), m=Math.max(qx,qy,qz);
+      return m>0?Math.hypot(Math.max(qx,0),Math.max(qy,0),Math.max(qz,0)):m; };
+    const f0=model.teile?model.teile[0].f:model.f;
+    const fNeu=(x,y,z)=>{ let s=f0(x,y,z); for(const yw of waende) s=Math.min(s,quader(x,y,z,t-0.5,v.L-t+0.5,yw,yw+wand,boden-0.5,oben)); return s; };
+    if(model.teile){ model.teile[0]={...model.teile[0],f:fNeu}; const rest=model.teile.slice(1); model.f=(x,y,z)=>Math.min(fNeu(x,y,z),...rest.map(q=>q.f(x,y,z))); } else model.f=fNeu; }
+  const m=x=>mmDE(Math.round(x));
+  const wie=f=>f.n<2?"":f.sp===1?" übereinander":f.lagen===1?" nebeneinander":` in ${f.sp} Stapeln`;
+  if(F.length===1) info.push([true,`Fach für ${F[0].n} Stück${wie(F[0])}: innen ${m(innen[0])} × ${m(innen[1])} × ${m(innen[2])} mm, Box ${mmDE(v.L)} × ${mmDE(v.B)} × ${mmDE(v.H)} mm`]);
+  else info.push([true,`${F.length} Fächer mit Trennwänden: ${F.map(f=>`${f.n} × ${f.e.name.replace(/\.stl$/i,"").replace(/^gegenstand_/,"").replace(/_/g," ")} (${m(f.breite)} mm breit)`).join(", ")} – Box ${mmDE(v.L)} × ${mmDE(v.B)} × ${mmDE(v.H)} mm`]);
+  info.push(...warn);
+  const n=F.reduce((s,f)=>s+f.n,0), gezeigt=F.reduce((s,f)=>s+Math.min(f.n,zeigMax),0); if(n>gezeigt) info.push([true,`In der Vorschau stehen ${gezeigt} von ${n} Stücken`]);
 }
 function einlegenAnwenden(model,v,vor,info){
   if(vor.fach) return fachAnwenden(model,v,vor.fach,info);

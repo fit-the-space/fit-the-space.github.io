@@ -36,8 +36,8 @@ function eingabenZeichnen(box){
     c.appendChild(zusatzSchalter()); c.append(...grenzen);
     box.appendChild(c);
   }
-  if(g&&((g.b==="box"&&k.glieder.some(x=>x.op==="einlegen"))||g.b==="formhalter")&&gegenstaende(k).some(e=>NETZE.has(e.id))){ const c=document.createElement("button"); c.type="button"; c.className="eingabe-karte neu";
-    c.innerHTML=symbol("netz"); const s=document.createElement("span"); s.textContent="+ Weiteren Gegenstand laden"; c.appendChild(s);
+  if(g&&((g.b==="box"&&k.glieder.some(x=>x.op==="einlegen"||x.op==="fach"))||g.b==="formhalter")&&gegenstaende(k).some(e=>NETZE.has(e.id))){ const c=document.createElement("button"); c.type="button"; c.className="eingabe-karte neu";
+    c.innerHTML=symbol("netz"); const s=document.createElement("span"); s.textContent=k.glieder.some(x=>x.op==="fach")?"+ Weiteren Gegenstand laden (eigenes Fach)":"+ Weiteren Gegenstand laden"; c.appendChild(s);   // Prompt 145
     c.addEventListener("click",()=>{ const e=netzHinzufuegen("gegenstand","du",true); e.rolle="gegenstand"; renderAll(); });
     box.appendChild(c); }
   // Prompt 38: Box, Köcher und Fuß „nach Maß“ – hier lässt sich ein Gegenstand hineinlegen (wird zur Kiste mit Mulde,
@@ -54,14 +54,13 @@ function eingabenZeichnen(box){
     c.addEventListener("click",()=>{ if(fs) return fussUnterModell(); netzHinzufuegen(g?"gegenstand":"modell"); renderAll(); if(!g) setTimeout(()=>{ const i=document.querySelector(".netz-datei"); if(i) i.click(); },50); });
     box.appendChild(c); }
 }
-// Prompt 144: zwischen Mulde (einlegen) und Fach wechseln; beim Fach zählt nur der erste Gegenstand
+// Prompt 144: zwischen Mulde (einlegen) und Fach wechseln; im Fach bekommt jeder Gegenstand ein eigenes Fach (Prompt 145)
 function kisteArtWaehlen(art){
   const k=state.kette, alt=k.glieder.find(x=>x.op==="einlegen"||x.op==="fach"); if(alt&&alt.op===art) return;
   verlaufMerken(true);
   k.glieder=k.glieder.filter(x=>x.op!=="einlegen"&&x.op!=="fach");
   k.glieder.push({id:"g"+(++k.n),op:art,h:"du",p:{}});
   for(const e of gegenstaende(k)) if(art==="fach") e.liegend=true; else delete e.liegend;   // im Fach liegen die Stücke flach
-  if(art==="fach"){ const G=gegenstaende(k); if(G.length>1){ k.eingaben=k.eingaben.filter(e=>!G.slice(1).includes(e)); ketteMeldung="Ein Fach ist für eine Sorte Gegenstand – die weiteren Gegenstände sind herausgenommen. „Rückgängig“ holt sie zurück."; } }
   renderAll(); verlaufMerken();
 }
 /* Bauteil für einen Gegenstand: Köcher-Maße kommen immer aus dem Gegenstand; die Kiste wahlweise passend oder in eigenen
@@ -75,8 +74,12 @@ function masseAutomatisch(c,g){
   // Prompt 144: Mulde (Inlay, die Kiste wird aufgefüllt) oder Fach (leere Box, die Stücke liegen lose darin)
   const fach=k.glieder.find(x=>x.op==="fach");
   if(fach||k.glieder.some(x=>x.op==="einlegen")) c.appendChild(segment("Wie liegt der Gegenstand darin?",[["einlegen","In einer Mulde"],["fach","Lose im Fach"]],fach?"fach":"einlegen",kisteArtWaehlen,
-    fach?"Eine leere Box, so groß wie der Gegenstand plus Luft – für mehrere gleiche Stücke, z. B. Gabeln. Anzahl beim Gegenstand, Richtung und Luft unten in den Bauschritten.":"Die Kiste wird aufgefüllt, jeder Gegenstand liegt passgenau in seiner Mulde – gut für Spiele oder empfindliche Teile."));
-  if(fach){ const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=gegenstaende(k).some(e=>NETZE.has(e.id))?`Automatisch: ${n(v.L)} × ${n(v.B)} × ${n(v.H)} mm`:"Die Maße kommen automatisch aus dem Gegenstand."; c.appendChild(p); return true; }
+    fach?"Eine leere Box, so groß wie der Gegenstand plus Luft – für mehrere gleiche Stücke, z. B. Gabeln. Jeder weitere Gegenstand bekommt ein eigenes Fach mit Trennwand, z. B. Gabeln, Messer und Löffel. Anzahl beim Gegenstand, Richtung und Luft unten in den Bauschritten.":"Die Kiste wird aufgefüllt, jeder Gegenstand liegt passgenau in seiner Mulde – gut für Spiele oder empfindliche Teile."));
+  if(fach){ const wf=opWerte(fach);   // Prompt 145: passend oder eigene Maße (z. B. Innenmaß der Schublade)
+    c.appendChild(segment("Größe der Box",[["auto","Passend zu den Gegenständen"],["eigen","Eigene Maße"]],wf.groesse,val=>{ fach.p=fach.p||{}; fach.p.groesse=val; fach.h="du"; renderAll(); },
+      wf.groesse!=="eigen"?"Die Box wächst mit den Gegenständen. Für eine Schublade „Eigene Maße“ wählen.":"Die Fächer teilen sich die Breite; was übrig ist, bekommen sie gleichmäßig dazu. Was nicht passt, meldet die Prüfung."));
+    if(wf.groesse==="eigen") return false;
+    const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=gegenstaende(k).some(e=>NETZE.has(e.id))?`Automatisch: ${n(v.L)} × ${n(v.B)} × ${n(v.H)} mm`:"Die Maße kommen automatisch aus dem Gegenstand."; c.appendChild(p); return true; }
   const x=k.glieder.find(x=>x.op==="einlegen"); if(!x) return false;
   const w=opWerte(x);
   c.appendChild(segment("Größe der Kiste",[["auto","Passend zu den Gegenständen"],["eigen","Eigene Maße"]],w.groesse,val=>{ x.p.groesse=val; x.h="du"; renderAll(); },
