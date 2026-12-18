@@ -45,7 +45,7 @@ function opHinzufuegen(id,h="du"){
 }
 function opPruefen(x,k){ const grund=opMoeglich(x.op); return grund?{text:`${KATALOG.operationen[x.op].name}: ${grund}.`,alternative:"Bauschritt entfernen oder die Ausgangslage ändern."}:null; }
 function opText(x){ const O=KATALOG.operationen[x.op]; if(!O) return x.op; const w=opWerte(x), n=v=>mmDE(Math.round(v*10)/10);
-  if(x.op==="strecken"){ const s=current&&current.streckInfo; return s?`Strecken · ${s.achsName} ${n(s.alt)} → ${n(s.neu)} mm`:"Strecken"; }
+  if(x.op==="strecken"){ const s=current&&current.streckInfo; return s?`Strecken · ${s.achsName} ${n(s.alt)} → ${n(s.neu)} mm${s.weitere&&s.weitere.length?" · auch "+s.weitere.join(", "):""}`:"Strecken"; }
   if(x.op==="gegenstueck") return `Mulde am Boden · ${Math.round(w.tiefe)} % tief, Spiel ${n(w.spiel)} mm`;
   if(x.op==="einlegen"){ const anz=gegenstaende(state.kette).reduce((s,e)=>s+(e.anzahl||1),0); return `Einlegen · ${anz} Gegenst${anz>1?"ände":"and"}, Box ${w.groesse==="eigen"?"eigene Maße":"passend"}`; }
   if(x.op==="fach"&&gegenstaende(state.kette).length>1){ const G=gegenstaende(state.kette), anz=G.reduce((s,e)=>s+Math.max(1,Math.round(e.anzahl||1)),0); return `Fach · ${G.length} Fächer mit Trennwänden, ${anz} Stück, Box ${w.groesse==="eigen"?"eigene Maße":"passend"}`; }
@@ -93,7 +93,11 @@ function opFelderZeichnen(box,x,nur){
     if(d.typ==="seg"){ const wr=document.createElement("div"); wr.style.cssText="display:flex;flex-direction:column;gap:4px";
       const l=document.createElement("span"); l.className="seg-label"; l.textContent=d.l; const s=document.createElement("div"); s.className="seg";
       for(const [val,lab] of d.o){ const b=document.createElement("button"); b.type="button"; b.textContent=lab; b.setAttribute("aria-pressed",String(w[k]===val));
-        b.addEventListener("click",()=>{ x.p[k]=val; if(x.op==="strecken"&&k==="achse"){ delete x.p.mass; delete x.p.lage; } setze(k,val,true); }); s.appendChild(b); }
+        b.addEventListener("click",()=>{ if(x.op==="strecken"&&k==="achse"&&val!==x.p.achse){   /* Prompt 164: Maß der bisherigen Richtung merken statt löschen */
+            const s=current&&current.streckInfo;
+            if(s&&(x.p.mass!==undefined||x.p.lage!==undefined)){ x.p.weitere={...(x.p.weitere||{}),[s.achse]:{mass:x.p.mass,lage:x.p.lage}}; }
+            delete x.p.mass; delete x.p.lage; }
+          x.p[k]=val; setze(k,val,true); }); s.appendChild(b); }
       wr.append(l,s); box.appendChild(wr); continue; }
     if(d.typ==="check"){ const l=document.createElement("label"); l.className="check"; const i=document.createElement("input"); i.type="checkbox"; i.checked=!!w[k];
       i.addEventListener("change",()=>setze(k,i.checked,true)); l.append(i,document.createTextNode(" "+d.l)); box.appendChild(l); continue; }
@@ -117,15 +121,27 @@ function netzErgebnis(nd,glieder){
   let m=nd.netz, info=[], ebene=null, streck=null, grundEbene=null; const teile=[];
   for(const x of glieder){
     if(x.op==="grundformen"){ const g=grundformenErkennen(m,nd,x); info.push(...g.info); grundEbene=g.ebene; continue; }
-    if(x.op==="strecken"){ const w=opWerte(x), b0=netzBox(m);
+    if(x.op==="strecken"){ const w=opWerte(x); let b0=netzBox(m);
       let ax=w.achse==="auto"?(nd.einordnung&&nd.einordnung.strecken.ok?nd.einordnung.strecken.achse:null):ACHSE[w.achse];
       if(ax==null){ const d=[b0[1]-b0[0],b0[3]-b0[2],b0[5]-b0[4]]; ax=d.indexOf(Math.max(...d)); }
+      /* Prompt 164: Jede Richtung behält ihr Maß. Die anderen Richtungen (x.p.weitere) werden zuerst gestreckt; die gewählte
+         Richtung zuletzt, damit Regler und Anzeige für sie gelten. Strecken in verschiedenen Richtungen stört sich nicht. */
+      const W=x.p&&x.p.weitere;
+      if(W&&W[ax]){ if(x.p.mass===undefined&&x.p.lage===undefined){ if(W[ax].mass!==undefined) x.p.mass=W[ax].mass; if(W[ax].lage!==undefined) x.p.lage=W[ax].lage; } delete W[ax]; }
+      if(W) for(const a of [0,1,2]){ const v=W[a]; if(!v||a===ax) continue;
+        const bA=netzBox(m), altA=bA[2*a+1]-bA[2*a], L0A=bA[2*a];
+        const berA=nd.bereiche?.[a]??(nd.bereiche=nd.bereiche||{}, nd.bereiche[a]=konstanterBereich(m,a));
+        const lageA=v.lage!==undefined?v.lage:(berA?Math.round((berA.mitte-L0A)/altA*100):50), posA=L0A+altA*lageA/100;
+        const neuA=Math.max(altA-(berA?berA.laenge*0.9:0),Math.min(Math.min(altA*3,[state.bed.x,state.bed.y,state.bed.z][a]),v.mass!==undefined?v.mass:altA)), dA=neuA-altA;
+        if(Math.abs(dA)>1e-6){ m=netzKopie(m); const p=m.pos; for(let i=a;i<p.length;i+=3){ if(p[i]>posA) p[i]=dA>=0?p[i]+dA:Math.max(posA,p[i]+dA); }
+          info.push([true,`Gestreckt in ${AXN[a]}: ${mmDE(Math.round(altA*10)/10)} → ${mmDE(Math.round(neuA*10)/10)} mm`]); } }
+      b0=netzBox(m);
       const ber=nd.bereiche?.[ax]??(nd.bereiche=nd.bereiche||{}, nd.bereiche[ax]=konstanterBereich(m,ax));
       const alt=b0[2*ax+1]-b0[2*ax], L0=b0[2*ax];
       const lageStd=ber?Math.round((ber.mitte-L0)/alt*100):50;
       const lage=x.p&&x.p.lage!==undefined?x.p.lage:lageStd, pos=L0+alt*lage/100;
       const bauraum=[state.bed.x,state.bed.y,state.bed.z][ax];
-      streck={achse:ax, achsName:AXN[ax], alt, bereich:ber?ber.laenge:0, lageStd, bauraum};
+      streck={achse:ax, achsName:AXN[ax], alt, bereich:ber?ber.laenge:0, lageStd, bauraum, weitere:W?Object.keys(W).filter(a=>+a!==ax&&W[a]&&W[a].mass!==undefined).map(a=>AXN[a]):[]};
       current&&(current.streckInfo=streck);
       let neu=x.p&&x.p.mass!==undefined?x.p.mass:alt; neu=Math.max(alt-(ber?ber.laenge*0.9:0),Math.min(Math.min(alt*3,bauraum),neu));
       const delta=neu-alt; streck.neu=neu;

@@ -4615,3 +4615,26 @@ Die Adresse der Seite bleibt gleich, das Aussehen ändert sich nicht.
 **Dateien:** css/style.css, index.html und Testseiten (v=163), manifest.webmanifest, prompt-log.md
 
 **Commit-Nachricht:** Prompt 163: Anordnung am Handy direkt unter der 3D-Ansicht
+
+---
+
+## Prompt 164 – Strecken in mehreren Richtungen (18.12.2026)
+
+**Prompts:**
+> Ich hätte noch eine Sache bezüglich der Modelländerung. Man kann ja mit Hilfe der Flächen das Modell in die Länge ziehen. Ist es denn möglich, dass man zum Beispiel eine Sache länger macht und dann noch anschließend in der Höhe verändert? Im Moment wird das immer zurückgesetzt.
+
+> Online stellen
+
+**Ursache:** Der Bauschritt „Strecken“ merkte sich nur das Maß einer Richtung. Beim Wechsel der Richtung wurden Maß und Lage der Schnittebene gelöscht (operationen.js, Knopf „Richtung“).
+
+**Lösung:**
+- js/operationen/operationen.js: Beim Wechsel wird das Maß der bisherigen Richtung in x.p.weitere gemerkt. netzErgebnis streckt zuerst die anderen Richtungen, dann die gewählte (Strecken in verschiedenen Richtungen stört sich nicht). Wechselt man zurück, kommen Maß und Lage wieder in den Regler. Zeile im Bauplan: „Strecken · Höhe 65 → 85 mm · auch Länge“.
+- js/main.js: Zweiter Fehler beim Testen gefunden – nach dem Wechsel zeigten Regler und Zeile noch die vorige Richtung, weil der Bauplan vor dem Rechnen gezeichnet wurde. Jetzt wird er nach dem Rechnen neu gezeichnet, wenn sich Richtung oder Maß geändert haben. Erster Versuch scheiterte, weil netzErgebnis den neuen Wert schon selbst in current schreibt; der alte Wert wird jetzt vor dem Rechnen gemerkt.
+
+**Geprüft:** Akku als Modell: Länge 115 → 145 mm, Höhe 65 → 85 mm, Breite 75 → 90 mm, Modell danach 145 × 90 × 85 mm; zurück zur Länge zeigt der Regler 145 mm; Rückgängig nimmt nur die Höhe zurück, Wiederholen holt sie wieder; 1280 × 800 und 390 × 844; keine Fehler in der Konsole.
+
+**Bild:** 164-strecken-laenge-und-hoehe-handy.jpg
+
+**Dateien:** js/operationen/operationen.js, js/main.js, index.html und Testseiten (v=164), manifest.webmanifest, prompt-log.md
+
+**Commit-Nachricht:** Prompt 164: Strecken merkt sich jede Richtung

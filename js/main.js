@@ -79,7 +79,7 @@ function update(){
 /* Fit the Space: Kette ohne Grundkörper, nur ein geladenes Netz. Wird es verändert, ist das aufbereitete Netz das Bauteil
    (grün, prüfbar, speicherbar); als Gegenstand wird es nur grau gezeigt, bis ein Grundkörper dazukommt. */
 function netzAnzeigen(ne,nd){
-  const bauteil=ne.rolle==="modell";
+  const bauteil=ne.rolle==="modell", streckVorher=current&&current.streckInfo;   /* vor netzErgebnis merken, das current.streckInfo selbst setzt */
   // Etappe 3: Strecken, Stapelrand, Deckel direkt am Netz (Ergebnis zwischengespeichert, solange sich nichts ändert)
   const schluessel=JSON.stringify([state.kette.glieder.map(x=>[x.op||x.b,x.p]),state.bed]);
   if(!bauteil) nd.erg=null; else if(!nd.erg||nd.ergKey!==schluessel){ if(nd.erg&&nd.erg.d&&nd.erg.d.geo) nd.erg.d.geo.dispose(); nd.erg=netzErgebnis(nd,state.kette.glieder); nd.ergKey=schluessel; nd.ergStats=meshStats(nd.erg.alle); }
@@ -94,7 +94,10 @@ function netzAnzeigen(ne,nd){
   const rec={mat:MATERIALIEN[0],walls:3,infill:0.15,text:"PLA · 3 Wände, 15 % Füllung",detail:"Standardwert für eine aufbereitete STL; Festigkeit und Belastung werden nicht geprüft."};
   werteZeigen(model,rec,{vol:Math.abs(nd.stats.vol),area:nd.stats.area});
   $("warn").hidden=true;
-  current={model, area:nd.stats.area, h:nd.feld?nd.feld.h:0.5, netz:nd, netzErg:nd.erg, streckInfo:nd.erg&&nd.erg.streck, mesh:erg.alle, textMesh:null, st:nd.stats, rec};
+  const streckNeu=nd.erg&&nd.erg.streck;
+  current={model, area:nd.stats.area, h:nd.feld?nd.feld.h:0.5, netz:nd, netzErg:nd.erg, streckInfo:streckNeu, mesh:erg.alle, textMesh:null, st:nd.stats, rec};
+  /* Prompt 164: Nach dem Wechsel der Richtung beim Strecken stimmen Regler und Zeile im Bauplan erst nach dem Rechnen */
+  if(streckNeu&&(!streckVorher||streckVorher.achse!==streckNeu.achse||streckVorher.alt!==streckNeu.alt||streckVorher.neu!==streckNeu.neu)) renderKette();
   zeigePruefung(bauteil?model:null, bauteil?erg.alle:null, {}, erg.info);
   renderFormat();
   if(state.schritt==="export"&&exportAnsicht()){ speichern(); verlaufMerken(); return; }
