@@ -3982,3 +3982,43 @@ Der Code für Prompt 119 entstand in einem anderen Chat und kam als ZIP-Datei in
 **Dateien:** js/ui/kette-liste.js, css/style.css, index.html und Testseiten (v=142), prompt-log.md
 
 **Commit-Nachricht:** Prompt 142: Befestigungsart wählen und Aufklapp-Pfeil an den Bauschritten
+
+---
+
+## Prompt 143 – Zehn Gegenstände für die Datenbank (Besteck, Schraubendreher, Akkuschrauber, Fernbedienungen) (18.12.2026)
+
+**Prompts:**
+> Ich würde gerne noch ein paar weitere Grundkörper erzeugen, die man laden kann, um Bauteile drumherum zu bauen. Also zum Beispiel Besteck für eine Besteckschublade oder Schraubendreher oder Akkuschrauber oder Fernbedienungen.
+
+> Ja, alle zehn bauen
+
+> Ja, ablegen
+
+**Vorschlag von Claude:** Die 42 Startteile sind alles Bauteile; gemeint sind hier Gegenstände, um die die App ein Bauteil baut (Köcher, Formhalter, Mulde). Deshalb eine neue Kategorie „Gegenstände“ mit zehn vereinfachten Formen in typischen Maßen, ohne Marken, selbst gebaut.
+
+**Ergebnis:** Zehn STL, gebaut mit manifold-3d aus Grundformen (Hüllen, Ellipsoid-Schale für die Laffe, gebogene Umrisse für Gabel und Löffel), Lizenz CC BY „FIT THE SPACE“:
+
+| Gegenstand | Maße (L × B × H) |
+|---|---|
+| Tafelmesser | 227 × 18 × 8 mm |
+| Gabel | 212 × 29 × 16 mm |
+| Esslöffel | 207 × 42 × 19 mm |
+| Teelöffel | 145 × 30 × 12 mm |
+| Schraubendreher Schlitz | 201 × 30 × 30 mm |
+| Schraubendreher Kreuz | 176 × 28 × 28 mm |
+| Akkuschrauber mit Akku (stehend) | 190 × 70 × 203 mm |
+| Akku | 115 × 75 × 65 mm |
+| Fernbedienung TV | 200 × 48 × 22 mm |
+| Fernbedienung klein | 140 × 40 × 18 mm |
+
+Abgelegt in `datenbank/startteile/` (nicht im Repository), teile.json jetzt mit 52 Einträgen. Hochladen macht Lioba selbst über ihr Konto.
+
+**Fehler von Claude:** Im ersten Durchlauf hingen bei Gabel und Löffeln Stiel und Kopf nicht zusammen (zwei Stücke), bei der Gabel waren die Zinken vorne geschlossen und der Akkuschrauber war 15 mm zu kurz. Vor dem Zeigen behoben: Gabel und Löffelstiel sind jetzt je ein Umriss, der gebogen wird.
+
+**Geprüft:** Jeder Gegenstand ist ein einziges geschlossenes Stück ohne ungewollte Löcher (Genus 0); Vorschaubilder mit derselben Zeichnung wie in der Datenbank.
+
+**Bild:** 143-gegenstaende.jpg
+
+**Dateien:** prompt-log.md, prompt-log-bilder/143-gegenstaende.jpg (die STL nur lokal)
+
+**Commit-Nachricht:** Prompt 143: Zehn Gegenstände für die Datenbank
