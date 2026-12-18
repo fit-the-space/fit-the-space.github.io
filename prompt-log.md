@@ -3506,3 +3506,24 @@ Der Code für Prompt 119 entstand in einem anderen Chat und kam als ZIP-Datei in
 **Dateien:** index.html, datenschutz.html, manifest.webmanifest und Testseiten (v=122), prompt-log.md
 
 **Commit-Nachricht:** Prompt 122: Hinweis zum Kamerabild in der Wandansicht
+
+---
+
+## Prompt 123 – App-Symbol etwas eigener: Schrift schräg (18.12.2026)
+
+**Prompt:**
+> Könnte man für fit the Space den App-Button noch ein ganz klein bisschen mehr abkratzen von Fill the Space.
+
+(mit dem Vergleichsbild aus Prompt 121; „abkratzen“ als „abgrenzen“ verstanden: etwas deutlicher anders als Fill the Space)
+
+**Ergebnis:** Der Name steht jetzt leicht schräg (5°), wie der Titel oben in der App. Grün, Kreise, Schrift und gelber Punkt bleiben. Das Symbol im Browser-Tab ist unverändert.
+
+**Entscheidung:** Fünf Varianten verglichen, auch in echter Symbolgröße: wie bisher, gelbe Platte mit Loch in der Mitte, schräge Schrift, beides zusammen, gelber Ring. Die Platte ist in klein nicht zu erkennen, der gelbe Ring verändert mehr als „ein ganz klein bisschen“. Die schräge Schrift fällt auf und bleibt ruhig.
+
+**Geprüft:** alle Symbole als Bild, auch die Android-Fassung mit Rand. **Nicht geprüft:** auf dem Startbildschirm eines Handys.
+
+**Bild:** 123-logo-varianten.png
+
+**Dateien:** icons/ (vier PNG), manifest.webmanifest, index.html und Testseiten (v=123), prompt-log.md
+
+**Commit-Nachricht:** Prompt 123: App-Symbol mit schräger Schrift
