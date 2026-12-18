@@ -103,7 +103,7 @@ function vorschauFeld(t){
 // höchstens vier Bilder gleichzeitig laden
 function vorschauWeiter(){ while(vorschauLaeuft<4&&vorschauWarten.length){ vorschauLaeuft++; vorschauWarten.shift()().finally(()=>{ vorschauLaeuft--; vorschauWeiter(); }); } }
 function vorschauEinsetzen(datei){ const u=VORSCHAU.get(datei); if(!u) return;
-  for(const f of document.querySelectorAll("#konto .konto-bild")) if(f.dataset.vorschau===datei&&!f.firstChild) f.appendChild(Object.assign(el("img"),{src:u,alt:""})); }
+  for(const f of document.querySelectorAll(".konto-bild")) if(f.dataset.vorschau===datei&&!f.firstChild) f.appendChild(Object.assign(el("img"),{src:u,alt:""})); }
 // Bild aus der STL: grün, schräg von vorne oben, durchsichtiger Hintergrund (passt zu hell und dunkel)
 let vorschauR=null;
 function vorschauBild(puffer){

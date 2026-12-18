@@ -3677,3 +3677,32 @@ Der Code für Prompt 119 entstand in einem anderen Chat und kam als ZIP-Datei in
 **Dateien:** js/ui/drucker.js, css/style.css, index.html und Testseiten (v=129), prompt-log.md
 
 **Commit-Nachricht:** Prompt 129: Druckerauswahl als schlichte Liste
+
+---
+
+## Prompt 130 – Eigene Datenbank in der Online-Suche ganz oben (18.12.2026)
+
+**Prompts:**
+> Was mir auch noch aufgefallen ist, dass wenn ich ein Bauteil im Internet suche, meine eigene Datenbank bzw. die Datenbank, die ich gerade hochgeladen habe, nicht angezeigt wird. Ich finde, die sollte eigentlich als oberstes sein, weil die ja am meisten zu der App passt.
+
+(mit einem Bildschirmfoto der Suche nach „box“ am Laptop)
+
+> Natürlich müssen sich die Nutzer anmelden dafür, wenn sie das noch nicht haben.
+
+> Online stellen
+
+**Ergebnis:**
+- In der Suche steht über Wikimedia Commons der Abschnitt „Fit the Space – Datenbank“.
+- Ohne Anmeldung: Hinweis „Geprüfte Teile, die zur App passen – mit kostenlosem Konto.“ und ein Knopf „Anmelden“, der das Konto-Fenster öffnet; nach dem Schließen erscheinen die Treffer.
+- Angemeldet: Treffer als Kacheln mit Vorschaubild, Name, Kategorie und Maßen (grüner Rand). Ein Klick lädt das Teil mit Lizenz und Urheber.
+- Gesucht wird nur im Browser in der Teile-Liste (Name, Kategorie, Beschreibung; jedes Wort muss vorkommen). Die Teile haben deutsche Namen, deshalb nennt der Info-Text deutsche Suchwörter.
+
+**Fehler beim Testen:** Mit einer abgelaufenen Anmeldung hat die erste Fassung die Teile-Liste bei jedem Neuzeichnen wieder angefragt – eine Endlosschleife (rund 290 abgelehnte Anfragen in der Konsole). Behoben: ein Fehlschlag wird je Suchbegriff gemerkt, die App zeigt „Die Datenbank ist gerade nicht erreichbar.“; eine neue Suche versucht es wieder. Nachgeprüft: genau eine Anfrage beim Fehler.
+
+**Geprüft (mit Test-Ersatz der Datenbank):** nicht angemeldet, angemeldet, Laden per Klick, Fehlerfall; 390 × 844 hell, 320 × 568 dunkel (nichts ragt heraus), 1280 × 800. Vorher als Bild gezeigt und freigegeben. **Nicht geprüft:** mit der echten Datenbank und auf dem iPhone.
+
+**Bilder:** 130-suche-ohne-anmeldung.jpg, 130-suche-datenbank-handy.jpg
+
+**Dateien:** js/netz/suche.js, js/konto/konto.js, css/style.css, index.html und Testseiten (v=130), prompt-log.md
+
+**Commit-Nachricht:** Prompt 130: Eigene Datenbank in der Suche ganz oben

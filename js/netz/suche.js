@@ -101,13 +101,16 @@ function ladenZeigen(text,anteil){ SUCHE.laedtText=text; SUCHE.laedtAnteil=antei
   el.querySelector("span").textContent=text; el.classList.toggle("unbestimmt",anteil==null); if(anteil!=null) el.style.setProperty("--anteil",String(anteil)); }
 async function sucheLaden(e,t,melde){
   SUCHE.laedt=t.titel; SUCHE.laedtText="Wird heruntergeladen …"; SUCHE.laedtAnteil=0; renderAll(); melde(`„${t.name}“ wird heruntergeladen …`);
-  try{ const r=await fetch(t.url); if(!r.ok) throw new Error("Download fehlgeschlagen.");
-    const gesamt=parseInt(r.headers.get("Content-Length")||"0",10)||t.groesse||0; let blob;
+  try{ let blob;
+    // Prompt 130: Teil aus der eigenen Datenbank – holt die Datei mit der Anmeldung (t.holen), sonst wie bisher per Adresse
+    if(t.holen){ ladenZeigen("Wird geladen …",null); blob=await t.holen(); }
+    else{ const r=await fetch(t.url); if(!r.ok) throw new Error("Download fehlgeschlagen.");
+    const gesamt=parseInt(r.headers.get("Content-Length")||"0",10)||t.groesse||0;
     if(r.body&&gesamt){ const leser=r.body.getReader(), teile=[]; let n=0, zuletzt=0;
       for(;;){ const {done,value}=await leser.read(); if(done) break; teile.push(value); n+=value.length;
         const jetzt=performance.now(); if(jetzt-zuletzt>120){ zuletzt=jetzt; const a=Math.min(0.99,n/gesamt); ladenZeigen(`Herunterladen … ${Math.round(a*100)} % von ${groesseText(gesamt)}`,a); } }
       blob=new Blob(teile); }
-    else blob=await r.blob();
+    else blob=await r.blob(); }
     const datei=new File([blob],t.name.replace(/[\\/:*?"<>|]/g,"")+".stl");
     await netzLaden(e,datei,m=>{ ladenZeigen(m,null); melde(m); });
     e.lizenz=t.lizenz; e.urheber=t.urheber; e.quelle=t.seite; e.h="du"; }
@@ -118,7 +121,7 @@ const groesseText=b=>b>=1e6?`${(b/1e6).toLocaleString("de-DE",{maximumFractionDi
 function sucheBlock(e,laden){
   const w=document.createElement("div"); w.className="suche";
   const kopf=document.createElement("span"); kopf.className="seg-label"; kopf.textContent="Oder ein Modell online suchen";
-  w.append(...mitInfo(kopf,"Modell online suchen","Wikimedia Commons: ein Klick lädt das Modell direkt, mit Lizenz und Urheber. MyMiniFactory (nur Modelle, die man verändern darf; Lizenz steht beim Darüberfahren): ein Klick öffnet die Modellseite, dort mit kostenlosem Konto herunterladen und die Datei hierher ziehen. „Auch im Web suchen“ findet Modellseiten auf MakerWorld, Printables, Thingiverse, Cults und Thangs; deren Lizenz kennt die App nicht – auf der Seite prüfen, ob man das Modell verändern darf. Englische Suchwörter finden meist mehr (z. B. „holder“, „box“, „hook“)."));
+  w.append(...mitInfo(kopf,"Modell online suchen","Fit the Space – Datenbank (mit kostenlosem Konto): geprüfte Teile, die zur App passen; ein Klick lädt das Teil. Hier helfen deutsche Suchwörter (z. B. „Box“, „Haken“, „Profil“). Wikimedia Commons: ein Klick lädt das Modell direkt, mit Lizenz und Urheber. MyMiniFactory (nur Modelle, die man verändern darf; Lizenz steht beim Darüberfahren): ein Klick öffnet die Modellseite, dort mit kostenlosem Konto herunterladen und die Datei hierher ziehen. „Auch im Web suchen“ findet Modellseiten auf MakerWorld, Printables, Thingiverse, Cults und Thangs; deren Lizenz kennt die App nicht – auf der Seite prüfen, ob man das Modell verändern darf. Englische Suchwörter finden meist mehr (z. B. „holder“, „box“, „hook“)."));
   const f=document.createElement("form"); f.className="suche-feld"; f.setAttribute("role","search");
   const i=document.createElement("input"); i.type="search"; i.placeholder="z. B. holder, box, hook"; i.value=SUCHE.begriff; i.setAttribute("aria-label","Suchbegriff"); i.maxLength=80; i.enterKeyHint="search";
   const b=document.createElement("button"); b.type="submit"; b.className="btn small"; b.textContent=SUCHE.laeuft?"Sucht …":"Suchen"; b.disabled=SUCHE.laeuft;
@@ -129,7 +132,8 @@ function sucheBlock(e,laden){
     if(info){ const i2=document.createElement("span"); i2.textContent=" · "+info; h.appendChild(i2); } w.appendChild(h); };
   // Ohne Bild: Fläche mit dem Namen der Plattform, damit alle Kacheln gleich aufgebaut sind (Prompt 82)
   const platz=(a,text)=>{ const d=document.createElement("span"); d.className="treffer-platz"; d.setAttribute("aria-hidden","true"); d.textContent=text; a.appendChild(d); };
-  if(T&&mmfDa) titel("Wikimedia Commons");
+  if(SUCHE.begriff&&dbBereit()) sucheDatenbank(w,titel,laden);
+  if(T) titel("Wikimedia Commons");
   if(T&&T.length){
     const ul=document.createElement("ul"); ul.className="suche-treffer"; ul.setAttribute("aria-label",`Treffer für „${SUCHE.begriff}“`);
     for(const t of T){ const li=document.createElement("li");
@@ -199,6 +203,36 @@ function sucheBlock(e,laden){
     for(const [name,url] of SUCHE_SEITEN){ const a=document.createElement("a"); a.className="chip"; a.href=url(SUCHE.begriff); a.target="_blank"; a.rel="noopener noreferrer"; a.textContent=name+" ↗\uFE0E"; z.appendChild(a); }
     w.appendChild(z); }
   return w;
+}
+/* Prompt 130: Teile aus der eigenen Datenbank stehen in der Suche ganz oben – sie passen am besten zur App.
+   Gesucht wird nur im Browser in der schon geladenen Liste (Name, Kategorie, Beschreibung); jedes Wort muss vorkommen.
+   Ohne Anmeldung steht dort ein Hinweis mit „Anmelden“; nach dem Schließen des Konto-Fensters erscheinen die Treffer. */
+const DB_SUCHE={laedt:false};
+function sucheDatenbankLaden(){
+  if(!DB.sitzung||KONTO.teile||DB_SUCHE.laedt||DB_SUCHE.fehler===SUCHE.begriff) return; DB_SUCHE.laedt=true; DB_SUCHE.fehler="";
+  // Fehlschlag merken (je Suchbegriff), sonst würde jedes Neuzeichnen wieder laden
+  dbLesen("teile","select=*&order=kategorie,name").then(t=>{ KONTO.teile=t; },()=>{ DB_SUCHE.fehler=SUCHE.begriff; }).finally(()=>{ DB_SUCHE.laedt=false; renderAll(); });
+}
+function sucheDatenbank(w,titel,laden){
+  // Nach Anmeldung oder Abmeldung im Konto-Fenster die Suche neu zeichnen (einmal anmelden, beim ersten Zeichnen)
+  if(!DB_SUCHE.horcht){ DB_SUCHE.horcht=true; $("konto").addEventListener("close",()=>{ if(SUCHE.begriff) renderAll(); }); }
+  titel("Fit the Space – Datenbank");
+  const p=t=>{ const x=document.createElement("p"); x.className="hint"; x.textContent=t; w.appendChild(x); return x; };
+  if(!DB.sitzung){ const x=p("Geprüfte Teile, die zur App passen – mit kostenlosem Konto. ");
+    const a=document.createElement("button"); a.type="button"; a.className="konto-link"; a.textContent="Anmelden"; a.addEventListener("click",()=>kontoOeffnen("teile")); x.appendChild(a); return; }
+  if(!KONTO.teile){ sucheDatenbankLaden(); p(DB_SUCHE.fehler===SUCHE.begriff?"Die Datenbank ist gerade nicht erreichbar.":"Sucht in der Datenbank …"); return; }
+  const woerter=SUCHE.begriff.toLowerCase().split(/\s+/).filter(Boolean);
+  const T=KONTO.teile.filter(t=>{ const s=[t.name,t.kategorie,t.beschreibung].join(" ").toLowerCase(); return woerter.every(x=>s.includes(x)); });
+  if(!T.length){ p(`In der Datenbank nichts zu „${SUCHE.begriff}“.`); return; }
+  const ul=document.createElement("ul"); ul.className="suche-treffer"; ul.setAttribute("aria-label",`Treffer in der Datenbank für „${SUCHE.begriff}“`);
+  for(const t of T){ const li=document.createElement("li"), k=document.createElement("button"), id="db:"+t.datei; k.type="button"; k.className="treffer treffer-db"; k.disabled=!!SUCHE.laedt;
+    k.appendChild(vorschauFeld(t));
+    const n=document.createElement("b"); n.textContent=t.name; const m=document.createElement("small"); m.textContent=[t.kategorie,kontoMasse(t.masse)].filter(Boolean).join(" · ");
+    k.append(n,m); k.title=t.beschreibung||t.name; k.setAttribute("aria-label",`${t.name} laden, ${m.textContent}`);
+    if(SUCHE.laedt===id){ k.classList.add("laedt"); k.setAttribute("aria-busy","true"); const z=document.createElement("span"), s=document.createElement("span"), bal=document.createElement("i"); z.className="treffer-laden unbestimmt"; z.setAttribute("aria-hidden","true"); s.textContent=SUCHE.laedtText||"Wird geladen …"; z.append(s,bal); k.appendChild(z); }
+    k.addEventListener("click",()=>laden({titel:id,name:t.name,groesse:t.groesse,lizenz:t.lizenz,urheber:t.urheber,seite:"",holen:()=>dbDateiLaden("teile",t.datei)}));
+    li.appendChild(k); ul.appendChild(li); }
+  w.appendChild(ul);
 }
 // Aus dem Chat: Netz-Eingabe anlegen (falls nötig), zu Anpassen wechseln und gleich suchen
 function sucheAusChat(begriff){
