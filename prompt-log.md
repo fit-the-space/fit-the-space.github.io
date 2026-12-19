@@ -5548,3 +5548,65 @@ Damit sind alle 17 Punkte des Fehlerberichts aus Prompt 178 bearbeitet (Prompts 
 - Damit ist der ganze Fehlerbericht aus Prompt 178 abgearbeitet, in 16 Prompts.
 
 **Gelernt:** Bei der Wortwahl entscheidet Lioba, wo es mehrere gute Wörter gibt. Was die Wortliste schon festlegt, setzt Claude direkt um.
+
+## Prompt 195 – Zweiter großer Testdurchlauf, Schwerpunkt Kasten und Wand (19.12.2026)
+
+**Prompts:**
+> Ich bin jetzt auch angemeldet rechts. Ich fände es gut, wenn du nochmal alles durchklicken würdest und die App auf Herz und Nieren testen würdest. Was du das letzte Mal, glaube ich, nicht so sehr gemacht hast, ist im Kasten und an der Wand zu durchsuchen. Ja, wie gesagt, es fände es gut, wenn alles nochmal durchklickst, von vorn bis hinten, die verschiedenen Reihenfolgen, die möglich sind.
+
+**Vorgehen:** Wie in Prompt 178 nur getestet, keinen Code geändert. Geklickt wurde im Browserfenster von Claude, teils mit echten Klicks und Ziehen, teils mit kleinen Skripten, die Knöpfe nacheinander drücken und den Zustand auslesen. Downloads wurden abgefangen, nicht gespeichert. In der Datenbank wurde nur gelesen und geladen, nichts gespeichert oder gelöscht. Getestet am Laptop (1280 × 800, hell) und am Handy (390 × 844 hell, 320 × 568 dunkel).
+
+**Durchgeklickt:**
+- Box mit Deckel, Stapelbar, Beschriftung (alle Flächen, Schriftarten, Erhaben/Eingelegt/Vertieft), alle Bauschritte nacheinander, dann acht Mal Rückgängig und acht Mal Wiederholen.
+- Im Kasten: Teil hinzufügen, Duplizieren, Drehen, Stapeln (bis über die Kastenhöhe), vom Stapel ziehen, Kastengröße kleiner und wieder größer, Maße eines einzelnen Teils ändern, Stückzahl, Alle Teile entfernen, Export.
+- An der Wand: Köcher mit Schrauben, Andere Befestigung wählen, SKÅDIS, Köcher und Leiste gemischt an einer Platte, Teil anwählen und im Bauplan ändern, Überlappung, Tür mit Konsolen, Ziehen, Export, Neuladen.
+- Handy: Tür, Kasten, „Teil bearbeiten“ und „Fertig – zurück in den Kasten“.
+- Gegenstand (winkel.stl) in Box: In einer Mulde, Lose im Fach, mit Deckel.
+- Modell ändern (quader_bohrungen.stl) mit allen acht Bauschritten, Bohrung in der Vorschau anklicken.
+- Schale, Köcher, Konsole, Leiste, Schild, Adapter, Fuß.
+- Chat im Wunsch-Schritt, Datenbank (Teil und Gegenstand laden), Foto-Dialog, Export STL und 3MF (Druckbett und einzeln), „Merken und weiteres Bauteil bauen“.
+
+### Fehlerbericht
+
+**A. Fehler**
+1. **Kasten und Wand lassen sich nicht rückgängig machen.** „Alle Teile entfernen“, „← Andere Befestigung wählen“ und „Neu beginnen“ leeren Kasten oder Wand. Danach holt „Rückgängig“ die Teile nicht zurück. Auch Duplizieren, Stapeln und Ziehen stehen nicht im Verlauf. Die Rückfrage bei „Neu beginnen“ sagt das ehrlich („die Anordnung nicht“), bei den anderen beiden fehlt der Hinweis.
+2. **Gegenstand ragt aus der Box, Deckel trotzdem möglich.** Box für einen Gegenstand, „In einer Mulde“, winkel.stl: Die Box wird 22 mm hoch, der Winkel steht deutlich darüber hinaus. „Mit Deckel“ setzt trotzdem einen Steckdeckel daneben, und die Prüfung zeigt ✓. Mit „Lose im Fach“ stimmt es (33 mm hoch). Bild: 195-mulde-ragt-heraus.jpg
+3. **„Bohrung vergrößern“ verkleinert.** Eine Bohrung mit Ø 7 mm angeklickt, der Schritt heißt dann „1 × auf M4“ (4,5 mm). Die gelbe Warnung sagt im Titel „Rand nur 0,3 mm“, im Text „3,8 mm“. Bild: 195-bohrung-warnung.jpg
+4. **Chat mit Deckel und Stapelbar.** Auf „stapelbare Box mit Deckel“ setzt der Chat Box, Deckel und Stapelrand.
+   - Der Hinweis sagt „Der Deckel ist jetzt ein Einlegedeckel … „Rückgängig“ holt den Steckdeckel zurück.“ Der Bauschritt heißt aber weiter „Deckel · Steckdeckel“.
+   - „Rückgängig“ leert den ganzen Bauplan, weil der Chat alles in einem Schritt gesetzt hat.
+5. **Gegenstand aus der Datenbank kommt als Modell und steht auf der Spitze.** „Esslöffel“ (Liste: 207,1 × 42 × 18,5 mm) lädt als „Modell · Esslöffel.stl“ mit 56,3 × 40,7 × 200,3 mm, senkrecht, und die App fragt „Steht das Teil richtig?“. Erwartet: liegend und als Gegenstand zum Hineinlegen oder Halten. Bild: 195-loeffel-steht.jpg
+6. **Maßlinie H bei Box mit Deckel** (seit Prompt 194): Die H-Linie und „H 80 mm“ stehen an der rechten Boxkante über dem Deckel. Bild: 195-masslinie-deckel.jpg
+7. **Vom Stapel gezogen:** Die oberste Box vom Stapel auf den freien Boden gezogen. In der Vorschau steht sie richtig auf dem Boden, der Knopf heißt aber weiter „Auf den Boden“ statt „Stapeln“, weil sie intern noch als gestapelt gilt. Bild: 195-stapel-gezogen.jpg
+8. **Überlappung an der Wand fehlt im Export.** In Anpassen steht „Teil 1 und Teil 2 überlappen.“, im Export nur „✓ Passt auf ein Druckbett“.
+9. **Tür: Kamera schneidet oben ab.** Konsolen an der Schranktür sitzen an der Oberkante, die 3D-Ansicht schneidet sie oben ab (Laptop und Handy). Bild: 195-tuer-abgeschnitten.jpg
+
+**B. Bedienung**
+10. **Box für einen Gegenstand ohne Gegenstand** zeigt schon „2. Einlegen · 1 Gegenstand, Box passend“ und „Automatisch: 160 × 110 × 80 mm“. Beim Fuß steht seit Prompt 189 „kommt dazu, sobald das Modell geladen ist“. Hier fehlt das noch.
+11. **Neuer Bauschritt bleibt zu, die Anleitung steht weit weg.**
+    - „Beschriftung“ aus den Zusätzen legt den Schritt zugeklappt an, ohne Hinweis auf das Textfeld.
+    - „Bohrung vergrößern“ und „Aussparung ändern“ sind aufgeklappt leer. „In der Vorschau auf eine Bohrung klicken“ steht nur unten unter „Laufende Prüfung“.
+12. **Handy 320 × 568, Kasten:** Die feste Vorschau oben nimmt fast die halbe Höhe. Sind die Knöpfe zu sehen, liegt der Kastenplan unter der Vorschau. Plan und Knöpfe sind nie gleichzeitig sichtbar, Ziehen ist dadurch mühsam. Bild: 195-handy-kasten-verdeckt.jpg
+13. **Handy, „Teil bearbeiten“:** Der Hinweis sagt „„Fertig“ unter „Speichern“ bringt dich zurück.“ Eine Überschrift „Speichern“ gibt es nicht, der Knopf steht unter „Laufende Prüfung“.
+14. **Stapeln bei gedrehter Box:** Die Meldung nennt Art, Länge und Breite, aber nicht, dass die Box gedreht ist. Nach „Drehen“ zurück ging das Stapeln sofort.
+
+**C. Wortwahl**
+15. „Anordnung“ steht in der Rückfrage von „Neu beginnen“, ist aber kein Wort der Wortliste. Vorschlag: „Teile im Kasten / an der Wand“.
+16. Beim Adapter heißt der Bauschritt „Übergang“, das Wort fehlt in der Wortliste.
+17. Bei „Modell ändern“ heißt der Vorschau-Umschalter „Beides · Bauteil · Gegenstand“. Hier ist die geladene STL aber das Modell, nicht ein Gegenstand.
+
+**D. Funktioniert**
+- Beschriftung auf allen Flächen. Auf dem Steckdeckel kommt bei „Erhaben“ der richtige Hinweis.
+- Acht Bauschritte auf Box und auf STL ohne Fehler, Rückgängig und Wiederholen über alle Schritte.
+- Kasten: Duplizieren, Drehen, Stapeln bis 5 hoch mit Meldung „238 mm hoch, der Kasten nur 200 mm“, Kastengröße ändern, Teile behalten ihre Lage, Ziehen, Maße eines einzelnen Teils, Export mit „Teil 1, 2, 3, 4 im Kasten“.
+- Wand: SKÅDIS mit Köcher und Leiste gemischt, Teil anwählen wechselt den Bauplan, Überlappung wird gemeldet, Neuladen behält alles, Tür nur seitlich verschiebbar (richtig für Türhaken).
+- Handy: kein seitliches Scrollen, „Teil bearbeiten“ und zurück.
+- Export STL und 3MF, einzeln und Druckbett, mit Anzeige „Bauteil 2 von 2 wird berechnet …“. Gemerkte Teile kommen mit.
+- Chat antwortet und übernimmt den Bauplan. Datenbank lädt Teile. Foto-Dialog verständlich.
+- Keine Fehler in der Konsole.
+
+**Bilder:** 195-masslinie-deckel.jpg, 195-mulde-ragt-heraus.jpg, 195-bohrung-warnung.jpg, 195-loeffel-steht.jpg, 195-stapel-gezogen.jpg, 195-kasten-stapel.jpg, 195-tuer-abgeschnitten.jpg, 195-handy-kasten-verdeckt.jpg
+
+**Dateien:** prompt-log.md, prompt-log-bilder/195-*.jpg (kein Code geändert)
+
+**Commit-Nachricht:** Prompt 195: Zweiter Testdurchlauf mit Kasten und Wand
