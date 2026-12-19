@@ -250,8 +250,8 @@ function gliedZeile(e,nr,voll,pk){
 
 /* Zusätze auf der Maße-Karte ein- und ausschalten; schaltet das Glied in der Kette ein oder aus.
    Prompt 206: Zusätze stehen nur noch hier, mit denselben Namen wie bei den Bauschritten. Unter „+ Bauschritt hinzufügen“ gibt es sie
-   nur, wenn keine Maße-Karte da ist (geladenes Modell, Normteil). */
-const zusatzBeiMassen=k=>!!grundVon(k)&&k.eingaben.some(x=>x.art==="masse");
+   nur, wenn keine Maße-Karte zum Einstellen da ist (geladenes Modell, Normteil, Gegenstand – Prompt 234). */
+const zusatzBeiMassen=k=>!!grundVon(k)&&k.eingaben.some(x=>x.art==="masse"&&!masseFest(x));
 function zusatzSchalter(){
   const k=state.kette, g=grundVon(k), w=document.createElement("div"); w.className="zusatz-schalter"; if(!g) return w;
   if(!Object.values(KAT_B).some(Z=>Z.art==="zusatz"&&Z.bereit&&!Z.pflicht&&(Z.nurFuer||[]).includes(g.b))) return w;   // z. B. Übergang: keine Zusätze

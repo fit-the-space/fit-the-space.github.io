@@ -6624,3 +6624,22 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Screenshot:** prompt-log-bilder/233-nachher.png
 
 **Commit-Nachricht:** Prompt 233: Drei offene Punkte nach dem Umbau behoben
+
+## Prompt 234 – Mit Gegenstand stehen oben nur noch die Maße (19.12.2026)
+
+**Prompt:** (mit Bildschirmfoto der zugeklappten Karte „Maße · Köcher“)
+> In dem Fall, wenn jetzt der Gegenstand hinzugefügt wird und die Bauabschnitte unten sind, würde ich oben Maße nicht mehr zum Aufklappen machen, sondern halt nur die Maße so dahinschreiben, wie sie jetzt hier zugeklappt stehen. In dem Fall als Beispiel beim Köcher. Aber bei anderen Sachen, wo das möglich ist, würde ich das auch so machen. Und die Tools, die dann in den Maßen oben noch stehen, in dem Fall wäre es Beschriftung, kommen nach unten zu den weiteren Arbeitsschritten.
+
+**Was sich geändert hat:**
+- Liegt ein Gegenstand in Box oder Köcher, zeigt „Maße“ oben nur noch die Zahlen, ohne Aufklappen. Sie laufen mit, wenn man unten etwas ändert.
+- Beschriftung, Deckel und Stapelrand stehen dann unten bei „+ Bauschritt hinzufügen“.
+- „Eigene Maße“ der Box trägt man jetzt direkt beim Gegenstand ein, unter dem Schalter „Größe der Box“.
+- Ohne Gegenstand bleibt alles wie vorher.
+
+**Geprüft:** Zahlen oben gegen das berechnete Modell (Mulde, Fach, eigene Maße, alle drei Arten des Köchers), Zusätze unten hinzufügen, Rückgängig, Export und zurück, Gegenstand entfernen, alle Grundkörper ohne Gegenstand; 1280, 390 und 320 px, hell und dunkel, keine Skriptfehler.
+
+**Betroffene Dateien:** js/ui/eingaben.js, js/ui/kette-liste.js, js/ui/anordnung.js, docs/wortliste.md, index.html und Testseiten (Version 234)
+
+**Screenshot:** prompt-log-bilder/234-nachher.png
+
+**Commit-Nachricht:** Prompt 234: Mit Gegenstand stehen oben nur noch die Maße

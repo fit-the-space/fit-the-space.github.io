@@ -25,7 +25,7 @@ const gliedOffen=x=>SAMMEL_OPS.includes(x.op)?gegenstaende(state.kette).some(e=>
 // Offener Bauschritt, der etwas in der Vorschau zeigt oder dort Klicks annimmt; sind mehrere offen, zählt der zuletzt benutzte
 function offenesGlied(passt){ const L=state.kette.glieder.filter(x=>gliedOffen(x)&&passt(x)); const w=state.kette.wahl; return L.find(x=>x.id===w||SAMMEL_OPS.includes(x.op)&&gegenstaende(state.kette).some(e=>e.id===w))||L[L.length-1]||null; }
 breit.addEventListener("change",()=>renderKette());
-function eingabeOffen(e){ const k=state.kette; if(e.art==="netz"&&!NETZE.has(e.id)) return true;
+function eingabeOffen(e){ const k=state.kette; if(masseFest(e)) return false; if(e.art==="netz"&&!NETZE.has(e.id)) return true;
   if(breit.matches) return klapp.get(klappId(e))===true;   // Prompt 229
   // Prompt 146: mehrere Gegenstände in einer Box – nur der, an dem man gerade arbeitet, ist offen (die Liste bleibt kurz)
   if(e.art==="netz"&&e.rolle==="gegenstand"&&gegenstaende(k).length>1) return k.wahl===e.id;
@@ -45,25 +45,21 @@ function eingabenZeichnen(box){
   // Gegenstand-Karte beim Wechsel der Art, weil der Wechsel die Maße-Eingabe hinten anhängt
   for(const e of [...halterMasse(),...k.eingaben.filter(e=>e.art==="masse"),...k.eingaben.filter(e=>e.art!=="masse"&&e.art!=="normteil")]){   // Prompt 224: die Schraube steht im Bauschritt mit der Bohrung
     const grenzen=pk.fehler.filter(f=>f.id===e.id).map(grenzeKasten);
-    if(!eingabeOffen(e)){ const c=document.createElement("div"); c.className="eingabe-karte zu"; c.dataset.anker=e.id; c.appendChild(karteKopf(e,e.rolle==="gegenstand"&&NETZE.has(e.id)?netzWort(e)+" · "+NETZE.get(e.id).name:eingabeTitel(e,g)));   // Prompt 146: welcher Gegenstand
-      const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=e===HALTER_MASSE?(e.werte.length?e.werte.join(" × ")+" mm":"Kommt aus dem Gegenstand."):e.rolle==="gegenstand"&&sammelGlied(k)&&NETZE.has(e.id)?fachKurz(e)+" · "+NETZE.get(e.id).dims.map(x=>mmDE(Math.round(x))).join(" × ")+" mm":gliedText(e).replace(/^(Netz|Gegenstand|Modell|Maße) · /,""); c.append(p,...grenzen); box.appendChild(c); continue; }
+    if(!eingabeOffen(e)){ const c=document.createElement("div"); c.className="eingabe-karte zu"+(masseFest(e)?" masse-fest":""); c.dataset.anker=e.id; c.appendChild(karteKopf(e,e.rolle==="gegenstand"&&NETZE.has(e.id)?netzWort(e)+" · "+NETZE.get(e.id).name:eingabeTitel(e,g),masseFest(e)?masseInfo(g):""));   // Prompt 146: welcher Gegenstand
+      const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=e.art==="masse"?masseKurz(e):e.rolle==="gegenstand"&&sammelGlied(k)&&NETZE.has(e.id)?fachKurz(e)+" · "+NETZE.get(e.id).dims.map(x=>mmDE(Math.round(x))).join(" × ")+" mm":gliedText(e).replace(/^(Netz|Gegenstand|Modell|Maße) · /,""); c.append(p,...grenzen); box.appendChild(c); continue; }
     // Prompt 136: In der offenen Netz-Karte kein Warnkasten „Noch kein Netz geladen“ – das Ablagefeld darüber sagt es schon
     if(e.art==="netz"){ const c=netzKarte(e); c.dataset.anker=e.id; c.addEventListener("pointerdown",()=>{ if(breit.matches&&k.wahl!==e.id){ k.wahl=klappWahl=e.id; schnittPruefen(); } }); c.append(...pk.fehler.filter(f=>f.id===e.id&&!f.leer).map(grenzeKasten)); box.appendChild(c); continue; }
     const c=document.createElement("div"); c.className="eingabe-karte"; c.dataset.anker=e.id;   // Prompt 175: Platz halten (kette-liste.js)
     const qs=e.art==="querschnitt";
-    if(e===HALTER_MASSE){ c.appendChild(karteKopf(e,eingabeTitel(e,g),"So groß wird das fertige Teil. Die Maße ergeben sich aus dem Gegenstand; Höhe und Spiel stellst du unten beim Gegenstand ein."));
-      const f=document.createElement("div"), l=document.createElement("span"), r=document.createElement("div"), p=document.createElement("p"); f.className="felder"; l.className="seg-label"; l.textContent="Außenmaße"; r.className="nums"; p.className="hint masse-hinweis"; p.textContent="Kommt aus dem Gegenstand.";
-      ["Breite","Tiefe","Höhe"].forEach((t,i)=>{ const b=document.createElement("label"), w=document.createElement("span"), x=document.createElement("input"); b.className="num"; b.textContent=t; w.className="inp"; w.dataset.u="mm"; x.type="number"; x.id="halter-mass-"+i; x.disabled=true; x.value=e.werte[i]??""; w.appendChild(x); b.appendChild(w); r.appendChild(b); });
-      f.append(l,r); c.append(f,p); box.appendChild(c); continue; }
     c.appendChild(karteKopf(e,eingabeTitel(e,g),qs?""   // was zu messen ist, steht am Schalter darunter (über- oder einstecken)
       :g&&g.b==="wandplatte"?"Schreib deinen Text auf das Schild und stell Breite und Höhe ein. Schriftart, Schriftgröße, Stärke und Schrauben findest du unten bei den Bauschritten."
       :g&&g.b==="konsole"?"Griffbreite und Schlitztiefe richten sich nach dem Griff deines Geräts, z. B. eines Akkuschraubers: Miss, wie breit und wie tief er an der dicksten Stelle ist. Spiel kommt dazu. Die anderen Maße gelten für die Konsole selbst."
       :g&&KAT_B[g.b].halter?"Maße des Gegenstands, der in den Halter soll. Spiel und Wand kommen dazu."
       :"Außenmaße des Teils. Alles Weitere, z. B. die Wandstärke, stellst du unten bei den Bauschritten ein."));
     if(g&&g.b==="wandplatte"&&hatZusatz(k,"beschriftung")){ const f=document.createElement("div"); f.className="felder"; felderZeichnen(f,felderAus(["text"])); c.appendChild(f); }   // Schild: Text gleich hier ändern (Prompt 65)
-    { const f=document.createElement("div"); f.className="felder"; felderZeichnen(f,felderVon(e)); c.appendChild(f); if(e.art==="masse") masseMitGegenstand(c,f,g); }
+    { const f=document.createElement("div"); f.className="felder"; felderZeichnen(f,felderVon(e)); c.appendChild(f); }
     if(qs&&state.v[state.type][e.seite+"Form"]==="scan") c.appendChild(scanBlock(e.seite));   // Querschnitt aus dem Scan
-    // Zusätze (Deckel, Stapelrand, Beschriftung) stehen nur hier (Prompt 206)
+    // Zusätze (Deckel, Stapelrand, Beschriftung) stehen nur hier (Prompt 206), mit Gegenstand unten (Prompt 234)
     c.appendChild(zusatzSchalter()); c.append(...grenzen);
     box.appendChild(c);
   }
@@ -115,22 +111,16 @@ function koecherArtWaehlen(art){
   if(art==="form"){ if(g&&g.b==="formhalter") return; verlaufMerken(true); halteartWaehlen("halter"); verlaufMerken(); bleib(); return; }
   if(g&&g.b==="formhalter"){ verlaufMerken(true); halteartWaehlen("koecher"); k.glieder=k.glieder.filter(x=>!SAMMEL_OPS.includes(x.op)); }
   kisteArtWaehlen(art); bleib(); }
-/* Prompt 232: Oben bei „Maße“ stehen immer dieselben Felder, mit und ohne Gegenstand. Richtet sich das Teil nach dem Gegenstand, zeigen
-   sie die berechneten Werte und laufen mit (masseNachfuehren). Trägt man bei der Box selbst etwas ein, gilt ab da „Eigene Maße“; beim
-   Köcher und beim Fuß kommen die Maße immer aus dem Gegenstand, die Felder sind dann nur zum Ablesen. */
-const groesseGlied=k=>{ const g=grundVon(k); return g&&g.b==="box"&&lageVon(k)==="gegenstand"&&k.glieder.find(x=>x.op==="fach"||x.op==="einlegen")||null; };
-function masseMitGegenstand(c,f,g){ const k=state.kette; if(!g||lageVon(k)!=="gegenstand") return; const x=groesseGlied(k);
-  const zeile=t=>{ const p=document.createElement("p"); p.className="hint masse-hinweis"; p.textContent=t; c.appendChild(p); };
-  if(x&&opWerte(x).groesse!=="eigen"){ zeile("Passt sich dem Gegenstand an. Trägst du hier etwas ein, gelten deine Maße.");
-    let neu=false; f.addEventListener("input",()=>{ if(neu) return; neu=true; x.p=x.p||{}; x.p.groesse="eigen"; x.h="du"; },true);
-    f.addEventListener("change",()=>{ if(neu) setTimeout(renderAll,0); }); }
-  if(["koecher","fuss"].includes(g.b)&&k.glieder.some(x=>["gegenstueck","lose"].includes(x.op))){ for(const i of f.querySelectorAll("input")) i.disabled=true;
-    const lose=k.glieder.some(x=>x.op==="lose"), l=f.querySelector(".seg-label"); if(lose&&l) l.textContent="Platz für den Gegenstand"; zeile("Kommt aus dem Gegenstand."); } }
-// Nach jedem Rechnen: die Felder oben zeigen die neuen Werte (außer dem Feld, in dem man gerade tippt)
-function masseNachfuehren(){ const g=grundVon(state.kette), v=state.v[state.type];
-  if(g&&g.b==="formhalter"&&current&&current.model&&current.model.dims){ HALTER_MASSE.werte=current.model.beispiel?[]:current.model.dims.map(x=>Math.round(x)); HALTER_MASSE.werte.concat(["","",""]).slice(0,3).forEach((x,i)=>{ const f=$("halter-mass-"+i); if(f) f.value=String(x); });
-    const zu=document.querySelector('[data-anker="masse-halter"].zu .netz-kurz'); if(zu&&HALTER_MASSE.werte.length) zu.textContent=HALTER_MASSE.werte.join(" × ")+" mm"; }
-  if(!g||!v||lageVon(state.kette)!=="gegenstand") return;
+/* Prompt 234: Richtet sich das Teil nach dem Gegenstand, stehen oben bei „Maße“ nur noch die Zahlen, ohne Aufklappen. Eingestellt wird
+   alles beim Gegenstand (auch „Eigene Maße“ der Box), die Zusätze stehen dann unten bei „+ Bauschritt hinzufügen“. */
+const masseFest=e=>{ const k=state.kette, g=grundVon(k); return e.art==="masse"&&!!g&&(g.b==="formhalter"||lageVon(k)==="gegenstand"&&k.glieder.some(x=>SAMMEL_OPS.includes(x.op))); };
+const masseKurz=e=>e===HALTER_MASSE?(e.werte.length?e.werte.join(" × ")+" mm":"Kommt aus dem Gegenstand."):gliedText(e).replace(/^Maße · /,"");
+const masseInfo=g=>g.b==="box"?"Außenmaße der Box. Ändern kannst du sie unten beim Gegenstand, bei „Größe der Box“.":g.b==="formhalter"?"So groß wird das fertige Teil. Die Maße ergeben sich aus dem Gegenstand; Höhe und Spiel stellst du unten beim Gegenstand ein.":g.b==="koecher"?"Maße des Gegenstands mit Spiel; außen kommt die Wand dazu. Ändern kannst du sie unten beim Gegenstand.":"Die Maße ergeben sich aus dem Gegenstand. Ändern kannst du sie unten beim Gegenstand.";
+// Nach jedem Rechnen: die Zeile oben und die Felder „Eigene Maße“ zeigen die neuen Werte (außer dem Feld, in dem man gerade tippt)
+function masseNachfuehren(){ const g=grundVon(state.kette), v=state.v[state.type]; if(!g||!v) return;
+  if(g.b==="formhalter"&&current&&current.model&&current.model.dims) HALTER_MASSE.werte=current.model.beispiel?[]:current.model.dims.map(x=>Math.round(x));
+  const e=[...halterMasse(),...state.kette.eingaben].find(x=>x.art==="masse"), z=e&&masseFest(e)&&document.querySelector(".masse-fest .netz-kurz"); if(z) z.textContent=masseKurz(e);
+  if(lageVon(state.kette)!=="gegenstand") return;
   for(const m of KAT_B[g.b].masse||[]){ const i=document.getElementById(`f-${state.type}-${m}`); if(i&&i.type==="number"&&i!==document.activeElement&&typeof v[m]==="number"&&+i.value!==v[m]) i.value=String(Math.round(v[m]*10)/10); } }
 /* Prompt 232: Alles, womit man am eingelegten Gegenstand arbeitet, steht in seiner Karte: wie er liegt, wie groß die Box wird, Rand, Spiel,
    Tiefe und Fingermulde. Die Bauschritte „Einlegen“ und „Mulde am Boden“ gibt es unten nicht mehr (wie schon Fach und Lose).
@@ -145,15 +135,16 @@ function gegenstandFuerAlle(c,e){ const k=state.kette, g=grundVon(k), G=gegensta
       fach?"Eine leere Box, so groß wie der Gegenstand plus Luft – für mehrere gleiche Stücke, z. B. Gabeln. Jeder weitere Gegenstand bekommt ein eigenes Fach mit Trennwand, z. B. Gabeln, Messer und Löffel.":"In einer Mulde: Die Box wird aufgefüllt, jeder Gegenstand liegt passgenau in seiner Mulde – gut für Spiele oder empfindliche Teile."+(x?"":" Lose im Fach: eine leere Box, so groß wie der Gegenstand plus Luft."));
     s.dataset.anker="kisteart"; c.appendChild(s); if(!x) c.appendChild(ohneWahlZeile("Die Box"));
     if(x){ const eigen=opWerte(x).groesse==="eigen", z=segment("Größe der Box",[["auto",viele?"Passend zu den Gegenständen":"Passend zum Gegenstand"],["eigen","Eigene Maße"]],opWerte(x).groesse,val=>{ x.p=x.p||{}; x.p.groesse=val; x.h="du"; renderAll(); },
-        !eigen?"Die Box wächst mit. Für eine vorhandene Kiste oder Schublade „Eigene Maße“ wählen und oben bei „Maße“ eintragen.":fach?"Es gelten Länge, Breite und Höhe oben bei „Maße“. Die Fächer teilen sich die Breite; was übrig ist, bekommen sie gleichmäßig dazu. Was nicht passt, meldet die Prüfung.":"Es gelten Länge, Breite und Höhe oben bei „Maße“. Die Gegenstände liegen in Reihen in dieser Kiste. Was nicht hineinpasst, meldet die Prüfung.");
-      z.dataset.anker="kistegroesse"; c.appendChild(z); } }
+        !eigen?"Die Box wächst mit. Für eine vorhandene Kiste oder Schublade „Eigene Maße“ wählen.":fach?"Es gelten die Maße, die du hier einträgst. Die Fächer teilen sich die Breite; was übrig ist, bekommen sie gleichmäßig dazu. Was nicht passt, meldet die Prüfung.":"Es gelten die Maße, die du hier einträgst. Die Gegenstände liegen in Reihen in dieser Kiste. Was nicht hineinpasst, meldet die Prüfung.");
+      z.dataset.anker="kistegroesse"; c.appendChild(z);
+      const m=eigen&&k.eingaben.find(y=>y.art==="masse"); if(m){ const f=document.createElement("div"); f.className="felder"; felderZeichnen(f,felderVon(m)); c.appendChild(f); } } }
   if(x&&NETZE.has(e.id)){ const f=document.createElement("div"); f.className="fach-felder"; opFelderZeichnen(f,x,d=>!d.je&&d.typ==="range"); c.appendChild(f); }
   if(x) c.append(...pruefeKette(k).fehler.filter(f=>f.id===x.id).map(grenzeKasten));
   if(viele) gegenstandTitel(c,"Nur dieser Gegenstand"); }
 function gegenstandTitel(c,t){ const h=document.createElement("span"); h.className="group-label"; ueberschrift(h,3); h.textContent=t; c.appendChild(h); }
 // Kopf einer Karte: ein Knopf zum Auf- und Zuklappen (ein Netz, das noch fehlt, bleibt offen)
 function karteKopf(e,titel,info){
-  const fest=e.art==="netz"&&!NETZE.has(e.id), offen=eingabeOffen(e);
+  const fest=e.art==="netz"&&!NETZE.has(e.id)||masseFest(e), offen=eingabeOffen(e);
   const h=document.createElement(fest?"div":"button"); h.className="karte-kopf"; h.innerHTML=symbol(e.art);
   if(!fest){ h.type="button"; h.setAttribute("aria-expanded",String(offen)); }
   const t=document.createElement("b"); t.textContent=titel; h.appendChild(t);
