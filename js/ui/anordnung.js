@@ -10,7 +10,7 @@ const PLAN_ART={
   halterung:{kind:"wand", b:"von unten", gap:20, raster:100,
     hint:"Teile mit der Maus oder dem Finger verschieben, sie rasten an den Kanten der anderen Teile ein. Ein angetipptes Teil ist ausgewählt: Änderungen im Bauplan gelten dann nur für dieses Teil. Für eine weitere Halterung wieder „Teil hinzufügen“ oder „Duplizieren“ drücken und das neue Teil anpassen. Auf eine freie Stelle tippen hebt die Auswahl auf. Mit „Alle Teile entfernen“ lässt sich eine andere Wandart beginnen."},
   box:{kind:"kasten", name:"Kasten", knopf:"Im Kasten", kurz:"Kasten", ort:"im Kasten", rand:"des Kastens", dazu:"In den Kasten legen", size:[["L","Länge"],["B","Breite"],["H","Höhe"]], b:"von vorne", gap:0, raster:50,
-    hint:"Trag die Innenmaße deines Kastens ein, z. B. einer Schublade, Kiste oder eines Regalfachs. „Teil hinzufügen“ stellt die Box aus dem Bauplan hinein, die Ansicht zeigt sie von oben, vorne ist unten. Boxen mit der Maus oder dem Finger verschieben, sie rasten an den Kanten der anderen Boxen ein. „Drehen“ dreht die ausgewählte Box um 90°. „Stapeln“ stellt die ausgewählte Box auf eine andere, am liebsten auf eine gleich große. Das geht nur mit Boxen und Schalen, die bei „Maße“ den Zusatz „Stapelrand“ haben, und nur mit Boxen der gleichen Art (mit oder ohne Deckel) und gleicher Länge und Breite, genau übereinander; die Höhe darf verschieden sein. Am einfachsten: Box auswählen, „Duplizieren“, dann „Stapeln“. In der Ansicht von oben ist jede gestapelte Box etwas kleiner gezeichnet und mit ▲ markiert: Wer die oberste Box zieht, nimmt sie vom Stapel; wer die untere Box am Rand greift, verschiebt den ganzen Stapel. Stapelboxen greifen mit ihrem Fuß in die Box darunter, wenn beide gleich groß sind. Ein angetipptes Teil ist ausgewählt: Änderungen im Bauplan gelten dann nur für diese Box. Auf eine freie Stelle tippen hebt die Auswahl auf."}
+    hint:"Trag die Innenmaße deines Kastens ein, z. B. einer Schublade, Kiste oder eines Regalfachs. „Teil hinzufügen“ stellt die Box aus dem Bauplan hinein, die Ansicht zeigt sie von oben, vorne ist unten. Boxen mit der Maus oder dem Finger verschieben, sie rasten an den Kanten der anderen Boxen ein. „Drehen“ dreht die ausgewählte Box um 90°. „Stapeln“ stellt die ausgewählte Box auf eine andere, am liebsten auf eine gleich große. Das geht nur mit Boxen und Schalen, die bei „Maße“ den Zusatz „Stapelrand“ haben, und nur mit Boxen der gleichen Art (mit oder ohne Deckel) und gleicher Länge und Breite, genau übereinander; die Höhe darf verschieden sein. Am einfachsten: Box auswählen, „Duplizieren“, dann „Stapeln“. In der Ansicht von oben ist jede gestapelte Box etwas kleiner gezeichnet und mit ▲ markiert: Wer die oberste Box zieht, nimmt sie vom Stapel; wer die untere Box am Rand greift, verschiebt den ganzen Stapel. Stapelboxen greifen mit ihrem Fuß in die Box darunter, wenn beide gleich groß sind. Ein angetipptes Teil ist ausgewählt: Mit „Alle gleich“ gilt eine Änderung für alle Boxen, mit „Unterschiedlich“ nur für die ausgewählte. Auf eine freie Stelle tippen hebt die Auswahl auf."}
 };
 // Wandarten nach Befestigung
 const WAND_ART={
@@ -121,6 +121,46 @@ function placeFree(r,rects){ const A=planArt(), g=A.gap, W=planDims()[0], frei=p
 function clampItem(it){ const r=planRect(it), [CW,CH]=planDims(); it.a=Math.max(0,Math.min(it.a,CW-r.w)); it.b=Math.max(0,Math.min(it.b,CH-r.h)); }
 function savePlan(){ if(typeof sicherungLaeuft!=="undefined"&&sicherungLaeuft) return; try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){} verlaufMerken(); }   // Prompt 196: auch Drehen, Stapeln, Ziehen lassen sich zurücknehmen
 
+/* Prompt 213: Schalter „Boxen im Kasten: Alle gleich | Unterschiedlich“ (ab zwei Boxen, wenn eine ausgewählt ist).
+   Alle gleich: Eine Änderung gilt für alle Boxen. Unterschiedlich: nur für die ausgewählte. Anfangs „Alle gleich“; sobald eine
+   Box anders ist, steht plan.box.gleich auf false und bleibt so, bis man umschaltet (oder weniger als zwei Boxen da sind).
+   Nur im Schritt Anpassen: Ein neuer Wunsch oder Grundkörper und Rückgängig überschreiben nie alle Boxen. */
+let boxenSchritt=null, boxenRuhe=false, boxenOrdnen=false, boxenMsg="";
+const boxenAlleSame=()=>{ const I=state.plan.box.items; return I.every(i=>teilKey(i.type,i.v)===teilKey(I[0].type,I[0].v)); };
+const boxenGleich=()=>state.plan.box.items.length>=2&&state.plan.box.gleich!==false&&boxenAlleSame();
+const boxGewaehlt=()=>{ const P=state.plan.box, id=P.on?P.sel:P.edit; return state.page==="box"&&id!=null?P.items.find(i=>i.id===id)||null:null; };
+// Aus main.js bei jedem Neuberechnen: Werte aus dem Bauplan in das ausgewählte Teil – bei „Alle gleich“ in alle Boxen
+function teilUebernehmen(P,sel,v){
+  const B=state.plan.box;
+  if(sel&&sel.type===state.type){
+    if(P===B&&!boxenRuhe&&boxenSchritt==="anpassen"&&state.schritt==="anpassen"&&boxenGleich()){
+      if(sel.v.L!==v.L||sel.v.B!==v.B) boxenOrdnen=true;
+      for(const i of P.items) i.v=clone(v); }
+    else sel.v=clone(v); }
+  if(B.items.length<2) delete B.gleich; else if(!boxenAlleSame()) B.gleich=false;
+  boxenSchritt=state.schritt; boxenRuhe=false; }
+// Größer gewordene Boxen rücken auseinander: Wer überlappt oder über den Rand ragt, kommt auf den nächsten freien Platz (Stapel gehen mit)
+function boxenAuseinander(){ boxenOrdnen=false; const P=state.plan.box, rects=P.items.map(planRect), L=planLayout(rects), [CW,CH]=planDims(), fest=[];
+  for(const r of rects){ if(r.it.stack&&L.get(r.it.id).rest.length) continue;
+    if(r.a+r.w>CW+0.01||r.b+r.h>CH+0.01||fest.some(o=>hit(r,o))){ const s=placeFree(r,fest), neu={...r,a:s.a,b:s.b};
+      if(!fest.some(o=>hit(neu,o))){ const oben=new Set(P.items.filter(i=>i.stack&&Math.abs(i.a-r.a)<0.5&&Math.abs(i.b-r.b)<0.5).map(i=>i.id)), da=s.a-r.a, db=s.b-r.b;   // nur der Stapel genau darüber
+        for(const i of P.items) if(i===r.it||oben.has(i.id)){ i.a+=da; i.b+=db; }
+        r.a=s.a; r.b=s.b; } }
+    fest.push(r); } }
+function boxenWaehlen(art){ const P=state.plan.box, it=boxGewaehlt(); if(!it||(art==="gleich")===boxenGleich()) return;
+  verlaufMerken(true); boxenMsg="";
+  if(art==="gleich"){ if(!boxenAlleSame()){ for(const i of P.items) if(i!==it){ i.type=it.type; i.v=clone(it.v); } boxenOrdnen=true;
+      boxenMsg=`Alle ${P.items.length} Boxen sind jetzt wie Teil ${P.items.indexOf(it)+1}. „Rückgängig“ holt die anderen Maße zurück.`; }
+    P.gleich=true; }
+  else P.gleich=false;
+  renderAll(); boxenMsg=""; verlaufMerken(); }
+function boxenSchalter(){ const n=state.plan.box.items.length, it=boxGewaehlt(); if(!it||n<2) return null;
+  const w=segment("Boxen im Kasten",[["gleich","Alle gleich"],["versch","Unterschiedlich"]],boxenGleich()?"gleich":"versch",boxenWaehlen,
+    "Alle gleich: Eine Änderung gilt für alle Boxen im Kasten. Unterschiedlich: Sie gilt nur für die ausgewählte Box, so bekommt jede ihre eigene Höhe oder Beschriftung. Wechselst du zurück zu „Alle gleich“, werden alle wie die ausgewählte Box.");
+  w.dataset.anker="boxen"; w.classList.add("boxen-schalter");
+  if(boxenMsg){ const p=document.createElement("p"); p.className="selnote"; p.setAttribute("role","status"); p.textContent=boxenMsg; w.appendChild(p); }
+  return w; }
+
 /* ---------- Bedienung ---------- */
 function selectItem(id){
   const P=plan(); P.sel=id; const it=P.items.find(i=>i.id===id);
@@ -166,12 +206,12 @@ $("planRot").addEventListener("click",()=>{ const P=plan(), it=P.items.find(i=>i
 $("planStack").addEventListener("click",()=>{ const P=plan(), it=P.items.find(i=>i.id===P.sel); if(!it) return;
   const rects=P.items.map(planRect), me=rects.find(r=>r.it===it), others=rects.filter(r=>r.it!==it);
   if(it.stack){ it.stack=false; const floor=others.filter(r=>!r.it.stack); if(floor.some(o=>hit(me,o))){ const s=freeSpot(me.w,me.h,floor); it.a=s.a; it.b=s.b; } }
-  else { if(!stapelbar(me)){ planMsg=`Teil ${P.items.indexOf(it)+1} hat keinen Stapelrand und lässt sich deshalb nicht stapeln. Teil auswählen, zu „Einzelteil“ wechseln und oben bei „Maße“ den Zusatz „Stapelrand“ antippen. Das gilt immer nur für das ausgewählte Teil.`; drawPlan(); return; }
+  else { if(!stapelbar(me)){ planMsg=`Teil ${P.items.indexOf(it)+1} hat keinen Stapelrand und lässt sich deshalb nicht stapeln. Teil auswählen, zu „Einzelteil“ wechseln und oben bei „Maße“ den Zusatz „Stapelrand“ antippen.`; drawPlan(); return; }
     const L=planLayout(rects), freiFuer=m=>others.filter(o=>stapelbar(o)&&gleich(m,o)&&fussPasst(m,o)&&![...L].some(([k,l])=>k!==it.id&&l.rest.includes(o.it.id)));
     let frei=freiFuer(me);
     // Prompt 196: Passt die Box nur gedreht auf eine andere, dreht „Stapeln“ sie gleich mit
     if(!others.some(o=>hit(me,o))&&!frei.length){ const dreh={...me,w:me.h,h:me.w}, fd=freiFuer(dreh); if(fd.length){ it.rot=it.rot?0:1; me.w=dreh.w; me.h=dreh.h; frei=fd; } }
-    if(!others.some(o=>hit(me,o))&&!frei.length){ planMsg="Gestapelt werden stapelbare Boxen der gleichen Art mit gleicher Länge und Breite (die Höhe darf anders sein), und hier ist keine passende frei. Am einfachsten: „Duplizieren“, die Höhe ändern und die Kopie „Stapeln“."; drawPlan(); return; }
+    if(!others.some(o=>hit(me,o))&&!frei.length){ planMsg="Gestapelt werden stapelbare Boxen der gleichen Art mit gleicher Länge und Breite (die Höhe darf anders sein), und hier ist keine passende frei. Am einfachsten: „Duplizieren“ und die Kopie „Stapeln“."; drawPlan(); return; }
     if(!others.some(o=>hit(me,o))){ const gleich=o=>Math.abs(o.w-me.w)<0.5&&Math.abs(o.h-me.h)<0.5;
       const o=frei.find(gleich)||frei.sort((x,y)=>L.get(y.it.id).z-L.get(x.it.id).z)[0];
       it.a=o.a+(o.w-me.w)/2; it.b=o.b+(o.h-me.h)/2; clampItem(it); }
@@ -226,7 +266,7 @@ function renderPlanPanel(){
   if(an){ $("legendModel").textContent="Ausgewählt"; $("legendGhost").hidden=false; }
   // Handy: Teil aus der Anordnung in der Einzelteil-Ansicht bearbeiten
   const ed=P.edit!=null&&P.items.find(i=>i.id===P.edit);
-  if(!an){ $("formSel").hidden=!ed; if(ed) $("formSel").textContent=`Du bearbeitest Teil ${P.items.indexOf(ed)+1} ${A.ort}. „Fertig“ unter „Laufende Prüfung“ bringt dich zurück.`; return; }   // Prompt 196: eine Überschrift „Speichern“ gibt es nicht
+  if(!an){ $("formSel").hidden=!ed; if(ed) $("formSel").textContent=`Du bearbeitest ${state.page==="box"&&boxenGleich()?`alle ${P.items.length} Boxen`:`Teil ${P.items.indexOf(ed)+1}`} ${A.ort}. „Fertig“ unter „Laufende Prüfung“ bringt dich zurück.`; return; }   // Prompt 196: eine Überschrift „Speichern“ gibt es nicht
   $("planTitle").textContent=A.name; $("planHint").textContent=A.kind==="wand"?WAND_ART[A.art].hint+" "+PLAN_ART.halterung.hint:A.hint; $("planRot").hidden=$("planStack").hidden=A.kind==="wand";
   // Prompt 198: A.hint ist bei der Wand schon der Text der Wandart (stand vorher doppelt), deshalb oben der allgemeine Wand-Hinweis
   $("planSvg").setAttribute("aria-label",A.kind==="wand"?"Wand von vorne mit den Halterungen":"Kasten von oben mit den Boxen");
@@ -247,7 +287,8 @@ function drawPlan(){
   if(planArt().art!==shownArt) renderPlanPanel();
   planZeichnenRest(planPruefen()); }
 function planPruefen(){
-  const P=plan(), A=planArt(), wand=A.kind==="wand", [CW,CH]=planDims(), rects=P.items.map(planRect), bad=new Set(), warn=[];
+  const P=plan(), A=planArt(), wand=A.kind==="wand"; if(boxenOrdnen&&!wand) boxenAuseinander();
+  const [CW,CH]=planDims(), rects=P.items.map(planRect), bad=new Set(), warn=[];
   // Lochplatte und Tür: Teile in die Schlitze bzw. an die Türkante setzen
   rects.forEach(fitPos); const CH0=planSize().H;
   const nr=it=>P.items.indexOf(it)+1, L=planLayout(rects), Z=r=>L.get(r.it.id);
@@ -315,10 +356,10 @@ function planZeichnenRest({P,A,wand,CW,CH,rects,bad,warn,CH0,nr,L,Z}){
   $("planPos").hidden=!it;
   if(it){ const ins=$("planPos").querySelectorAll("input"); [it.a,it.b].forEach((x,k)=>{ if(document.activeElement!==ins[k]) ins[k].value=Math.round(x); }); ins[1].disabled=A.art==="tuer"; }
   const nichtStapelbar = it&&!wand&&!stapelbar(meR) ? (HALTERUNGEN[it.type].fields.some(f=>f.k==="stack") ? " Zum Stapeln bei „Maße“ den Zusatz „Stapelrand“ antippen." : "") : "";
-  $("planSel").textContent = planMsg ? planMsg : it ? `Teil ${nr(it)} ist ausgewählt. Änderungen im Bauplan gelten nur für dieses Teil. Zum Verschieben ziehen.${nichtStapelbar}` : P.items.length ? `Kein Teil ausgewählt. Gestrichelt: was „${$("planAdd").textContent}“ aus dem Bauplan dort hinlegt. Ein Teil antippen, um es zu verschieben oder zu ändern.` : `Noch leer. Gestrichelt siehst du, wo das Teil aus dem Bauplan hinkäme. Stell im Bauplan ${wand?"eine Halterung":"eine Box"} ein und drück „${$("planAdd").textContent}“. Oder unter „Einzelteil“ das Teil ansehen und dort „${A.dazu}“ drücken.`;
+  $("planSel").textContent = planMsg ? planMsg : it ? `Teil ${nr(it)} ist ausgewählt. ${!wand&&boxenGleich()?`Änderungen im Bauplan gelten für alle ${P.items.length} Boxen`:"Änderungen im Bauplan gelten nur für dieses Teil"}. Zum Verschieben ziehen.${nichtStapelbar}` : P.items.length ? `Kein Teil ausgewählt. Gestrichelt: was „${$("planAdd").textContent}“ aus dem Bauplan dort hinlegt. Ein Teil antippen, um es zu verschieben oder zu ändern.` : `Noch leer. Gestrichelt siehst du, wo das Teil aus dem Bauplan hinkäme. Stell im Bauplan ${wand?"eine Halterung":"eine Box"} ein und drück „${$("planAdd").textContent}“. Oder unter „Einzelteil“ das Teil ansehen und dort „${A.dazu}“ drücken.`;
   planMsg="";
   const fs=$("formSel"); fs.hidden=false;
-  fs.textContent = it ? `Du bearbeitest Teil ${nr(it)} ${A.ort}.` : `Neues Teil: ${A.ort} gestrichelt zu sehen, bis du „${$("planAdd").textContent}“ drückst.`;
+  fs.textContent = it ? (!wand&&boxenGleich()?`Du bearbeitest alle ${P.items.length} Boxen ${A.ort}.`:`Du bearbeitest Teil ${nr(it)} ${A.ort}.`) : `Neues Teil: ${A.ort} gestrichelt zu sehen, bis du „${$("planAdd").textContent}“ drückst.`;
 
   // 3D: Netze aus dem Zwischenspeicher an ihre Stelle setzen
   const parts=rects.map(r=>{ const b=r.e.bb; if(!r.e.geo&&renderer) r.e.geo=meshGeo(r.e.mesh);

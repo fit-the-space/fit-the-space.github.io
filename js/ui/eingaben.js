@@ -16,6 +16,7 @@ function eingabeUmschalten(e){ const k=state.kette;
 function eingabeTitel(e,g){ return e.art==="netz"?netzWort(e):e.art==="normteil"?"Normteil · Schraube":e.art==="querschnitt"?`Querschnitt ${e.seite.toUpperCase()} · ${e.seite==="a"?"unten":"oben"}`:KATALOG.eingaben[e.art].name+(g?` · ${KAT_B[g.b].name}`:""); }
 function eingabenZeichnen(box){
   const k=state.kette, g=grundVon(k), pk=pruefeKette(k);
+  const bs=boxenSchalter(); if(bs) box.appendChild(bs);   // Prompt 213: gilt für Maße und Bauschritte, deshalb ganz oben
   // Prompt 171: Beim Halter um den Gegenstand dieselbe Wahl wie im Köcher, damit man zurück zu Mulde oder lose kommt
   if(g&&g.b==="formhalter"){ const c=document.createElement("div"); c.className="eingabe-karte"; c.appendChild(koecherArtSegment("form")); box.appendChild(c); }
   // Prompt 172: Maße-Karte (mit der Wahl „Wie steht der Gegenstand darin?“) immer oben, Gegenstände darunter – sonst springt die

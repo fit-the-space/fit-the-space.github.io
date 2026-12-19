@@ -6101,3 +6101,40 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Screenshot:** prompt-log-bilder/212-masse-laptop.png, 212-masse-handy.png, 212-varianten-masse.png, 212-varianten-gleiche-boxen.png
 
 **Commit-Nachricht:** Prompt 212: Maße im Bild heißen wie in den Feldern
+
+
+## Prompt 213 – Boxen im Kasten: Alle gleich oder Unterschiedlich (19.12.2026)
+
+**Prompt:**
+> Ich bin da noch nicht so ganz mit konform. Alle gleichen. Was soll der Schalter jetzt genau können? Ich habe 3 Boxen. Entweder möchte ich sie alle gleich haben oder ich möchte sie unterschiedlich haben. Was macht der Schalter? Entweder alle gleichen oder nur dieses Teil. Finde ich sehr missverständlich.
+
+**Prompt:**
+> Ja, so einbauen
+
+**Entscheidung:** Claudes Entwurf „Nur Teil 3 / Alle 3 gleichen“ beschrieb, wofür die nächste Änderung gilt. Lioba fand das missverständlich. Der Schalter fragt jetzt nach dem Ergebnis: „Boxen im Kasten: Alle gleich | Unterschiedlich“.
+
+**Was sich geändert hat:**
+- Ab zwei Boxen im Kasten steht der Schalter über den Maßen, sobald eine Box ausgewählt ist. Am Anfang gilt „Alle gleich“: Maße, Zusätze und Beschriftung ändern sich bei allen Boxen.
+- Bei „Unterschiedlich“ ändert sich nur die ausgewählte Box. Die App merkt sich das. Kommt eine andere Box dazu, springt der Schalter von selbst dorthin.
+- Zurück auf „Alle gleich“ macht alle Boxen wie die ausgewählte und sagt das. „Rückgängig“ holt die anderen Maße zurück.
+- Werden alle Boxen größer, rücken sie auseinander, solange Platz ist.
+
+**Fehler beim Testen, behoben:** Gestapelte Boxen rutschten aus dem Kasten, wenn sie beim Verlängern eine Nachbarbox berührten.
+
+**Grenzen:** Der Schalter gilt für den Kasten, nicht für Halter an der Wand. Bei zwei großen und drei kleinen Boxen ändert man jede einzeln.
+
+**Geprüft:** Ändern, Umschalten, Rückgängig, Stapeln, voller Kasten, neuer Wunsch und Leeren am Laptop; Bearbeiten am Handy (390 × 844), Ansicht auch auf 320 × 568 dunkel. Keine Konsolenfehler.
+
+**Betroffene Dateien:** js/ui/anordnung.js, js/ui/eingaben.js, js/main.js, js/kette/verlauf.js, docs/wortliste.md, docs/ux-pruefung.md, index.html und Testseiten (Version 213)
+
+**Screenshot:** prompt-log-bilder/213-alle-gleich.png, 213-unterschiedlich.png, 213-handy.png
+
+**Commit-Nachricht:** Prompt 213: Boxen im Kasten alle gleich oder unterschiedlich
+
+### Etappe: User-Experience-Prüfung, wichtige Punkte (Prompts 210–213, 19.12.2026)
+
+**Ziel:** Herausfinden, wo neue Nutzer stocken, und die wichtigsten Hürden beseitigen.
+**Ergebnis:** 14 Befunde, die fünf wichtigen sind behoben: Halter nach Maß im Chat, ehrliche Chat-Antworten, Beschriftung beim Köcher, gleiche Maßnamen in Feldern und Bild, gleiche oder unterschiedliche Boxen.
+**Schlüssel-Prompt:** Nr. 213 – Liobas Nachfrage machte aus einem technisch gedachten Schalter einen verständlichen.
+**Schwierigkeiten:** Der Chat-Dienst war beim Testen zeitweise nicht erreichbar. Bei den Maßen und beim Schalter hat Lioba anders entschieden als von Claude vorgeschlagen.
+**Präsentationstauglich:** ja, 212-varianten-gleiche-boxen.png neben 213-alle-gleich.png zeigt den Weg vom Entwurf zur Lösung.

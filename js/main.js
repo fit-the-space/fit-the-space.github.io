@@ -42,7 +42,7 @@ function update(){
   if(moved||rangeLimits(v)!==shownLimits) renderFields();
   // Anordnung: Ist ein Teil ausgewählt, übernimmt es die Werte
   const P=state.plan[state.page], selId=P.on?P.sel:P.edit, sel=(P.on||P.edit!=null)&&P.items.find(i=>i.id===selId);
-  if(sel&&sel.type===state.type) sel.v=clone(v);
+  teilUebernehmen(P,sel,v);   // Prompt 213: bei „Alle gleich“ alle Boxen im Kasten
   // Bauteil für einen Gegenstand: Maße aus den Gegenständen (Köcher, Kiste „passend“), Halter kennt seinen Gegenstand
   const vorher=[v.L,v.B,v.H,v.T].join(), vor=gegenstandVorbereiten(v);
   if([v.L,v.B,v.H,v.T].join()!==vorher) renderFields();   // automatische Maße auch in der Eingaben-Karte zeigen
