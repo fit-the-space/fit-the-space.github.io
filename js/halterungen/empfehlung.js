@@ -24,7 +24,7 @@ function recommend(type,v,model){
   // Boxen: keine Last an der Wand, PLA reicht; nur Druckraum prüfen und Innenmaß nennen
   if(model.box){ bedAlert(model,alerts); const [a,b,h]=model.box.innen;
     return {mat:MATERIALIEN[0], walls:3, infill:0.15, text:"PLA · 3 Wände, 15 % Füllung",
-      detail:`Innenmaß ${mmDE(a)} × ${mmDE(b)} × ${mmDE(h)} mm, fasst etwa ${model.box.liter.toLocaleString("de-DE",{maximumFractionDigits:model.box.liter<1?2:1})} l.${model.box.lid?" Box und Deckel liegen nebeneinander in einer Datei.":""}`}; }
+      detail:`Innenmaß ${mmDE(a)} × ${mmDE(b)} × ${mmDE(h)} mm, fasst etwa ${model.box.liter.toLocaleString("de-DE",{maximumFractionDigits:model.box.liter<1?2:1})} l.${model.box.lid?" Box und Deckel sind zwei Teile: im Export einzeln herunterladen, nacheinander drucken.":""}`}; }
   // Adapter (Fit the Space): keine Last, aber dicht – genug Wände, damit keine Luft durch die Wand zieht
   if(model.adapter){ bedAlert(model,alerts); const a=model.adapter;
     return {mat:MATERIALIEN[0], walls:3, infill:0.15, text:"PLA · 3 Wände, 15 % Füllung",
@@ -75,6 +75,18 @@ function filamentUse(vol,area,rec){
 /* Druckraum in der empfohlenen Druckrichtung: Grundfläche a × b (auch um 90° gedreht) und Höhe c.
    printDims: was tatsächlich gedruckt wird (z. B. Box und Deckel nebeneinander) */
 function bedAlert(model,alerts){
+  /* Prompt 180: Box und Deckel sind zwei eigene Teile. Im Export kommen sie einzeln aufs Druckbett – passen sie nicht
+     zusammen auf eines, auf zwei (nacheinander drucken). Deshalb wird hier jedes Teil für sich geprüft, nicht beide nebeneinander. */
+  const T=model.teile||[];
+  if(model.box&&model.box.lid&&!model.unterteilt&&T.length>1){ const {x:L,y:B,z:Hd}=state.bed;
+    model.bettStuecke=T.map((t,i)=>({name:i?"der Deckel":"die Box",dims:i?[t.bb[1]-t.bb[0],t.bb[3]-t.bb[2],t.bb[5]-t.bb[4]]:model.dims}));
+    const zuGross=model.bettStuecke.map(s=>{ const [a,b,c]=s.dims, flaeche=(a<=L&&b<=B)||(a<=B&&b<=L), hoehe=c<=Hd; return {...s,flaeche,hoehe}; }).filter(s=>!s.flaeche||!s.hoehe);
+    if(!zuGross.length) return;
+    const s=zuGross[0], [a,b,c]=s.dims, beide=zuGross.length>1;
+    alerts.push({id:"bett",kurz:s.hoehe?"Größer als das Druckbett":s.flaeche?"Zu hoch für den Drucker":"Größer als der Drucker", lang:
+      `Box und Deckel werden einzeln gedruckt. ${s.name[0].toUpperCase()+s.name.slice(1)} braucht beim Drucken (${model.dir}) eine Fläche von ${mmDE(a)} × ${mmDE(b)} mm und ist ${mmDE(c)} mm hoch${beide?", der Deckel ist ebenfalls zu groß":""}. Dein Drucker ist auf ${mmDE(L)} × ${mmDE(B)} mm und ${mmDE(Hd)} mm Höhe eingestellt. Kleiner machen, in Teilen drucken oder unter „Drucker“ die Maße deines Druckers eintragen.`});
+    return; }
+  model.bettStuecke=null;
   const [dx,dy,dz]=model.printDims||model.dims, [a,b,c]=model.dir==="Boden unten"?[dx,dy,dz]:model.dir==="Rückwand unten"?[dx,dz,dy]:[dy,dz,dx], {x:L,y:B,z:Hd}=state.bed;
   const flaeche=(a<=L&&b<=B)||(a<=B&&b<=L), hoehe=c<=Hd;
   if(!flaeche||!hoehe) alerts.push({id:"bett",kurz:hoehe?"Größer als das Druckbett":flaeche?"Zu hoch für den Drucker":"Größer als der Drucker", lang:

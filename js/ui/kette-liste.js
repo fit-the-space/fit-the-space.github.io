@@ -97,8 +97,8 @@ function ketteZeichnen(box,voll){
   gruppe("Ergebnis");
   const v=state.v[state.type]||{};
   const ne=netzEingabe(k), mitTeil=!!g||!!(ne&&ne.rolle==="modell"), anz=ketteAnzahl(k);
-  const extra=!g?"":hatZusatz(k,"deckel")?"Box und Deckel liegen nebeneinander in einer Datei.":v.txt&&v.relief!=="vertieft"?"Die Beschriftung wird ein eigenes Teil in der 3MF-Datei – so lässt sie sich in einer zweiten Farbe drucken.":"";
-  const kurz=!mitTeil?"–":(anz>1?`${anz} Teile`:"1 Teil")+(extra?" · "+(hatZusatz(k,"deckel")?"Box und Deckel nebeneinander":"Beschriftung als eigenes Teil (3MF)"):"");
+  const extra=!g?"":hatZusatz(k,"deckel")?"Box und Deckel sind zwei Teile. Im Export lädst du sie einzeln herunter; passen sie nicht zusammen auf ein Druckbett, kommen sie auf zwei – du druckst sie nacheinander.":v.txt&&v.relief!=="vertieft"?"Die Beschriftung wird ein eigenes Teil in der 3MF-Datei – so lässt sie sich in einer zweiten Farbe drucken.":"";
+  const kurz=!mitTeil?"–":(anz>1?`${anz} Teile`:"1 Teil")+(extra?" · "+(hatZusatz(k,"deckel")?"Box und Deckel als zwei Teile":"Beschriftung als eigenes Teil (3MF)"):"");
   const hinweis=t=>{ const p=document.createElement("p"); p.className="ergebnis-text"; p.textContent=t; box.appendChild(p); };
   if(!(voll&&mitTeil)) hinweis(kurz);
   // Prompt 104: Stückzahl – so oft kommt das Bauteil im Export aufs Druckbett

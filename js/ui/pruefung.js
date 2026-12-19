@@ -98,7 +98,10 @@ function zeigePruefung(model,mesh,v,extra){
         [false,`Dünnste Wand etwa ${mmT(Math.round(w.mm*10)/10)} mm`,`Am Modell ${quelle}: Einige Stellen sind dünner als ${mmT(KATALOG.wandMin)} mm und können brüchig werden oder im Slicer verschwinden. Bei Scans können auch Rauschen und dünne Scan-Fehler der Grund sein. „Wände verdicken“ schiebt die ganze Oberfläche etwas nach außen – Öffnungen werden dabei etwas enger.`,knopfVerdicken(w.mm)]); }
     else if(isFinite(wand)) zeilen.push(wand>=KATALOG.wandMin-1e-9?[true,`Wandstärke ${mmT(wand)} mm`,"","Wandstärke"]:[false,`Wandstärke ${mmT(wand)} mm ist sehr dünn`,`Unter ${mmT(KATALOG.wandMin)} mm (drei Bahnen mit 0,4-mm-Düse) wird die Wand leicht brüchig oder bekommt Lücken. Wandstärke erhöhen.`,knopfWandstaerke(v,model.versetzt)]);
     const bett=(model.alerts||[]).find(a=>a.id==="bett"), d=model.printDims||model.dims; if(bett) bettZeile=bett.kurz;
-    zeilen.push(bett?[false,bett.kurz,bett.lang,knopfBauraum()]:[true,`Außenmaß ${d.map(mmT).join(" × ")} mm passt in den Bauraum`,"","Bauraum"]);
+    // Prompt 180: Box und Deckel je für sich (im Export einzeln auf dem Druckbett)
+    const S=model.bettStuecke;
+    zeilen.push(bett?[false,bett.kurz,bett.lang,knopfBauraum()]:S?[true,`Box ${S[0].dims.map(mmT).join(" × ")} mm und Deckel ${S[1].dims.map(mmT).join(" × ")} mm passen je in den Bauraum`,"","Bauraum"]
+      :[true,`Außenmaß ${d.map(mmT).join(" × ")} mm passt in den Bauraum`,"","Bauraum"]);
     if(mesh){ const u=ueberhang(mesh,model,current&&current.h); model.ueberhang=u;
       const kleinTxt=u.klein?` Kleine Stellen bis ${UEBERHANG_KLEIN} mm (z. B. die Oberseite von Schraub- oder Steck­löchern) und schmale Stufen bis ${mmDE(UEBERHANG_SCHMAL)} mm (z. B. am Stapelfuß) druckt der Drucker ohne Stütze, sie zählen nicht.`:"";
       if(!u.stellen.length) zeilen.push([true,`Kein Überhang, der Stützen braucht`+(u.klein?(u.klein>9?" (nur kleine Stellen, unbedenklich)":` (${u.klein} kleine Stelle${u.klein>1?"n":""} unbedenklich)`):""),"","Überhang"]);

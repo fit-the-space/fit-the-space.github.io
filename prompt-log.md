@@ -5033,3 +5033,29 @@ Geprüft am Handy 390 × 844: fünfmal zwischen allen drei Arten gewechselt, Rei
 **Dateien:** js/chat/chat.js, index.html, manifest.webmanifest, tests/umriss-test.html, tests/vermittler-test.html (v=179), prompt-log.md
 
 **Commit-Nachricht:** Prompt 178–179: Testdurchlauf, Chat ändert nur das Verlangte
+
+## Prompt 180 – Box und Deckel als zwei Teile prüfen (19.12.2026)
+
+**Prompts:**
+> Wir können als nächstes Punkt 3 machen. Ich denke, gerade bei der Box mit Deckel wäre es natürlich okay, wenn es als 2 Einzelteile runtergeladen wird, weil es ja auch 2 physische Einzelteile sind. Und wenn es die Möglichkeit gibt, wenn der Drucker zu klein ist, dass man sie auf 2 verschiedenen Druckbett platziert, ist auch okay, weil man kann sie ja nacheinander drucken. Man muss ja nicht gleichzeitig drucken.
+
+**Ursache:** Der Export trennte Box und Deckel schon in zwei Teile und verteilte sie auf Druckbetten. Nur die Laufende Prüfung im Schritt Anpassen maß beide nebeneinander als ein Teil (z. B. 160 + 10 + 160 = 330 mm) und meldete „Größer als das Druckbett“ mit dem Vorschlag „In Teile unterteilen“.
+
+**Änderung:**
+- js/halterungen/empfehlung.js, bedAlert: Bei Box mit Deckel wird jedes Teil für sich geprüft. Passen beide einzeln, gibt es keine Warnung. Ist eines zu groß, nennt die Warnung, welches („Box und Deckel werden einzeln gedruckt. Die Box braucht …“).
+- js/ui/pruefung.js: Bestandene Zeile „Box 160 × 110 × 80 mm und Deckel 160 × 110 × 7 mm passen je in den Bauraum“.
+- js/ui/kette-liste.js und empfehlung.js: Statt „Box und Deckel liegen nebeneinander in einer Datei“ steht jetzt, dass es zwei Teile sind, die man im Export einzeln herunterlädt und notfalls auf zwei Druckbetten nacheinander druckt.
+
+**Geprüft:** Laptop, Drucker A1 mini (180 × 180 mm): Box 160 × 110 × 80 mit Steckdeckel → keine Warnung; Export zeigt „Alle 2 Druckbetten speichern“, Box und Deckel einzeln zum Herunterladen. Box 200 mm → Warnung nennt die Box, „Länge zu groß: max. 180 mm“ am Feld. Handy 390 dunkel: Box 150 mm mit Deckel, Hinweis unter „Ergebnis“ gut lesbar, Bauraum bestanden. Keine Fehler in der Konsole.
+
+**Offen:** Die Maß-Anzeige in der Vorschau misst Box und Deckel zusammen („B 310 mm“).
+
+**Bilder:** 180-box-deckel-passt-laptop.jpg, 180-export-zwei-druckbetten-laptop.jpg, 180-ergebnis-zwei-teile-handy-dunkel.jpg
+
+**Dateien:** js/halterungen/empfehlung.js, js/ui/pruefung.js, js/ui/kette-liste.js, index.html, manifest.webmanifest, tests/umriss-test.html, tests/vermittler-test.html (v=180), prompt-log.md
+
+**Commit-Nachricht:** Prompt 180: Box und Deckel als zwei Teile prüfen
+
+### Etappen-Zusammenfassung Prompts 178–180: Testdurchlauf und erste Fehler
+
+Ein kompletter Testdurchlauf am Laptop und Handy (Prompt 178) ergab einen Fehlerbericht mit 17 Punkten und Hinweisen zur Wortwahl. Daraus behoben: Der Chat ändert im Schritt Anpassen nur noch das Verlangte und vergisst keine Bauschritte mehr (179), Box und Deckel gelten als zwei Teile und werden einzeln aufs Druckbett geprüft (180). Gelernt: Das Sprachmodell hält sich nicht zuverlässig an „Kette übernehmen“ – die App muss den bestehenden Bauplan selbst schützen. Offen aus dem Bericht u. a.: Teile nach dem Neuladen weg, „3 Fächer“ wird 3 × 3, Titel „noch ohne Text“, Wortwahl.
