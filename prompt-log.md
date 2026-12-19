@@ -5861,3 +5861,28 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Dateien:** css/style.css, js/ui/schritte.js, js/start/startbild.js, index.html, docs/wortliste.md, docs/designpruefung.md, Versionsnummer 202
 
 **Commit-Nachricht:** Prompt 202: Untere Leiste am Handy aufgeräumt
+
+
+## Prompt 203 – Filmauswahl am Handy in zwei Reihen (19.12.2026)
+
+**Prompts:**
+> Varianten zeigen
+
+> a
+
+**Entscheidung:** Drei Varianten standen zur Wahl (A: zwei Reihen mit je drei Filmen, B: eine Reihe zum Wischen, C: Auswahl unter dem Film). Lioba hat A gewählt.
+
+**Was sich geändert hat** (Punkt 11 der Designprüfung, dazu ein Teil von Punkt 15):
+- Die sechs Filme stehen am Handy und auf schmalen Tablets in zwei Reihen, mit größeren Bildern und 12 statt 10 px Schrift. Kein Name ist mehr abgeschnitten, „Foto und Kamera“ bricht auf kleinen Handys um.
+- Der Film schließt direkt an die Auswahl an, die Lücke dazwischen ist weg.
+- „Einzelteil“ und „Kasten“ auf der Vorschau haben am Handy 12 statt 10 px Schrift.
+
+**Schwierigkeiten:** Im Entwurf war „Foto und Kamera“ auf dem kleinsten Handy noch abgeschnitten, beim Einbau behoben. Aufgefallen, aber nicht geändert: Im quer gehaltenen Handy verdeckt die Knopfleiste einen Teil des Textes unter dem Film (war vorher schon so).
+
+**Getestet:** 320 × 568, 375 × 667, 390 × 844, 600 × 800, 768 × 1024, 844 × 390 und 1280 × 800, teils hell, teils dunkel; Film wechseln, Einzelteil und Kasten; keine Fehler in der Konsole. Nicht getestet: echtes Handy, Safari.
+
+**Bilder:** 203-filmauswahl-varianten.png, 203-umschalter.png, 203-filmauswahl.png
+
+**Dateien:** css/startbild.css, css/style.css, docs/designpruefung.md, Versionsnummer 203
+
+**Commit-Nachricht:** Prompt 203: Filmauswahl am Handy in zwei Reihen

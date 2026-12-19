@@ -246,7 +246,7 @@ label.num input[type=text]{font:500 15px var(--body)}
   /* ohne eigenen Rahmen, als ruhige Pille auf der Vorschau, mit Abstand zum Rand der Vorschau und des Bildschirms */
   .viewmode{order:1;position:sticky;top:6px;z-index:6;align-self:flex-start;min-width:0;width:auto;height:36px;box-sizing:border-box;margin:0 0 calc(-36px - 12px) 10px;transform:translateY(10px);
     border:0;border-radius:999px;padding:3px;gap:2px;background:var(--soft);overflow:visible}
-  .viewmode button{font-size:10px;padding:0 12px;border:0!important;border-radius:999px;background:transparent;line-height:30px}
+  .viewmode button{font-size:12px;padding:0 12px;border:0!important;border-radius:999px;background:transparent;line-height:30px}
   .viewmode button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
   .viewmode button{white-space:nowrap}
   .bed .tag{display:none}
