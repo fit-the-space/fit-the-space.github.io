@@ -6867,3 +6867,26 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 **Screenshot:** prompt-log-bilder/244-vorschau-vorher-nachher.png
 
 **Commit-Nachricht:** Prompt 244: Zwölf Punkte aus der zweiten Designprüfung
+
+## Prompt 245 – Handy-Vorschau: Legende zum Antippen (19.12.2026)
+
+**Prompts:**
+> Ja, Varianten zeigen
+
+> b
+
+(Antworten auf die Frage nach Varianten für die Handy-Vorschau und auf die Wahl zwischen A „Leiste unter dem Bild“, B „Legende zum Antippen“ und C „Ein Knopf Ansicht“.)
+
+**Was sich geändert hat:**
+- Am Handy steht die Legende als Leiste unten im Bild. Ein Tipp auf „Bauteil“, „Gegenstand“, „Fingermulde“, „Beispiel“, „Ausschnitt“ oder „Überhang“ blendet das Teil aus, ein zweiter wieder ein.
+- „Beides / Bauteil / Gegenstand“ und „Fingermulde ausblenden“ gibt es am Handy nicht mehr. Die Maße stehen unten links als einfacher Text.
+- Es bleibt immer etwas zu sehen: Blendet man das Letzte aus, kommt das andere zurück.
+- Am Laptop ist alles wie vorher.
+
+**Geprüft:** 390 × 844 hell, 320 × 568 dunkel und Laptop 1280 × 800, mit Box und Gegenstand, Köcher mit Türhaken, Ausschneiden, Kasten und Export. Keine Fehler, keine verdeckten Einträge.
+
+**Betroffene Dateien:** js/ui/vorschau3d.js, js/ui/schritte.js, css/style.css, index.html, docs/wortliste.md, docs/designpruefung-2.md, Versionsnummer 245
+
+**Screenshots:** prompt-log-bilder/245-varianten-handy-vorschau.png, prompt-log-bilder/245-legende-zum-antippen.png
+
+**Commit-Nachricht:** Prompt 245: Legende zum Antippen am Handy

@@ -25,7 +25,7 @@ function resize(){ if(!renderer)return; const w=bed.clientWidth,h=bed.clientHeig
 /* Prompt 120: Auf der Vorschau liegen Umschalter – „Einzelteil / Wand“ (nur Handy, oben) und „Beides / Bauteil / Gegenstand“ (unten).
    freiraum liefert, wie viel sie oben und unten verdecken; das Teil wird in die Mitte des freien Bereichs gerückt und passend verkleinert. */
 const schmal=matchMedia("(max-width:820px)");
-function freiraum(){ const o=schmal.matches?$("viewMode").offsetHeight:0, u=$("zeigen").offsetHeight; return [o?o+12:0,u?u+(schmal.matches?10:14):0]; }
+function freiraum(){ const o=schmal.matches?$("viewMode").offsetHeight:0, u=$("zeigen").offsetHeight||$("zeigLeiste").offsetHeight; return [o?o+12:0,u?u+(schmal.matches?10:14):0]; }
 // Abstand so, dass auch hohe oder breite Halterungen ganz ins Bild passen
 /* Prompt 187: fitBox = Quader des gezeigten Teils (aus show/showNetz; in Anordnung und Druckbett null). Die Kugel um das Teil
    reicht bei hohen, schmalen Teilen in einem flachen Fenster nicht (Köcher bei offener Druckerliste: oben am Rand, Maßzahlen
@@ -64,7 +64,7 @@ function masseKnopfSetzen(s){ const k=$("masseKnopf"); if(!k) return; if(!s){ k.
   const an=masseSichtbar(), r=v=>mmDE(Math.round(v)), N=masseNamen();
   k.hidden=false; k.setAttribute("aria-pressed",String(an));
   // Prompt 141: Buchstaben wie an den Maßlinien statt eines Pfeils
-  k.textContent=an?"Maße ausblenden":`${N[0][0]} ${r(s.x)} · ${N[1][0]} ${r(s.y)} · ${N[2][0]} ${r(s.z)} mm`;
+  k.textContent=an?"Maße ausblenden":`${N[0][0]}\u00a0${r(s.x)}\u00a0· ${N[1][0]}\u00a0${r(s.y)}\u00a0· ${N[2][0]}\u00a0${r(s.z)}\u00a0mm`;   // umbrechen nur zwischen den Maßen (kleines Handy)
   k.title=an?"Maßlinien ausblenden":`Maßlinien am Bauteil zeigen – ${N.map(n=>n[0]+" "+n).join(", ")}`; }   // Prompt 194
 $("masseKnopf")?.addEventListener("click",()=>{ masseAn=!masseSichtbar(); if(masse) for(const m of masse) m.lin.visible=masseSichtbar(); masseKnopfSetzen(masse&&masse.s); draw(); });
 schmal.addEventListener("change",()=>{ if(masseAn===null&&masse){ for(const m of masse) m.lin.visible=masseSichtbar(); masseKnopfSetzen(masse.s); } });
@@ -125,7 +125,7 @@ function ghostMesh(gs,mat){
   return out;
 }
 // Alte Darstellung entfernen; Netze aus dem Zwischenspeicher der Anordnung (keep) bleiben erhalten
-function clearGroup(){ $("legendSchnitt").hidden=$("schnittHinweis").hidden=$("schnittKnopf").hidden=true; licht.intensity=0.65; masse=null; masseKnopfSetzen(null); /* Prompt 176: kein altes Maß ohne Bauteil */ if(masseEbene) masseEbene.innerHTML=""; { const t=$("masseText"); if(t) t.textContent=""; } while(group.children.length){const c=group.children.pop(); if(!c.userData.keep) c.geometry&&c.geometry.dispose(); c.material&&c.material.dispose();} }
+function clearGroup(){ $("zeigLeiste").hidden=true; bed.classList.remove("mit-leiste"); $("legendSchnitt").hidden=$("schnittHinweis").hidden=$("schnittKnopf").hidden=true; licht.intensity=0.65; masse=null; masseKnopfSetzen(null); /* Prompt 176: kein altes Maß ohne Bauteil */ if(masseEbene) masseEbene.innerHTML=""; { const t=$("masseText"); if(t) t.textContent=""; } while(group.children.length){const c=group.children.pop(); if(!c.userData.keep) c.geometry&&c.geometry.dispose(); c.material&&c.material.dispose();} }
 /* Prompt 244: Über scharfe Kanten wird die Beleuchtung nicht gerundet, sonst bekommen große ebene Flächen geladener Modelle dunkle
    Flecken. Jeder Eckpunkt wird so oft angelegt, wie er verschiedene Flächenrichtungen hat; die Reihenfolge der Dreiecke bleibt.
    Netze aus dem Rechenraster (mesh.raster) haben feine, gerundete Kanten und bleiben wie bisher. */
@@ -150,6 +150,36 @@ function meshGeo(mesh){
 /* Fit the Space: Liegt ein geladener Gegenstand im Bauteil (z. B. im Kasten), wählt der Umschalter auf der Vorschau,
    was zu sehen ist: beides (Bauteil durchscheinend), nur das Bauteil oder nur der Gegenstand. */
 let zeigen="beides";
+/* Prompt 245 (Variante B): Am Handy ist die Legende zugleich der Schalter. Jeder Eintrag (Bauteil, Gegenstand oder Beispiel, Fingermulde oder
+   Ausschnitt, Überhang) steht in einer Leiste unten im Bild; Antippen blendet aus und wieder ein. Es bleibt immer etwas zu sehen: Wer das
+   Letzte ausblendet, bekommt das andere zurück. Bauteil und geladener Gegenstand laufen über „zeigen“ wie am Laptop, Fingermulde und Ausschnitt
+   über schnittAus, der Rest über teilAus. Ab zwei Einträgen; sonst bleibt die Legende oben rechts. */
+const teilAus=new Set(); let teilAusFuer="";
+const rolleVon=o=>o.userData.schnitt?"schnitt":o.userData.rolle;
+const netzDabei=()=>!$("zeigen").hidden;
+function leisteZeichnen(){
+  const L=$("zeigLeiste"), da=k=>group.children.some(o=>rolleVon(o)===k), an=k=>group.children.some(o=>rolleVon(o)===k&&o.visible);
+  const E=[["teil",$("legendModel").textContent,"var(--model)"],["geist",$("legendGhostText").textContent,$("legendGhostDot").style.background],["schnitt",$("legendSchnittText").textContent,$("legendSchnittPunkt").style.background],["ueber","Überhang","var(--alert-bg)"]]
+    .filter(([k])=>da(k)&&!(k==="geist"&&$("legendGhost").hidden));
+  const zu=!schmal.matches||state.schritt!=="anpassen"||E.length<2; L.hidden=zu; bed.classList.toggle("mit-leiste",!zu); L.classList.toggle("vier",E.length>3);
+  const fokus=document.activeElement&&L.contains(document.activeElement)?document.activeElement.dataset.was:null;
+  L.replaceChildren(...(zu?[]:E.map(([k,t,f])=>{ const b=document.createElement("button"), i=document.createElement("i"); b.type="button"; b.dataset.was=k; i.style.background=f; b.append(i,t);
+    b.setAttribute("aria-pressed",String(an(k))); b.title=`${t} ${an(k)?"ausblenden":"einblenden"}`; b.addEventListener("click",()=>leisteTippen(k,an(k),E.map(e=>e[0]))); return b; })));
+  if(fokus) L.querySelector(`[data-was="${fokus}"]`)?.focus();
+}
+function leisteTippen(k,war,alle){
+  const stelle=w=>document.querySelector(`#zeigen button[data-zeigen="${w}"]`).click();
+  if(netzDabei()&&(k==="teil"||k==="geist")) return stelle(!war?"beides":k==="teil"?"gegenstand":"bauteil");
+  if(netzDabei()&&k==="ueber"&&zeigen==="gegenstand"){ teilAus.delete(k); return stelle("beides"); }
+  if(k==="schnitt") schnittAus=war; else if(war) teilAus.add(k); else teilAus.delete(k);
+  if(!netzDabei()&&alle.every(a=>a==="schnitt"?schnittAus:teilAus.has(a))){ teilAus.clear(); schnittAus=k==="schnitt"; if(k!=="schnitt") teilAus.add(k); }
+  teileSchalten(); if(alle.includes("schnitt")) schnittSchalten(); else leisteZeichnen(); draw();
+}
+// Ausgeblendetes nach dem Neuzeichnen wieder ausblenden; ein anderes Bauteil fängt mit allem sichtbar an. Am Laptop gilt die Wahl nicht.
+function teileSchalten(){ const fuer=state.type+netzDabei(); if(fuer!==teilAusFuer){ teilAusFuer=fuer; teilAus.clear(); }
+  const nurG=netzDabei()&&zeigen==="gegenstand", netz=netzDabei();
+  for(const o of group.children){ const r=o.userData.rolle; if(!r||netz&&r!=="ueber") continue; o.visible=!(schmal.matches&&teilAus.has(r))&&!(r==="ueber"&&nurG)&&!(o.userData.beispiel&&group.children.some(q=>q.userData.schnitt)); } }
+schmal.addEventListener("change",()=>schedule());
 /* Prompt 200: Durchscheinende Platzhalter (noch kein Gegenstand geladen) heißen überall „Beispiel“, der Punkt der Legende hat ihre
    Farbe. Geladenes heißt „Gegenstand“, beim Weg „Modell ändern“ „Modell“ (Prompt 196). */
 const geistEcht=m=>m.ghost.some(g=>g.k==="netz"||g.fest);
@@ -167,20 +197,20 @@ function show(model,mesh,textMesh,ueberTri){
   const zwei=!!model.text&&state.format==="3mf";
   document.querySelector(".legend i").style.background=zwei?state.farben.teil:"var(--model)";
   const hauptteil=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:new THREE.Color(zwei?state.farben.teil:cssColor("--model")),roughness:0.6,metalness:0.02,transparent:durch,opacity:durch?0.4:1,depthWrite:!durch}));
-  hauptteil.visible=!nurGegenstand; group.add(hauptteil);
+  hauptteil.visible=!nurGegenstand; hauptteil.userData.rolle="teil"; group.add(hauptteil);
   // Fit the Space: Überhang-Dreiecke in Warnfarbe über das Bauteil legen (gleiche Eckpunkte, nur ausgewählte Dreiecke)
   $("legendUeber").hidden=!ueberTri;
   if(ueberTri){ const von=geo.getIndex().array, idx=new Uint32Array(ueberTri.length*3); ueberTri.forEach((t,i)=>{ idx[3*i]=von[3*t]; idx[3*i+1]=von[3*t+1]; idx[3*i+2]=von[3*t+2]; });
     const g2=new THREE.BufferGeometry(); g2.setAttribute("position",geo.getAttribute("position")); g2.setIndex(new THREE.BufferAttribute(idx,1)); g2.computeVertexNormals();
     const o=new THREE.Mesh(g2,new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--alert-bg")),roughness:0.6,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
-    o.userData.ueber=true; o.visible=!nurGegenstand; group.add(o); }
+    o.userData.ueber=true; o.userData.rolle="ueber"; o.visible=!nurGegenstand; group.add(o); }
   // Beschriftung in der zweiten Farbe (am Ende eingefügt, damit die Kamera weiter am Bauteil ausgerichtet wird)
   const textObj=textMesh?new THREE.Mesh(meshGeo(textMesh),new THREE.MeshStandardMaterial({color:new THREE.Color(zwei?state.farben.text:cssColor("--ink")),roughness:0.5})):null;
   const gmat=new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--ghost")),transparent:true,opacity:0.4,depthWrite:false,roughness:0.8});
   // Geladener Gegenstand: kräftig grau, damit er im Bauteil gut zu sehen ist
   const nmat=new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--ghost")),roughness:0.7,metalness:0.02});
-  for(const g of model.ghost) ghostMesh([g],g.k==="netz"||g.fest?nmat:gmat).forEach(m=>{ if(g.k==="netz") m.visible=!nurBauteil; else if(!g.fest) m.userData.beispiel=true; group.add(m); });
-  if(textObj) textObj.visible=!nurGegenstand;
+  for(const g of model.ghost) ghostMesh([g],g.k==="netz"||g.fest?nmat:gmat).forEach(m=>{ if(g.k==="netz") m.visible=!nurBauteil; else if(!g.fest) m.userData.beispiel=true; m.userData.rolle="geist"; group.add(m); });
+  if(textObj){ textObj.visible=!nurGegenstand; textObj.userData.rolle="teil"; }
   const b=model.bb, size=Math.max(b[1],b[3])*1.8, div=Math.max(4,Math.round(size/10));
   const grid=new THREE.GridHelper(div*10,div,new THREE.Color(cssColor("--grid")),new THREE.Color(cssColor("--grid")));
   grid.rotation.x=Math.PI/2; grid.position.set(b[1]/2,b[3]/2,Math.min(0,...model.ghost.map(g=>g.z0))-0.1); group.add(grid);
@@ -196,7 +226,7 @@ function show(model,mesh,textMesh,ueberTri){
      statt beide zusammenzuzählen („B 410 mm“). */
   const nurBox=model.box&&model.box.lid&&!model.unterteilt&&(model.teile||[]).length>1&&model.dims;
   masseSetzen(nurGegenstand?null:new THREE.Box3(new THREE.Vector3(b[0],b[2],b[4]),new THREE.Vector3(nurBox?b[0]+model.dims[0]:b[1],b[3],b[5])),!!nurBox);
-  draw();
+  teileSchalten(); leisteZeichnen(); draw();
 }
 
 /* Prompt 221 (Variante A): Solange „Loch oder Mulde ausschneiden“ aufgeklappt ist, sieht man, was weggeschnitten wird: durchsichtig
@@ -208,7 +238,7 @@ function schnittPruefen(){ const x=offenesGlied(g=>g.op==="abziehen"||g.op==="ei
    immer zu sehen; ausgeblendet bleibt sie, solange er offen ist – auch beim Verstellen der Regler. */
 let schnittAus=false;
 function schnittSchalten(){ const k=$("schnittKnopf"), w=$("legendSchnittText").textContent; for(const o of group.children) if(o.userData.schnitt) o.visible=!schnittAus;
-  $("legendSchnitt").hidden=schnittAus; k.hidden=false; const tun=schnittAus?"einblenden":"ausblenden"; k.textContent=matchMedia("(max-width:374px)").matches?tun[0].toUpperCase()+tun.slice(1):`${w} ${tun}`; k.setAttribute("aria-label",`${w} ${tun}`);   /* kleinstes Handy: kurz, sonst verdeckt der Knopf das Teil */ k.setAttribute("aria-pressed",String(!schnittAus)); }
+  $("legendSchnitt").hidden=schnittAus; k.hidden=false; const tun=schnittAus?"einblenden":"ausblenden"; k.textContent=matchMedia("(max-width:374px)").matches?tun[0].toUpperCase()+tun.slice(1):`${w} ${tun}`; k.setAttribute("aria-label",`${w} ${tun}`);   /* kleinstes Handy: kurz, sonst verdeckt der Knopf das Teil */ k.setAttribute("aria-pressed",String(!schnittAus)); leisteZeichnen(); }
 $("schnittKnopf")?.addEventListener("click",()=>{ schnittAus=!schnittAus; schnittSchalten(); draw(); });
 function schnittZeigen(schnitte){
   const x=offenesGlied(g=>g.op==="abziehen"||g.op==="einlegen"), finger=x&&x.op==="einlegen", S=state.schritt==="anpassen"&&x&&(finger||x.op==="abziehen")?(schnitte||[]).filter(g=>g.id===x.id):[];
@@ -245,11 +275,12 @@ function showNetz(d,bauteil,ueberTri,ebene){
   $("zeigen").hidden=true;   // Prompt 196: nur ein Netz, nichts umzuschalten (sonst blieb der Umschalter vom vorigen Bauteil stehen)
   if(!d.geo) d.geo=meshGeo(d.netz);
   const farbe=bauteil?cssColor("--model"):cssColor("--ghost");
-  const o=new THREE.Mesh(d.geo,new THREE.MeshStandardMaterial({color:new THREE.Color(farbe),roughness:0.7,metalness:0.02,transparent:!bauteil,opacity:bauteil?1:0.55})); o.userData.keep=true; group.add(o);
+  const o=new THREE.Mesh(d.geo,new THREE.MeshStandardMaterial({color:new THREE.Color(farbe),roughness:0.7,metalness:0.02,transparent:!bauteil,opacity:bauteil?1:0.55})); o.userData.keep=true; o.userData.rolle=bauteil?"teil":"geist"; group.add(o);
   $("legendUeber").hidden=!ueberTri;
   if(ueberTri){ const von=d.geo.getIndex().array, idx=new Uint32Array(ueberTri.length*3); ueberTri.forEach((t,i)=>{ idx[3*i]=von[3*t]; idx[3*i+1]=von[3*t+1]; idx[3*i+2]=von[3*t+2]; });
     const g2=new THREE.BufferGeometry(); g2.setAttribute("position",d.geo.getAttribute("position")); g2.setIndex(new THREE.BufferAttribute(idx,1)); g2.computeVertexNormals();
-    group.add(new THREE.Mesh(g2,new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--alert-bg")),roughness:0.6,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}))); }
+    const u=new THREE.Mesh(g2,new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--alert-bg")),roughness:0.6,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})); u.userData.rolle="ueber"; group.add(u); }
+  teileSchalten(); leisteZeichnen();
   const b=d.bb, size=Math.max(b[1],b[3])*1.8, div=Math.max(4,Math.round(size/10));
   const grid=new THREE.GridHelper(div*10,div,new THREE.Color(cssColor("--grid")),new THREE.Color(cssColor("--grid")));
   grid.rotation.x=Math.PI/2; grid.position.set(b[1]/2,b[3]/2,-0.1); group.add(grid);

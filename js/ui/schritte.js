@@ -237,7 +237,7 @@ function neuBeginnen(){
   verlaufMerken(true);
   state.projekt=null; state.kette=ketteLeer(); state.v=JSON.parse(JSON.stringify(DEFAULTS)); state.type="sortierkasten"; state.page="box";
   for(const P of Object.values(state.plan)){ P.items=[]; P.sel=null; P.edit=null; P.on=false; }
-  state.schritt="wunsch"; ketteMeldung=""; ketteHinweis=""; katalogOffen=false; zeigen="beides"; state.chat=[];
+  state.schritt="wunsch"; ketteMeldung=""; ketteHinweis=""; katalogOffen=false; zeigen="beides"; teilAus.clear(); state.chat=[];
   exportFertig.clear(); infoOffen.clear(); pruefGutOffen=null; $("status").textContent="";
   planCamera(); renderAll(); verlaufMerken(true); window.scrollTo({top:0,behavior:"smooth"});
 }

@@ -66,6 +66,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **In der Datenbank und online suchen** | Suche in den Karten „Gegenstand“ und „Modell“; findet zuerst eigene Teile der Datenbank, dann Modelle im Netz (Prompt 244) | Modell online suchen (in den Karten) |
 | **Bauschritt wird berechnet …** | Meldung unter „Laufende Prüfung“, solange ein Bauschritt am Modell rechnet (Prompt 244) | Fuß, Bohrung, Aussparung oder Fase werden berechnet |
 | **−3 bis 5 mm** | Grenzen unter einem Regler, mit echtem Minuszeichen und „bis“ (Prompt 244) | -3 mm – 5 mm |
+| **Legende am Handy** | Leiste unten im Bild: „Bauteil · Gegenstand · Fingermulde“ (oder Beispiel, Modell, Ausschnitt, Überhang); Antippen blendet aus und ein. „Beides“ und „… ausblenden“ gibt es nur am Laptop (Prompt 245) | – |
 | **Slicer** | das Programm, das die Datei für den 3D-Drucker vorbereitet; beim ersten Nennen mit Erklärung „dem Programm deines 3D-Druckers“ (Prompt 214) | Druckprogramm, Druckersoftware |
 | **Drucker wählen** | Knopf unter „Laufende Prüfung“, solange kein Drucker gewählt ist; danach „Ändern“ (Prompt 200) | unter „Drucker“ |
 | **Beides · Bauteil · Modell** | Umschalter der Vorschau beim Weg „Modell ändern“: das veränderte Bauteil und das geladene Modell; bei einem Gegenstand „Beides · Bauteil · Gegenstand“ (Prompt 196) | Gegenstand (für das Modell) |
