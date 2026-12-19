@@ -5742,3 +5742,29 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Dateien:** js/main.js, js/ui/export.js, js/kette/kette.js, js/ui/anordnung.js, js/konto/konto.js, js/ui/schritte.js, js/operationen/operationen.js, js/operationen/aussparung.js, js/ui/wandansicht.js, js/start/filme.js, css/style.css, index.html, manifest.webmanifest, tests/*.html (Version 198), docs/wortliste.md, prompt-log.md, prompt-log-bilder/198-*
 
 **Commit-Nachricht:** Prompt 198: Punkte aus dem dritten Testdurchlauf behoben
+
+
+## Prompt 199 – Designprüfung am Laptop und Handy (19.12.2026)
+
+**Prompts:**
+> Die technische Prüfung ist für mich jetzt weitgehend abgeschlossen, denke ich zumindest. Wenn zwischendurch Fehler auftreten, sollten wir sie natürlich beheben. Meine Frage an dich erstmal ist, ich würde gerne eine Designprüfung machen und eine User Experience Prüfung. Wie könnte das vonstatten gehen mit Claude?
+
+> Designprüfung starten
+
+**Entscheidung:** Nach der technischen Prüfung folgen zwei getrennte Prüfungen: erst Design, danach User Experience (Probelauf durch Claude, dann Test mit echten Menschen).
+
+**Vorgehen:** Nur geprüft, keinen Code geändert. Die App lief in einem unsichtbaren Browser: Laptop 1280 × 800 und Handy 390 × 844 hell, Laptop und Handy 320 × 568 dunkel (nur der Hauptweg mit der Box). Dazu Kontraste, Schriftgrößen, Knopfgrößen und Tastatur-Rahmen gemessen und die Texte mit der Wortliste verglichen.
+
+**Ergebnis:** 22 Befunde in docs/designpruefung.md: 5 stören stark, 10 stören etwas, 7 sind Feinschliff.
+- Stört stark: Kopf braucht am Laptop zu viel Platz und schneidet die Vorschau ab; wenig Platz am Handy; Tastatur-Rahmen im hellen Modus kaum sichtbar; Zusätze stehen doppelt; viele Knöpfe am Handy unter 44 px.
+- Gut: eigener Stil, lesbare Texte, verständliche Warnung am Maß, kein seitliches Scrollen, keine Fehler in der Konsole.
+
+**Fehler unterwegs:** Zwei Messdurchläufe waren ungültig, weil mehrere Browser gleichzeitig den kleinen Testserver überlastet haben. Mit einem eigenen Dateiserver und einer Ladeprüfung wiederholt.
+
+**Nicht geprüft:** echtes Handy und Safari, Vorlesefunktion, geladene Modelle, Kamera-Ansicht, Foto-Erkennung, Bereich nach dem Anmelden.
+
+**Bilder:** 199-laptop-anpassen.png, 199-laptop-bauschritte.png, 199-laptop-wunsch.png, 199-handy.png, 199-dunkel-kasten.png
+
+**Dateien:** docs/designpruefung.md (neu), prompt-log.md, prompt-log-bilder/199-* (kein Code geändert)
+
+**Commit-Nachricht:** Prompt 199: Designprüfung am Laptop und Handy
