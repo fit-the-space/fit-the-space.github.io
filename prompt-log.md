@@ -6726,3 +6726,28 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 **Screenshot:** prompt-log-bilder/238-nachher.png
 
 **Commit-Nachricht:** Prompt 238: Datenbank ohne Anmeldung ansehen (vorbereitet)
+
+## Prompt 239 – Datenbank ist ohne Anmeldung offen, an der echten Datenbank geprüft (19.12.2026)
+
+**Prompt:**
+> Ich habe das auf Superbase gemacht. Schau mal, ob das passt.
+
+**Ergebnis:** Die Freigabe wirkt. Ein Besucher ohne Anmeldung sieht alle 58 Teile mit Vorschaubild und kann sie laden.
+
+**Geprüft an der echten Datenbank, ohne Anmeldung:**
+- Alle 58 Vorschaubilder und STL-Dateien sind erreichbar, jede in der richtigen Größe. Den Spielwürfel als Besucher in der App geladen, die Box darum wird berechnet.
+- Gesperrt sind: Projekte und Konten lesen, Teile anlegen, ändern oder löschen, Konto löschen. Die Liste der eigenen Dateien bleibt leer. Das Hochladen einer Datei wurde nur in der Testdatenbank geprüft.
+
+**Betroffene Dateien:** nur prompt-log.md (Freigabe bei Supabase durch Lioba)
+
+**Screenshot:** prompt-log-bilder/239-datenbank-offen.png
+
+**Commit-Nachricht:** Prompt 239: Datenbank ist ohne Anmeldung offen
+
+### Etappe: Gegenstand und Maße klar getrennt, Datenbank für alle (Prompts 233–239, 19.12.2026)
+
+**Ziel:** Das Arbeiten mit einem Gegenstand verständlich machen und die fertigen Teile ohne Hürde zeigen.
+**Ergebnis:** Mit Gegenstand stehen oben nur noch die Maße zum Ablesen, alles Einstellbare steht beim Gegenstand, und ein ✕ führt zurück zu den eigenen Maßen. Die Datenbank hat 58 Teile, und jeder kann sie ohne Anmeldung nutzen.
+**Schlüssel-Prompt:** Nr. 236 – der Hinweis auf das fehlende ✕ deckte auf, dass die eigenen Maße beim Entfernen verloren gingen.
+**Schwierigkeiten:** Beim Beheben der drei offenen Punkte tauchten zwei weitere Fehler auf (fehlender Knopf nach dem Entfernen, fehlender Regler für den Abstand). Claude hatte zweimal etwas Falsches geschrieben (Konsole und Leiste wechselten angeblich in die Köcher-Ansicht, Liobas Konto sei ein normales Nutzerkonto) und es danach berichtigt.
+**Präsentationstauglich:** ja – die Datenbank lässt sich live ohne Anmeldung zeigen.
