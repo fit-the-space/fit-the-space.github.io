@@ -5656,3 +5656,55 @@ Damit sind alle 17 Punkte des Fehlerberichts aus Prompt 178 bearbeitet (Prompts 
 
 ### Etappen-Zusammenfassung Prompts 195–196: Zweiter Testdurchlauf und Behebung
 Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punkte, vor allem dort: Rückgängig fehlte, Warnungen kamen nicht im Export an, die Kamera schnitt die Tür ab. In Prompt 196 wurden alle in einem Durchgang behoben und einzeln nachgeprüft. Gelernt: Der Verlauf muss alles enthalten, was der Nutzer ändern kann, nicht nur den Bauplan. Und Prüfungen gehören in eine eigene Funktion, damit Anpassen und Export dieselben Warnungen zeigen.
+
+
+## Prompt 197 – Dritter Testdurchlauf nach der Behebung (19.12.2026)
+
+**Prompts:**
+> Kannst du jetzt nochmal alle Klicks durchführen und schauen, ob noch irgendwas offen ist?
+
+**Vorgehen:** Wie in Prompt 195 nur getestet, keinen Code geändert. Geklickt wurde im Browserfenster von Claude, teils mit echten Klicks in der Vorschau, teils mit kleinen Skripten. Downloads wurden abgefangen. In der Datenbank wurde nur gelesen und geladen. Getestet am Laptop (1280 × 800, hell) und am Handy (390 × 844 hell, 320 × 568 dunkel).
+
+**Durchgeklickt:**
+- Alle acht Grundkörper aus „Neu bauen“, jeweils bis in den Export.
+- Box mit allen Zusätzen und Bauschritten nacheinander, dann alles zurück und wieder vor.
+- „Modell ändern“ mit platte_tasche_nut.stl: Strecken, Fuß, Aussparung (Klick in die Tasche, „1 mm weiter“), Dicker oder dünner.
+- Fuß an ein Modell (Mattes_Nuss.stl).
+- Köcher mit Gegenstand (winkel_kehle.stl): In einer Mulde, Lose im Köcher, In seiner Form.
+- Kasten: 13 Teile, Kasten verkleinert, Maße eines einzelnen Teils, Neuladen.
+- Wand, SKÅDIS-Platte und Tür, gemischt mit Konsole und Köcher, Export als STL und 3MF, einzeln und als Druckbett, „Merken und weiteres Bauteil bauen“.
+- Foto-Dialog, Chat (Akkuschrauber-Halter, Box mit 4 Fächern, „2 cm höher und Deckel“ mit Rückgängig), Datenbank (Fernbedienung in eine Konsole).
+
+**A. Fehler**
+1. **Export zeigt alte Daten.** Fuß gewählt, aber noch kein Modell geladen: „Weiter“ geht trotzdem. Im Export stehen dann Filament „≈ 17 g“ und die Druckempfehlung des vorher gebauten Adapters („Anschluss A Ø 35 mm …“). Dazu „Noch kein Bauteil – erst einen Grundkörper wählen“, obwohl der Fuß gewählt ist, und „STL oben unter „Eingaben“ laden“, obwohl der Export keine Eingaben hat. Bild: 197-fuss-export-alte-daten.jpg
+2. **Hinweis an der Wand doppelt.** An Wand, SKÅDIS-Platte und Tür steht der erklärende Text zweimal hintereinander.
+3. **Gegenstand aus der Datenbank ersetzt die Konsole.** Konsole gewählt, dann „Fernbedienung TV“ aus der Datenbank geladen: Aus der Konsole wird eine Box mit Inlay. Erwartet: Die Konsole hält die Fernbedienung. Kommt aus der Änderung in Prompt 196 (Punkt 5), die nur die Box bedacht hat.
+
+**B. Bedienung**
+4. **Voller Kasten:**
+   - „Teil hinzufügen“ legt neue Teile ohne Hinweis auf Teil 1, wenn kein Platz mehr frei ist. Danach melden die Warnungen die Überlappung.
+   - Die Belegung zeigt dann mehr als 100 % („114 % der Bodenfläche belegt“, nach dem Verkleinern „171 %“).
+5. **„Fuß oder Wandplatte“** legt den Schritt „Fuß darunter“ zugeklappt an. Alle anderen Bauschritte öffnen sich gleich.
+6. **„Unterteilen“** startet mit „1 × 1 Teile“, tut also erst einmal nichts.
+7. **„Strecken“:** Das neue Maß lässt sich nur mit dem Schieberegler einstellen, ein Zahlenfeld wie bei den Maßen fehlt.
+8. **Aussparung und „Dicker oder dünner“:** Die Aussparung wurde auf 49 × 13 mm vergrößert, „Dicker oder dünner +0,5 mm“ steht danach und macht sie wieder 1 mm enger. Die Anzeige „49 × 13“ stimmt am Ende also nicht, und es gibt keinen Hinweis.
+
+**C. Wortwahl**
+9. Aussparung: „48 × 12, 3,9 tief mm“, im Bauschritt und in der Prüfung. Die Einheit steht falsch. Richtig wäre „48 × 12 mm, 3,9 mm tief“.
+10. Dieselbe Platte heißt „SKÅDIS-Lochplatte“ (Titel), „SKÅDIS-Platte“ (Knopf), „Lochplatte“ („Teil 3 an der Lochplatte“) und „SKÅDIS“. In der Wortliste steht „SKÅDIS-Platte“.
+
+**D. Funktioniert**
+- Prompt 196 hält: Rückgängig im Kasten und an der Wand, Überlappung im Export, Tür ganz im Bild, „Stapeln“ nach dem Ziehen, Mulde mit Deckel, Bohrung, Chat mit Deckel, Wortwahl.
+- Alle Grundkörper, alle Zusätze und Bauschritte ohne Fehler; Rückgängig und Wiederholen über neun Schritte.
+- Modell: Strecken auf 80 mm, Aussparung per Klick erkannt, Fuß unter einem Modell.
+- Köcher mit Gegenstand in allen drei Arten, Vorschau-Umschalter „Beides · Bauteil · Gegenstand“.
+- Kasten und Wand: Duplizieren, gemischte Teile an der Tür, Neuladen behält alles, Maße eines einzelnen Teils.
+- Export STL und 3MF, einzeln und Druckbett, „3 Bauteile gemerkt“.
+- Chat: Box mit 2 × 2 Fächern in 200 × 150 mm, Änderung per Chat mit Rückgängig und Wiederholen.
+- Handy: kein seitliches Scrollen in allen Schritten, hell und dunkel. Keine Fehler in der Konsole.
+
+**Bilder:** 197-fuss-export-alte-daten.jpg
+
+**Dateien:** prompt-log.md, prompt-log-bilder/197-*.jpg (kein Code geändert)
+
+**Commit-Nachricht:** Prompt 197: Dritter Testdurchlauf nach der Behebung
