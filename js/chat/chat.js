@@ -189,6 +189,17 @@ function ehrlichAntworten(d,erg,text,vorher,hatGlieder){
   const g=grundVon(state.kette), beispiel=g&&g.b==="formhalter"&&!gegenstaende(state.kette).some(e=>NETZE.has(e.id));
   d.antwort=beispiel?"Das ändert hier noch nichts: Du siehst nur ein Beispiel mit einer Tasse. Lade zuerst deinen Gegenstand als Scan oder STL – oder schreib mir, wie breit, dick und hoch er ist."
     :"Am Bauplan hat sich nichts geändert. Schreib es genauer, z. B. mit einem Maß („80 mm hoch“), oder stell es oben selbst ein."; }
+/* Prompt 214: Passt das vorgeschlagene Teil nicht auf das Druckbett, steht das direkt unter der Antwort (dieselbe Prüfung wie
+   „Laufende Prüfung“). Bei Box und Schale hilft der Knopf „Unterteilen“. */
+function chatZuGross(){ const k=state.kette; if(!grundVon(k)||k.glieder.some(x=>x.op==="unterteilen")) return "";
+  try{ const m=build(state.type,state.v[state.type]), a=[]; if(m.beispiel) return ""; bedAlert(m,a); if(!a.length) return "";
+    const b=state.bed, teilen=!/^Zu hoch/.test(a[0].kurz)&&!opMoeglich("unterteilen");
+    return `Das Teil ist ${a[0].kurz[0].toLowerCase()+a[0].kurz.slice(1)} (${[b.x,b.y,b.z].map(x=>mmDE(x)).join(" × ")} mm). ${teilen?"Unterteile es oder bau mehrere kleinere.":"Mach es kleiner oder wähle unter „Laufende Prüfung“ deinen Drucker."}`; }
+  catch(e){ return ""; } }
+// Prompt 214: Nach einem Ausfall denselben Wunsch noch einmal senden, ohne ihn neu zu tippen
+function nochmalSenden(m){ const i=state.chat.indexOf(m), du=state.chat[i-1]; if(chatWartet||!du||du.von!=="du") return;
+  const feld=$(m.ort==="anpassen"?"chatFeldAnpassen":"chatFeldWunsch"), getippt=feld.value; state.chat.splice(i-1,2);
+  feld.value=du.text; chatSenden(m.ort,feld); feld.value=getippt; feldHoehe(feld); }
 function antwortVerarbeiten(d,ort,text){
   d.grenzen=(d.grenzen||[]).filter(g=>!GRENZEN_APP_PRUEFT.includes(g.grenze));
   const such=suchwunsch(d,ort); if(such) return such;
@@ -210,7 +221,7 @@ function antwortVerarbeiten(d,ort,text){
   if(schild&&erg.uebernommen&&/\b(Scan|STL|Netz|Modell|Datei)/i.test(d.antwort||"")){ const t=state.v.wandplatte.text;
     d.antwort=`Hier ist dein Schild${t&&t!==SCHILD_TEXT?` mit „${t}“`:""}. Text, Größe und Schrift kannst du im Schritt Anpassen ändern.`; }
   return {von:"app",ort,text:d.antwort,anbieter:d.anbieter,modell:d.modell,grenzen:d.grenzen||[],fehlt:d.fehlt||[],suchbegriff:d.suchbegriff||"",
-    uebernommen:erg.uebernommen,unveraendert:!!erg.unveraendert,ohneStl:(grundVon(state.kette)||{}).b==="formhalter",abgelehnt:erg.abgelehnt,anzahlNeu:!!erg.anzahlNeu,abweichungen:erg.abweichungen,weggelassen:erg.weggelassen||[],versuche:d.versuche};   // versuche: nur für Test und Protokoll, nicht angezeigt
+    uebernommen:erg.uebernommen,zuGross:erg.uebernommen&&!erg.unveraendert?chatZuGross():"",unveraendert:!!erg.unveraendert,ohneStl:(grundVon(state.kette)||{}).b==="formhalter",abgelehnt:erg.abgelehnt,anzahlNeu:!!erg.anzahlNeu,abweichungen:erg.abweichungen,weggelassen:erg.weggelassen||[],versuche:d.versuche};   // versuche: nur für Test und Protokoll, nicht angezeigt
 }
 
 /* ---------- Vorschlag übernehmen oder ablehnen ---------- */
@@ -387,6 +398,7 @@ function blaseApp(m,wo="wunsch"){
   const b=document.createElement("div"); b.className="blase app";
   if(m.ausfall){ b.classList.add("ausfall");
     const a=document.createElement("div"); a.className="alert chat-ausfall"; const p=document.createElement("p"); p.textContent="! "+m.text; a.appendChild(p);
+    if(m===state.chat[state.chat.length-1]){ const n=document.createElement("button"); n.type="button"; n.className="btn small primary"; n.textContent="Nochmal versuchen"; n.addEventListener("click",()=>nochmalSenden(m)); a.appendChild(n); }
     if(hier){ b.appendChild(a); return b; }
     const k=document.createElement("button"); k.type="button"; k.className="btn small"; k.textContent=schrittErreichbar("anpassen")?"Zu Anpassen":"Ohne Chat weiter";   // gleiche Beschriftung wie bei einer Ablehnung (Prompt 37)
     k.addEventListener("click",()=>{ if(schrittErreichbar("anpassen")) schrittWechseln("anpassen"); else { const s=$("startChips"); if(s) s.scrollIntoView({behavior:"smooth",block:"center"}); } });
@@ -406,6 +418,9 @@ function blaseApp(m,wo="wunsch"){
       :m.gesprungen?"✓ In den Bauplan übernommen. Im Schritt Anpassen änderst du Maße und Zusätze."
       :"✓ In den Bauplan übernommen. Weiter geht es unten mit „Weiter“ – oder ändere ihn mit „Bearbeiten“."; b.appendChild(s);
     for(const a of m.abweichungen||[]){ const z=document.createElement("p"); z.className="chat-status"; z.textContent="Abweichung: "+a; b.appendChild(z); } }
+  if(m.zuGross&&!state.kette.glieder.some(x=>x.op==="unterteilen")){ const a=document.createElement("div"); a.className="alert chat-ausfall"; const p=document.createElement("p"); p.textContent="! "+m.zuGross; a.appendChild(p);
+    if(/Unterteile/.test(m.zuGross)&&m===state.chat[state.chat.length-1]&&!opMoeglich("unterteilen")){ const n=document.createElement("button"); n.type="button"; n.className="btn small"; n.textContent="Unterteilen"; n.addEventListener("click",()=>{ verlaufMerken(true); opHinzufuegen("unterteilen"); renderChat(); }); a.appendChild(n); }
+    b.appendChild(a); }
   for(const w of m.weggelassen||[]){ const p=document.createElement("p"); p.className="chat-status weg"; p.textContent=`Weggelassen: ${w.glied} – ${w.grund}`; b.appendChild(p); }
   if(m.abgelehnt){ b.appendChild(grenzeKasten({kopf:`Nicht übernommen · ${m.abgelehnt.glied}`,text:m.abgelehnt.text,alternative:m.abgelehnt.alternative}));
     // Weg nach vorn: anders formulieren oder selbst wählen (Prompt 36)

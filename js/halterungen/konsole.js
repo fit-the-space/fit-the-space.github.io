@@ -6,7 +6,8 @@ HALTERUNGEN.konsole = {
     {k:"ap",c:"seg",l:"Aussparung",o:[["schlitz","Schlitz, vorne offen"],["ring","Ring, geschlossen"]]},
     {k:"rp",c:"seg",l:"Lage des Rings",o:[["mitte","Mittig"],["wand","Abstand zur Wand"]],show:v=>v.ap==="ring"},
     {row:[{k:"ra",l:"Abstand Ring zur Wand",min:3,max:200}],show:v=>v.ap==="ring"&&v.rp==="wand"},
-    {row:[{k:"N",l:"Griffbreite",min:10,max:150,lab:v=>v.ap==="ring"?"Ring-Ø":"Griffbreite"},{k:"L",l:"Schlitztiefe",min:10,max:200,show:v=>v.ap!=="ring"},{k:"Dp",l:"Konsolentiefe",min:30,max:250}]},
+    {row:[{k:"N",l:"Griffbreite",min:10,max:150,lab:v=>v.ap==="ring"?"Ring-Ø":"Griffbreite"},{k:"L",l:"Schlitztiefe",min:10,max:200,show:v=>v.ap!=="ring"}],l:v=>v.ap==="ring"?"Miss den Griff, der im Ring stecken soll":"Miss den Griff, der im Schlitz stecken soll – im Bild ist es ein Akkuschrauber"},   // Prompt 214
+    {row:[{k:"Dp",l:"Konsolentiefe",min:30,max:250}]},
     {row:[{k:"W",l:"Breite",min:40,max:300},{k:"Hp",l:"Plattenhöhe",min:30,max:200},{k:"P",l:"Stärke",min:3,max:12}]},
     {k:"s",c:"range",l:"Spiel pro Seite",u:"mm",min:0,max:3,step:0.1},
     ...textFelder([["vorne","Rückwand"],["kante","Ablagekante"]]),

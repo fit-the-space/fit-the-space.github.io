@@ -357,6 +357,7 @@ label.num.ueber-bauraum .inp::after{color:#111}
 .blase .chat-such{margin-top:6px;font-size:13px}
 .chat-anbieter{display:block;margin-top:6px;font-size:11px;color:var(--muted)}
 .blase.ausfall{border:0;padding:0;background:none;max-width:100%}
+.chat-status + .chat-ausfall{margin-top:8px}
 .chat-ausfall{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .chat-ausfall p{margin:0;font-size:13px;color:#111}
 .blase.warten .punkte{display:inline-flex;gap:5px;padding:4px 0}

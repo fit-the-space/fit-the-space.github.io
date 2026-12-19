@@ -79,7 +79,7 @@ const greift=(r,o)=>stapelbar(r)&&stapelbar(o)&&gleich(r,o)&&fussPasst(r,o)&&Mat
 // Stapelbar: Box mit Stapelfuß (Stapelbox, Sortierkasten und Deckelbox mit „Stapelbar“). Nur solche Boxen kommen auf andere,
 // und nur auf solche wird gestapelt. Eine nicht stapelbare Box mit stack steht am Boden.
 const stapelbar=r=>!!(r.e.box&&r.e.box.stack);
-let planMsg="";
+let planMsg="", planZieht=false;   // planZieht: Solange man ein Teil zieht, bleiben die Hinweise über der Ansicht stehen, sonst rutscht sie unter dem Finger weg (Prompt 214)
 function planLayout(rects){
   const L=new Map(), kasten=planArt().kind!=="wand", done=[];
   for(const r of rects) if(!kasten||!r.it.stack||!stapelbar(r)){ L.set(r.it.id,{z:0,rest:[]}); done.push(r); }
@@ -266,8 +266,10 @@ function renderPlanPanel(){
   if(an){ $("legendModel").textContent="Ausgewählt"; $("legendGhost").hidden=false; }
   // Handy: Teil aus der Anordnung in der Einzelteil-Ansicht bearbeiten
   const ed=P.edit!=null&&P.items.find(i=>i.id===P.edit);
+  if(!an) $("legendPasst").hidden=true;
   if(!an){ $("formSel").hidden=!ed; if(ed) $("formSel").textContent=`Du bearbeitest ${state.page==="box"&&boxenGleich()?`alle ${P.items.length} Boxen`:`Teil ${P.items.indexOf(ed)+1}`} ${A.ort}. „Fertig“ unter „Laufende Prüfung“ bringt dich zurück.`; return; }   // Prompt 196: eine Überschrift „Speichern“ gibt es nicht
-  $("planTitle").textContent=A.name; $("planHint").textContent=A.kind==="wand"?WAND_ART[A.art].hint+" "+PLAN_ART.halterung.hint:A.hint; $("planRot").hidden=$("planStack").hidden=A.kind==="wand";
+  $("planTitle").textContent=A.name; { const h=$("planMassHinweis"); h.hidden=A.kind==="wand"; h.textContent="Innenmaße, z. B. deiner Schublade"; }   // Prompt 214
+  $("planHint").textContent=A.kind==="wand"?WAND_ART[A.art].hint+" "+PLAN_ART.halterung.hint:A.hint; $("planRot").hidden=$("planStack").hidden=A.kind==="wand";
   // Prompt 198: A.hint ist bei der Wand schon der Text der Wandart (stand vorher doppelt), deshalb oben der allgemeine Wand-Hinweis
   $("planSvg").setAttribute("aria-label",A.kind==="wand"?"Wand von vorne mit den Halterungen":"Kasten von oben mit den Boxen");
   const sz=$("planSize"); sz.innerHTML=""; sz.className="nums"+(A.size.length===2?" two":"");
@@ -288,7 +290,7 @@ function drawPlan(){
   planZeichnenRest(planPruefen()); }
 function planPruefen(){
   const P=plan(), A=planArt(), wand=A.kind==="wand"; if(boxenOrdnen&&!wand) boxenAuseinander();
-  const [CW,CH]=planDims(), rects=P.items.map(planRect), bad=new Set(), warn=[];
+  const [CW,CH]=planDims(), rects=P.items.map(planRect), bad=new Set(), warn=[], hoch=new Map();
   // Lochplatte und Tür: Teile in die Schlitze bzw. an die Türkante setzen
   rects.forEach(fitPos); const CH0=planSize().H;
   const nr=it=>P.items.indexOf(it)+1, L=planLayout(rects), Z=r=>L.get(r.it.id);
@@ -304,7 +306,9 @@ function planPruefen(){
     if(versetzt.length){ bad.add(r.it.id); warn.push(`Teil ${i+1} passt nicht genau auf Teil ${versetzt.map(o=>nr(o.it)).join(" und ")}. Gestapelt werden Boxen der gleichen Art mit gleicher Länge und Breite, genau übereinander; die Höhe darf anders sein.`); }
     if(fussZu.length){ bad.add(r.it.id); warn.push(`Der Fuß von Teil ${i+1} passt nicht in Teil ${fussZu.map(o=>nr(o.it)).join(" und ")}: Die untere Box hat eine dickere Wand oder engere Ecken. Bei der oberen Box Wandstärke oder Eckenradius erhöhen.`); }
     if(falsch.length){ bad.add(r.it.id); warn.push(`Teil ${i+1} steht auf Teil ${falsch.map(id=>P.items.findIndex(x=>x.id===id)+1).join(" und ")}, ${falsch.length>1?"die nicht stapelbar sind":"das nicht stapelbar ist"}.`); }
-    const top=Z(r).z+hoehe(r); if(!wand&&top>CH0+0.01){ bad.add(r.it.id); warn.push(Z(r).z>0?`Der Stapel mit Teil ${i+1} ist ${mm(top)} mm hoch, der Kasten nur ${mm(CH0)} mm.`:`Teil ${i+1} ist ${mm(top)} mm hoch, der Kasten nur ${mm(CH0)} mm.`); } });
+    const top=Z(r).z+hoehe(r); if(!wand&&top>CH0+0.01){ bad.add(r.it.id); warn.push(Z(r).z>0?`Der Stapel mit Teil ${i+1} ist ${mm(top)} mm hoch, der Kasten nur ${mm(CH0)} mm.`:""); if(!(Z(r).z>0)){ warn.pop(); hoch.set(mm(top),[...(hoch.get(mm(top))||[]),i+1]); } } });
+  // Prompt 214: gleich hohe Boxen in einem Satz statt einer Zeile je Box
+  for(const [h,n] of hoch) warn.push(n.length>1?`Teil ${n.slice(0,-1).join(", ")} und ${n[n.length-1]} sind ${h} mm hoch, der Kasten nur ${mm(CH0)} mm.`:`Teil ${n[0]} ist ${h} mm hoch, der Kasten nur ${mm(CH0)} mm.`);
   return {P,A,wand,CW,CH,rects,bad,warn,CH0,nr,L,Z}; }
 function planZeichnenRest({P,A,wand,CW,CH,rects,bad,warn,CH0,nr,L,Z}){
   // Prompt 198: belegte Fläche als Vereinigung (Raster), damit überlappende Teile nicht doppelt zählen – nie über 100 %
@@ -343,7 +347,8 @@ function planZeichnenRest({P,A,wand,CW,CH,rects,bad,warn,CH0,nr,L,Z}){
     const auf=Z(r).rest.map(id=>P.items.findIndex(i=>i.id===id)+1);
     b.textContent=`${nr(r.it)} · ${nameOf(r.it.type,r.it.v)} · `+(wand?`${mm(r.w)} × ${mm(r.h)} mm, ${mm(tief)} mm tief`:`${mm(r.w)} × ${mm(r.h)} × ${mm(hz)} mm`)+(auf.length?` · steht auf Teil ${auf.join(" und ")}`:"");
     b.addEventListener("click",()=>selectItem(r.it.id===P.sel?null:r.it.id)); li.appendChild(b); ul.appendChild(li); }
-  const w=$("planWarn"); w.innerHTML=""; for(const t of warn){ const p=document.createElement("p"); p.textContent=t; w.appendChild(p); }
+  $("legendPasst").hidden=!bad.size||!planAn();   // Prompt 214: was Gelb bedeutet
+  if(!planZieht){ const w=$("planWarn"); w.innerHTML=""; for(const t of warn){ const p=document.createElement("p"); p.textContent=t; w.appendChild(p); } }
 
   // Auswahl: Knöpfe, Position und Hinweis in der Kette
   const it=P.items.find(i=>i.id===P.sel);
@@ -391,7 +396,7 @@ function planZeichnenRest({P,A,wand,CW,CH,rects,bad,warn,CH0,nr,L,Z}){
     if(P.sel!==r.it.id) selectItem(r.it.id);
     // Boxen, die darauf stehen, wandern beim Verschieben mit
     const mit=[...aufgestapelt(r.it.id,L)].map(id=>P.items.find(i=>i.id===id)).map(i=>({i,a:i.a-r.a,b:i.b-r.b}));
-    drag={id:r.it.id, da:pt.a-r.a, db:pt.b-r.b, mit}; svg.setPointerCapture(e.pointerId); e.preventDefault();
+    drag={id:r.it.id, da:pt.a-r.a, db:pt.b-r.b, mit}; planZieht=true; svg.setPointerCapture(e.pointerId); e.preventDefault();
   });
   svg.addEventListener("pointermove",e=>{
     if(!drag) return; const P=plan(), it=P.items.find(i=>i.id===drag.id); if(!it) return;
@@ -407,6 +412,6 @@ function planZeichnenRest({P,A,wand,CW,CH,rects,bad,warn,CH0,nr,L,Z}){
   // Prompt 196: Wer eine gestapelte Box auf den freien Boden zieht, nimmt sie vom Stapel – dann gilt sie auch nicht mehr als gestapelt
   const end=()=>{ if(drag){ const P=plan(), L=planLayout(P.items.map(planRect));
       for(const i of P.items) if(i.stack&&L.get(i.id)&&L.get(i.id).z<=0.01) i.stack=false;
-      drag=null; drawPlan(); savePlan(); } };
+      drag=null; planZieht=false; drawPlan(); savePlan(); } };
   svg.addEventListener("pointerup",end); svg.addEventListener("pointercancel",end);
 })();

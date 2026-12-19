@@ -6138,3 +6138,29 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Schlüssel-Prompt:** Nr. 213 – Liobas Nachfrage machte aus einem technisch gedachten Schalter einen verständlichen.
 **Schwierigkeiten:** Der Chat-Dienst war beim Testen zeitweise nicht erreichbar. Bei den Maßen und beim Schalter hat Lioba anders entschieden als von Claude vorgeschlagen.
 **Präsentationstauglich:** ja, 212-varianten-gleiche-boxen.png neben 213-alle-gleich.png zeigt den Weg vom Entwurf zur Lösung.
+
+## Prompt 214 – Sechs mittlere Punkte der User-Experience-Prüfung (19.12.2026)
+
+**Prompt:**
+> Ja, weitermachen
+
+(Antwort auf die Frage, ob Claude mit den sechs mittleren Punkten weitermachen soll, Nr. 6–11 in docs/ux-pruefung.md.)
+
+**Was sich geändert hat:**
+- **Kasten:** Über den Maßen steht „Innenmaße, z. B. deiner Schublade“. Passt eine Box nicht, steht der Grund direkt unter den Maßen, gleich hohe Boxen in einem Satz. Die Legende erklärt Gelb mit „Passt nicht“.
+- **Chat:** Ist das vorgeschlagene Teil größer als das Druckbett, steht das unter der Antwort. Bei Box und Schale gibt es dazu den Knopf „Unterteilen“.
+- **Chat nicht erreichbar:** „Nochmal versuchen“ sendet denselben Wunsch erneut, ohne neu zu tippen.
+- **Export:** Ein „i“ neben STL und 3MF erklärt den Unterschied. Nach dem Speichern steht dort, dass die Datei im Slicer geöffnet wird; bei mehreren Druckbetten auch, dass die ZIP-Datei erst entpackt wird.
+- **Konsole:** Über Griffbreite und Schlitztiefe steht, was zu messen ist und dass das graue Beispiel ein Akkuschrauber ist.
+
+**Fehler beim Testen, behoben:** Der Satz bei der Konsole erschien zuerst nicht. „Beispiel: Akkuschrauber“ in der Legende war auf dem kleinen Handy abgeschnitten, deshalb steht der Akkuschrauber jetzt im Satz über den Feldern.
+
+**Geprüft:** Kasten mit drei zu hohen Boxen, Verschieben, Konsole mit Schlitz und Ring, Speichern als einzelne Datei und mit zehn Druckbetten, Laptop (1280 × 800) und Handy (390 × 844, Konsole 320 × 568), Konsole und Export am Handy dunkel. Keine Konsolenfehler.
+
+**Grenzen:** Die Chat-Antworten und der Ausfall waren im Test nachgestellt, nicht mit der echten KI. Gefragt wird weiterhin zuerst nach der Box; einen eigenen Einstieg „Schublade füllen“ gibt es nicht.
+
+**Betroffene Dateien:** js/ui/anordnung.js, js/chat/chat.js, js/ui/export.js, js/halterungen/konsole.js, js/ui/eingaben.js, css/style.css, docs/wortliste.md, docs/ux-pruefung.md, index.html und Testseiten (Version 214)
+
+**Screenshot:** prompt-log-bilder/214-kasten-konsole.png, 214-export-chat.png, 214-handy.png
+
+**Commit-Nachricht:** Prompt 214: Sechs mittlere Punkte der UX-Prüfung

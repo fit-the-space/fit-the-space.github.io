@@ -33,6 +33,7 @@ function eingabenZeichnen(box){
     const qs=e.art==="querschnitt";
     c.appendChild(karteKopf(e,eingabeTitel(e,g),qs?""   // was zu messen ist, steht am Schalter darunter (über- oder einstecken)
       :g&&g.b==="wandplatte"?"Schreib deinen Text auf das Schild und stell Breite und Höhe ein. Schriftart, Schriftgröße, Stärke und Schrauben findest du unten bei den Bauschritten."
+      :g&&g.b==="konsole"?"Griffbreite und Schlitztiefe richten sich nach dem Griff deines Geräts, z. B. eines Akkuschraubers: Miss, wie breit und wie tief er an der dicksten Stelle ist. Spiel kommt dazu. Die anderen Maße gelten für die Konsole selbst."
       :g&&KAT_B[g.b].halter?"Maße des Gegenstands, der in den Halter soll. Spiel und Wand kommen dazu."
       :"Außenmaße des Teils. Alles Weitere, z. B. die Wandstärke, stellst du unten bei den Bauschritten ein."));
     const auto=masseAutomatisch(c,g); 

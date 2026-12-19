@@ -150,8 +150,9 @@ const zipName=d=>`fit-the-space-${d.length}-druckbetten.zip`;
 async function speichernKlick(btn,t){
   const st=$("status"); btn.disabled=true;
   try{ const d=t?[await teilDatei(t,st)]:await dateienErzeugen(st);
-    if(d.length===1){ saveFile(d[0].name,d[0].file); st.textContent=`Gespeichert: ${d[0].name} (${groesse(d[0].file)})`; }
-    else { const z=await zip(d), name=zipName(d); saveFile(name,z); st.textContent=`Gespeichert: ${name} (${groesse(z)})`; }
+    const weiter=t=>st.append(document.createElement("br"),t);   // Prompt 214: wie es nach dem Speichern weitergeht
+    if(d.length===1){ saveFile(d[0].name,d[0].file); st.textContent=`Gespeichert: ${d[0].name} (${groesse(d[0].file)})`; weiter("So geht es weiter: Öffne die Datei im Slicer, dem Programm deines 3D-Druckers (z. B. Bambu Studio, PrusaSlicer oder Cura)."); }
+    else { const z=await zip(d), name=zipName(d); saveFile(name,z); st.textContent=`Gespeichert: ${name} (${groesse(z)})`; weiter("So geht es weiter: Entpacke die ZIP-Datei und öffne die Dateien nacheinander im Slicer, dem Programm deines 3D-Druckers (z. B. Bambu Studio, PrusaSlicer oder Cura)."); }
     if(t){ exportFertig.add(t.key); renderFormat(); } }
   catch(e){ if(!(e&&e.message==="leer")) console.error(e); st.textContent=e&&e.message==="leer"?"Noch kein Bauteil zum Speichern.":"Speichern ist hier nicht möglich."; }
   finally{ btn.disabled=false; }
@@ -206,6 +207,8 @@ function renderFormat(){
 for(const b of document.querySelectorAll("#fmt button")) b.addEventListener("click",()=>{ state.format=b.dataset.fmt; schedule(); });
 for(const [id,k] of [["farbeTeil","teil"],["farbeText","text"]]){ const i=$(id); i.value=state.farben[k];
   i.addEventListener("input",()=>{ state.farben[k]=i.value; schedule(); }); }
+// Prompt 214: STL oder 3MF – die Erklärung stand bisher nur unten im Text „Hinweise zu Datei und Befestigung“
+{ const [b,p]=infoKnopf("STL oder 3MF","STL: nur die Form, das öffnet jeder Slicer. 3MF: Beschriftung und Bauteile bleiben getrennt und haben eine eigene Farbe, gut für Druck in zwei Farben. Wenn du unsicher bist, nimm STL."); p.style.flexBasis="100%"; $("fmtInfo").replaceWith(b); b.parentElement.insertBefore(p,$("dl")); }
 $("teileInfo").replaceWith(...mitInfo($("teileTitel"),"Deine Bauteile","Ein Klick auf ein Bauteil lädt es herunter, schon in der richtigen Lage zum Drucken. Der große Knopf speichert alle zusammen, so wie sie auf dem Druckbett liegen. Was nicht auf ein Bett passt, kommt auf ein weiteres. „Merken und weiteres Bauteil bauen“ legt das Bauteil in die Liste und fängt ein neues an. Die Liste bleibt nur, solange die Seite offen ist.","teile"));
 
 /* Vorschau und Kennzahlen im Schritt Export: immer die gefüllten Druckbetten. false = kein Bauteil da (z. B. nur ein Gegenstand) */
