@@ -27,6 +27,16 @@ function schrittWechseln(id){
   if(id==="export"||vorher==="export"||id==="wunsch") planCamera();
   renderAll(); window.scrollTo({top:0,behavior:"smooth"});
 }
+/* Prompt 202: Am Handy stehen „Neu beginnen“ und „So geht’s“ unter den Schritten in der aufgeklappten Liste statt in der unteren
+   Leiste. Sie lösen die Knöpfe der Leiste aus, die am Handy ausgeblendet sind (style.css, bis 680 px). */
+function listeMehr(){
+  const d=document.createElement("div"); d.className="liste-mehr";
+  for(const [id,name,bild] of [["neuBeginnen","Neu beginnen",`fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/>`],["soGehts","So geht’s",`fill="currentColor"><path d="M7 4.5v15l12-7.5z"/>`]]){
+    const b=document.createElement("button"); b.type="button"; b.title=$(id).title;
+    b.innerHTML=`<svg class="sym" viewBox="0 0 24 24" aria-hidden="true" ${bild}</svg>${name}`;
+    b.addEventListener("click",()=>{ $("schrittMobil").open=false; $(id).click(); }); d.appendChild(b); }
+  $("schritteListe").appendChild(d);
+}
 function renderSchritte(){
   const idx=SCHRITTE.findIndex(s=>s.id===state.schritt);
   document.body.dataset.schritt=state.schritt;
@@ -38,6 +48,7 @@ function renderSchritte(){
       if(i===idx) b.setAttribute("aria-current","step");
       if(!schrittErreichbar(s.id)){ b.setAttribute("aria-disabled","true"); b.title=schrittFehlt(s.id); }
       b.addEventListener("click",()=>schrittWechseln(s.id)); nav.appendChild(b); }); }
+  listeMehr();
   // Prompt 201: im flachen Kopf (Anpassen, Export) kurz; vorgelesen wird immer die lange Form
   const wo=`Schritt ${idx+1} von ${SCHRITTE.length} · ${SCHRITTE[idx].name}`; $("schrittMobilText").setAttribute("aria-label",wo);
   $("schrittMobilText").textContent=idx?`${idx+1}/${SCHRITTE.length} · ${SCHRITTE[idx].name}`:wo;
@@ -46,7 +57,7 @@ function renderSchritte(){
   for(const el of document.querySelectorAll("[data-schritt]")) if(el!==document.body) el.classList.toggle("aus",!el.dataset.schritt.split(" ").includes(state.schritt));
   // Fußleiste
   const z=$("fussZurueck"), w=$("fussWeiter"), naechster=SCHRITTE[idx+1];
-  z.hidden=idx===0; if(idx>0){ z.innerHTML=`<span aria-hidden="true" class="kurz-txt">←</span><span class="lang-txt">Zurück</span>`; z.setAttribute("aria-label","Zurück"); }
+  z.hidden=idx===0; 
   w.hidden=!naechster; if(naechster){ w.setAttribute("aria-label",`Weiter zu ${naechster.name}`); w.disabled=!schrittErreichbar(naechster.id); w.title=w.disabled?schrittFehlt(naechster.id):""; }
 }
 $("fussZurueck").addEventListener("click",()=>{ const i=SCHRITTE.findIndex(s=>s.id===state.schritt); if(i>0) schrittWechseln(SCHRITTE[i-1].id); });

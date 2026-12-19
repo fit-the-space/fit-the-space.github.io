@@ -5834,3 +5834,30 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Schlüssel-Prompt:** Nr. 199 – die Prüfung hat nur gesammelt und sortiert, geändert wurde erst nach Liobas Auswahl.
 **Schwierigkeiten:** Überlastete Testläufe in Prompt 199; Entwürfe, die auf schmalen Handys nicht passten.
 **Präsentationstauglich:** ja, der Variantenvergleich und die Vorher-nachher-Bilder.
+
+
+## Prompt 202 – Untere Leiste am Handy aufgeräumt (19.12.2026)
+
+**Prompts:**
+> Ja, Varianten zeigen
+
+> Bei dem Punkt habe ich noch nicht so ganz verstanden, was gegenüber vorher geändert werden soll. Kannst du mir das kurz erläutern?
+
+> Variante A einbauen
+
+**Entscheidung:** Drei Varianten standen zur Wahl (A: zwei Knöpfe ziehen in die Schrittliste, B: Menü hinter „…“, C: wie B, dazu Rückgängig auf der Vorschau). Lioba hat A gewählt.
+
+**Was sich geändert hat** (Punkt 10 der Designprüfung):
+- Am Handy stehen unten nur noch Rückgängig, Wiederholen, „Zurück“ und „Weiter“ statt sechs Knöpfen. „Zurück“ steht als Wort da, nicht mehr als Pfeil. Alle Knöpfe sind mindestens 44 px breit.
+- „Neu beginnen“ und „So geht’s“ stehen mit ganzem Namen in der Liste, die beim Tippen auf den Schritt-Knopf aufklappt. „Neu beginnen“ hat dort ein Plus statt des Kreuzes, das wie „Schließen“ wirkte.
+- Am Laptop und auf Tablets ab 680 px bleibt die Leiste, wie sie war.
+
+**Schwierigkeiten:** Die erste Erklärung der Varianten war zu knapp, Lioba musste nachfragen. Beim Testen ragte „Weiter“ bei 640 px Breite über den Rand; die neue Leiste gilt deshalb bis 680 px.
+
+**Getestet:** Breiten 320, 390, 600, 640, 768 und 1280 px, teils hell, teils dunkel; Filme öffnen und schließen, Neu beginnen mit Nein und Ja, Rückgängig danach, Export und Zurück; keine Fehler in der Konsole. Nicht getestet: echtes Handy, Safari.
+
+**Bilder:** 202-leiste-varianten.png, 202-untere-leiste.png
+
+**Dateien:** css/style.css, js/ui/schritte.js, js/start/startbild.js, index.html, docs/wortliste.md, docs/designpruefung.md, Versionsnummer 202
+
+**Commit-Nachricht:** Prompt 202: Untere Leiste am Handy aufgeräumt

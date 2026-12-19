@@ -1,7 +1,7 @@
 /* ---------- Startbild (Prompt 41) ----------
    Comic-Seite, die zeigt, was die App kann. Jedes Bild startet seinen Film (Prompt 42), „Direkt loslegen“
    führt in die App. Erscheint beim Öffnen, solange noch kein Teil angefangen ist; wer mitten in der Arbeit neu lädt, landet
-   gleich wieder bei seinem Teil. Über „▶ So geht’s“ in der unteren Leiste lassen sich die Filme jederzeit ansehen. */
+   gleich wieder bei seinem Teil. Über „▶ So geht’s“ in der unteren Leiste (am Handy in der Schrittliste) lassen sich die Filme jederzeit ansehen. */
 const START_BILDER=[
   {film:"box", gross:true, text:"Ordnung nach Maß", vb:"0 0 500 480", bild:()=>`<rect x="-800" y="-800" width="2100" height="2100" fill="${CF.gelb}"/>${cRaster(440,120,260)}
     ${cGruppe(250,306,1.06,cSchubladeRahmen()+C_KASTEN.map(cKaestchen).join("")+cDinge(true),-3)}`},
@@ -32,7 +32,7 @@ function filmZeigen(id){
 function startSchliessen(){
   film.halt(); $("startbild").hidden=true; document.documentElement.classList.remove("start-offen"); document.querySelector(".wrap").inert=false;
   // Am Handy nicht ins Textfeld springen, sonst klappt gleich die Tastatur auf
-  const ziel=state.schritt==="wunsch"&&matchMedia("(min-width:821px)").matches?$("chatFeldWunsch"):$("soGehts"); ziel.focus({preventScroll:true});
+  const ziel=state.schritt==="wunsch"&&matchMedia("(min-width:821px)").matches?$("chatFeldWunsch"):$("soGehts").checkVisibility&&!$("soGehts").checkVisibility()?$("schrittMobilText"):$("soGehts"); ziel.focus({preventScroll:true});
 }
 /* Chat-Film (Prompt 114): „Selbst ausprobieren“ öffnet den Chat mit dem Satz aus dem Film, gesendet wird er erst von Hand.
    Wer schon an einem Teil arbeitet, bekommt wie bei den anderen Filmen nur „Los geht’s“ und bleibt bei seinem Teil. */

@@ -36,7 +36,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Maße** | Zahlen in mm („Maße · Box“, „Eigene Maße“) | – |
 | **Größe** | wie groß etwas insgesamt ist, ohne Einzelmaße („Größe der Box: Passend zu den Gegenständen“) | – |
 | **Grenze** | was die App nicht kann; Kasten „! Grenze · Eingabe / Bauschritt / Ergebnis“, „! Grenze vom Chat · …“ | Operation |
-| **Neu beginnen** | untere Leiste: alles zurücksetzen | Neu anfangen |
+| **Neu beginnen** | untere Leiste, am Handy in der Schrittliste: alles zurücksetzen; dort ebenso „So geht’s“ (Prompt 202) | Neu anfangen, Neu |
 | **Alle Teile entfernen** | alle Teile von Wand oder Kasten nehmen, die Größe bleibt; „Rückgängig“ holt sie zurück (Prompt 196) | Neu anfangen |
 | **Entfernen** | ein Teil, einen Bauschritt, einen Gegenstand oder ein Modell herausnehmen | – |
 | **Löschen** | endgültig: Konto, gespeicherter Drucker, gespeichertes Projekt | – |
