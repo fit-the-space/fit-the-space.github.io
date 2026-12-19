@@ -54,5 +54,5 @@ function buildFuss(p){
   const f=(x,y,z)=>ext(rr2(x,y,cx,cy,L/2,B/2,r),z,0,t);
   // Platzhalter des Gegenstands (für Lage und Mulde, wie beim Köcher); ohne Gegenstand steht eine Beispiel-Figur darauf (Prompt 60)
   const ghost=p._gw>0?[{k:"rr",cx,cy,w:p._gw,d:p._gd,r:0,z0:t,z1:t+p._gh}]:[{k:"figur",x:cx,y:cy,z:t,z0:t,r:Math.min(L,B)*0.36}];
-  return {...(p._gw>0?{}:{ghostName:"Beispiel"}),f,bb:[0,L,0,B,0,t],dims:[L,B,t],dir:"Boden unten",warn:[],ghost,minWand:t,fuss:{cx,cy,L,B,r,t}};
+  return {f,bb:[0,L,0,B,0,t],dims:[L,B,t],dir:"Boden unten",warn:[],ghost,minWand:t,fuss:{cx,cy,L,B,r,t}};
 }

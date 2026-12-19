@@ -16,7 +16,7 @@ const druckerText=()=>{ const a=aktuellerDrucker(), b=state.bed; return `${a?a.n
 
 function renderDrucker(){
   for(const el of document.querySelectorAll(".drucker-name")) el.textContent=druckerText();
-  for(const b of document.querySelectorAll(".drucker-aendern")){ b.setAttribute("aria-expanded",String(drucker.offen)); b.textContent=drucker.offen?"Fertig":"Ändern"; }
+  for(const b of document.querySelectorAll(".drucker-aendern")){ b.setAttribute("aria-expanded",String(drucker.offen)); b.textContent=drucker.offen?"Fertig":aktuellerDrucker()?"Ändern":"Drucker wählen"; }
   const box=$("druckerWahl"); box.hidden=!drucker.offen; if(!drucker.offen) return;
   box.innerHTML="";
   /* Prompt 129: eine schlichte Liste – je Drucker eine Zeile (Name links, Bauraum rechts), die gewählte grün mit Häkchen.

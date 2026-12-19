@@ -54,6 +54,6 @@ function buildFormhalter(p){
   };
   if(huellen.some(q=>q.zTop-oz<q.d.dims[2]*0.2)) warn.push("Die Halterung ist sehr niedrig – Gegenstände können herausfallen.");
   const ghost=huellen.map(q=>beispiel?{k:"tasse",x:q.ox,y:q.oy,z:oz,z0:oz}:{k:"netz",d:q.d,x:q.ox,y:q.oy,z:oz,z0:oz});
-  return mountApply({...(beispiel?{beispiel,ghostName:"Beispiel"}:{}),f,bb:[0,W,0,D,0,zPlatte],dims:[W,D,zPlatte],ghost,dir:"Boden unten",warn,screw:plan,arm:D/2,schilder:{},minWand:t,
+  return mountApply({...(beispiel?{beispiel}:{}),f,bb:[0,W,0,D,0,zPlatte],dims:[W,D,zPlatte],ghost,dir:"Boden unten",warn,screw:plan,arm:D/2,schilder:{},minWand:t,
     beam:{Wsec:W*t*t/6,name:"Die Halterung",tipp:"Wandstärke erhöhen oder die Halterung höher machen."}},mountParts(p,0,W,zPlatte,tb,warn,D/2));
 }

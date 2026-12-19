@@ -5768,3 +5768,34 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Dateien:** docs/designpruefung.md (neu), prompt-log.md, prompt-log-bilder/199-* (kein Code geändert)
 
 **Commit-Nachricht:** Prompt 199: Designprüfung am Laptop und Handy
+
+
+## Prompt 200 – Zwölf Punkte der Designprüfung behoben (19.12.2026)
+
+**Prompt:**
+> Ja, die 12 direkten Punkte beheben
+
+**Was sich geändert hat** (Nummern aus docs/designpruefung.md):
+- 3: Der Rahmen um das mit der Tastatur gewählte Element ist im hellen Modus schwarz statt grün.
+- 5: Knöpfe am Handy sind mindestens 44 px hoch. Der Umschalter und die Maß-Pille auf der Vorschau sehen gleich aus, reagieren aber auf einer größeren Fläche.
+- 6 und 7: Die untere Leiste deckt den Schatten der Kästen ab; hinter der mitlaufenden Vorschau am Handy schaut nichts mehr hervor.
+- 9: Der Kasten hat im dunklen Modus helle Kanten.
+- 12: Ohne Drucker heißt der Knopf „Drucker wählen“; die Warnung verweist auf „Laufende Prüfung“.
+- 14: „Weiter“ ist beim Weg „Modell ändern“ erst aktiv, wenn ein Modell geladen ist.
+- 16: „Datenbank und meine Projekte“ hat ein Symbol und denselben Abstand wie die anderen Karten.
+- 17: Der aktive Schritt hat im hellen Modus keinen Schatten mehr.
+- 20: Platzhalter heißen überall „Beispiel“, der Punkt in der Legende passt zur Farbe; das Beispiel ist etwas kräftiger gezeichnet.
+- 21: Über der Online-Suche steht „am besten auf Englisch“.
+- 22: Beispieltext in Feldern ist dunkler (hell) bzw. heller (dunkel).
+
+**Fehler unterwegs:** Der neue Suchtext war zuerst zu lang für das Feld, deshalb steht der Hinweis jetzt in der Zeile darüber. Beim Testen fiel auf, dass ohne geladenes Modell noch die Legende und der Hinweis vom vorigen Bauteil stehen blieben, auch das ist behoben.
+
+**Getestet:** Laptop 1280 × 800 hell und dunkel, Handy 390 × 844 hell, 320 × 568 dunkel; Modell laden, Export, Neuladen der Seite, Tastatur; keine Fehler in der Konsole. Umriss-Test 9 von 9, Vermittler-Test Teil 1 ohne Fehler (Teil 2 mit echten Anbietern nicht ausgeführt). Nicht getestet: echtes Handy, Safari.
+
+**Offen:** Die Symbole der unteren Leiste am Handy sind weiter 35 bis 40 px breit (Punkt 10, kommt mit Varianten).
+
+**Bilder:** 200-handy.png, 200-laptop-wunsch.png, 200-dunkel-kasten.png, 200-tastatur.png
+
+**Dateien:** css/style.css, css/startbild.css, css/konto.css, index.html, js/main.js, js/ui/vorschau3d.js, js/ui/anordnung.js, js/ui/drucker.js, js/ui/schritte.js, js/netz/suche.js, js/netz/sicherung.js, js/halterungen/ (3 Dateien), docs/wortliste.md, docs/designpruefung.md, Versionsnummer 200
+
+**Commit-Nachricht:** Prompt 200: Zwölf Punkte der Designprüfung behoben

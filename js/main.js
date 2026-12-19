@@ -23,7 +23,7 @@ function update(){
   $("leer").hidden=!leer; $("tag").hidden=leer;
   // Prompt 176: Beim Weg „Modell ändern“ fehlt kein Grundkörper, sondern die STL
   if(leer) $("leer").textContent=ne&&ne.rolle==="modell"?"Noch kein Modell. Lade die STL bei „Modell“.":"Noch kein Bauteil. Wähle im Schritt Wunsch einen Grundkörper."; document.body.classList.toggle("ohne-grund",ohneGrund);
-  if(leer){ current=null; werteLeeren(); if(renderer){ clearGroup(); draw(); } zeigePruefung(null,null,{}); renderFormat();
+  if(leer){ current=null; $("legendGhost").hidden=$("warn").hidden=true; werteLeeren(); if(renderer){ clearGroup(); draw(); } zeigePruefung(null,null,{}); renderFormat();
     if(state.schritt==="export"&&GEMERKT.length){ $("leer").hidden=true; exportAnsicht(); }   // nur gemerkte Bauteile (Prompt 89)
     speichern(); verlaufMerken(); return; }
   if(ohneGrund){ netzAnzeigen(ne,nd); return; }

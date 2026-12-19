@@ -1,8 +1,8 @@
 /* ---------- Konto-Fenster: Anmeldung, Teile, Projekte (Prompt 116) ---------- */
-.konto-start{width:100%;margin-top:10px;align-items:center;box-sizing:border-box}
+.konto-start{width:100%;margin-top:-2px;align-items:center;box-sizing:border-box}
 .konto-start small{overflow-wrap:anywhere}
 .seitenende{margin:0;font-size:13px;color:var(--muted)}
-.seitenende a{display:inline-block;padding:6px 0;color:inherit}
+.seitenende a{display:inline-block;padding:12px 0;color:inherit}
 .konto{box-sizing:border-box;width:min(560px,calc(100vw - 24px));max-height:min(720px,calc(100dvh - 24px));padding:0;border:2px solid var(--line);border-radius:14px;box-shadow:5px 5px 0 var(--shadow);background:var(--bg);color:var(--ink);overflow:hidden auto}
 .konto::backdrop{background:rgb(0 0 0/.55)}
 .konto-kopf{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 12px 18px;background:var(--bg);border-bottom:2px solid var(--line)}

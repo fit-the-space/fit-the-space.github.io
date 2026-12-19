@@ -120,10 +120,10 @@ const groesseText=b=>b>=1e6?`${(b/1e6).toLocaleString("de-DE",{maximumFractionDi
 // Block in der Netz-Karte: Suchfeld, Treffer als Kacheln, bei keinem Treffer die anderen Seiten
 function sucheBlock(e,laden){
   const w=document.createElement("div"); w.className="suche";
-  const kopf=document.createElement("span"); kopf.className="seg-label"; kopf.textContent="Oder ein Modell online suchen";
+  const kopf=document.createElement("span"); kopf.className="seg-label"; kopf.textContent="Oder ein Modell online suchen – am besten auf Englisch";
   w.append(...mitInfo(kopf,"Modell online suchen","Fit the Space – Datenbank (mit kostenlosem Konto): geprüfte Teile, die zur App passen; ein Klick lädt das Teil. Hier helfen deutsche Suchwörter (z. B. „Box“, „Haken“, „Profil“). Wikimedia Commons: ein Klick lädt das Modell direkt, mit Lizenz und Urheber. MyMiniFactory (nur Modelle, die man verändern darf; Lizenz steht beim Darüberfahren): ein Klick öffnet die Modellseite, dort mit kostenlosem Konto herunterladen und die Datei hierher ziehen. „Auch im Web suchen“ findet Modellseiten auf MakerWorld, Printables, Thingiverse, Cults und Thangs; deren Lizenz kennt die App nicht – auf der Seite prüfen, ob man das Modell verändern darf. Englische Suchwörter finden meist mehr (z. B. „holder“, „box“, „hook“)."));
   const f=document.createElement("form"); f.className="suche-feld"; f.setAttribute("role","search");
-  const i=document.createElement("input"); i.type="search"; i.placeholder="z. B. holder, box, hook"; i.value=SUCHE.begriff; i.setAttribute("aria-label","Suchbegriff"); i.maxLength=80; i.enterKeyHint="search";
+  const i=document.createElement("input"); i.type="search"; i.placeholder="z. B. box, hook"; i.value=SUCHE.begriff; i.setAttribute("aria-label","Suchbegriff"); i.maxLength=80; i.enterKeyHint="search";
   const b=document.createElement("button"); b.type="submit"; b.className="btn small"; b.textContent=SUCHE.laeuft?"Sucht …":"Suchen"; b.disabled=SUCHE.laeuft;
   f.append(i,b); f.addEventListener("submit",ev=>{ ev.preventDefault(); sucheStarten(i.value); }); w.appendChild(f);
   if(SUCHE.fehler){ const p=document.createElement("p"); p.className="hint"; p.setAttribute("role","alert"); p.textContent=SUCHE.fehler; w.appendChild(p); }

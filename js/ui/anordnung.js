@@ -211,7 +211,7 @@ function renderPlanPanel(){
   planLabels(); $("plan").hidden=!an; $("toPlan").hidden=an; document.body.classList.toggle("plan-on",an);
   if(an) $("zeigen").hidden=true;   // Beides/Bauteil/Gegenstand gilt nur für das Einzelteil (Prompt 39)
   // Legende der 3D-Vorschau: in der Anordnung ausgewähltes Teil und weitere Teile
-  $("legendGhostDot").style.background=an?"var(--placed)":"var(--ghost)"; $("legendGhostText").textContent=an?"Weitere Teile":current&&current.model&&current.model.ghostName||(lageVon(state.kette)==="modell"?"Modell":"Gegenstand");
+  $("legendGhostDot").style.background=an?"var(--placed)":geistFarbe(current&&current.model); $("legendGhostText").textContent=an?"Weitere Teile":geistName(current&&current.model);
   if(an){ $("legendModel").textContent="Ausgewählt"; $("legendGhost").hidden=false; }
   // Handy: Teil aus der Anordnung in der Einzelteil-Ansicht bearbeiten
   const ed=P.edit!=null&&P.items.find(i=>i.id===P.edit);

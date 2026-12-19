@@ -13,7 +13,11 @@ const SCHRITTE=[
 /* Prompt 89: Gemerkte Bauteile – fertig gerechnete Bauteile aus früheren Arbeitsschritten (export.js, bauteilMerken).
    Prompt 181: Die Liste übersteht das Neuladen (Rezepte in sicherung.js). Mit gemerkten Bauteilen ist Export immer erreichbar. */
 const GEMERKT=[]; let zuletztGemerkt="";   // Name für die Zeile im Schritt Wunsch (renderStart)
-const schrittErreichbar=id=>id==="wunsch"||!!grundVon(state.kette)||!!netzEingabe(state.kette)||id==="export"&&GEMERKT.length>0;
+/* Prompt 200: Export nur, wenn es etwas zu speichern gibt. Beim Weg „Modell ändern“ also erst, wenn das Modell geladen ist
+   (vorher führte „Weiter“ in einen leeren Export). */
+const modellGeladen=()=>{ const e=netzEingabe(state.kette); return !!e&&e.rolle==="modell"&&NETZE.has(e.id); };
+const schrittErreichbar=id=>id==="wunsch"||!!grundVon(state.kette)||(id==="export"?modellGeladen()||GEMERKT.length>0||Object.values(state.plan).some(P=>P.items.length):!!netzEingabe(state.kette));
+const schrittFehlt=id=>id==="export"&&netzEingabe(state.kette)&&lageVon(state.kette)==="modell"?"Erst das Modell laden":"Erst einen Grundkörper wählen";
 function schrittWechseln(id){
   if(!schrittErreichbar(id)||id===state.schritt) return;
   const vorher=state.schritt; state.schritt=id; $("schrittMobil").open=false; if(typeof druckerZu==="function") druckerZu();   // Prompt 186
@@ -32,7 +36,7 @@ function renderSchritte(){
       b.classList.add(i===idx?"aktiv":fertig?"erledigt":"offen");
       b.textContent=(fertig?"✓ ":`${i+1} · `)+s.name; b.title=s.hint;
       if(i===idx) b.setAttribute("aria-current","step");
-      if(!schrittErreichbar(s.id)){ b.setAttribute("aria-disabled","true"); b.title="Erst einen Grundkörper wählen"; }
+      if(!schrittErreichbar(s.id)){ b.setAttribute("aria-disabled","true"); b.title=schrittFehlt(s.id); }
       b.addEventListener("click",()=>schrittWechseln(s.id)); nav.appendChild(b); }); }
   $("schrittMobilText").textContent=`Schritt ${idx+1} von ${SCHRITTE.length} · ${SCHRITTE[idx].name}`;
   renderStart(); zurueckWacheSetzen();
@@ -41,7 +45,7 @@ function renderSchritte(){
   // Fußleiste
   const z=$("fussZurueck"), w=$("fussWeiter"), naechster=SCHRITTE[idx+1];
   z.hidden=idx===0; if(idx>0){ z.innerHTML=`<span aria-hidden="true" class="kurz-txt">←</span><span class="lang-txt">Zurück</span>`; z.setAttribute("aria-label","Zurück"); }
-  w.hidden=!naechster; if(naechster){ w.setAttribute("aria-label",`Weiter zu ${naechster.name}`); w.disabled=!schrittErreichbar(naechster.id); w.title=w.disabled?"Erst einen Grundkörper wählen":""; }
+  w.hidden=!naechster; if(naechster){ w.setAttribute("aria-label",`Weiter zu ${naechster.name}`); w.disabled=!schrittErreichbar(naechster.id); w.title=w.disabled?schrittFehlt(naechster.id):""; }
 }
 $("fussZurueck").addEventListener("click",()=>{ const i=SCHRITTE.findIndex(s=>s.id===state.schritt); if(i>0) schrittWechseln(SCHRITTE[i-1].id); });
 $("fussWeiter").addEventListener("click",()=>{ const i=SCHRITTE.findIndex(s=>s.id===state.schritt); if(i<SCHRITTE.length-1) schrittWechseln(SCHRITTE[i+1].id); });

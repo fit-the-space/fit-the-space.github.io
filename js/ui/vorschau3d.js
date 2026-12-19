@@ -127,14 +127,17 @@ function meshGeo(mesh){ const geo=new THREE.BufferGeometry(); geo.setAttribute("
 /* Fit the Space: Liegt ein geladener Gegenstand im Bauteil (z. B. im Kasten), wählt der Umschalter auf der Vorschau,
    was zu sehen ist: beides (Bauteil durchscheinend), nur das Bauteil oder nur der Gegenstand. */
 let zeigen="beides";
+/* Prompt 200: Durchscheinende Platzhalter (noch kein Gegenstand geladen) heißen überall „Beispiel“, der Punkt der Legende hat ihre
+   Farbe. Geladenes heißt „Gegenstand“, beim Weg „Modell ändern“ „Modell“ (Prompt 196). */
+const geistEcht=m=>m.ghost.some(g=>g.k==="netz"||g.fest);
+const geistName=m=>m&&!geistEcht(m)&&m.ghost.length?"Beispiel":lageVon(state.kette)==="modell"?"Modell":"Gegenstand";
+const geistFarbe=m=>m&&!geistEcht(m)&&m.ghost.length?"color-mix(in srgb,var(--ghost) 45%,var(--bed))":"var(--ghost)";
 function show(model,mesh,textMesh,ueberTri){
   if(!renderer)return;
   clearGroup();
   const geo=meshGeo(mesh), netzGhost=model.ghost.some(g=>g.k==="netz")&&!(typeof planAn==="function"&&planAn());   // in der Anordnung kein Umschalter
-  // Prompt 196: Beim Weg „Modell ändern“ ist das Durchscheinende das geladene Modell, kein Gegenstand (Wortliste)
-  const geistName=model.ghostName||(typeof lageVon==="function"&&lageVon(state.kette)==="modell"?"Modell":"Gegenstand");
-  $("zeigen").hidden=!netzGhost; $("legendGhost").hidden=!model.ghost.length; $("legendGhostText").textContent=geistName;
-  { const z=document.querySelector('#zeigen button[data-zeigen="gegenstand"]'); if(z) z.textContent=model.ghostName?"Gegenstand":geistName; }
+  $("zeigen").hidden=!netzGhost; $("legendGhost").hidden=!model.ghost.length; $("legendGhostText").textContent=geistName(model); $("legendGhostDot").style.background=geistFarbe(model);
+  { const z=document.querySelector('#zeigen button[data-zeigen="gegenstand"]'); if(z&&netzGhost) z.textContent=geistName(model); }
   for(const b of document.querySelectorAll("#zeigen button")) b.setAttribute("aria-pressed",String(b.dataset.zeigen===zeigen));
   const nurBauteil=netzGhost&&zeigen==="bauteil", nurGegenstand=netzGhost&&zeigen==="gegenstand", durch=netzGhost&&zeigen==="beides";
   // Bei 3MF die gewählten Druckfarben zeigen, sonst die Farben der App
@@ -150,7 +153,7 @@ function show(model,mesh,textMesh,ueberTri){
     o.userData.ueber=true; o.visible=!nurGegenstand; group.add(o); }
   // Beschriftung in der zweiten Farbe (am Ende eingefügt, damit die Kamera weiter am Bauteil ausgerichtet wird)
   const textObj=textMesh?new THREE.Mesh(meshGeo(textMesh),new THREE.MeshStandardMaterial({color:new THREE.Color(zwei?state.farben.text:cssColor("--ink")),roughness:0.5})):null;
-  const gmat=new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--ghost")),transparent:true,opacity:0.28,depthWrite:false,roughness:0.8});
+  const gmat=new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--ghost")),transparent:true,opacity:0.4,depthWrite:false,roughness:0.8});
   // Geladener Gegenstand: kräftig grau, damit er im Bauteil gut zu sehen ist
   const nmat=new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--ghost")),roughness:0.7,metalness:0.02});
   for(const g of model.ghost) ghostMesh([g],g.k==="netz"||g.fest?nmat:gmat).forEach(m=>{ if(g.k==="netz") m.visible=!nurBauteil; group.add(m); });
@@ -234,6 +237,9 @@ function showPlan(sp){
   else { const t=8, glas=new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--wall")),transparent:true,opacity:0.35,depthWrite:false,roughness:0.9});
     slab(-t,sp.L+t,-t,sp.B+t,-t,0,wall);
     slab(-t,0,-t,sp.B+t,0,sp.H,glas); slab(sp.L,sp.L+t,-t,sp.B+t,0,sp.H,glas); slab(0,sp.L,sp.B,sp.B+t,0,sp.H,glas); slab(0,sp.L,-t,0,0,sp.H,glas);
+    // Prompt 200: Kanten des Kastens, im dunklen Modus waren die Wände kaum zu sehen (im hellen Modus in der Farbe der Wand)
+    const kg=new THREE.BoxGeometry(sp.L+2*t,sp.B+2*t,sp.H+t); kg.translate(sp.L/2,sp.B/2,(sp.H-t)/2);
+    group.add(new THREE.LineSegments(new THREE.EdgesGeometry(kg),new THREE.LineBasicMaterial({color:new THREE.Color(cssColor("--kante"))}))); kg.dispose();
     center.set(sp.L/2,sp.B/2,sp.H/3); radius=Math.hypot(sp.L,sp.B,sp.H)/2; fitBox=null; }
   draw();
 }

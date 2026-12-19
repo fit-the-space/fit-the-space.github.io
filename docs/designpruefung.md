@@ -9,6 +9,8 @@ Laptop 1280 × 800 und Handy 390 × 844 hell; Laptop und Handy 320 × 568 dunkel
 **Nicht geprüft:** echtes Handy und Safari, Vorlesefunktion, geladene Modelle und Suchtreffer, Kamera-Ansicht, Foto-Erkennung, Bereich nach dem
 Anmelden. Die Chat-Antworten im Bild sind Beispieltexte, es wurde nichts an den KI-Dienst geschickt.
 
+**Stand Prompt 200:** Die Punkte 3, 5, 6, 7, 9, 12, 14, 16, 17, 20, 21 und 22 sind behoben. Offen sind 1, 2, 4, 8, 10, 11, 13, 15, 18 und 19 (mit Varianten). Von Punkt 5 bleiben die Symbole der unteren Leiste am Handy schmaler als 44 px (35 bis 40 px), das gehört zu Punkt 10.
+
 ## Das ist gut
 
 - Eigener, wiedererkennbarer Stil: Aufkleber-Titel, harte Ränder, Grün und Gelb. Startbild und Filme passen dazu.

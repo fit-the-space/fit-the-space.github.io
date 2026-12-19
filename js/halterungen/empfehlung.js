@@ -9,7 +9,7 @@ const MATERIALIEN=[
   {name:"PA-CF (Nylon mit Carbonfasern)", kurz:"PA-CF", faktor:2, dichte:1.2}
 ];
 const SPANNUNG=6;      // N/mm², was ein PLA-Druck dauerhaft auf Biegung aushält (vorsichtig)
-const DRUCKBETT=250;  // mm, übliche Druckbettgröße als Voreinstellung; einstellbar unter „Drucker“
+const DRUCKBETT=250;  // mm, übliche Druckbettgröße als Voreinstellung; einstellbar unter „Laufende Prüfung“
 
 function mountCapacity(model){
   const i=model.mount||{kind:"schrauben"};
@@ -86,11 +86,11 @@ function bedAlert(model,alerts){
     if(!zuGross.length) return;
     const s=zuGross[0], [a,b,c]=s.dims, beide=zuGross.length>1;
     alerts.push({id:"bett",kurz:bettKurz(s.flaeche,s.hoehe), lang:
-      `Box und Deckel werden einzeln gedruckt. ${s.name[0].toUpperCase()+s.name.slice(1)} braucht beim Drucken (${model.dir}) eine Fläche von ${mmDE(a)} × ${mmDE(b)} mm und ist ${mmDE(c)} mm hoch${beide?", der Deckel ist ebenfalls zu groß":""}. Dein Drucker ist auf ${mmDE(L)} × ${mmDE(B)} mm und ${mmDE(Hd)} mm Höhe eingestellt. Kleiner machen, in Teilen drucken oder unter „Drucker“ die Maße deines Druckers eintragen.`});
+      `Box und Deckel werden einzeln gedruckt. ${s.name[0].toUpperCase()+s.name.slice(1)} braucht beim Drucken (${model.dir}) eine Fläche von ${mmDE(a)} × ${mmDE(b)} mm und ist ${mmDE(c)} mm hoch${beide?", der Deckel ist ebenfalls zu groß":""}. Dein Drucker ist auf ${mmDE(L)} × ${mmDE(B)} mm und ${mmDE(Hd)} mm Höhe eingestellt. Kleiner machen, in Teilen drucken oder unter „Laufende Prüfung“ deinen Drucker wählen.`});
     return; }
   model.bettStuecke=null;
   const [dx,dy,dz]=model.printDims||model.dims, [a,b,c]=model.dir==="Boden unten"?[dx,dy,dz]:model.dir==="Rückwand unten"?[dx,dz,dy]:[dy,dz,dx], {x:L,y:B,z:Hd}=state.bed;
   const flaeche=(a<=L&&b<=B)||(a<=B&&b<=L), hoehe=c<=Hd;
   if(!flaeche||!hoehe) alerts.push({id:"bett",kurz:bettKurz(flaeche,hoehe), lang:
-    `Beim Drucken (${model.dir}) braucht ${model.box?(model.box.lid?"die Box mit Deckel":"die Box"):"die Halterung"} eine Fläche von ${mmDE(a)} × ${mmDE(b)} mm und ist ${mmDE(c)} mm hoch. Dein Drucker ist auf ${mmDE(L)} × ${mmDE(B)} mm und ${mmDE(Hd)} mm Höhe eingestellt. Kleiner machen, in Teilen drucken oder unter „Drucker“ die Maße deines Druckers eintragen.`});
+    `Beim Drucken (${model.dir}) braucht ${model.box?(model.box.lid?"die Box mit Deckel":"die Box"):"die Halterung"} eine Fläche von ${mmDE(a)} × ${mmDE(b)} mm und ist ${mmDE(c)} mm hoch. Dein Drucker ist auf ${mmDE(L)} × ${mmDE(B)} mm und ${mmDE(Hd)} mm Höhe eingestellt. Kleiner machen, in Teilen drucken oder unter „Laufende Prüfung“ deinen Drucker wählen.`});
 }

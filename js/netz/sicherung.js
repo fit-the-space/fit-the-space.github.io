@@ -43,7 +43,9 @@ async function sicherungLaden(){
   let G=null, roh=null; try{ G=JSON.parse(localStorage.getItem(GEMERKT_STORE)||"null"); roh=JSON.parse(localStorage.getItem(STORE)||"null"); }catch(e){}
   const mitGemerkt=!!(G&&Array.isArray(G.eintraege)&&G.eintraege.length&&G.rezepte);
   const mitNetz=state.kette.eingaben.some(e=>e.art==="netz"&&e.nv&&e.name&&!e.umriss);
-  if(!mitGemerkt&&!mitNetz) return dateienAufraeumen();
+  // Prompt 200: Stand die App im Export und es gibt nichts (mehr) zu speichern, geht es in Anpassen weiter
+  const erreichbar=id=>schrittErreichbar(id)?id:schrittErreichbar("anpassen")?"anpassen":"wunsch";
+  if(!mitGemerkt&&!mitNetz){ const s=erreichbar(state.schritt); if(s!==state.schritt){ state.schritt=s; planCamera(); renderAll(); } return dateienAufraeumen(); }
   sicherungLaeuft=true;
   const eigen={kette:clone(state.kette),type:state.type,page:state.page,v:clone(state.v),plan:clone(state.plan),schritt:roh&&roh.schritt||state.schritt};
   try{
@@ -60,7 +62,7 @@ async function sicherungLaden(){
     // Der eigene Bauplan kommt zurück
     state.kette=eigen.kette; state.type=eigen.type; state.page=eigen.page; state.v=eigen.v; state.plan=eigen.plan;
     await netzeWiederherstellen(false);
-    state.schritt=SCHRITT_IDS.includes(eigen.schritt)&&schrittErreichbar(eigen.schritt)?eigen.schritt:"wunsch";
+    state.schritt=SCHRITT_IDS.includes(eigen.schritt)?erreichbar(eigen.schritt):"wunsch";
   } finally { sicherungLaeuft=false; }
   verlauf.zurueck=[]; verlauf.vor=[]; verlauf.letzter=null; current=null;
   planCamera(); renderAll(); verlaufMerken(true);
