@@ -6686,3 +6686,20 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 **Screenshot:** prompt-log-bilder/236-nachher.png
 
 **Commit-Nachricht:** Prompt 236: ✕ oben am Gegenstand, ursprüngliche Maße kommen zurück
+
+## Prompt 237 – Datenbank geprüft, drei Beschreibungen berichtigt (19.12.2026)
+
+**Prompts:**
+> Perfekt. Kannst du einmal gucken, ob ich alle Teile richtig hochgeladen habe?
+
+> Ja, Komma einsetzen
+
+**Ergebnis:**
+- Alle 58 Teile sind in der Datenbank, jedes mit Vorschaubild. Die sechs Spielteile aus Prompt 235 sind Byte für Byte gleich mit den Dateien auf dem Rechner, bei den 52 älteren stimmen Name und Dateigröße.
+- Bei „Winkel für Profil 20“, „30“ und „40“ stand in der Beschreibung noch „4.4 mm“ statt „4,4 mm“ (ebenso 5.4 und 6.5). Claude hat nur diese drei Texte direkt in der Datenbank geändert, angemeldet mit Liobas Administratorkonto im Browser-Bereich und nach Nachfrage.
+
+**Geprüft:** Nach der Änderung neu gelesen: weiter 58 Teile, in keiner Beschreibung steht mehr ein Punkt als Dezimalzeichen.
+
+**Betroffene Dateien:** nur prompt-log.md (Änderung in der Datenbank)
+
+**Commit-Nachricht:** Prompt 237: Datenbank geprüft, drei Beschreibungen berichtigt
