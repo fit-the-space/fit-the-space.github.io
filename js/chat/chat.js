@@ -17,6 +17,8 @@ function chatSenden(ort,feld){
   state.chat.push({von:"du",text,ort}); feld.value=""; feldHoehe(feld); chatWartet=true; renderChat(); speichern();
   vermittlerFragen(text,verlauf,ort).then(r=>{
     chatWartet=false;
+    // Prompt 179: Im Schritt Anpassen ist der Text eine Änderung am bestehenden Bauplan (siehe ketteAufbauen)
+    if(r.ok&&ort==="anpassen") r.d._aenderung={text,textZahlen:zahlenAus(text),alteZahlen:zahlenAus(verlauf.map(m=>m.text).join(" "))};
     const m=r.ok?antwortVerarbeiten(r.d,ort,text):{von:"app",ort,ausfall:r.art==="ausfall",text:r.art==="ausfall"?AUSFALL_TEXT:r.text,versuche:r.versuche};
     // Prompt 106: Hat der Chat im Schritt Wunsch etwas gebaut, geht es gleich dorthin, wo man es bearbeitet (Schritt Anpassen).
     // Die Antwort steht dann dort unter „Änderung per Chat“.
@@ -149,7 +151,7 @@ function vorschlagUebernehmen(d){
   verlaufMerken(true);   // Stand vor dem Vorschlag sichern (Rückgängig)
   const vorher=JSON.stringify({kette:state.kette,type:state.type,v:state.v}), altIds=new Set([...state.kette.eingaben,...state.kette.glieder].map(x=>x.id+"|"+(x.op||x.b||x.art)));
   const ablehnen=(glied,text,alternative)=>{ if(!erg.abgelehnt) erg.abgelehnt={glied,text,alternative:alternative||""}; };
-  try{ ketteAufbauen(kv,erg,ablehnen); }catch(e){ ablehnen("Bauplan","Der Vorschlag ließ sich nicht aufbauen.",ABLEHNEN_ALT); }
+  try{ ketteAufbauen(kv,erg,ablehnen,d._aenderung); }catch(e){ ablehnen("Bauplan","Der Vorschlag ließ sich nicht aufbauen.",ABLEHNEN_ALT); }
   if(!erg.abgelehnt){
     // Fehler an einem einzelnen Zusatz oder einer Operation: dieses Glied weglassen und neu prüfen; nur Fehler am Grundkörper,
     // an Eingaben oder an der ganzen Kette führen zur Ablehnung
@@ -174,7 +176,16 @@ function weglassen(erg,glied,grund){ erg.weggelassen=erg.weggelassen||[]; if(!er
 function nurNetzFehlt(f){ if(f.glied==="operation") return false;   // Netz „Wird verändert“ und Grundkörper zugleich: nie durchlassen (Prompt 75)
   const e=state.kette.eingaben.find(x=>x.id===f.id); return !!(e&&e.art==="netz"&&!NETZE.get(e.id)&&!e.name); }
 
-function ketteAufbauen(kv,erg,ablehnen){
+/* Prompt 179: Zahlen in einem Text („150 mm“, „6 cm“ → 6 und 60) – für den Abgleich mit älteren Chat-Nachrichten */
+function zahlenAus(t){ const s=new Set();
+  for(const m of String(t||"").matchAll(/(\d+(?:[.,]\d+)?)\s*(cm)?/gi)){ const n=parseFloat(m[1].replace(",",".")); if(!isFinite(n)) continue; s.add(n); if(m[2]) s.add(Math.round(n*100)/10); }
+  return s; }
+/* Prompt 179: „ohne Deckel“, „Beschriftung weg“, „entferne den Stapelrand“ – nur dann fällt ein Bauschritt bei einer Änderung weg */
+const WEG_RE=/\b(ohne|keine?n?|weg|entfern\w*|lösch\w*|raus|streich\w*|nicht mehr)\b/i;
+function wegGewuenscht(text,x){ const B=KG(x); if(!B||!WEG_RE.test(text)) return false; const t=String(text).toLowerCase();
+  return [B.name,x.op||x.b,x.op&&typeof opText==="function"?opText(x):""].filter(Boolean).some(w=>{ w=String(w).toLowerCase(); return t.includes(w)||t.includes(w.split(/[\s(·]/)[0]); }); }
+
+function ketteAufbauen(kv,erg,ablehnen,aend){
   const alt=state.kette, k=ketteLeer(); k.n=alt.n; if(alt.anzahl) k.anzahl=alt.anzahl; ketteMeldung="";
   // Prompt 79: Ein Ständer für einen Gegenstand ist die STL mit Fuß darunter (nicht mehr Fuß mit Mulde)
   if(kv.lage==="gegenstand"&&kv.glieder.some(g=>g.id==="fuss")){ kv.lage="modell";
@@ -182,6 +193,21 @@ function ketteAufbauen(kv,erg,ablehnen){
     kv.eingaben=(kv.eingaben||[]).map(e=>e.art==="netz"?{...e,rolle:"modell"}:e); }
   // Bisherige Werte merken: Was der Vorschlag nicht nennt, bleibt wie vorher (z. B. „mach sie 10 cm hoch“ ändert nur H)
   const altGrund=grundVon(alt), altV={...(state.v[state.type]||{})};
+  // Prompt 179: Eine Änderung (Schritt Anpassen) ändert nur das Verlangte. Das Sprachmodell liefert die Kette oft unvollständig
+  // („Mach die Wände 3 mm dick“ → nur die Box, ohne Deckel und Stapelrand) und nimmt Zahlen aus älteren Nachrichten wieder auf
+  // (auch nach „Rückgängig“). Deshalb: fehlender Grundkörper und fehlende Bauschritte kommen aus dem bisherigen Bauplan
+  // zurück – außer der Text verlangt ausdrücklich, sie wegzunehmen –, und Zahlen aus älteren Nachrichten, die nicht im neuen
+  // Text stehen, gelten nicht.
+  const behalten=new Set();
+  if(aend){ const istGrund=g=>KAT_B[g.id]&&KAT_B[g.id].art==="grundkoerper";
+    if(altGrund&&!kv.glieder.some(istGrund)&&(!kv.lage||kv.lage==="keine"||kv.lage===lageVon(alt))) kv.glieder=[{id:altGrund.b,werte:[]},...kv.glieder];
+    const neuG=kv.glieder.find(istGrund);
+    if(neuG?(altGrund&&altGrund.b===neuG.id):!altGrund){ const rest=kv.glieder.filter(g=>!istGrund(g)), neuL=[];
+      for(const x of alt.glieder){ const id=x.op||x.b; if(!id||(KAT_B[id]&&KAT_B[id].art==="grundkoerper")) continue;
+        const i=rest.findIndex(g=>g.id===id); if(i>=0){ neuL.push(rest.splice(i,1)[0]); continue; }
+        if(!wegGewuenscht(aend.text,x)){ neuL.push({id,werte:[]}); behalten.add(id); } }
+      kv.glieder=[...(neuG?[neuG]:[]),...neuL,...rest]; }
+    for(const g of kv.glieder) if(g.werte) g.werte=g.werte.filter(w=>!(typeof w.zahl==="number"&&w.zahl!==0&&aend.alteZahlen.has(w.zahl)&&!aend.textZahlen.has(w.zahl))); }
   state.kette=k;
   if(kv.lage&&kv.lage!=="keine") k.lage=kv.lage;
   // Netze: schon geladene behalten (passende Rolle zuerst), sonst als „noch nicht geladen“ anlegen
@@ -234,6 +260,8 @@ function ketteAufbauen(kv,erg,ablehnen){
         erg.abweichungen.push(`${mmDE(v.L)} × ${mmDE(v.B)} mm ist größer als der Bauraum – deshalb in einzelne Schalen unterteilt`); } } }
   const kn=state.kette;   // renderAll kann die Kette beim Abgleich neu aufgebaut haben
   for(const x of [...kn.eingaben,...kn.glieder]) if(!altNetze.includes(x)) x.h="chat";
+  // Prompt 179: Bauschritte, die bei einer Änderung nur mitgenommen wurden, behalten ihre Herkunft („von dir“ bleibt „von dir“)
+  if(aend) for(const x of kn.glieder){ const id=x.op||x.b, a=alt.glieder.find(y=>(y.op||y.b)===id); if(a&&behalten.has(id)) x.h=a.h; }
   kn.wahl=null;
 }
 
@@ -268,10 +296,14 @@ function werteSetzen(g,erg){
 }
 
 /* ---------- Anzeige ---------- */
-function blaseApp(m){
+/* Prompt 179: Die Hinweise richten sich danach, wo die Blase steht – im Schritt Anpassen gibt es kein „Bearbeiten“ und
+   „im Schritt Anpassen“ wäre doppelt; dort stehen Eingaben und Bauschritte oberhalb des Chats. */
+function blaseApp(m,wo="wunsch"){
+  const hier=wo==="anpassen", ortEingaben=hier?"oben unter „Eingaben“":"im Schritt Anpassen unter „Eingaben“";
   const b=document.createElement("div"); b.className="blase app";
   if(m.ausfall){ b.classList.add("ausfall");
     const a=document.createElement("div"); a.className="alert chat-ausfall"; const p=document.createElement("p"); p.textContent="! "+m.text; a.appendChild(p);
+    if(hier){ b.appendChild(a); return b; }
     const k=document.createElement("button"); k.type="button"; k.className="btn small"; k.textContent=schrittErreichbar("anpassen")?"Zu Anpassen":"Ohne Chat weiter";   // gleiche Beschriftung wie bei einer Ablehnung (Prompt 37)
     k.addEventListener("click",()=>{ if(schrittErreichbar("anpassen")) schrittWechseln("anpassen"); else { const s=$("startChips"); if(s) s.scrollIntoView({behavior:"smooth",block:"center"}); } });
     a.appendChild(k); b.appendChild(a); return b; }
@@ -280,12 +312,15 @@ function blaseApp(m){
     // Prompt 69: gleich in der Online-Datenbank suchen
     const k=document.createElement("button"); k.type="button"; k.className="btn small"; k.textContent="Modell online suchen";
     k.addEventListener("click",()=>sucheAusChat(m.suchbegriff)); b.appendChild(k); }
-  if(m.gesucht){ const s=document.createElement("p"); s.className="chat-status"; s.textContent="✓ Die Treffer stehen im Schritt Anpassen unter „Eingaben“. Ein Klick lädt das Modell."; b.appendChild(s); }
+  if(m.gesucht){ const s=document.createElement("p"); s.className="chat-status"; s.textContent=`✓ Die Treffer stehen ${ortEingaben}. Ein Klick lädt das Modell.`; b.appendChild(s); }
   if(m.fehlt&&m.fehlt.includes("netz")&&m.uebernommen){ const s=document.createElement("p"); s.className="chat-status";
-    s.textContent="Dafür fehlt noch ein Scan oder eine STL. Du lädst sie im Schritt Anpassen unter „Eingaben“."; b.appendChild(s); }
+    s.textContent=`Dafür fehlt noch ein Scan oder eine STL. Du lädst sie ${ortEingaben}.`; b.appendChild(s); }
   if(m.fehlt&&m.fehlt.includes("querschnitt")&&m.uebernommen){ const s=document.createElement("p"); s.className="chat-status";
-    s.textContent="Lade im Schritt Anpassen die Scans der beiden Anschlüsse (STL) – oder trag die gemessenen Maße ein."; b.appendChild(s); }
-  if(m.uebernommen){ const s=document.createElement("p"); s.className="chat-status"; s.textContent=m.gesprungen?"✓ In den Bauplan übernommen. Hier im Schritt Anpassen änderst du Maße und Zusätze.":"✓ In den Bauplan übernommen. Weiter geht es unten mit „Weiter“ – oder ändere ihn mit „Bearbeiten“."; b.appendChild(s);
+    s.textContent=`Lade ${ortEingaben} die Scans der beiden Anschlüsse (STL) – oder trag die gemessenen Maße ein.`; b.appendChild(s); }
+  if(m.uebernommen){ const s=document.createElement("p"); s.className="chat-status";
+    s.textContent=hier?"✓ In den Bauplan übernommen. Oben bei „Eingaben“ und den Bauschritten kannst du alles selbst weiter ändern."
+      :m.gesprungen?"✓ In den Bauplan übernommen. Im Schritt Anpassen änderst du Maße und Zusätze."
+      :"✓ In den Bauplan übernommen. Weiter geht es unten mit „Weiter“ – oder ändere ihn mit „Bearbeiten“."; b.appendChild(s);
     for(const a of m.abweichungen||[]){ const z=document.createElement("p"); z.className="chat-status"; z.textContent="Abweichung: "+a; b.appendChild(z); } }
   for(const w of m.weggelassen||[]){ const p=document.createElement("p"); p.className="chat-status weg"; p.textContent=`Weggelassen: ${w.glied} – ${w.grund}`; b.appendChild(p); }
   if(m.abgelehnt){ b.appendChild(grenzeKasten({kopf:`Nicht übernommen · ${m.abgelehnt.glied}`,text:m.abgelehnt.text,alternative:m.abgelehnt.alternative}));
@@ -308,11 +343,11 @@ function renderChat(){
   const fenster=$("chatFenster"); if(fenster) fenster.classList.toggle("leer",!state.chat.length&&!chatWartet);
   const box=$("chatNachrichten"), klein=$("chatAnpassen"); if(!box) return;
   box.innerHTML="";
-  for(const m of state.chat) box.appendChild(m.von==="du"?blaseDu(m):blaseApp(m));
+  for(const m of state.chat) box.appendChild(m.von==="du"?blaseDu(m):blaseApp(m,"wunsch"));
   if(chatWartet&&state.chat.length&&state.chat[state.chat.length-1].ort!=="anpassen") box.appendChild(blaseWarten());
   // Anpassen: nur der letzte Austausch von dort – oder der aus dem Wunsch, der hierher gesprungen ist (Prompt 106)
   if(klein){ klein.innerHTML=""; const L=state.chat, i=L.map((m,j)=>m.von==="du"&&(m.ort==="anpassen"||(L[j+1]&&L[j+1].gesprungen))).lastIndexOf(true);
-    if(i>=0){ for(const m of L.slice(i,i+2)) klein.appendChild(m.von==="du"?blaseDu(m):blaseApp(m)); if(chatWartet&&i===L.length-1) klein.appendChild(blaseWarten()); } }
+    if(i>=0){ for(const m of L.slice(i,i+2)) klein.appendChild(m.von==="du"?blaseDu(m):blaseApp(m,"anpassen")); if(chatWartet&&i===L.length-1) klein.appendChild(blaseWarten()); } }
   for(const f of document.querySelectorAll(".chat-eingabe .senden")) f.disabled=chatWartet;
   // Bei neuer Nachricht ans Ende scrollen
   const n=state.chat.length+(chatWartet?1:0);

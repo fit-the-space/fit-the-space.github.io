@@ -4993,3 +4993,43 @@ Geprüft am Handy 390 × 844: fünfmal zwischen allen drei Arten gewechselt, Rei
 **Dateien:** js/ui/kette-liste.js, css/style.css, js/main.js, js/ui/vorschau3d.js, js/kette/kette.js, datenbank/mail-vorlagen.md (Prompt 176), index.html und Testseiten (v=177), manifest.webmanifest, prompt-log.md
 
 **Commit-Nachricht:** Prompt 176–177: Mail-Vorlagen, Bauschritte beim Modell erst nach dem Laden
+
+
+## Prompt 178 – Testdurchlauf am Laptop und Handy, Fehlerreport (19.12.2026)
+
+**Prompts:**
+> kannst du die ganzen Klicks sowohl auf dem Desktop als auch auf dem Handy von Anfang bis Ende einmal als Demo durchklicken und finden, wo die einzelnen Probleme bei der App noch auftauchen, wo es Fehler gibt. Also zum Beispiel anfangen oben mit Boxschale und dann einmal nach unten durchgehen und eine Anfrage über den Chat stellen und dann auf den nächsten Seiten jeweils immer mit einem Beispiel alles einmal durchklicken, als Test sozusagen. Und noch nichts ändern, einfach nur einen Fehlerreport rausgeben, den wir dann nachher gemeinsam durchgehen. Geht das? Fragezeichen.
+
+**Vorgehen:** Laptop 1280 × 800 hell und dunkel: Box mit Deckel, Stapelrand und Beschriftung, Grenzwerte (0 und 9999 mm), zwei Änderungen per Chat, Export mit Druckerwahl, „Merken und weiteres Bauteil bauen“, Schale per Chat, Köcher, Konsole, Leiste, Schild, Adapter, Fuß mit winkel.stl, Foto-Dialog, Anmelden. Handy 390 × 844 dunkel und 320 × 568 hell: Wunsch per Chat bis Export. Nichts geändert.
+
+**Ergebnis (Auszug, ganzer Bericht im Chat):**
+- Wichtig: Eine Änderung per Chat löscht Deckel, Stapelrand und Beschriftung; nach „Rückgängig“ nimmt der Chat die alten Maße wieder (150 × 60 mm statt 200 × 80 mm); bei der STL ersetzt „Strecken“ den Bauschritt „Fuß darunter“.
+- Box mit Deckel nebeneinander gilt als „größer als das Druckbett“, die App schlägt „In Teile unterteilen“ vor.
+- Nach dem Neuladen sind geladene STL und gemerkte Teile weg, die App steht aber noch bei Export.
+- Chat macht aus „3 Fächern“ 3 × 3 Fächer; das × am Grundkörper löscht ohne Nachfrage.
+- Anzeige: Titel „Beschriftung · noch ohne Text“ bleibt nach dem Tippen; „vom Chat“ bei selbst gewählten Haltern; Chat-Hinweis nennt „Bearbeiten“ im Schritt Anpassen (gibt es dort nicht); Druckerliste bleibt offen und verdeckt Warnungen; Köcher oben abgeschnitten.
+- Wortwahl: B/T an den Maßlinien statt Länge/Breite, „Außenmaße der Box“ bei der Schale, „Kasten“ / „Im Kasten“, „STL ändern“ / „Modell ändern“ u. a.
+- **Fehleinschätzung von mir:** Am Handy fehlte die Warnung „Größer als das Druckbett“ in der Laufenden Prüfung. Zuerst für einen Fehler gehalten – sie ist absichtlich ausgeblendet, weil sie dann direkt am Maß-Feld steht. Nicht in den Bericht aufgenommen.
+- Nicht getestet: Herunterladen, Foto auswählen, Anmelden mit Konto, Kamera, Im Kasten, Online-Suche.
+
+**Dateien:** keine (nur Bericht)
+
+## Prompt 179 – Chat ändert nur das Verlangte (19.12.2026)
+
+**Prompts:**
+> Ja, mit dem Chat
+
+**Ursache:** Bei einer Änderung im Schritt Anpassen baute die App den Bauplan ganz neu aus dem Vorschlag des Sprachmodells. Das Modell (llama-3.3-70b) liefert ihn oft unvollständig, obwohl der Vermittler ihm sagt, die Kette zu übernehmen – was fehlte, war weg. Zahlen aus älteren Nachrichten (Verlauf) setzte es erneut, auch nach „Rückgängig“.
+
+**Änderung:**
+- js/chat/chat.js, ketteAufbauen: Im Schritt Anpassen kommen Grundkörper und Bauschritte, die der Vorschlag nicht nennt, aus dem bisherigen Bauplan zurück (in der alten Reihenfolge, mit ihren Werten und ihrer Herkunft „von dir“). Weg fällt ein Bauschritt nur, wenn der Text es verlangt („ohne Deckel“, „Beschriftung weg“, „entferne …“). Zahlen aus älteren Nachrichten, die nicht im neuen Text stehen, gelten nicht.
+- js/chat/chat.js, blaseApp: Die Hinweise richten sich danach, wo die Blase steht. Im Schritt Anpassen: „Oben bei „Eingaben“ und den Bauschritten kannst du alles selbst weiter ändern.“ (statt „Bearbeiten“), „oben unter „Eingaben““ statt „im Schritt Anpassen“; dort kein Knopf „Zu Anpassen“ beim Ausfall.
+- Der Vermittler (Cloudflare) bleibt unverändert.
+
+**Geprüft:** Laptop: Box 200 × 150 × 80 mit Deckel, Beschriftung „Kabel“, Stapelrand → „Mach die Box 150 mm lang und 60 mm hoch“: alle Zusätze bleiben. Rückgängig → „Mach die Wände 3 mm dick“: 200 × 80 mm bleiben, Wand 3 mm. Mit festen Vorschlägen nachgeprüft: alte Zahlen 150/60 werden verworfen, „Bitte ohne Deckel“ und „Nimm die Beschriftung weg“ entfernen nur das Genannte, fehlender Grundkörper kommt zurück, „von dir“ bleibt. Handy 390 dunkel: winkel.stl mit „Fuß darunter“ → „Mach das Modell 80 mm lang“: Fuß bleibt, Strecken kommt dazu. Keine Fehler in der Konsole.
+
+**Bilder:** 179-vorher-chat-loescht-zusaetze-laptop.jpg, 179-chat-behaelt-zusaetze-laptop.jpg, 179-chat-behaelt-fuss-handy-dunkel.jpg
+
+**Dateien:** js/chat/chat.js, index.html, manifest.webmanifest, tests/umriss-test.html, tests/vermittler-test.html (v=179), prompt-log.md
+
+**Commit-Nachricht:** Prompt 178–179: Testdurchlauf, Chat ändert nur das Verlangte
