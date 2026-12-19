@@ -6946,3 +6946,27 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 **Schlüssel-Prompt:** Nr. 246 – aus einer Liste mit 58 Einträgen wurde eine Übersicht mit Bildern, Suche und Gruppen.
 **Schwierigkeiten:** Ein Befund (Punkt 10) war falsch, weil der Text früher ausdrücklich so gewünscht war. Mehrere kleine Fehler fielen erst beim Prüfen auf den Bildschirmgrößen auf.
 **Präsentationstauglich:** ja, 246 und 247 haben gute Bilder mit Varianten und Vorher-nachher.
+
+## Prompt 248 – ✕ im Titel des Bauschritts, weniger „i“ (19.12.2026)
+
+**Prompts:**
+> Ja, Varianten für das ✕ am Bauschritt zeigen
+
+> Bau gerne B ein. Die Frage ist, ob man das I dann immer braucht.
+
+(Auswahl zwischen A „✕ immer im Titel“, B „✕ im Titel, wenn offen“ und C „Knopf ganz unten“.)
+
+**Was sich geändert hat:**
+- Das ✕ steht im Titel, sobald ein Bauschritt offen ist, an derselben Stelle wie beim Gegenstand. Die eigene Zeile dafür ist weg. Nur die Pfeile ↑ ↓ haben noch eine, wenn die Reihenfolge wichtig ist.
+- Bei der Befestigung gibt es kein graues ✕ mehr, weil ein Halter sie immer braucht.
+- Das „i“ im Titel gibt es nur noch bei „Fuß oder Wandplatte“, „Unterteilen“, „Adapter“ und beim Stapelrand an einem geladenen Modell. Bei den übrigen erklären es Titel, Felder oder deren eigene „i“.
+- Gibt es nichts einzustellen (Stapelrand, Fase, Grundformen finden), steht die Erklärung direkt im offenen Bauschritt.
+- Auf Handys bis 380 px Breite entfällt „von dir“, solange der Bauschritt offen ist, damit der Titel genug Platz hat.
+
+**Geprüft:** Laptop 1280 × 800 hell und dunkel, Handy 390 × 844 hell und 320 × 568 dunkel: alle Grundkörper, Zusätze und Bauschritte einzeln geöffnet, Antippen von Titel, Pfeil, „i“ und ✕, Rückgängig, Nachfrage beim Grundkörper, Tastatur. Konsole ohne Fehler.
+
+**Betroffene Dateien:** js/ui/kette-liste.js, css/style.css, docs/designpruefung-2.md, Versionsnummer 248
+
+**Screenshots:** prompt-log-bilder/248-varianten-kreuz.png, prompt-log-bilder/248-kreuz-vorher-nachher.png
+
+**Commit-Nachricht:** Prompt 248: ✕ im Titel des Bauschritts

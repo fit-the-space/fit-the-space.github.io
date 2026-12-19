@@ -198,39 +198,44 @@ function ketteTitelNachfuehren(){
     let text; try{ text=gliedText(e); }catch(err){ continue; }
     if(voll&&e.b==="befestigung") text=text.replace(/^Befestigung/,"Befestigungsart wählen");
     const nr=(t.textContent.match(/^\d+\. /)||[""])[0], neu=nr+text; if(t.textContent!==neu) t.textContent=neu; } }
+/* Prompt 248: Ein „i“ gibt es nur noch bei Bauschritten, deren Wirkung Titel und Felder nicht schon zeigen. Ist nichts einzustellen
+   (z. B. Stapelrand, Fase), steht der Satz direkt im offenen Bauschritt. */
+const GLIED_INFO=["vereinigen","unterteilen","uebergang","stapelrand"];
 function gliedZeile(e,nr,voll,pk){
   const li=document.createElement("li"), istEingabe=!!e.art, k=state.kette, gewaehlt=voll&&(istEingabe?k.wahl===e.id:gliedOffen(e));
   li.className="glied-wrap"+(gewaehlt?" offen":""); li.dataset.anker=e.id;   // Prompt 175: bleibt beim Neuzeichnen an seinem Platz
-  const b=document.createElement("button"); b.type="button"; b.className="glied"+(gewaehlt?" gewaehlt":"")+(typeof chatNeu!=="undefined"&&chatNeu.has(e.id)?" neu":"");
+  const b=document.createElement(voll?"div":"button"), kn=voll?document.createElement("button"):b; kn.type="button"; b.className="glied"+(gewaehlt?" gewaehlt":"")+(typeof chatNeu!=="undefined"&&chatNeu.has(e.id)?" neu":"");
   const fehler=pk.fehler.filter(f=>f.id===e.id); if(fehler.length) b.classList.add("bad");
-  b.setAttribute("aria-expanded",String(gewaehlt));
+  if(voll){ kn.className="glied-knopf"; kn.setAttribute("aria-expanded",String(gewaehlt)); b.appendChild(kn); }
   const sym=istEingabe?e.art:(e.op||e.b);
-  b.innerHTML=symbol(sym);
+  kn.innerHTML=symbol(sym);
   // Prompt 142: Bei der Befestigung sagt die Zeile, dass man hier die Art wählt (vorher nur „Befestigung · Schrauben“)
   const text=voll&&e.b==="befestigung"?gliedText(e).replace(/^Befestigung/,"Befestigungsart wählen"):gliedText(e);
-  const txt=document.createElement("span"); txt.className="glied-text"; txt.textContent=(nr?nr+". ":"")+text; b.appendChild(txt);
+  const txt=document.createElement("span"); txt.className="glied-text"; txt.textContent=(nr?nr+". ":"")+text; kn.appendChild(txt);
   const h=document.createElement("span"); h.className="herkunft "+e.h; h.textContent=HERKUNFT[e.h]||""; b.appendChild(h);
+  // Prompt 248: ✕ im Titel, sobald der Bauschritt offen ist und sich entfernen lässt; Reihenfolge wie bei den Karten: i, Herkunft, ✕, Pfeil
+  const K=istEingabe?null:KG(e), hint=K&&K.hint?K.hint+(e.b==="stapelrand"&&!felderVon(e).length&&!gliedParams(e)?" Beides ist fest eingestellt, damit gleich große Boxen sicher ineinander greifen.":""):"";
+  const zumEinstellen=!istEingabe&&(felderVon(e).length>0||!!gliedParams(e)||e.op==="aussparung"||e.op==="bohrung");
+  const info=gewaehlt&&hint&&zumEinstellen&&GLIED_INFO.includes(e.op||e.b)?infoKnopf(K.name,hint,"glied-"+(e.op||e.b)):null; if(info) h.before(info[0]);
+  if(gewaehlt&&!istEingabe&&!(K&&K.pflicht&&grundVon(k))){ const x=document.createElement("button"), name=e.b?K.name:"Bauschritt"; x.type="button"; x.className="karte-weg"; x.textContent="✕"; x.title=name+" entfernen"; x.setAttribute("aria-label",e.b?x.title:`Bauschritt „${K?K.name:text}“ entfernen`); x.addEventListener("click",()=>gliedEntfernen(e.id)); b.appendChild(x); }
   // Prompt 142: Pfeil wie bei den Eingabe-Karten – zeigt, dass sich die Zeile aufklappen lässt
   if(voll){ const p=document.createElement("i"); p.className="pfeil "+(gewaehlt?"unten":"rechts"); p.setAttribute("aria-hidden","true"); b.appendChild(p); }
-  b.addEventListener("click",()=>{ if(!voll){ state.schritt="anpassen"; k.wahl=e.id; renderAll(); return; }
+  b.addEventListener("click",ev=>{ if(voll&&ev.target.closest(".info-knopf,.karte-weg")) return; if(!voll){ state.schritt="anpassen"; k.wahl=e.id; renderAll(); return; }
     if(breit.matches) klappen(e,!gewaehlt); else k.wahl=gewaehlt?null:e.id; renderKette(); });
   li.appendChild(b);
   for(const f of fehler) li.appendChild(grenzeKasten(f));
   if(gewaehlt){
     const body=document.createElement("div"); body.className="glied-body";
     body.addEventListener("pointerdown",()=>{ if(breit.matches&&state.kette.wahl!==e.id){ state.kette.wahl=klappWahl=e.id; schnittPruefen(); } });   // Prompt 229: der zuletzt benutzte zeigt sich in der Vorschau
+    if(info) body.appendChild(info[1]);
     if(!istEingabe){
-      const akt=document.createElement("div"); akt.className="glied-aktionen";
+      if(reihenfolgeWichtig(k)){ const akt=document.createElement("div"); akt.className="glied-aktionen";
       const L=k.glieder.filter(x=>!SAMMEL_OPS.includes(x.op)), i=L.indexOf(e);
-      const knopf=(t,label,on,aus)=>{ const x=document.createElement("button"); x.type="button"; x.className="btn small icon"; x.textContent=t; x.setAttribute("aria-label",label); x.title=label; x.disabled=!!aus; x.addEventListener("click",on); akt.appendChild(x); };
-      if(reihenfolgeWichtig(k)){   // Prompt 138: Pfeile nur, wenn die Reihenfolge etwas ändert
+      const knopf=(t,label,on,aus)=>{ const x=document.createElement("button"); x.type="button"; x.className="btn small icon"; x.textContent=t; x.setAttribute("aria-label",label); x.title=label; x.disabled=!!aus; x.addEventListener("click",on); akt.appendChild(x); };   // Prompt 138: Pfeile nur, wenn die Reihenfolge etwas ändert
         knopf("↑","Nach oben",()=>gliedVerschieben(e.id,-1),i<=0);
-        knopf("↓","Nach unten",()=>gliedVerschieben(e.id,1),i>=L.length-1); }
-      knopf("✕","Entfernen",()=>gliedEntfernen(e.id),!!(KG(e)&&KG(e).pflicht)&&!!grundVon(k));
-      body.appendChild(akt);
-      if(KG(e)&&KG(e).hint){ const [ib,ip]=infoKnopf(KG(e).name,KG(e).hint+(e.b==="stapelrand"&&!felderVon(e).length&&!gliedParams(e)?" Beides ist fest eingestellt, damit gleich große Boxen sicher ineinander greifen.":""),"glied-"+(e.op||e.b)); akt.appendChild(ib); body.appendChild(ip); }
+        knopf("↓","Nach unten",()=>gliedVerschieben(e.id,1),i>=L.length-1); body.appendChild(akt); }
     } else if(e.art==="normteil") body.appendChild(normteilFelder(e));
-    if(e.op||(!istEingabe&&gliedParams(e))){ const ob=document.createElement("div"); ob.className="felder"; opFelderZeichnen(ob,e); body.appendChild(ob); }
+    if(e.op||(!istEingabe&&gliedParams(e))){ const ob=document.createElement("div"); ob.className="felder"; opFelderZeichnen(ob,e); if(ob.children.length) body.appendChild(ob); }
     // Bohrung vergrößern: Liste der angeklickten Bohrungen, jede mit ✕
     if(e.op==="bohrung"){ const ne=normteilEingabe(k); if(ne){ const nb=document.createElement("div"); nb.className="felder"; nb.appendChild(normteilFelder(ne)); body.appendChild(nb); } }   // Prompt 224
     if(e.op==="bohrung"||e.op==="grundformen"){ const L=(e.p&&e.p.bohrungen)||[]; e.p=e.p||{};
@@ -243,7 +248,8 @@ function gliedZeile(e,nr,voll,pk){
     if(e.op==="aussparung") body.appendChild(aussparungFelder(e));
     const felder=felderVon(e), fb=document.createElement("div"); fb.className="felder";
     if(felder.length){ felderZeichnen(fb,felder); body.appendChild(fb); }
-    li.appendChild(body);
+    if(!istEingabe&&hint&&!zumEinstellen){ const p=document.createElement("p"); p.className="hint"; p.textContent=hint; body.prepend(p); }
+    if(body.children.length) li.appendChild(body); else li.classList.remove("offen");
   }
   return li;
 }

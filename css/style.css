@@ -159,7 +159,6 @@ label.num input{font:600 15px var(--mono);font-variant-numeric:tabular-nums;colo
 .info-text{border-left:3px solid var(--accent);padding-left:8px;line-height:1.45}
 ol.kamera-tipps{margin:6px 0 10px;padding-left:28px} ol.kamera-tipps li+li{margin-top:4px}   /* Prompt 155: Anleitung zur Kamera */
 .slider .info-text{grid-column:1/-1;margin:4px 0}
-.glied-aktionen .info-knopf{margin-left:auto}
 @media (max-width:820px),(pointer:coarse){ .info-knopf{width:24px;height:24px;font-size:12px} .info-knopf::after{inset:-10px} }
 textarea#scad{width:100%;box-sizing:border-box;min-height:160px;font:12px var(--mono);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:var(--ecke-feld);padding:10px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -453,6 +452,9 @@ html{scroll-padding-bottom:84px}
 .glieder{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .glied{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;text-align:left;font:600 13px var(--body);color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:var(--ecke-feld);padding:7px 10px;cursor:pointer}
 .glied-text{flex:1;min-width:0}
+/* Prompt 248: Titelzeile wie bei den Karten: Knopf mit Namen, daneben i, Herkunft, ✕ und Pfeil */
+.glied-knopf{flex:1;min-width:0;display:flex;align-items:center;gap:8px;margin:-7px 0 -7px -10px;padding:7px 0 7px 10px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;align-self:stretch}
+@media (max-width:380px){ .glied-wrap.offen>.glied .herkunft{display:none} }
 .glied.gewaehlt{box-shadow:3px 3px 0 var(--shadow)}
 .glied.fehlt{border-style:dashed;color:var(--muted);font-weight:500;cursor:default}
 .glied.spaeter{opacity:.6}
