@@ -6536,3 +6536,33 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Screenshot:** prompt-log-bilder/230-varianten.png, prompt-log-bilder/230-nachher.png
 
 **Commit-Nachricht:** Prompt 230: Größere Pfeile, immer ganz rechts
+
+## Prompt 231 – Auswahl beim Gegenstand, kein Sprung beim Hineinlegen (19.12.2026)
+
+**Prompt (mit Bildschirmfoto):**
+> Das Problem mit dem Springen von eben ist zwar insofern gelöst, dass die Dropdowns aufgeben und an der Stelle bleiben, aber bei dem Einlegeproblem, und es könnte durchaus sein, dass da andere Sachen auch von betroffen sind, werden oben in der Box weitere Optionen freigeschaltet, die eingeblendet werden. Und dementsprechend sieht man nicht, was man unten angeklickt hat. Ich habe versucht, das mal ein bisschen besser darzustellen in dem Bild.
+
+**Idee dazu:**
+> Ich frage mich, ob es dann nicht besser wäre, die Tools da reinzulegen in die Box, in der man halt auch reingeklickt hat. Und nicht in die Box, in der man vorher oben schon was ausgewählt hat.
+
+**Rückfrage zum Entwurf und Entscheidung:**
+> Und was ist dann mit passend zum Gegenstand und eigenem Maße? Fragezeichen.
+
+> Okay, mach's erstmal so, ich teste es dann nochmal. Eventuell müssen wir aber nochmal nachbessern.
+
+**Ursache:** Beim Klick auf „+ Gegenstand hineinlegen“ wuchs oben „Maße“, und die Seite fuhr zusätzlich von selbst ganz nach oben. Prompt 229 hatte nur das Auf- und Zuklappen gemessen, nicht diesen Knopf.
+
+**Was sich geändert hat:**
+- „Wie liegt der Gegenstand darin?“ (Box) und „Wie steht der Gegenstand darin?“ (Köcher) stehen jetzt in der Box „Gegenstand“, bei mehreren einmal beim ersten.
+- „Größe der Box“ steht nur noch oben bei „Maße“, weil dort auch die Felder für eigene Maße erscheinen. Im Bauschritt „Einlegen“ ist die doppelte Auswahl weg.
+- Die neue Box „Gegenstand“ erscheint dort, wo der Knopf war, und ganz im Bild. Am Computer bleibt auch nach dem Laden einer Datei alles stehen.
+
+**Offen:** Beim Köcher fällt mit „In seiner Form“ die Box „Maße“ weg, dabei rückt alles ein Stück nach oben. Lioba testet noch, Nachbesserung möglich.
+
+**Geprüft:** Lage vor und nach jedem Klick gemessen, Box und Köcher, mit geladener STL, 1280, 390 und 320 px, hell und dunkel, keine Skriptfehler.
+
+**Betroffene Dateien:** js/ui/eingaben.js, js/ui/kette-liste.js, js/ui/schritte.js, js/katalog/katalog.js, index.html und Testseiten (Version 231)
+
+**Screenshot:** prompt-log-bilder/231-nachher.png
+
+**Commit-Nachricht:** Prompt 231: Auswahl beim Gegenstand, kein Sprung beim Hineinlegen

@@ -135,13 +135,13 @@ function fussEntfernen(){
 const fussAn=k=>lageVon(k)==="modell"&&k.glieder.some(x=>x.op==="vereinigen"&&opWerte(x).mit==="fuss");
 const halteartVon=k=>{ const g=grundVon(k); return g&&HALTEARTEN.find(h=>h.grund===g.b)||null; };
 function halteartWaehlen(id){
-  const H=HALTEARTEN.find(h=>h.id===id), k=state.kette; k.lage="gegenstand";
+  const H=HALTEARTEN.find(h=>h.id===id), k=state.kette, hier=state.schritt==="anpassen"; k.lage="gegenstand";
   grundWaehlen(H.grund);
   k.glieder=k.glieder.filter(x=>!x.op||x.op===H.op||!["einlegen","gegenstueck","fach","lose"].includes(x.op)&&!opBraucht(x,["netzModell"]));   // Prompt 88
   if(!gegenstaende(k).length){ const e=netzHinzufuegen("gegenstand"); e.rolle="gegenstand"; }
   if(H.op&&!k.glieder.some(x=>x.op===H.op)){ const x={id:"g"+(++k.n),op:H.op,h:"du",p:{}}; k.glieder.push(x); }
-  k.wahl=(gegenstaende(k)[0]||{}).id||null; eingabeZu.clear();   // Gegenstand-Karte offen
-  state.schritt="anpassen"; renderAll(); window.scrollTo({top:0,behavior:"smooth"});
+  k.wahl=(gegenstaende(k)[0]||{}).id||null; if(!(hier&&breit.matches)) eingabeZu.clear();   // Gegenstand-Karte offen
+  state.schritt="anpassen"; renderAll(); if(!hier) window.scrollTo({top:0,behavior:"smooth"});   // Prompt 231: im Schritt Anpassen bleibt man, wo man geklickt hat
 }
 function lageVon(k){ if(k.lage) return k.lage; const ne=netzEingabe(k); return ne?(ne.rolle==="modell"?"modell":"gegenstand"):grundVon(k)?"mass":null; }
 let startZu=false;   // Prompt 158: Karte „Neu bauen“ auf der Startseite zugeklappt, obwohl gewählt

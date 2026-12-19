@@ -16,7 +16,7 @@ const KATALOG = {
                           "mass": {"typ": "range", "l": "Neues Maß", "u": "mm", "step": 0.5, "dyn": true, "hilfe": "Gesamtmaß in der gewählten Richtung. Grenzen ergeben sich aus dem Modell und dem Bauraum."},
                           "lage": {"typ": "range", "l": "Lage der Schnittebene", "u": "%", "min": 5, "max": 95, "step": 1, "dyn": true, "hilfe": "Voreingestellt: Mitte des längsten Bereichs mit gleichbleibendem Querschnitt."}}},
     "einlegen":    {"name": "Einlegen (Inlay)", "stufe": "muss", "bereit": true, "braucht": ["netzGegenstand"], "nurFuer": ["box"], "hint": "Die Box wird mit Material gefüllt; jeder Gegenstand liegt passgenau in seiner Mulde. Mehrere Gegenstände werden nebeneinander angeordnet.",
-                    "p": {"groesse": {"typ": "seg", "l": "Größe der Box", "o": [["auto", "Passend zu den Gegenständen"], ["eigen", "Eigene Maße"]], "std": "auto"},
+                    "p": {"groesse": {"typ": "seg", "l": "Größe der Box", "o": [["auto", "Passend zu den Gegenständen"], ["eigen", "Eigene Maße"]], "std": "auto", "karte": true},
                           "rand": {"typ": "range", "l": "Rand und Abstand", "u": "mm", "min": 2, "max": 30, "step": 1, "std": 6, "hilfe": "Material zwischen den Gegenständen und bis zur Wand."},
                           "spiel": {"typ": "range", "l": "Spiel", "u": "mm", "min": 0.1, "max": 1.5, "step": 0.05, "std": 0.4, "hilfe": "Luft rundum, damit der Gegenstand leicht hineingeht."},
                           "tiefe": {"typ": "range", "l": "Einlegetiefe", "u": "%", "min": 10, "max": 100, "step": 5, "std": 60, "hilfe": "Wie tief die Gegenstände in der Mulde liegen, in Prozent ihrer Höhe."},

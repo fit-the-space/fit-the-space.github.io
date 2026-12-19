@@ -28,10 +28,25 @@ function ketteKurzZeichnen(box){
 let kettenAnker=null;
 document.addEventListener("click",ev=>{ const box=$("ketteAnpassen"); if(!box||!(ev.target instanceof Element)||!box.contains(ev.target)) { kettenAnker=null; return; }
   const el=ev.target.closest("[data-anker]")||(ev.target.closest(".katalog")&&box.querySelector('[data-anker="bauschritt-neu"]'));
-  kettenAnker=el?{key:el.dataset.anker,top:el.getBoundingClientRect().top,bis:performance.now()+1500}:null; },true);
+  kettenAnker=el?{key:el.dataset.anker,top:el.getBoundingClientRect().top,bis:performance.now()+1500}:null;
+  if(kettenAnker&&kettenAnker.key==="gegenstand-neu") kettenAnker.da=state.kette.eingaben.map(e=>e.id);
+  if(el) ankerLetzter=el.dataset.anker; },true);
+/* Prompt 231: Auch ohne Klick (Datei fertig geladen, Regler, Rückgängig) bleibt am Computer stehen, was man zuletzt benutzt hat; ist es
+   weg oder nicht im Bild, die oberste sichtbare Karte. ankerStand merkt sich vor dem Neuzeichnen, wo alles stand. */
+let ankerLetzter=null;
+for(const ev of ["change","drop"]) document.addEventListener(ev,e=>{ const el=e.target instanceof Element&&$("ketteAnpassen").contains(e.target)&&e.target.closest("[data-anker]"); if(el) ankerLetzter=el.dataset.anker; },true);
+function ankerStand(){ if(!breit.matches||state.schritt!=="anpassen") return [];
+  return [...$("ketteAnpassen").querySelectorAll("[data-anker]")].map(x=>({key:x.dataset.anker,r:x.getBoundingClientRect()})).filter(x=>x.r.height>0); }
+function ankerErsatz(stand,key){ const da=x=>$("ketteAnpassen").querySelector(`[data-anker="${CSS.escape(x.key)}"]`), sieht=x=>x.r.bottom>20&&x.r.top<innerHeight-80;
+  const i=stand.findIndex(x=>x.key===key), z=i>=0&&sieht(stand[i])&&(da(stand[i])?stand[i]:stand.slice(0,i).reverse().find(x=>sieht(x)&&da(x)))||stand.find(x=>sieht(x)&&da(x));
+  return z?{key:z.key,top:z.r.top}:null; }
 for(const ev of ["wheel","touchmove","keydown"]) document.addEventListener(ev,e=>{ if(ev!=="keydown"||/^(Arrow|Page|Home|End|\s)/.test(e.key)&&!(e.target&&e.target.matches&&e.target.matches("input,textarea,select"))) kettenAnker=null; },{capture:true,passive:true});
-function kettenAnkerHalten(){ const a=kettenAnker; if(state.schritt!=="anpassen") $("ketteAnpassen").style.paddingBottom=""; if(!a) return; if(performance.now()>a.bis){ kettenAnker=null; return; }
-  const box=$("ketteAnpassen"), el=box&&box.querySelector(`[data-anker="${CSS.escape(a.key)}"]`); if(!el) return;
+function kettenAnkerHalten(stand=[]){ let a=kettenAnker; if(state.schritt!=="anpassen") $("ketteAnpassen").style.paddingBottom=""; if(a&&performance.now()>a.bis) a=kettenAnker=null;
+  const box=$("ketteAnpassen"), suche=()=>a&&box.querySelector(`[data-anker="${CSS.escape(a.key)}"]`); let el=null;
+  // Prompt 231: Aus „+ Gegenstand hineinlegen“ wird die Karte „Gegenstand“ – sie steht dort, wo der Knopf stand, und ganz im Bild
+  if(a&&a.da){ const neu=state.kette.eingaben.find(e=>!a.da.includes(e.id)&&e.art==="netz"); if(neu){ a.key=ankerLetzter=neu.id; delete a.da; el=suche();
+    if(el){ const rand=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||20; a.top=Math.min(a.top,Math.max(rand,innerHeight-90-el.offsetHeight)); } } }
+  el=el||suche(); if(!el){ a=ankerErsatz(stand,a?a.key:ankerLetzter); el=suche(); if(!el) return; if(kettenAnker) kettenAnker={...a,bis:kettenAnker.bis}; }
   if(breit.matches) box.style.paddingBottom="";
   const d=el.getBoundingClientRect().top-a.top; if(Math.abs(d)>1) window.scrollBy({top:d,behavior:"instant"});
   // Prompt 229: Wird die Spalte unten kürzer, reicht die Seite nicht mehr – dann unten Platz lassen, statt die Zeile wegrutschen zu lassen
@@ -58,7 +73,7 @@ function fokusSetzen(box,{id,key,katalog,wort,gleiche,bis},name,knoepfe){ if(doc
     if(!z&&katalog) z=box.querySelector('[data-anker="bauschritt-neu"]');
     if(z){ if(!genau) z._wunsch={id,key,katalog,wort,gleiche,bis}; z.focus({preventScroll:true}); } }
 function renderKette(){
-  klappAbgleichen();   // Prompt 229
+  const stand=ankerStand(); klappAbgleichen();   // Prompt 229
   normteilAbgleichen();   // Normteil kommt mit einer Bohrung in die Kette und geht ohne sie wieder
   { const kurz=$("ketteKurz"); if(kurz){ kurz.innerHTML=""; if(state.schritt==="wunsch") ketteKurzZeichnen(kurz); } }
   for(const [id,voll] of [["ketteWunsch",false],["ketteAnpassen",true]]){
@@ -66,7 +81,7 @@ function renderKette(){
     const sichtbar=voll?state.schritt==="anpassen":state.schritt==="wunsch";
     const fokus=fokusMerken(box); box.innerHTML=""; if(sichtbar) ketteZeichnen(box,voll); if(fokus) fokus();
   }
-  massWarnung(); kettenAnkerHalten(); schnittPruefen();   // Prompt 221
+  massWarnung(); kettenAnkerHalten(stand); schnittPruefen();   // Prompt 221
 }
 function ketteZeichnen(box,voll){
   const k=state.kette, pk=pruefeKette(k), g=grundVon(k);
@@ -138,7 +153,7 @@ function ketteZeichnen(box,voll){
   const hinweis=t=>{ const p=document.createElement("p"); p.className="ergebnis-text"; p.textContent=t; box.appendChild(p); };
   if(!(voll&&mitTeil)) hinweis(kurz);
   // Prompt 104: Stückzahl – so oft kommt das Bauteil im Export aufs Druckbett. Prompt 207: liegt es im Kasten oder an der Wand, gilt die Anzahl dort
-  if(voll&&mitTeil){ const z=document.createElement("div"); z.className="stueckzahl"; z.setAttribute("role","group"); z.setAttribute("aria-label","Stückzahl");
+  if(voll&&mitTeil){ const z=document.createElement("div"); z.className="stueckzahl"; z.dataset.anker="stueckzahl"; z.setAttribute("role","group"); z.setAttribute("aria-label","Stückzahl");
     const l=document.createElement("span");
     const o=document.createElement("output"); o.setAttribute("aria-live","polite");
     const knopf=(t,d,lab)=>{ const b=document.createElement("button"); b.type="button"; b.className="btn small"; b.textContent=t; b.setAttribute("aria-label",lab);
