@@ -31,9 +31,12 @@ function zahlHinweisZeigen(){
   (i.closest(".nums")||i.closest("label")||i).after(p);
 }
 // Für alle Zahlenfelder: beim Tippen Hinweis weg, beim Verlassen (change) prüfen; uebernehmen(wert) setzt den korrigierten Wert
-function zahlFeld(i,{alt,min,max,u="mm",ganz=false,uebernehmen}){
+/* Prompt 192: bau = Maß, das auf das Druckbett muss. Wird es auf die Feldgrenze gesetzt (z. B. 400 mm) und ist auch das zu groß
+   für den Drucker, klang „Höchstens 400 mm“ wie erlaubt – direkt neben „Länge zu groß: max. 220 mm“. Dann ein Satz, der beides sagt. */
+function zahlFeld(i,{alt,min,max,u="mm",ganz=false,uebernehmen,bau=null}){
   i.addEventListener("input",()=>{ if(zahlHinweis&&zahlHinweis.id===i.id){ zahlHinweis=null; zahlHinweisZeigen(); } });
-  i.addEventListener("change",()=>{ const k=zahlKorrigiert(i.value,alt(),min,max,u,ganz);
+  i.addEventListener("change",()=>{ const k=zahlKorrigiert(i.value,alt(),min,max,u,ganz), g=bau&&bauGrenze(bau);
+    if(k.grund&&g&&k.wert===max&&max>g) k.grund=`Mehr als ${zahlText(max,u)} rechnet die App nicht – auf ${zahlText(max,u)} gesetzt. Für deinen Drucker ist auch das zu groß, siehe gelben Hinweis.`;
     i.value=String(Math.round(k.wert*10)/10); zahlHinweisSetzen(i,k.grund); uebernehmen(k.wert); });
   i.addEventListener("keydown",ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); i.blur(); } });
 }
@@ -92,7 +95,7 @@ function felderZeichnen(box,felder){
         const i=document.createElement("input"); i.type="number"; i.id=`f-${state.type}-${c.k}`; i.min=c.min; i.max=c.max; i.step=c.step||0.5; i.value=v[c.k]; i.inputMode="decimal";
         const ganz=u===""&&c.step===1;   /* Anzahlen (Fächer, Löcher) nur ganz */
         i.addEventListener("input",()=>{ const x=parseFloat(i.value); if(isFinite(x)&&x>0){ const y=Math.min(c.max,Math.max(c.min,x)); v[c.k]=ganz?Math.round(y):y; feldGeaendert(c.k); schedule(); } });
-        zahlFeld(i,{alt:()=>v[c.k],min:c.min,max:c.max,u,ganz,uebernehmen:w=>{ if(v[c.k]!==w){ v[c.k]=w; feldGeaendert(c.k); schedule(); } }});
+        zahlFeld(i,{alt:()=>v[c.k],min:c.min,max:c.max,u,ganz,bau:c.k,uebernehmen:w=>{ if(v[c.k]!==w){ v[c.k]=w; feldGeaendert(c.k); schedule(); } }});
         const w=document.createElement("span"); w.className="inp"; if(u) w.dataset.u=u; w.appendChild(i); l.appendChild(w); r.appendChild(l);
         if(bauGrenze(c.k)!=null) l.dataset.mass=c.k; });
       box.appendChild(r);

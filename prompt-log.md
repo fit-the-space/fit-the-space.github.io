@@ -5422,3 +5422,45 @@ Der Vermittler bleibt unverändert, ein neues Hochladen zu Cloudflare ist nicht 
 **Dateien:** css/style.css, js/chat/chat.js, index.html, manifest.webmanifest, tests/umriss-test.html, tests/vermittler-test.html (v=191), prompt-log.md
 
 **Commit-Nachricht:** Prompt 191: Chat-Antwort nicht mehr unter Vorschau oder Fußleiste
+
+## Prompt 192 – Keine widersprüchlichen Grenzen bei zu großen Maßen (19.12.2026)
+
+**Prompts:**
+> Ja, Punkt 16
+
+(Punkt 16 aus dem Fehlerbericht von Prompt 178: Bei 9999 als Länge stehen zwei Grenzen, die sich widersprechen: „Höchstens 400 mm“ und „Länge zu groß: max. 250 mm“.)
+
+**Ursache:** Es gibt zwei verschiedene Grenzen.
+- Die Feldgrenze (Prompt 157): Mehr als 400 mm Länge rechnet die App nicht. Sie setzt den Wert auf 400 und schreibt „Höchstens 400 mm – auf 400 mm gesetzt.“
+- Die Druckergrenze (Prompt 56): Der gelbe Hinweis sagt, was auf das Druckbett passt, beim Ender-3 V3 SE 220 mm.
+- „Höchstens 400 mm“ klang direkt daneben wie „400 mm ist erlaubt“.
+- Die Feldgrenze bleibt absichtlich größer als das Druckbett. Ein Teil darf zu groß sein, um es danach zu unterteilen oder einen anderen Drucker zu wählen.
+
+**Änderung:** js/ui/formular.js, zahlFeld: Wird ein Maß, das auf das Druckbett muss, auf die Feldgrenze gesetzt, und ist auch das für den Drucker zu groß, steht dort jetzt: „Mehr als 400 mm rechnet die App nicht – auf 400 mm gesetzt. Für deinen Drucker ist auch das zu groß, siehe gelben Hinweis.“ Sonst bleibt der Text wie bisher.
+
+**Geprüft:**
+- Laptop 1280 × 800, echtes Tippen von 9999 in „Länge“: der neue Satz und der gelbe Hinweis „max. 220 mm“.
+- 300 mm: nur der gelbe Hinweis.
+- Höhe 9999: auf 300 gesetzt, der neue Satz, der gelbe Hinweis nennt Länge und Höhe.
+- −5: „Mindestens 30 mm“ wie bisher.
+- Handy 390 × 844 dunkel: gut lesbar, kein seitliches Scrollen.
+- Keine Fehler in der Konsole.
+
+**Bilder:** 192-vorher-zwei-grenzen-laptop.jpg, 192-ein-satz-zur-grenze-laptop.jpg, 192-ein-satz-zur-grenze-handy-dunkel.jpg
+
+**Dateien:** js/ui/formular.js, index.html, manifest.webmanifest, tests/umriss-test.html, tests/vermittler-test.html (v=192), prompt-log.md
+
+**Commit-Nachricht:** Prompt 192: Keine widersprüchlichen Grenzen bei zu großen Maßen
+
+### Etappen-Zusammenfassung Prompts 190–192: Hinweise, die man sieht und versteht
+
+**Behoben:**
+- Die App sagt, wenn „Stapelbar“ den Steckdeckel ersetzt (190).
+- Chat-Antworten stehen im Bild statt unter der Vorschau oder der Fußleiste (191).
+- Feldgrenze und Druckergrenze widersprechen sich nicht mehr (192).
+
+**Gelernt:**
+- Ein Hinweis muss zu seiner Lage passen. „Rückgängig holt den Steckdeckel zurück“ stimmte nur in einer der beiden Reihenfolgen.
+- Am Handy rechnet scroll-padding die mitlaufende Vorschau und die Fußleiste ein. Das hilft an vielen Stellen auf einmal.
+
+**Offen aus dem Bericht:** Punkt 17 und die Wortwahl.
