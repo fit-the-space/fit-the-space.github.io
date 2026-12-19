@@ -285,13 +285,13 @@ function grundformenErkennen(m,nd,x){
    Abziehen: Schnittkörper relativ zur Begrenzung bb des Teils; „vorne“ ist die Seite mit dem größten y (wie bei der Beschriftung).
    Liefert {f} (negativ = im Schnittkörper), bei der Bohrung zusätzlich Durchmesser, Punkt und Achse für die Randprüfung. */
 /* Prompt 221: Den Ausschnitt in der Vorschau zeigen. Quader {x0…z1} zum Zeichnen, r = Eckenradius, achse = Schnittrichtung; bei der
-   Bohrung rund = true. nichts: Der Ausschnitt trifft das Bauteil nirgends (f0 = Teil vor dem Schneiden). */
+   Bohrung rund = true. auf: offene Seite an der Schnittrichtung (+1 oben bzw. vorne, −1 nach dem Spiegeln). nichts: Der Ausschnitt trifft das Bauteil nirgends (f0 = Teil vor dem Schneiden). */
 function schnittBild(id,w,bb,f0,ak){
   const [x0,x1,y0,y1,z0,z1]=bb, oben=w.richtung!=="vorne", L=x1-x0, px=(x0+x1)/2+w.x/100*L, q=oben?(y0+y1)/2+w.y/100*(y1-y0):(z0+z1)/2+w.y/100*(z1-z0);
   const rund=w.form==="bohrung", kanal=w.form==="kanal", mx=kanal?(x0+x1)/2:px, hl=rund?ak.dn/2:kanal?L/2+1:w.laenge/2, hb=rund?ak.dn/2:w.breite/2;
   const a=oben?z0:y0, b=oben?z1:y1, t0=rund?a-1:b-w.tiefe, t1=b+1;
   const K=oben?{x0:mx-hl,x1:mx+hl,y0:q-hb,y1:q+hb,z0:t0,z1:t1}:{x0:mx-hl,x1:mx+hl,y0:t0,y1:t1,z0:q-hb,z1:q+hb};
-  return {id,rund,achse:oben?"z":"y",r:rund||kanal?0:Math.min(2,hb),...K,nichts:!trifft(f0,ak.f,K)};
+  return {id,rund,kanal,auf:1,achse:oben?"z":"y",r:rund||kanal?0:Math.min(2,hb),...K,nichts:!trifft(f0,ak.f,K)};
 }
 /* Gibt es einen Punkt, der im Teil und im Ausschnitt liegt? Beide Funktionen sind Abstände: Ist der größere Wert in der Mitte einer
    Zelle größer als ihr halber Durchmesser, kann darin nichts liegen. Sonst wird die Zelle geteilt, bis 0,3 mm. */
@@ -333,7 +333,7 @@ function modellSpiegeln(model,achse){
   for(const k of ["text","textPreview"]) if(model[k]){ const t=model[k], b=t.bb, lo=achse==="y"?b[2]:b[0], hi=achse==="y"?b[3]:b[1], dv=s-lo-hi;
     model[k]={...t,cut:null,dir:t.achse===achse?-t.dir:t.dir,f:achse==="y"?(x,y,z)=>t.f(x,y-dv,z):(x,y,z)=>t.f(x-dv,y,z),bb:achse==="y"?[b[0],b[1],b[2]+dv,b[3]+dv,b[4],b[5]]:[b[0]+dv,b[1]+dv,...b.slice(2)]}; }
   const ks=achse==="y"?["y","cy"]:["x","cx"], paar=achse==="y"?["y0","y1"]:["x0","x1"];
-  const u=paar[0], o1=paar[1]; if(model.schnitte) model.schnitte=model.schnitte.map(g=>({...g,[u]:s-g[o1],[o1]:s-g[u],...(g.finger?{["m"+u[0]]:-g["m"+u[0]]}:{})}));
+  const u=paar[0], o1=paar[1]; if(model.schnitte) model.schnitte=model.schnitte.map(g=>({...g,[u]:s-g[o1],[o1]:s-g[u],...(g.finger?{["m"+u[0]]:-g["m"+u[0]]}:{}),...(g.achse===u[0]?{auf:-g.auf}:{})}));
   model.ghost=(model.ghost||[]).map(g=>{ const o={...g}; for(const k of ks) if(typeof o[k]==="number") o[k]=s-o[k];
     if(typeof o[paar[0]]==="number"){ const a=o[paar[0]]; o[paar[0]]=s-o[paar[1]]; o[paar[1]]=s-a; } return o; });
 }

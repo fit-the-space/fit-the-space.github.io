@@ -196,10 +196,14 @@ function schnittZeigen(schnitte){
   if(finger) for(const g of S){ const x=(g.x0+g.x1)/2+g.mx, y=(g.y0+g.y1)/2+g.my, K=new THREE.SphereGeometry(g.r,40,20,0,2*Math.PI,Math.PI/2,Math.PI/2); K.rotateX(Math.PI/2);
     const wand=G=>{ const p=G.getAttribute("position"); for(let i=0;i<p.count;i++) p.setXYZ(i,Math.min(g.x1,Math.max(g.x0,p.getX(i))),Math.min(g.y1,Math.max(g.y0,p.getY(i))),Math.max(g.z0,p.getZ(i))); return G; }; K.translate(x,y,g.z1); wand(K).computeVertexNormals(); dazu(new THREE.Mesh(toenen(K),flaeche(0.4)),4);
     const D=new THREE.CircleGeometry(g.r,40); D.translate(x,y,g.z1+0.1); wand(D); dazu(new THREE.Mesh(toenen(D),flaeche(0.45)),5); }
-  else for(const g of S){ const oben=g.achse==="z", u=g.x1-g.x0, w=oben?g.y1-g.y0:g.z1-g.z0, t=oben?g.z1-g.z0:g.y1-g.y0, mitte=[(g.x0+g.x1)/2,(g.y0+g.y1)/2,(g.z0+g.z1)/2];
+  /* Prompt 225: Die Form ragt deutlich aus dem Bauteil heraus (im Verhältnis zur Ansicht, sonst übersieht man es) – die Bohrung auf beiden
+     Seiten, Mulde und Kanal nur an den offenen Seiten. Der Boden einer Mulde bleibt genau. Zwischen unterteilten Schalen nur wenig. */
+  else for(const g0 of S){ const g={...g0}, weit=Math.max(6,radius*(g0.rund?0.4:0.2)), raus=(p,v)=>{ const k=p+(v<0?"0":"1"), rand=v<0?Math.min(...S.map(q=>q[k])):Math.max(...S.map(q=>q[k])); g[k]+=v*(Math.abs(g0[k]-rand)<0.01?weit:3); };
+    if(g.rund||g.auf>0) raus(g.achse,1); if(g.rund||g.auf<0) raus(g.achse,-1); if(g.kanal){ raus("x",1); raus("x",-1); }
+    const oben=g.achse==="z", u=g.x1-g.x0, w=oben?g.y1-g.y0:g.z1-g.z0, t=oben?g.z1-g.z0:g.y1-g.y0, mitte=[(g.x0+g.x1)/2,(g.y0+g.y1)/2,(g.z0+g.z1)/2];
     const legen=G=>{ if(!oben) G.rotateX(Math.PI/2); G.translate(...mitte); return G; };   // gebaut entlang z, bei „vorne“ nach y gekippt
-    if(g.rund){ // Bohrungen sind klein: etwas über das Teil hinaus zeigen
-      const r=u/2, l=t+Math.max(4,radius*0.08), Z=new THREE.CylinderGeometry(r,r,l,40); Z.rotateX(Math.PI/2); dazu(new THREE.Mesh(toenen(legen(Z)),flaeche(0.65)),4); }
+    if(g.rund){ 
+      const r=u/2, Z=new THREE.CylinderGeometry(r,r,t,40); Z.rotateX(Math.PI/2); dazu(new THREE.Mesh(toenen(legen(Z)),flaeche(0.65)),4); }
     else { const r=Math.min(g.r,u/2,w/2), a=u/2, b=w/2, P=[], ecken=r>0.05?[[a-r,b-r,0],[r-a,b-r,1],[r-a,r-b,2],[a-r,r-b,3]]:[[a,b],[-a,b],[-a,-b],[a,-b]];
       for(const [cx,cy,n] of ecken){ if(n===undefined){ P.push(new THREE.Vector2(cx,cy)); continue; } for(let i=0;i<=5;i++){ const q=(n+i/5)*Math.PI/2; P.push(new THREE.Vector2(cx+r*Math.cos(q),cy+r*Math.sin(q))); } }
       const G=new THREE.ExtrudeGeometry(new THREE.Shape(P),{depth:t,bevelEnabled:false}); G.translate(0,0,-t/2); legen(G);

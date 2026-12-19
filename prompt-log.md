@@ -6416,3 +6416,22 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Screenshot:** prompt-log-bilder/224-nachher.png
 
 **Commit-Nachricht:** Prompt 224: Größe der Bohrung direkt beim Loch
+
+## Prompt 225 – Ausschnitt ragt weiter heraus (19.12.2026)
+
+**Prompt:**
+> Und ich fände es auch super, wenn du die Extrusion des Teils, was das Bauteil durchdringt, sozusagen, etwas größer wäre. Weil es ist so gering, die Durchstoßung, dass man es kaum sieht auf dem Bildschirm und es etwas missverständlich teilweise ist.
+
+**Was sich geändert hat:**
+- Die durchsichtige Form ragt in der Vorschau deutlich aus dem Bauteil heraus, passend zur Größe des Teils: die Bohrung auf beiden Seiten, Mulde und Kanal an den offenen Seiten.
+- Der Boden einer Mulde bleibt an der genauen Stelle. Das gedruckte Teil ändert sich nicht, nur die Ansicht.
+
+**Schwierigkeiten:** Der erste Wert reichte für Mulde und Kanal, die dünne Bohrung war in der Box noch kaum zu sehen; sie ragt jetzt doppelt so weit heraus.
+
+**Geprüft:** Bohrung, Mulde und Kanal an Box, Schild, Konsole, unterteilter und gespiegelter Box und geladener STL; Laptop und Handygröße, hell und dunkel. Kein echtes Handy.
+
+**Betroffene Dateien:** js/ui/vorschau3d.js, js/operationen/operationen.js, index.html und Testseiten (Version 225)
+
+**Screenshot:** vorher prompt-log-bilder/224-nachher.png, nachher prompt-log-bilder/225-nachher.png
+
+**Commit-Nachricht:** Prompt 225: Ausschnitt ragt weiter heraus
