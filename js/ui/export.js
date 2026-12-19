@@ -42,13 +42,17 @@ function exportTeile(){
    Prompt 90: Gemerkt wird alles, was noch nicht gemerkt ist – auch die Teile der Anordnung im Kasten und an der Wand (mit ihrer
    Anzahl). Danach ist auch die Anordnung leer, damit nichts doppelt in der Liste steht. */
 const merkbar=()=>exportTeile().filter(t=>!t.gemerkt);
+/* Prompt 181: Ein gemerktes Bauteil merkt sich auch sein Rezept (nr, siehe sicherung.js), damit es das Neuladen übersteht */
+function gemerktEintrag(t,nr,anzahl){
+  const vorschau=t.kette&&!t.modellTeil&&!t.netzTeil?{mesh:current.mesh,text:current.textMesh}:null;
+  return {...t,key:"merk"+nr+":"+t.key,basisKey:t.key,kette:false,gemerkt:true,info:teilInfo(t),titel:teilTitel(t),v:clone(t.v),
+    eingabe:t.eingabe&&{...t.eingabe},dims:teilMasse(t),anzahl,nrn:[],neu:false,vorschau,sicher:{rezept:nr,basisKey:t.key}}; }
 function bauteilMerken(){
   const teile=merkbar(); if(!teile.length) return;
   const nr=Date.now().toString(36);
+  if(typeof GEMERKT_REZEPTE!=="undefined") GEMERKT_REZEPTE.set(nr,clone({kette:state.kette,type:state.type,v:state.v[state.type],plan:state.plan}));
   for(const t of teile){ const alt=GEMERKT.find(g=>g.basisKey===t.key); if(alt){ alt.anzahl+=t.anzahl; continue; }
-    const vorschau=t.kette&&!t.modellTeil&&!t.netzTeil?{mesh:current.mesh,text:current.textMesh}:null;
-    GEMERKT.push({...t,key:"merk"+nr+":"+t.key,basisKey:t.key,kette:false,gemerkt:true,info:teilInfo(t),titel:teilTitel(t),v:clone(t.v),
-      eingabe:t.eingabe&&{...t.eingabe},dims:teilMasse(t),anzahl:t.anzahl,nrn:[],neu:false,vorschau}); }
+    GEMERKT.push(gemerktEintrag(t,nr,t.anzahl)); }
   for(const P of Object.values(state.plan)){ P.items=[]; P.sel=null; P.edit=null; P.on=false; }
   const n=teile.reduce((s,t)=>s+t.anzahl,0), name=n>1?`✓ ${n} Bauteile gemerkt`:`✓ „${teilTitel(teile[0])}“ gemerkt`;
   verlaufMerken(true);

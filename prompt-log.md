@@ -5059,3 +5059,40 @@ Geprüft am Handy 390 × 844: fünfmal zwischen allen drei Arten gewechselt, Rei
 ### Etappen-Zusammenfassung Prompts 178–180: Testdurchlauf und erste Fehler
 
 Ein kompletter Testdurchlauf am Laptop und Handy (Prompt 178) ergab einen Fehlerbericht mit 17 Punkten und Hinweisen zur Wortwahl. Daraus behoben: Der Chat ändert im Schritt Anpassen nur noch das Verlangte und vergisst keine Bauschritte mehr (179), Box und Deckel gelten als zwei Teile und werden einzeln aufs Druckbett geprüft (180). Gelernt: Das Sprachmodell hält sich nicht zuverlässig an „Kette übernehmen“ – die App muss den bestehenden Bauplan selbst schützen. Offen aus dem Bericht u. a.: Teile nach dem Neuladen weg, „3 Fächer“ wird 3 × 3, Titel „noch ohne Text“, Wortwahl.
+## Prompt 181 – STL und gemerkte Bauteile überstehen das Neuladen (19.12.2026)
+
+**Prompts:**
+> Ja, Punkt 4
+
+(Punkt 4 aus dem Fehlerbericht von Prompt 178: Nach dem Neuladen sind geladene STL und gemerkte Teile weg, die App steht aber noch bei Export.)
+
+**Ursache:** Geladene STL (`NETZE`) und gemerkte Bauteile (`GEMERKT`) lagen nur im Arbeitsspeicher. Gespeichert wurden nur der Bauplan und der Schritt. Gemerkte Bauteile lassen sich nicht direkt speichern, weil ihr Modell Rechenvorschriften enthält.
+
+**Änderung:**
+- Neu js/netz/sicherung.js:
+  - Jede geladene STL liegt als Kopie in der IndexedDB des Browsers („fit-the-space-dateien“). Sie bleibt auf dem Gerät und wird nicht hochgeladen.
+  - Für jedes Merken wird das „Rezept“ gespeichert: Bauplan, Bauteilart, Werte, Anordnung und Anzahl, im localStorage unter „fit-the-space-gemerkt“.
+  - Beim Start rechnet die App jedes Rezept einmal nach (mit der gesicherten STL) und merkt die Teile wieder. Danach holt sie den eigenen Bauplan samt STL zurück.
+  - Dateien, die nichts mehr braucht, werden gelöscht.
+- js/netz/netze.js: Nach dem Laden einer STL wird die Kopie gesichert.
+- js/ui/export.js: gemerktEintrag; beim Merken wird das Rezept festgehalten.
+- js/main.js, js/ui/anordnung.js, js/kette/verlauf.js: Während des Wiederherstellens wird nichts gespeichert und kein Rückgängig-Schritt angelegt.
+- Der Datenschutz-Text und die Spezifikation (docs/design-und-uebernahme.md) sind angepasst.
+
+**Geprüft:**
+- Laptop 1280 × 800 hell:
+  - Box 150 mm mit Deckel und winkel.stl (auf 70 mm gestreckt) gemerkt, dann neu geladen. Alle drei Teile sind wieder da, mit denselben Maßen, und lassen sich berechnen und herunterladen.
+  - Offener Bauplan mit winkel.stl auf 90 mm, dann neu geladen. Die STL ist wieder geladen, 90 mm stimmen, die App steht bei Anpassen.
+  - „×“ entfernt ein gemerktes Teil auch aus der Sicherung.
+  - Nach „Neu beginnen“ und Neuladen ist alles leer, auch die Dateien in der IndexedDB.
+- Handy 390 × 844 dunkel: Box mit Deckel gemerkt, Schale als neuer Bauplan, dann neu geladen. Alles ist wieder da, kein seitliches Scrollen.
+- Handy 320 × 568 hell: OK.
+- Keine Fehler in der Konsole.
+
+**Fehler unterwegs:** Im Handy-Test fehlte zuerst der neue Bauplan. Ursache war mein Test, nicht die App: „sortierkasten“ ist kein Grundkörper im Katalog. Mit „schale“ klappte es.
+
+**Bilder:** 181-gemerkt-nach-neuladen-laptop.jpg, 181-gemerkt-nach-neuladen-handy-dunkel.jpg
+
+**Dateien:** js/netz/sicherung.js (neu), js/netz/netze.js, js/ui/export.js, js/ui/schritte.js, js/main.js, js/ui/anordnung.js, js/kette/verlauf.js, datenschutz.html, docs/design-und-uebernahme.md, index.html, manifest.webmanifest, tests/umriss-test.html, tests/vermittler-test.html (v=181), prompt-log.md
+
+**Commit-Nachricht:** Prompt 181: STL und gemerkte Bauteile überstehen das Neuladen

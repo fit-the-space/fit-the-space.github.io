@@ -11,7 +11,7 @@ const SCHRITTE=[
   {id:"export",   name:"Export",   hint:"Klick ein Bauteil an, um es herunterzuladen – oder speichere das ganze Druckbett."}
 ];
 /* Prompt 89: Gemerkte Bauteile – fertig gerechnete Bauteile aus früheren Arbeitsschritten (export.js, bauteilMerken).
-   Nur im Speicher wie die Netze: nach dem Neuladen ist die Liste leer. Mit gemerkten Bauteilen ist Export immer erreichbar. */
+   Prompt 181: Die Liste übersteht das Neuladen (Rezepte in sicherung.js). Mit gemerkten Bauteilen ist Export immer erreichbar. */
 const GEMERKT=[]; let zuletztGemerkt="";   // Name für die Zeile im Schritt Wunsch (renderStart)
 const schrittErreichbar=id=>id==="wunsch"||!!grundVon(state.kette)||!!netzEingabe(state.kette)||id==="export"&&GEMERKT.length>0;
 function schrittWechseln(id){

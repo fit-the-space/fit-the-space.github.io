@@ -119,7 +119,7 @@ function placeFree(r,rects){ const A=planArt(), g=A.gap, W=planDims()[0], frei=p
     return {a:as.find(a=>a+r.w<=W+0.01&&frei({a,b}))??Math.max(0,Math.min(g,W-r.w)), b}; }
   return freeSpot(r.w,r.h,rects); }
 function clampItem(it){ const r=planRect(it), [CW,CH]=planDims(); it.a=Math.max(0,Math.min(it.a,CW-r.w)); it.b=Math.max(0,Math.min(it.b,CH-r.h)); }
-function savePlan(){ try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){} }
+function savePlan(){ if(typeof sicherungLaeuft!=="undefined"&&sicherungLaeuft) return; try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){} }
 
 /* ---------- Bedienung ---------- */
 function selectItem(id){

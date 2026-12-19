@@ -1,6 +1,7 @@
 /* ---------- Geladene Netze ----------
-   Die Netze selbst sind groß und bleiben nur im Speicher des Browsers (NETZE, nach Eingabe-ID); in der Kette stehen nur
-   Name, Rolle, Lizenz und Urheber. Nach dem Neuladen der Seite muss die STL deshalb neu geladen werden.
+   Die Netze selbst sind groß und liegen im Speicher des Browsers (NETZE, nach Eingabe-ID); in der Kette stehen nur
+   Name, Rolle, Lizenz und Urheber. Prompt 181: Eine Kopie liegt zusätzlich auf dem Gerät (sicherung.js, IndexedDB) und
+   wird nach dem Neuladen der Seite wieder geladen.
    Ablauf beim Laden: lesen → (bei mehr als 100.000 Dreiecken) ausdünnen → kleine Löcher schließen → ausrichten →
    im Hintergrund Abstandsfeld und dünnste Wand. */
 const NETZE=new Map();
@@ -70,6 +71,7 @@ async function netzLaden(e,datei,melde,faktor=1){
   const nv=Date.now().toString(36)+"-"+(++netzNr);
   const d=netzHinstellen(e,{name:datei.name, datei, faktor, n0, n:netz.idx.length/3, zelle, abweichung:typeof abweichung==="number"?abweichung:0, loch, basis, nv},netz);
   e.name=datei.name; e.nv=nv; delete e.umriss; renderAll();   // eine STL ersetzt einen Umriss vom Foto
+  if(typeof netzSichern==="function") netzSichern(d);   // Prompt 181: bleibt nach dem Neuladen (nur auf dem Gerät)
   return d;
 }
 /* Prompt 96: Netz ausrichten (Standfläche automatisch, vom Nutzer gewählt oder aufrecht wegen Fuß), einordnen und

@@ -4,7 +4,7 @@
 const verlauf={zurueck:[],vor:[],letzter:null,timer:null};
 const schnappschuss=()=>JSON.stringify({kette:state.kette,type:state.type,v:state.v[state.type]});
 function verlaufMerken(sofort){
-  clearTimeout(verlauf.timer);
+  clearTimeout(verlauf.timer); if(typeof sicherungLaeuft!=="undefined"&&sicherungLaeuft) return;   // Prompt 181: Wiederherstellen ist kein Schritt
   const tun=()=>{ const s=schnappschuss(); if(s===verlauf.letzter) return;
     if(verlauf.letzter) verlauf.zurueck.push(verlauf.letzter); if(verlauf.zurueck.length>50) verlauf.zurueck.shift();
     verlauf.letzter=s; verlauf.vor=[]; verlaufKnoepfe(); };
