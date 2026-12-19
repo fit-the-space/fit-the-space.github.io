@@ -2,7 +2,7 @@
    Die App bleibt ohne Konto vollständig nutzbar, auch die Teile der Datenbank (Prompt 238). Mit Konto: eigene Projekte speichern.
    Ein Projekt enthält Arbeitsschritte, Werte, Anordnung und die aufbereiteten STL-Netze – nicht den Chat und nicht den Drucker.
    Ohne Adresse in konfig.js erscheint nichts davon. */
-const KONTO={bereich:"teile", form:"anmelden", teile:null, projekte:null, meldung:"", fehler:false, laeuft:false, wiederher:null, loeschen:"", email:"", registrieren:false, offen:null};   // offen: false = die Datenbank gibt die Teile ohne Anmeldung (noch) nicht frei; dann wie früher zuerst anmelden
+const KONTO={bereich:"teile", form:"anmelden", teile:null, projekte:null, suche:"", gruppe:"", meldung:"", fehler:false, laeuft:false, wiederher:null, loeschen:"", email:"", registrieren:false, offen:null};   // offen: false = die Datenbank gibt die Teile ohne Anmeldung (noch) nicht frei; dann wie früher zuerst anmelden
                           // registrieren: „Neues Konto anlegen“ nur zeigen, wenn Supabase es erlaubt (Prompt 117)
 const el=(tag,klasse,text)=>{ const e=document.createElement(tag); if(klasse) e.className=klasse; if(text!=null) e.textContent=text; return e; };
 const kontoKnopf=(text,klick,klasse="btn small")=>{ const b=el("button",klasse,text); b.type="button"; b.disabled=KONTO.laeuft; b.addEventListener("click",klick); return b; };
@@ -26,7 +26,7 @@ async function teileOffenLaden(){
 const ohneKonto=()=>!DB.sitzung&&KONTO.bereich==="teile"&&KONTO.offen!==false;   // Teile ansehen, nicht angemeldet
 /* zurueck (Prompt 131): aus der Suche geöffnet – nach dem Anmelden schließt sich das Fenster, die Treffer stehen wieder da */
 function kontoOeffnen(bereich,zurueck=false){
-  if(bereich) KONTO.bereich=bereich; KONTO.meldung=""; KONTO.loeschen=""; KONTO.zurueck=zurueck;
+  if(bereich) KONTO.bereich=bereich; KONTO.meldung=""; KONTO.loeschen=""; KONTO.suche=KONTO.gruppe=""; KONTO.zurueck=zurueck;
   if(!$("konto").open) $("konto").showModal(); kontoZeichnen();
   if(KONTO.wiederher) return;
   if(DB.sitzung) return kontoTun("Wird geladen …",async()=>{ try{ await kontoLaden(); }catch(e){ if(!DB.sitzung) KONTO.bereich="konto"; throw e; } });   // Anmeldung abgelaufen: Formular zeigen
@@ -84,18 +84,49 @@ function kontoRuecksprung(){
 
 /* ---------- Teile ---------- */
 const kontoMasse=m=>Array.isArray(m)&&m.length===3?m.map(x=>mmDE(Math.round(x*10)/10)).join(" × ")+" mm":"";
+/* Prompt 246 (Variante C): Kacheln mit Bild, darüber Suche und Gruppen. Die Gruppen fassen die Kategorien der Datenbank nur für die Anzeige
+   zusammen; unbekannte Kategorien stehen unter „Weitere“. Ein Tipp auf die Kachel lädt das Teil. Beschreibung und – nur für die Administratorin –
+   „Löschen“ klappen mit dem Info-Knopf unter der Reihe auf. */
+const TEIL_GRUPPEN=[["Gegenstände",["Gegenstände"]],["Boxen und Gehäuse",["Boxen","Gehäuse"]],["Aufhängen",["Aufhängen","Halter"]],["Nutprofile",["Nutprofile"]],["Verbinder und Winkel",["Verbinder","Winkel"]],["Rohr, Kabel, Möbel",["Rohr und Kabel","Tisch und Möbel"]],["Weitere",[]]];
+const teilGruppe=t=>(TEIL_GRUPPEN.find(g=>g[1].includes(t.kategorie))||TEIL_GRUPPEN[TEIL_GRUPPEN.length-1])[0];
+// Für die Suche: klein, „oe“ = „ö“, „skadis“ findet „SKÅDIS“, „20x20“ findet „20 × 20“
+const suchText=s=>s.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/ø/g,"o").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s*×\s*|(\d)\s*x\s*(?=\d)/g,"$1x");
+// Trennstellen für lange Wörter in schmalen Kacheln
+const teilTrennen=s=>s.replace(/(\p{L}{4})(?=(?:aufhänger|dreher|durchführung|abdeckung|einsatz|werkzeug|verbinder|karten|träger|schrauber|bedienung|profil|schelle|domen|deckel|leiste)(?!\p{L}))/gu,"$1\u00ad");
 function kontoTeile(){
   const aus=[], T=KONTO.teile; if(!T) return aus;
   if(!T.length) aus.push(el("p","hint","Noch keine Teile in der Datenbank."));
-  const ul=el("ul","konto-liste");
-  for(const t of T){ const li=el("li","mit-bild"), s=el("div","konto-text");
-    // Prompt 128: Beschreibung hinter dem Info-Knopf, damit die Liste kurz bleibt
-    const [zeile,info]=mitInfo(el("strong","",t.name),t.name,t.beschreibung,"teil:"+t.id);
-    s.append(zeile,el("small","",[t.kategorie,kontoMasse(t.masse)].filter(Boolean).join(" · ")),...(info?[info]:[]));
-    li.append(vorschauFeld(t),s,kontoKnopf("Laden",()=>teilLaden(t)));
-    if(DB.rolle==="admin") li.append(kontoLoeschKnopf("t"+t.id,t.name,async()=>{ await dbLoeschen("teile",t.id); await dbDateienLoeschen("teile",[t.datei,vorschauPfad(t.datei)]); VORSCHAU.delete(t.datei); await kontoLaden(); return `„${t.name}“ ist gelöscht.`; }));
-    ul.appendChild(li); }
-  aus.push(ul); if(DB.rolle==="admin") aus.push(kontoTeilNeu()); return aus;
+  else {
+    const kopf=el("div","teil-filter"), such=el("input"), wahl=el("div","teil-gruppen"), zahl=el("p","teil-zahl"), liste=el("div","teil-liste"), knoepfe=[];
+    such.type="search"; such.placeholder="Teil suchen"; such.setAttribute("aria-label","Teil suchen"); such.autocomplete="off"; such.enterKeyHint="search"; such.value=KONTO.suche; such.disabled=KONTO.laeuft;
+    such.addEventListener("input",()=>{ KONTO.suche=such.value; fuellen(); });
+    such.addEventListener("keydown",ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); such.blur(); } });
+    wahl.setAttribute("role","group"); wahl.setAttribute("aria-label","Gruppe"); zahl.setAttribute("role","status");
+    const waehlen=g=>{ KONTO.gruppe=g; fuellen(); nachOben(); };
+    const nachOben=()=>{ const k=$("konto"), zu=zahl.offsetTop-kopf.offsetHeight-k.querySelector(".konto-kopf").offsetHeight;   /* zum Anfang der Gruppe; die Suche steht beim Scrollen fest, deshalb von der Zeile darunter aus gerechnet */
+      if(k.scrollTop>zu) k.scrollTop=zu; };
+    for(const g of ["",...TEIL_GRUPPEN.map(x=>x[0])]){ const b=kontoKnopf("",()=>{ waehlen(g); b.scrollIntoView({block:"nearest",inline:"center"}); },""); knoepfe.push([g,b]); wahl.append(b); }
+    const fuellen=()=>{
+      const worte=suchText(KONTO.suche).split(/\s+/).filter(Boolean), finde=f=>T.filter(t=>{ const x=suchText(f(t)); return worte.every(w=>x.includes(w)); });
+      let treffer=finde(t=>t.name+" "+t.kategorie+" "+teilGruppe(t)); if(!treffer.length) treffer=finde(t=>t.name+" "+t.beschreibung);   // erst im Namen, sonst in der Beschreibung
+      for(const [g,b] of knoepfe){ const n=g?treffer.filter(t=>teilGruppe(t)===g).length:treffer.length; b.textContent=`${g||"Alle"} ${n}`; b.setAttribute("aria-pressed",String(KONTO.gruppe===g)); b.hidden=!!g&&!n&&KONTO.gruppe!==g; }
+      const da=KONTO.gruppe?treffer.filter(t=>teilGruppe(t)===KONTO.gruppe):treffer;
+      zahl.textContent=da.length?`${da.length} ${da.length===1?"Teil":"Teile"} · zum Laden antippen`:treffer.length?`Nichts in „${KONTO.gruppe}“ gefunden.`:"Nichts gefunden. Versuch ein anderes Wort.";
+      liste.replaceChildren();
+      if(!da.length&&treffer.length) liste.append(kontoKnopf("In allen Teilen suchen",()=>{ waehlen(""); such.focus(); }));
+      for(const [g] of TEIL_GRUPPEN){ const a=da.filter(t=>teilGruppe(t)===g); if(!a.length) continue;
+        if(!KONTO.gruppe) liste.append(el("h3","teil-gruppe",g));
+        const ul=el("ul","teil-kacheln"); for(const t of a) ul.append(...teilKachel(t)); liste.append(ul); } };
+    fuellen(); kopf.append(such,wahl); aus.push(kopf,zahl,liste); }
+  if(DB.rolle==="admin") aus.push(kontoTeilNeu()); return aus;
+}
+function teilKachel(t){
+  const li=el("li"), k=kontoKnopf("",()=>teilLaden(t),"teil-kachel"), admin=DB.rolle==="admin", m=kontoMasse(t.masse);
+  k.setAttribute("aria-label",`${t.name}${m?", "+m:""} – laden`); k.append(vorschauFeld(t),el("strong","",teilTrennen(t.name)),el("small","",m.replace(/× /g,"×\u00a0").replace(" mm","\u00a0mm"))); li.append(k);
+  const [zeile,info]=mitInfo(el("span"),t.name,t.beschreibung||(admin?"Noch keine Beschreibung.":""),"teil:"+t.id); if(!info) return [li];
+  li.append(zeile.querySelector(".info-knopf")); const mehr=el("li","teil-mehr"); mehr.append(el("strong","",t.name),info);
+  if(admin) mehr.append(kontoLoeschKnopf("t"+t.id,t.name,async()=>{ await dbLoeschen("teile",t.id); await dbDateienLoeschen("teile",[t.datei,vorschauPfad(t.datei)]); VORSCHAU.delete(t.datei); await kontoLaden(); return `„${t.name}“ ist gelöscht.`; }));
+  return [li,mehr];
 }
 
 /* ---------- Vorschaubilder der Teile (Prompt 128) ----------

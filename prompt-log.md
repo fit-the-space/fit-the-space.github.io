@@ -6890,3 +6890,26 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 **Screenshots:** prompt-log-bilder/245-varianten-handy-vorschau.png, prompt-log-bilder/245-legende-zum-antippen.png
 
 **Commit-Nachricht:** Prompt 245: Legende zum Antippen am Handy
+
+## Prompt 246 – Datenbank: Kacheln mit Bild, Suche und Gruppen (19.12.2026)
+
+**Prompts:**
+> Ja, Varianten für die Datenbankliste zeigen
+
+> Gerne C.
+
+(Auswahl zwischen A „Suche und Filter“, B „Gruppen zum Aufklappen“ und C „Kacheln mit Bild“.)
+
+**Was sich geändert hat:**
+- Die Teile der Datenbank stehen als Kacheln mit großem Bild da, zwei pro Reihe am Handy, drei am Laptop. Ein Tipp auf die Kachel lädt das Teil.
+- Oben gibt es ein Suchfeld und sieben Gruppen mit Anzahl. Die Gruppen fassen die 13 Kategorien nur in der Anzeige zusammen, die Datenbank ist unverändert.
+- Die Beschreibung klappt mit dem „i“ unter der Reihe auf. Dort steht auch „Löschen“ (nur für die Administratorin), damit man es nicht aus Versehen trifft.
+
+**Geprüft:** 390 × 844 hell, 320 × 568 dunkel und Laptop 1280 × 800: Suche (auch „loeffel“, „skadis“, „20x20“), Gruppen, nichts gefunden, Info, Laden. Das Löschen nur bis zur Rückfrage und mit nachgestellter Administratorrolle.
+**Dabei gefunden und behoben:** Beim Wechsel der Gruppe stand man mitten in der Liste, und das Suchfeld sprang beim Tippen.
+
+**Betroffene Dateien:** js/konto/konto.js, css/konto.css, docs/wortliste.md, docs/designpruefung-2.md, Versionsnummer 246
+
+**Screenshots:** prompt-log-bilder/246-varianten-datenbank.png, prompt-log-bilder/246-datenbank-kacheln.png
+
+**Commit-Nachricht:** Prompt 246: Datenbank mit Kacheln, Suche und Gruppen

@@ -17,6 +17,8 @@ auf der veröffentlichten Seite so ist, wurde nicht geprüft.
 
 **Stand Prompt 245:** Die Punkte 4 und 5 sind behoben (Variante B, Legende zum Antippen), von 17 die kleine Schrift in der Handy-Vorschau. Offen: 6, 8, 11, 13 und der Rest von 17.
 
+**Stand Prompt 246:** Punkt 6 ist behoben (Variante C, Kacheln mit Suche und Gruppen). Offen: 8, 11, 13 und der Rest von 17.
+
 ## Das ist gut
 
 - Der Stil ist einheitlich, hell und dunkel. Grün steht für „gewählt“ oder „weiter“, Gelb für Warnungen und Ausschnitte.
