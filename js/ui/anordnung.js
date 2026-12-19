@@ -119,7 +119,7 @@ function placeFree(r,rects){ const A=planArt(), g=A.gap, W=planDims()[0], frei=p
     return {a:as.find(a=>a+r.w<=W+0.01&&frei({a,b}))??Math.max(0,Math.min(g,W-r.w)), b}; }
   return freeSpot(r.w,r.h,rects); }
 function clampItem(it){ const r=planRect(it), [CW,CH]=planDims(); it.a=Math.max(0,Math.min(it.a,CW-r.w)); it.b=Math.max(0,Math.min(it.b,CH-r.h)); }
-function savePlan(){ if(typeof sicherungLaeuft!=="undefined"&&sicherungLaeuft) return; try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){} }
+function savePlan(){ if(typeof sicherungLaeuft!=="undefined"&&sicherungLaeuft) return; try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){} verlaufMerken(); }   // Prompt 196: auch Drehen, Stapeln, Ziehen lassen sich zurücknehmen
 
 /* ---------- Bedienung ---------- */
 function selectItem(id){
@@ -151,7 +151,10 @@ $("planStack").addEventListener("click",()=>{ const P=plan(), it=P.items.find(i=
   const rects=P.items.map(planRect), me=rects.find(r=>r.it===it), others=rects.filter(r=>r.it!==it);
   if(it.stack){ it.stack=false; const floor=others.filter(r=>!r.it.stack); if(floor.some(o=>hit(me,o))){ const s=freeSpot(me.w,me.h,floor); it.a=s.a; it.b=s.b; } }
   else { if(!stapelbar(me)){ planMsg=`Teil ${P.items.indexOf(it)+1} hat keinen Stapelrand und lässt sich deshalb nicht stapeln. Teil auswählen, zu „Einzelteil“ wechseln und im Bauplan über „+ Bauschritt hinzufügen“ → „Stapelrand“ hinzufügen. Das gilt immer nur für das ausgewählte Teil.`; drawPlan(); return; }
-    const L=planLayout(rects), frei=others.filter(o=>stapelbar(o)&&gleich(me,o)&&fussPasst(me,o)&&![...L].some(([k,l])=>k!==it.id&&l.rest.includes(o.it.id)));
+    const L=planLayout(rects), freiFuer=m=>others.filter(o=>stapelbar(o)&&gleich(m,o)&&fussPasst(m,o)&&![...L].some(([k,l])=>k!==it.id&&l.rest.includes(o.it.id)));
+    let frei=freiFuer(me);
+    // Prompt 196: Passt die Box nur gedreht auf eine andere, dreht „Stapeln“ sie gleich mit
+    if(!others.some(o=>hit(me,o))&&!frei.length){ const dreh={...me,w:me.h,h:me.w}, fd=freiFuer(dreh); if(fd.length){ it.rot=it.rot?0:1; me.w=dreh.w; me.h=dreh.h; frei=fd; } }
     if(!others.some(o=>hit(me,o))&&!frei.length){ planMsg="Gestapelt werden stapelbare Boxen der gleichen Art mit gleicher Länge und Breite (die Höhe darf anders sein), und hier ist keine passende frei. Am einfachsten: „Duplizieren“, die Höhe ändern und die Kopie „Stapeln“."; drawPlan(); return; }
     if(!others.some(o=>hit(me,o))){ const gleich=o=>Math.abs(o.w-me.w)<0.5&&Math.abs(o.h-me.h)<0.5;
       const o=frei.find(gleich)||frei.sort((x,y)=>L.get(y.it.id).z-L.get(x.it.id).z)[0];
@@ -161,8 +164,8 @@ $("planStack").addEventListener("click",()=>{ const P=plan(), it=P.items.find(i=
 // Neu anfangen: alle Teile entfernen (nach Rückfrage); die Größe von Wand bzw. Kasten bleibt
 function wandLeeren(grund){ const P=plan(), A=planArt(); if(!P.items.length) return;
   const n=P.items.length===1?"das Teil":`alle ${P.items.length} Teile`;
-  if(!confirm(grund?`${grund} ${P.items.length===1?"wird":"werden"} ${n} ${A.ort} entfernt. Weiter?`:`${n[0].toUpperCase()+n.slice(1)} ${A.ort} entfernen und neu anfangen? Die Größe ${A.rand} bleibt.`)) return;
-  P.items=[]; P.sel=null; P.edit=null; renderAll(); }
+  if(!confirm(grund?`${grund} ${P.items.length===1?"wird":"werden"} ${n} ${A.ort} entfernt. Mit „Rückgängig“ holst du ${P.items.length===1?"es":"sie"} zurück. Weiter?`:`${n[0].toUpperCase()+n.slice(1)} ${A.ort} entfernen und neu anfangen? Die Größe ${A.rand} bleibt. Mit „Rückgängig“ holst du die Teile zurück.`)) return;
+  verlaufMerken(true); P.items=[]; P.sel=null; P.edit=null; renderAll(); }
 $("planReset").addEventListener("click",()=>wandLeeren());
 $("planDel").addEventListener("click",()=>{ const P=plan(); P.items=P.items.filter(i=>i.id!==P.sel); P.sel=null; renderAll(); });
 // Aus der Einzelteil-Ansicht: Teil hinzufügen und gleich zur Wand bzw. in den Kasten wechseln
@@ -175,8 +178,9 @@ for(const b of document.querySelectorAll("#viewMode button")) b.addEventListener
   P.on=on; if(!on){ P.sel=null; } else if(P.edit!=null){ P.sel=P.edit; P.edit=null; } planCamera(); renderAll(); });
 
 // Blickwinkel: Druckbett im Export von vorne oben, Einzelteil schräg von vorne, Wand von vorne, Kasten von vorne oben
+// Prompt 196: Tür mit Zoom 1 (ganz im Bild), die Haken sitzen an der Oberkante
 function planCamera(){ ansichtArt=bereichVon(state.type);   // merkt sich, wofür der Blickwinkel gilt (main.js)
-  Object.assign(view, state.schritt==="export"&&!(current&&current.model.beispiel) ? {theta:-0.35,phi:0.75,zoom:1} : !planAn() ? (bereichVon(state.type)==="halterung" ? {theta:Math.PI+0.6,phi:1.15,zoom:1} : {theta:-0.7,phi:1.05,zoom:1}) : planArt().kind==="wand" ? {theta:Math.PI+0.4,phi:1.3,zoom:0.8} : {theta:-0.4,phi:0.8,zoom:0.85});
+  Object.assign(view, state.schritt==="export"&&!(current&&current.model.beispiel) ? {theta:-0.35,phi:0.75,zoom:1} : !planAn() ? (bereichVon(state.type)==="halterung" ? {theta:Math.PI+0.6,phi:1.15,zoom:1} : {theta:-0.7,phi:1.05,zoom:1}) : planArt().kind==="wand" ? {theta:Math.PI+0.4,phi:1.3,zoom:planArt().art==="tuer"?1:0.8} : {theta:-0.4,phi:0.8,zoom:0.85});
 }
 
 // Feste Teile des Bereichs (Größe, Position): nur bei Seiten- oder Ansichtswechsel neu aufbauen, damit man beim Tippen im Feld bleibt
@@ -202,11 +206,11 @@ function renderPlanPanel(){
   planLabels(); $("plan").hidden=!an; $("toPlan").hidden=an; document.body.classList.toggle("plan-on",an);
   if(an) $("zeigen").hidden=true;   // Beides/Bauteil/Gegenstand gilt nur für das Einzelteil (Prompt 39)
   // Legende der 3D-Vorschau: in der Anordnung ausgewähltes Teil und weitere Teile
-  $("legendGhostDot").style.background=an?"var(--placed)":"var(--ghost)"; $("legendGhostText").textContent=an?"Weitere Teile":current&&current.model&&current.model.ghostName||"Gegenstand";
+  $("legendGhostDot").style.background=an?"var(--placed)":"var(--ghost)"; $("legendGhostText").textContent=an?"Weitere Teile":current&&current.model&&current.model.ghostName||(lageVon(state.kette)==="modell"?"Modell":"Gegenstand");
   if(an){ $("legendModel").textContent="Ausgewählt"; $("legendGhost").hidden=false; }
   // Handy: Teil aus der Anordnung in der Einzelteil-Ansicht bearbeiten
   const ed=P.edit!=null&&P.items.find(i=>i.id===P.edit);
-  if(!an){ $("formSel").hidden=!ed; if(ed) $("formSel").textContent=`Du bearbeitest Teil ${P.items.indexOf(ed)+1} ${A.ort}. „Fertig“ unter „Speichern“ bringt dich zurück.`; return; }
+  if(!an){ $("formSel").hidden=!ed; if(ed) $("formSel").textContent=`Du bearbeitest Teil ${P.items.indexOf(ed)+1} ${A.ort}. „Fertig“ unter „Laufende Prüfung“ bringt dich zurück.`; return; }   // Prompt 196: eine Überschrift „Speichern“ gibt es nicht
   $("planTitle").textContent=A.name; $("planHint").textContent=(A.kind==="wand"?WAND_ART[A.art].hint+" ":"")+A.hint; $("planRot").hidden=$("planStack").hidden=A.kind==="wand";
   $("planSvg").setAttribute("aria-label",A.kind==="wand"?"Wand von vorne mit den Halterungen":"Kasten von oben mit den Boxen");
   const sz=$("planSize"); sz.innerHTML=""; sz.className="nums"+(A.size.length===2?" two":"");
@@ -217,8 +221,15 @@ function renderPlanPanel(){
 }
 
 /* ---------- Zeichnen: Ansicht von vorne bzw. oben, Liste, Hinweise und 3D ---------- */
+/* Prompt 196: Prüfung von Wand bzw. Kasten als eigene Funktion, damit der Export dieselben Warnungen zeigen kann
+   (auch nach dem Neuladen, wenn die Anordnung nicht gezeichnet wurde). seite: "box" oder "halterung". */
+function planWarnungen(seite){ const alt=state.page; state.page=seite;
+  try{ if(!plan().items.length) return []; const A=planArt(), w=planPruefen().warn, ort=A.ort[0].toUpperCase()+A.ort.slice(1); return w.map(t=>`${ort}: ${t}`); }
+  finally{ state.page=alt; } }
 function drawPlan(){
   if(planArt().art!==shownArt) renderPlanPanel();
+  planZeichnenRest(planPruefen()); }
+function planPruefen(){
   const P=plan(), A=planArt(), wand=A.kind==="wand", [CW,CH]=planDims(), rects=P.items.map(planRect), bad=new Set(), warn=[];
   // Lochplatte und Tür: Teile in die Schlitze bzw. an die Türkante setzen
   rects.forEach(fitPos); const CH0=planSize().H;
@@ -236,6 +247,8 @@ function drawPlan(){
     if(fussZu.length){ bad.add(r.it.id); warn.push(`Der Fuß von Teil ${i+1} passt nicht in Teil ${fussZu.map(o=>nr(o.it)).join(" und ")}: Die untere Box hat eine dickere Wand oder engere Ecken. Bei der oberen Box Wandstärke oder Eckenradius erhöhen.`); }
     if(falsch.length){ bad.add(r.it.id); warn.push(`Teil ${i+1} steht auf Teil ${falsch.map(id=>P.items.findIndex(x=>x.id===id)+1).join(" und ")}, ${falsch.length>1?"die nicht stapelbar sind":"das nicht stapelbar ist"}.`); }
     const top=Z(r).z+hoehe(r); if(!wand&&top>CH0+0.01){ bad.add(r.it.id); warn.push(Z(r).z>0?`Der Stapel mit Teil ${i+1} ist ${mm(top)} mm hoch, der Kasten nur ${mm(CH0)} mm.`:`Teil ${i+1} ist ${mm(top)} mm hoch, der Kasten nur ${mm(CH0)} mm.`); } });
+  return {P,A,wand,CW,CH,rects,bad,warn,CH0,nr,L,Z}; }
+function planZeichnenRest({P,A,wand,CW,CH,rects,bad,warn,CH0,nr,L,Z}){
   const boden=rects.filter(r=>Z(r).z===0), used=boden.reduce((s,r)=>s+Math.max(0,Math.min(r.a+r.w,CW)-Math.max(r.a,0))*Math.max(0,Math.min(r.b+r.h,CH)-Math.max(r.b,0)),0);
   $("planSum").textContent=`${rects.length} ${rects.length===1?"Teil":"Teile"} · ${mm(100*used/(CW*CH))} % ${wand?"belegt":"der Bodenfläche belegt"}`;
 
@@ -329,6 +342,9 @@ function drawPlan(){
     for(const m of drag.mit){ m.i.a=it.a+m.a; m.i.b=it.b+m.b; }
     drawPlan();
   });
-  const end=()=>{ if(drag){ drag=null; savePlan(); } };
+  // Prompt 196: Wer eine gestapelte Box auf den freien Boden zieht, nimmt sie vom Stapel – dann gilt sie auch nicht mehr als gestapelt
+  const end=()=>{ if(drag){ const P=plan(), L=planLayout(P.items.map(planRect));
+      for(const i of P.items) if(i.stack&&L.get(i.id)&&L.get(i.id).z<=0.01) i.stack=false;
+      drag=null; drawPlan(); savePlan(); } };
   svg.addEventListener("pointerup",end); svg.addEventListener("pointercancel",end);
 })();

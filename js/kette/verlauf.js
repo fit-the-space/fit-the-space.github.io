@@ -1,8 +1,11 @@
 /* ---------- Rückgängig ----------
    Nach jeder Änderung (kurz gewartet, damit ein Regler-Zug ein Schritt bleibt) wird ein Schnappschuss gemerkt:
-   Kette, Bauteilart und deren Werte. Rückgängig holt den vorigen zurück, Wiederholen den nächsten. Höchstens 50 Schritte. */
+   Kette, Bauteilart und deren Werte. Rückgängig holt den vorigen zurück, Wiederholen den nächsten. Höchstens 50 Schritte.
+   Prompt 196: Auch die Teile im Kasten und an der Wand samt deren Größe gehören zum Stand (Duplizieren, Stapeln, Ziehen,
+   „Alle Teile entfernen“, „Neu beginnen“ lassen sich damit zurücknehmen). Die Auswahl gehört nicht dazu. */
 const verlauf={zurueck:[],vor:[],letzter:null,timer:null};
-const schnappschuss=()=>JSON.stringify({kette:state.kette,type:state.type,v:state.v[state.type]});
+const planStand=()=>{ const B=state.plan.box, W=state.plan.halterung; return {box:{items:B.items,L:B.L,B:B.B,H:B.H}, wand:{items:W.items,dims:W.dims}}; };
+const schnappschuss=()=>JSON.stringify({kette:state.kette,type:state.type,v:state.v[state.type],plan:planStand()});
 function verlaufMerken(sofort){
   clearTimeout(verlauf.timer); if(typeof sicherungLaeuft!=="undefined"&&sicherungLaeuft) return;   // Prompt 181: Wiederherstellen ist kein Schritt
   const tun=()=>{ const s=schnappschuss(); if(s===verlauf.letzter) return;
@@ -12,6 +15,10 @@ function verlaufMerken(sofort){
 }
 function verlaufLaden(s){
   const o=JSON.parse(s); state.kette=o.kette; state.type=o.type; state.v[o.type]=o.v; state.page=bereichVon(o.type);
+  if(o.plan){ const B=state.plan.box, W=state.plan.halterung;
+    Object.assign(B,{items:o.plan.box.items,L:o.plan.box.L,B:o.plan.box.B,H:o.plan.box.H}); W.items=o.plan.wand.items; W.dims=o.plan.wand.dims;
+    for(const P of [B,W]){ const n=Math.max(0,...P.items.map(i=>Math.max(i.id||0,i.so||0))); if(!(P.n>=n)) P.n=n;
+      if(!P.items.some(i=>i.id===P.sel)) P.sel=null; if(!P.items.some(i=>i.id===P.edit)) P.edit=null; } }
   verlauf.letzter=s; ketteMeldung=""; ketteHinweis="";
   if(typeof verlaufNetze==="function") verlaufNetze();   // Prompt 139: geladenes Netz passend zum Stand
   // Prompt 76: Geändert wird nur in Wunsch und Anpassen. Aus dem Export (oder wenn Anpassen nicht mehr erreichbar ist)

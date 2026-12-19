@@ -188,6 +188,12 @@ function vorschlagUebernehmen(d){
     const o=JSON.parse(vorher); state.kette=o.kette; state.type=o.type; state.v=o.v; state.page=bereichVon(o.type); ketteMeldung="";
     erg.abweichungen=[]; return erg; }
   state.kette.chatGrenzen=grenzen; erg.uebernommen=true; ketteMeldung="";
+  /* Prompt 196: Stapelbar und Steckdeckel gehen nicht zusammen – auch nicht, wenn der Chat beides setzt. Der Hinweis sagt nur dann
+     „Rückgängig holt den Steckdeckel zurück“, wenn es vorher wirklich einen gab (Rückgängig nimmt den ganzen Vorschlag zurück). */
+  { const v=state.v[state.type], o=JSON.parse(vorher), vo=o.v[o.type]||{};
+    if(v&&v.stack&&hatZusatz(state.kette,"deckel")&&(v.lid==="steck"||ketteHinweis)){ v.lid=v.lid==="steck"?"einlege":v.lid;
+      const warSteck=o.kette.glieder.some(x=>x.b==="deckel")&&!vo.stack&&vo.lid==="steck";
+      ketteHinweis=warSteck?"Stapelbar geht nicht mit einem Steckdeckel. Der Deckel ist jetzt ein Einlegedeckel, ein Schiebedeckel geht auch. „Rückgängig“ holt den Steckdeckel zurück.":"Stapelbar geht nicht mit einem Steckdeckel. Der Deckel ist deshalb ein Einlegedeckel, ein Schiebedeckel geht auch."; } }
   // Adapter mit Scans: Fehlt der Querschnitt, kommen die Anschlüsse aus dem Scan (Laden im Schritt Anpassen)
   if((d.fehlt||[]).includes("querschnitt")&&state.type==="adapter"){ const v=state.v.adapter; for(const s of ["a","b"]) if(!v[s+"Scan"]) v[s+"Form"]="scan"; }
   // Neu übernommene Glieder kurz grün umrandet (bei reduzierter Bewegung bis zur nächsten Aktion)

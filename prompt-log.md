@@ -5610,3 +5610,49 @@ Damit sind alle 17 Punkte des Fehlerberichts aus Prompt 178 bearbeitet (Prompts 
 **Dateien:** prompt-log.md, prompt-log-bilder/195-*.jpg (kein Code geändert)
 
 **Commit-Nachricht:** Prompt 195: Zweiter Testdurchlauf mit Kasten und Wand
+
+
+## Prompt 196 – Alle Fehler aus dem zweiten Testdurchlauf behoben (19.12.2026)
+
+**Prompts:**
+> beheb aller fehler
+
+**Vorgehen:** Die 17 Punkte aus Prompt 195 in einem Durchgang behoben, danach am Laptop (1280 × 800, hell) und am Handy (390 × 844 dunkel, 320 × 568 hell) nachgeprüft. Mit echten Dateien (winkel.stl, quader_bohrungen.stl), dem Chat und einem Gegenstand aus der Datenbank (nur geladen).
+
+**A. Fehler**
+1. **Rückgängig für Kasten und Wand:** Der Verlauf merkt sich jetzt auch die Teile im Kasten und an der Wand mit Größe. Jede Änderung dort (Hinzufügen, Ziehen, Drehen, Stapeln, Entfernen, „Alle Teile entfernen“, „Andere Befestigung wählen“) lässt sich zurücknehmen. Die Rückfragen sagen es: „Mit „Rückgängig“ holst du die Teile zurück.“ Auch „Neu beginnen“ holt Bauplan und Teile zurück. Getestet: 2 Boxen entfernt, Rückgängig, beide wieder da; an der Wand nach „Andere Befestigung“ ebenso.
+2. **Mulde mit Deckel:** Mit Deckel wird die Box so hoch, dass der Gegenstand 3 mm unter dem Deckel bleibt. Bei „Eigene Maße“ mit zu wenig Höhe kommt eine Warnung: „Der Gegenstand ragt 7 mm zu hoch, der Deckel schließt nicht“ mit dem Rat, die Box höher zu machen oder „Passend zu den Gegenständen“ zu wählen.
+3. **Bohrung vergrößern:** Eine Bohrung, die schon groß genug ist, bleibt so. Der Schritt sagt „1 × schon groß genug“, die Prüfung „Ø 8 mm bleibt (schon größer als M4 mit 4,5 mm)“. Titel und Text der Rand-Warnung nennen dieselbe Zahl.
+4. **Chat mit Stapelbar und Deckel:** Der Bauschritt heißt jetzt wirklich „Deckel · Einlegedeckel“. Der Hinweis verspricht nur dann, dass Rückgängig den Steckdeckel zurückholt, wenn vorher wirklich einer da war.
+5. **Gegenstand aus der Datenbank:** Teile aus „Gegenstände“ kommen als Gegenstand in eine Box (oder in den vorhandenen Grundkörper), nicht als Modell. Ein unsicher stehender Gegenstand wird hingelegt. Getestet mit dem Esslöffel: liegt flach mit 207 × 42 × 12 mm in einer Box.
+6. **Maßlinie H** steht bei Box mit Deckel an der linken Boxkante, nicht mehr über dem Deckel.
+7. **Vom Stapel gezogen:** Landet eine gezogene Box auf dem Boden, gilt sie nicht mehr als gestapelt, der Knopf heißt wieder „Stapeln“.
+8. **Export:** Was im Kasten oder an der Wand nicht passt, steht auch in der Prüfung im Export, z. B. „An der Wand: Teil 1 und Teil 2 überlappen.“.
+9. **Tür:** Die Ansicht der Schranktür zeigt die ganze Tür mit den Türhaken an der Oberkante. Ursache war ein zu naher Zoom (0,8) für die hohe Tür. Außerdem rechnet die Kamera jetzt mit allen Teilen, auch wenn sie über die Wand hinausragen. Bild: 196-tuer-ganz-im-bild.png
+
+**B. Bedienung**
+10. **Box für einen Gegenstand ohne Gegenstand:** Statt „Einlegen · 1 Gegenstand“ steht „Einlegen (Inlay) · kommt dazu, sobald der Gegenstand geladen ist“, und bei den Maßen „Die Maße kommen automatisch aus dem Gegenstand.“
+11. **Neue Bauschritte:**
+    - „Beschriftung“ öffnet sich gleich mit dem Textfeld, am Laptop mit dem Cursor darin.
+    - „Bohrung vergrößern“ zeigt im aufgeklappten Schritt „Tipp in der Vorschau auf die Bohrung, die größer werden soll …“.
+12. **Kleine Handys (bis 700 px hoch), Kasten und Wand:** Die Vorschau läuft dort nicht mehr fest oben mit, sondern scrollt weg. Plan und Knöpfe sind zusammen zu sehen. Am größeren Handy bleibt sie fest. Bild: 196-handy-320-kasten-frei.jpg
+13. **Handy, „Teil bearbeiten“:** Der Hinweis nennt jetzt „„Fertig“ unter „Laufende Prüfung““.
+14. **Gedrehte Box stapeln:** Passt die Box nur gedreht, dreht „Stapeln“ sie selbst mit.
+
+**C. Wortwahl** (zuerst in docs/wortliste.md eingetragen)
+15. „Anordnung“ ist aus allen sichtbaren Texten raus. Stattdessen steht da „im Kasten“, „an der Wand“ oder „an der Tür“, auch in der Kamera-Ansicht und der Bildschirmleser-Beschriftung.
+16. Der Grundkörper heißt „Adapter“ wie im Schritt Wunsch („Adapter · Übergang 15 mm lang …“). „Übergang“ bleibt nur für das schräge Mittelstück.
+17. Bei „Modell ändern“ heißen Umschalter und Legende „Beides · Bauteil · Modell“. Zeigt die Vorschau nur das Modell, verschwindet der Umschalter; vorher blieb er vom vorigen Bauteil stehen.
+
+**Fehler unterwegs:**
+- Ein Kommentar mitten in einer Zeile hat in anordnung.js den Rest der Zeile auskommentiert, die App lud danach nicht. Beim Neuladen gesehen und behoben.
+- Bei Punkt 17 griff die erste Änderung nicht, weil die Vorschau eines reinen Modells eine andere Funktion nutzt. Beim Testen bemerkt und nachgebessert.
+
+**Getestet:** alle 17 Punkte einzeln, Konsole ohne Fehler, Laptop hell, Handy 390 × 844 dunkel und 320 × 568 hell.
+
+**Dateien:** js/kette/verlauf.js, js/ui/anordnung.js, js/ui/schritte.js, js/operationen/operationen.js, js/ui/kette-liste.js, js/ui/eingaben.js, js/kette/kette.js, js/chat/chat.js, js/netz/ausrichten.js, js/konto/konto.js, js/ui/vorschau3d.js, js/ui/export.js, js/ui/wandansicht.js, js/katalog/katalog.js, css/style.css, index.html, manifest.webmanifest, tests/*.html (Version 196), docs/wortliste.md, prompt-log.md, prompt-log-bilder/196-*
+
+**Commit-Nachricht:** Prompt 196: Alle Fehler aus dem zweiten Testdurchlauf behoben
+
+### Etappen-Zusammenfassung Prompts 195–196: Zweiter Testdurchlauf und Behebung
+Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punkte, vor allem dort: Rückgängig fehlte, Warnungen kamen nicht im Export an, die Kamera schnitt die Tür ab. In Prompt 196 wurden alle in einem Durchgang behoben und einzeln nachgeprüft. Gelernt: Der Verlauf muss alles enthalten, was der Nutzer ändern kann, nicht nur den Bauplan. Und Prüfungen gehören in eine eigene Funktion, damit Anpassen und Export dieselben Warnungen zeigen.

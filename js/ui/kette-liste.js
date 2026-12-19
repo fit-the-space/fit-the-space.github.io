@@ -81,7 +81,11 @@ function ketteZeichnen(box,voll){
   /* Prompt 189: Beim Weg „Modell ändern“ (z. B. „Fuß“ im Schritt Wunsch) stehen gewählte Bauschritte erst nach dem Laden als
      Zeile mit Reglern da – vorher nur als Hinweis, denn ohne Modell lässt sich nichts einstellen (wie der gesperrte Knopf, Prompt 177). */
   const mne0=!g&&netzEingabe(k), wartet=voll&&mne0&&mne0.rolle==="modell"&&!NETZE.has(mne0.id);
-  k.glieder.filter(x=>x.op!=="fach"&&x.op!=="lose").forEach((x,i)=>{ if(!wartet){ lo.appendChild(gliedZeile(x,i+1,voll,pk)); return; }
+  // Prompt 196: ebenso „Einlegen“ bei der Box für einen Gegenstand, solange noch kein Gegenstand geladen ist
+  const ohneGeg=lageVon(k)==="gegenstand"&&!gegenstaende(k).some(e=>NETZE.has(e.id));
+  k.glieder.filter(x=>x.op!=="fach"&&x.op!=="lose").forEach((x,i)=>{
+    if(!wartet&&ohneGeg&&SAMMEL_OPS.includes(x.op)){ const li=document.createElement("li"); li.className="glied fehlt"; li.textContent=`${(KG(x)||{}).name||"Einlegen"} · kommt dazu, sobald der Gegenstand geladen ist`; lo.appendChild(li); return; }
+    if(!wartet){ lo.appendChild(gliedZeile(x,i+1,voll,pk)); return; }
     const li=document.createElement("li"); li.className="glied fehlt"; let t; try{ t=gliedText(x); }catch(err){ t=(KG(x)||{}).name||"Bauschritt"; }
     li.textContent=`${t} · kommt dazu, sobald das Modell geladen ist`; lo.appendChild(li); });
   // Prompt 190: was die App selbst umgestellt hat (z. B. Deckel bei Stapelbar) – direkt unter den Bauschritten
@@ -180,7 +184,10 @@ function gliedZeile(e,nr,voll,pk){
     if(e.op==="bohrung"||e.op==="grundformen"){ const L=(e.p&&e.p.bohrungen)||[]; e.p=e.p||{};
       const ul=document.createElement("ul"); ul.className="bohr-liste"; L.forEach((B,i)=>{ const li=document.createElement("li"); const s=document.createElement("span"); s.textContent=`Bohrung ${i+1} · erkannt mit Ø ${mmDE(Math.round(B.r*20)/10)} mm`;
         const x=document.createElement("button"); x.type="button"; x.className="chip"; x.textContent="✕"; x.setAttribute("aria-label",`Bohrung ${i+1} entfernen`); x.addEventListener("click",()=>{ L.splice(i,1); renderAll(); });
-        li.append(s,x); ul.appendChild(li); }); body.appendChild(ul); }
+        li.append(s,x); ul.appendChild(li); });
+      // Prompt 196: die Anleitung steht im Bauschritt selbst, nicht nur unten in der Prüfung
+      if(e.op==="bohrung"){ const p=document.createElement("p"); p.className="hint"; p.textContent=L.length?"Für eine weitere Bohrung in der Vorschau darauf tippen.":"Tipp in der Vorschau auf die Bohrung, die größer werden soll. Bohrungen, die schon groß genug sind, bleiben so."; body.appendChild(p); }
+      body.appendChild(ul); }
     if(e.op==="aussparung") body.appendChild(aussparungFelder(e));
     const felder=felderVon(e), fb=document.createElement("div"); fb.className="felder";
     if(felder.length){ felderZeichnen(fb,felder); body.appendChild(fb); }
@@ -200,7 +207,12 @@ function zusatzSchalter(){
   for(const [id,Z] of Object.entries(KAT_B)){ if(Z.art!=="zusatz"||!Z.bereit||Z.pflicht||!Z.nurFuer.includes(g.b)) continue;
     const an=hatZusatz(k,id), b=document.createElement("button"); b.type="button"; b.className="chip"; b.setAttribute("aria-pressed",String(an)); b.title=Z.hint;
     b.innerHTML=symbol(id); const s=document.createElement("span"); s.textContent=(an?"✓ ":"")+(SCHALTER_NAME[id]||Z.name); b.appendChild(s);
-    b.addEventListener("click",()=>{ const wahl=k.wahl; if(an) gliedEntfernen(k.glieder.find(x=>x.b===id).id); else zusatzHinzufuegen(id); k.wahl=wahl; renderAll(); });
+    b.addEventListener("click",()=>{ const wahl=k.wahl; if(an) gliedEntfernen(k.glieder.find(x=>x.b===id).id); else zusatzHinzufuegen(id); k.wahl=wahl;
+      // Prompt 196: Eine neue Beschriftung braucht einen Text – den Bauschritt gleich öffnen und zum Textfeld führen
+      const neu=!an&&id==="beschriftung"&&k.glieder.find(x=>x.b===id); if(neu) k.wahl=neu.id;
+      renderAll();
+      if(neu) requestAnimationFrame(()=>{ const f=document.getElementById(`f-${state.type}-text`); if(!f) return;
+        f.scrollIntoView({block:"center",behavior:"smooth"}); if(matchMedia("(min-width: 821px)").matches) f.focus({preventScroll:true}); }); });
     chips.appendChild(b); }
   w.appendChild(chips);
   return w;

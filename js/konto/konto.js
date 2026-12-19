@@ -130,7 +130,13 @@ function kontoLoeschKnopf(key,name,tun){ const frage=KONTO.loeschen===key, b=kon
 function teilLaden(t){ kontoTun(`„${t.name}“ wird geladen …`,async()=>{
   const b=await dbDateiLaden("teile",t.datei); verlaufMerken(true); kontoMelden("Teil wird aufbereitet …");
   // Immer ein neues Netz: Ein schon geladenes bleibt für „Rückgängig“ erhalten
-  state.kette.eingaben=state.kette.eingaben.filter(e=>e.art!=="netz"); const e=netzAlsBauteil(); state.projekt=null;
+  /* Prompt 196: Ein Teil aus „Gegenstände“ ist kein Modell zum Ändern, sondern etwas zum Hineinlegen oder Halten. Steht schon
+     ein Bauteil für einen Gegenstand im Bauplan (Box, Köcher, Halter …), kommt er dazu; sonst wird eine Box für ihn angelegt. */
+  let e; state.projekt=null;
+  if(t.kategorie==="Gegenstände"){ const k=state.kette, g=grundVon(k), H=g&&HALTEARTEN.find(h=>h.grund===g.b);
+    if(!(g&&lageVon(k)==="gegenstand")){ if(!H) state.kette=ketteLeer(); halteartWaehlen(H?H.id:"kiste"); }
+    const kk=state.kette; e=gegenstaende(kk).find(x=>!NETZE.has(x.id)&&!x.name)||netzHinzufuegen("gegenstand","du",true); e.rolle="gegenstand"; kk.wahl=e.id; }
+  else { state.kette.eingaben=state.kette.eingaben.filter(e=>e.art!=="netz"); e=netzAlsBauteil(); }
   await netzLaden(e,new File([b],t.name.replace(/[\\/:*?"<>|]/g,"")+".stl"),kontoMelden);
   e.lizenz=t.lizenz; e.urheber=t.urheber; e.h="du"; ketteMeldung=""; eingabeZu.clear(); state.schritt="anpassen"; renderAll(); verlaufMerken(); $("konto").close(); window.scrollTo({top:0}); }); }
 /* Nur Administratorin: ein Teil anlegen – oder alle Startteile auf einmal (teile.json zusammen mit den STL-Dateien wählen) */

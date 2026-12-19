@@ -52,7 +52,9 @@ function opText(x){ const O=KATALOG.operationen[x.op]; if(!O) return x.op; const
   if(x.op==="fach"){ const e=gegenstaende(state.kette)[0]; return `Fach · ${e?fachKurz(e):"1 Stück"}, ${n(w.luft)} mm Luft`; }
   if(x.op==="lose"){ const G=gegenstaende(state.kette), anz=G.reduce((s,e)=>s+Math.max(1,Math.round(e.anzahl||1)),0); return `Lose im Köcher · ${G.length>1?G.length+" Fächer, ":""}${anz} Stück, ${Math.round(w.hoehe)} % hoch`; }
   if(x.op==="unterteilen") return `Unterteilen · ${w.nx} × ${w.ny} Teile`;
-  if(x.op==="bohrung"){ const n=((x.p&&x.p.bohrungen)||[]).length; return `Bohrung vergrößern · ${n?n+" × auf "+normVon(state.kette):"noch keine gewählt"}`; }
+  // Prompt 196: Bohrungen, die schon größer als die Schraube sind, bleiben – dann nicht „auf M4“ schreiben
+  if(x.op==="bohrung"){ const L=(x.p&&x.p.bohrungen)||[], norm=normVon(state.kette), dn=KATALOG.normteile[norm]||4.5, kl=L.filter(B=>B.r*2<dn).length, gr=L.length-kl;
+    return `Bohrung vergrößern · ${!L.length?"noch keine gewählt":[kl?`${kl} × auf ${norm}`:"",gr?`${gr} × schon groß genug`:""].filter(Boolean).join(", ")}`; }
   if(x.op==="aussparung"){ const L=(x.p&&x.p.aussparungen)||[]; return `Aussparung ändern · ${!L.length?"noch keine gewählt":L.length>1?L.length+" Stellen":aussparungMass(L[0])+(aussparungGeaendert(L[0])?" → "+aussparungMass(L[0],true):"")+" mm"}`; }
   if(x.op==="abziehen") return `Ausschneiden · ${({bohrung:`Bohrung ${normVon(state.kette)}`,mulde:`Mulde ${n(w.laenge)} × ${n(w.breite)} × ${n(w.tiefe)} mm`,kanal:`Kanal ${n(w.breite)} mm breit, ${n(w.tiefe)} mm tief`})[w.form]} von ${w.richtung}`;
   if(x.op==="versetzen") return `Dicker oder dünner · ${w.betrag>0?"+":""}${n(w.betrag)} mm`;
@@ -380,7 +382,9 @@ function gegenstandVorbereiten(v){
   const zellen=wu&&w.groesse==="eigen"&&Math.round(wu.nx)*Math.round(wu.ny)>1?{nx:Math.round(wu.nx),ny:Math.round(wu.ny),fuge:wu.fuge}:null;
   const L=kisteLayout(w,v,zellen);
   const basis=(v.stack?BOX_FUSS:0)+v.tb, gz=basis+w.boden, fuellOben=gz+L.maxH*w.tiefe/100;
-  if(w.groesse!=="eigen"&&L.n){ v.L=Math.ceil(L.innenL+2*v.t); v.B=Math.ceil(L.innenB+2*v.t); v.H=Math.max(10,Math.ceil(fuellOben)); v.r=Math.min(v.r,6); }
+  // Prompt 196: Mit Deckel muss der ganze Gegenstand in die Box passen (nicht nur die Mulde), dazu 3 mm unter dem Deckel
+  const oben=hatZusatz(k,"deckel")?gz+L.maxH+3:fuellOben;
+  if(w.groesse!=="eigen"&&L.n){ v.L=Math.ceil(L.innenL+2*v.t); v.B=Math.ceil(L.innenB+2*v.t); v.H=Math.max(10,Math.ceil(oben)); v.r=Math.min(v.r,6); }
   return {L,w,gz,fuellOben};
 }
 /* Prompt 144/145: Fach – leere Box; jeder Gegenstand bekommt ein eigenes Fach, die Fächer liegen nebeneinander (in y)
@@ -477,6 +481,8 @@ function einlegenAnwenden(model,v,vor,info){
   if(model.teile){ model.teile[0]={...model.teile[0],f:fNeu}; const rest=model.teile.slice(1); model.f=(x,y,z)=>Math.min(fNeu(x,y,z),...rest.map(t=>t.f(x,y,z))); } else model.f=fNeu;
   model.ghost=mulden.map(m=>({k:"netz",d:m.d,x:m.x,y:m.y,z:gz,z0:gz})); model.gegenstueck={gz,fuellOben};
   info.push([true,`Inlay: ${L.pos.length} Gegenst${L.pos.length>1?"ände":"and"} in passenden Mulden (${mmDE(sp)} mm Spiel, ${Math.round(w.tiefe)} % tief), Box ${mmDE(v.L)} × ${mmDE(v.B)} × ${mmDE(v.H)} mm`]);
+  const ueber=gz+L.maxH-(v.H-3);
+  if(model.box&&model.box.lid&&ueber>0.01) info.push([false,`Der Gegenstand ragt ${mmDE(Math.ceil(ueber))} mm zu hoch, der Deckel schließt nicht`,"Box höher machen oder „Größe der Box: Passend zu den Gegenständen“ wählen."]);
   if(L.nicht) info.push([false,`${L.nicht} Gegenst${L.nicht>1?"ände passen":"and passt"} nicht in die Box`,"Box größer machen, den Rand verkleinern, die Anzahl verringern – oder „Größe der Box: Passend zu den Gegenständen“ wählen."]);
 }
 
@@ -538,10 +544,13 @@ function netzSdfOps(nd,m,sdf,info,schluessel){
       if(!lst.length) info.push([true,"Bohrung vergrößern: In der Vorschau auf eine Bohrung klicken"]);
       for(const [i,B] of lst.entries()){ const rn=Math.max(dn/2,B.r), rand=randAbstand(f0,B.punkt,B.achse,rn), g=f, P=B.punkt, A=B.achse;
         f=(X,Y,Z)=>{ const dx=X-P[0],dy=Y-P[1],dz=Z-P[2], s=dx*A[0]+dy*A[1]+dz*A[2]; return Math.max(g(X,Y,Z),-(Math.hypot(dx-s*A[0],dy-s*A[1],dz-s*A[2])-rn)); };
-        const ok=!isFinite(rand)||rand+rn>=1.5*dn;   // Spezifikation 3.3 / F16: Achse ↔ Außenfläche mindestens 1,5 × Ø (wie beim Abziehen)
-        const alt=mmDE(Math.round(B.r*20)/10), was=B.r*2>=dn?`Ø ${alt} mm bleibt (schon größer als ${w.norm} mit ${mmDE(dn)} mm)`:`Ø ${alt} → ${mmDE(dn)} mm (${w.norm})`;
-        info.push(ok?[true,`Bohrung ${i+1}: ${was}, Rand ${isFinite(rand)?mmDE(Math.round(rand*10)/10)+" mm":"ausreichend"}`]
-          :[false,`Bohrung ${i+1}: Rand nur ${mmDE(Math.round(rand*10)/10)} mm`,`Nach dem Vergrößern auf ${w.norm} (${mmDE(dn)} mm) sind es von der Mitte der Bohrung bis zur Außenseite ${mmDE(Math.round((rand+rn)*10)/10)} mm, empfohlen sind mindestens ${mmDE(1.5*dn)} mm (1,5 × Ø) – das Teil kann dort ausbrechen. Kleinere Schraube wählen.`]); } }
+        // Spezifikation 3.3 / F16: Achse ↔ Außenfläche mindestens 1,5 × Ø (wie beim Abziehen). Prompt 196: Eine Bohrung, die schon
+        // groß genug ist, ändert die App nicht – dann auch keine Warnung. Überschrift und Text nennen dieselbe Zahl (Material bis außen).
+        const bleibt=B.r*2>=dn, ok=bleibt||!isFinite(rand)||rand+rn>=1.5*dn;
+        const alt=mmDE(Math.round(B.r*20)/10), was=bleibt?`Ø ${alt} mm bleibt (schon größer als ${w.norm} mit ${mmDE(dn)} mm)`:`Ø ${alt} → ${mmDE(dn)} mm (${w.norm})`;
+        const randT=mmDE(Math.round(Math.max(0,rand)*10)/10);
+        info.push(ok?[true,`Bohrung ${i+1}: ${was}, Rand ${isFinite(rand)?randT+" mm":"ausreichend"}`]
+          :[false,`Bohrung ${i+1}: Rand nur ${randT} mm`,`Nach dem Vergrößern auf ${w.norm} (${mmDE(dn)} mm) bleiben zwischen Bohrung und Außenseite nur ${randT} mm Material. Empfohlen sind von der Mitte der Bohrung bis zur Außenseite mindestens ${mmDE(1.5*dn)} mm (1,5 × Ø), hier sind es ${mmDE(Math.round((rand+rn)*10)/10)} mm – das Teil kann dort ausbrechen. Kleinere Schraube wählen.`]); } }
     if(x.op==="aussparung") f=aussparungenRechnen(f,m,x,F.h,info);
     if(x.op==="fase"){ const mm0=polygonize(f,bb,F.h), r=faseAnwenden(f,mm0,{dir:"Boden unten",bb},F.h);
       f=r.f; info.push(...faseInfo(r)); }

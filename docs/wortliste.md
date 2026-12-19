@@ -19,7 +19,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Grundkörper** | die Grundform: Box, Schale, Köcher, Konsole, Leiste, Schild, Adapter, Fuß | – |
 | **Zusatz** | was zum Grundkörper dazukommt: Deckel, Stapelbar (Stapelrand), Befestigung, Beschriftung | Baustein |
 | **Box** | das gedruckte Behältnis („In einer Box einlegen“, „Größe der Box“) | Kiste (für das gedruckte Teil) |
-| **Kasten** | der Ort in der Anordnung, in dem Boxen stehen („Im Kasten“) | – |
+| **Kasten** | der Ort, in dem Boxen stehen („Im Kasten“) | – |
 | **Schublade, Kiste, Regalfach** | nur als echte Orte, als Beispiel („z. B. einer Schublade, Kiste oder eines Regalfachs“) | für das gedruckte Teil |
 | **Gegenstand** | eine geladene Datei oder ein Foto-Umriss, der gehalten oder eingelegt wird („Gegenstand · loeffel.stl“, „Gegenstand vom Foto“) | Netz |
 | **Modell** | eine geladene Datei, die selbst verändert wird und zum Bauteil wird („Modell · halter.stl“, Weg „Modell ändern“) | Netz |
@@ -27,7 +27,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Scan oder STL** | die Datei, solange ihr Zweck offen ist, und als Name der Eingabe im Katalog | Netz |
 | **STL** | das Dateiformat; die App nimmt nur STL an („+ Modell (STL) laden“, „STL-Dateien werden nicht gespeichert“) | – |
 | **Bauteil** | was am Ende gedruckt wird | – |
-| **Teil** | Kurzform von Bauteil, vor allem in der Anordnung („Teil hinzufügen“, „Alle Teile entfernen“) | – |
+| **Teil** | Kurzform von Bauteil, vor allem im Kasten und an der Wand („Teil hinzufügen“, „Alle Teile entfernen“) | – |
 | **Halterung** | Oberbegriff für alles, was an Wand, SKÅDIS-Platte oder Tür hängt | – |
 | **Dicker oder dünner** | Bauschritt: alle Wände gleichmäßig dicker oder dünner, z. B. für mehr Spiel (Prompt 173) | Versetzen |
 | **Loch oder Mulde ausschneiden** | Bauschritt: Bohrung, Mulde oder Kanal aus dem Teil schneiden; im Bauplan kurz „Ausschneiden · …“ (Prompt 173) | Abziehen |
@@ -37,7 +37,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Größe** | wie groß etwas insgesamt ist, ohne Einzelmaße („Größe der Box: Passend zu den Gegenständen“) | – |
 | **Grenze** | was die App nicht kann; Kasten „! Grenze · Eingabe / Bauschritt / Ergebnis“, „! Grenze vom Chat · …“ | Operation |
 | **Neu beginnen** | untere Leiste: alles zurücksetzen | Neu anfangen |
-| **Alle Teile entfernen** | Anordnung: alle Teile von Wand oder Kasten nehmen, die Größe bleibt | Neu anfangen |
+| **Alle Teile entfernen** | alle Teile von Wand oder Kasten nehmen, die Größe bleibt; „Rückgängig“ holt sie zurück (Prompt 196) | Neu anfangen |
 | **Entfernen** | ein Teil, einen Bauschritt, einen Gegenstand oder ein Modell herausnehmen | – |
 | **Löschen** | endgültig: Konto, gespeicherter Drucker, gespeichertes Projekt | – |
 | **Mit der Kamera ansehen** | Knopf für die Kamera-Ansicht (Wand und Schublade) | An meiner Wand ansehen |
@@ -48,6 +48,9 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Modell ändern** | Weg im Schritt Wunsch und Name des Films dazu (Prompt 194) | STL ändern |
 | **Im Kasten** | Umschalter der Vorschau am Computer; am Handy aus Platzgründen kurz „Kasten“ | – |
 | **Kamera-Ansicht** | in Meldungen; Fenstertitel „An meiner Wand“ bzw. „In meiner Schublade“ | Wandansicht |
+| **im Kasten / an der Wand** | sichtbarer Ort der Teile, je nach Wandart auch „an der Lochplatte“, „an der Tür“ („alle 3 Teile im Kasten“) – „Anordnung“ nur intern (Prompt 196) | Anordnung |
+| **Adapter** | Grundkörper und Bauschritt („Adapter · Übergang 15 mm lang …“); „Übergang“ nur für das schräge Mittelstück zwischen den Steckenden („Länge des Übergangs“) (Prompt 196) | Übergang (als Name des Grundkörpers) |
+| **Beides · Bauteil · Modell** | Umschalter der Vorschau beim Weg „Modell ändern“: das veränderte Bauteil und das geladene Modell; bei einem Gegenstand „Beides · Bauteil · Gegenstand“ (Prompt 196) | Gegenstand (für das Modell) |
 
 Interne Wörter bleiben im Code und in Kommentaren erlaubt (Kette, Glied, Netz, Operation, Baustein, Etappe), erscheinen
 aber nie in der Oberfläche oder in der Chat-Antwort.

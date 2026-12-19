@@ -196,15 +196,17 @@ function renderStart(){
   $("kannListe").textContent=`Jetzt schon: ${kann}, eigene Scans, Online-Modelle (STL) und Gegenstände vom Foto. In den nächsten Etappen: ${spaeter}. Nicht möglich: bewegliche Teile, freies Modellieren; Festigkeit wird nicht geprüft.`; }
 /* Neu beginnen: Kette, geladene Netze (STL), Werte, Anordnung und Export-Auswahl leeren, zurück zu Schritt 1.
    Der gewählte Drucker bleibt (gilt für alle Projekte). „↶ Rückgängig“ holt die letzte Kette zurück; eine STL muss dann neu
-   geladen werden. Die Anordnung lässt sich nicht zurückholen – deshalb fragt die App vorher nach, wenn dort Teile stehen. */
+   geladen werden. Seit Prompt 196 kommen auch Kasten und Wand mit zurück, gemerkte Bauteile nicht. */
 function neuBeginnen(){
-  const n=state.plan.box.items.length+state.plan.halterung.items.length, m=GEMERKT.reduce((s,t)=>s+t.anzahl,0);
-  const weg=[n?(n===1?"das Teil in der Anordnung":`alle ${n} Teile in der Anordnung`):"",m?(m===1?"das gemerkte Bauteil":`alle ${m} gemerkten Bauteile`):""].filter(Boolean).join(" und ");
+  const nk=state.plan.box.items.length, nw=state.plan.halterung.items.length, n=nk+nw, m=GEMERKT.reduce((s,t)=>s+t.anzahl,0);
+  // Prompt 196: Kasten und Wand gehören jetzt zum Verlauf; nur die gemerkten Bauteile kommen nicht zurück. Statt „Anordnung“ der Ort.
+  const teile=(x,ort)=>x?(x===1?`das Teil ${ort}`:`alle ${x} Teile ${ort}`):"", wo=WAND_ART[wandArt()].ort;
+  const weg=[teile(nk,"im Kasten"),teile(nw,wo),m?(m===1?"das gemerkte Bauteil":`alle ${m} gemerkten Bauteile`):""].filter(Boolean).join(" und ");
   /* Prompt 193: Auch ein Bauplan allein ist Arbeit – die App fragt jetzt immer, sobald etwas darin steht. Geladene Dateien
      gehen mit; „Rückgängig“ holt den Bauplan, aber nicht die Datei zurück. Ein leerer Bauplan geht ohne Frage. */
   const k=state.kette, netze=NETZE.size, voll=k.eingaben.length||k.glieder.length;
   const datei=netze?` ${netze===1?"Eine geladene Datei (Scan oder STL) musst":"Geladene Dateien (Scan oder STL) musst"} du danach neu laden.`:"";
-  if(weg&&!confirm(`Neu beginnen? Der Bauplan wird geleert und ${weg} entfernt. Der Bauplan lässt sich mit „Rückgängig“ zurückholen, ${n&&m?"Anordnung und gemerkte Bauteile":n?"die Anordnung":"gemerkte Bauteile"} nicht.${datei}`)) return;
+  if(weg&&!confirm(`Neu beginnen? Der Bauplan wird geleert und ${weg} entfernt. ${m?`Mit „Rückgängig“ holst du ${n?"Bauplan und Teile":"den Bauplan"} zurück, gemerkte Bauteile nicht.`:"Mit „Rückgängig“ holst du alles zurück."}${datei}`)) return;
   if(!weg&&voll&&!confirm(`Neu beginnen? Der Bauplan wird geleert. Mit „Rückgängig“ holst du ihn zurück.${datei}`)) return;
   GEMERKT.length=0; zuletztGemerkt="";
   // Geladene Netze aus dem Speicher löschen (auch die Vorschau-Geometrie)

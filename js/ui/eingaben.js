@@ -115,7 +115,8 @@ function masseAutomatisch(c,g){
   const w=opWerte(x);
   c.appendChild(segment("Größe der Box",[["auto","Passend zu den Gegenständen"],["eigen","Eigene Maße"]],w.groesse,val=>{ x.p.groesse=val; x.h="du"; renderAll(); },
     w.groesse!=="eigen"?"Die Box wächst mit den Gegenständen. Für eine vorhandene Kiste oder Schublade „Eigene Maße“ wählen.":"Die Gegenstände liegen in Reihen in dieser Kiste. Was nicht hineinpasst, meldet die Prüfung."));
-  if(w.groesse!=="eigen"){ const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=`Automatisch: ${n(v.L)} × ${n(v.B)} × ${n(v.H)} mm`; c.appendChild(p); return true; }
+  // Prompt 196: ohne geladenen Gegenstand keine Zahlen, die nur Vorgaben sind
+  if(w.groesse!=="eigen"){ const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=gegenstaende(k).some(e=>NETZE.has(e.id))?`Automatisch: ${n(v.L)} × ${n(v.B)} × ${n(v.H)} mm`:"Die Maße kommen automatisch aus dem Gegenstand."; c.appendChild(p); return true; }
   return false;
 }
 // Kopf einer Karte: ein Knopf zum Auf- und Zuklappen (ein Netz, das noch fehlt, bleibt offen)

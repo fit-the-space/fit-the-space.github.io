@@ -215,7 +215,9 @@ function exportAnsicht(){
   $("outDim").textContent=(betten.length>1?`${betten.length} × `:"")+`${mmDE(b.x)} × ${mmDE(b.y)}`;
   $("outG").textContent=`≈ ${Math.round(g)} g`; $("outGInfo").textContent=`${m.toLocaleString("de-DE",{maximumFractionDigits:1})} m${n>1?" für alles":""}`; $("outDir").textContent="Liegt schon richtig";
   const r=teile.map(t=>teilInfo(t).rec).sort((x,y)=>y.walls-x.walls||y.infill-x.infill)[0]; $("outRec").textContent=r.text; $("outRecInfo").textContent=teile.length>1?"Für alle zusammen: die stärkste Empfehlung der Bauteile.":r.detail;
-  zeigePruefung(null,null,{},[...gross.map(t=>[false,`${teilTitel(t)}: ${grossText(t)}`,"Das Bauteil liegt allein auf einem Druckbett und ragt darüber hinaus. In Schritt 2 kleiner machen oder einen größeren Drucker wählen."]),
+  // Prompt 196: Was an der Wand oder im Kasten nicht passt (z. B. Überlappung), steht auch hier
+  const planW=["halterung","box"].flatMap(s=>planWarnungen(s)).map(t=>[false,t,"Zurück zu „Anpassen“ und dort an der Wand bzw. im Kasten verschieben oder ändern."]);
+  zeigePruefung(null,null,{},[...planW,...gross.map(t=>[false,`${teilTitel(t)}: ${grossText(t)}`,"Das Bauteil liegt allein auf einem Druckbett und ragt darüber hinaus. In Schritt 2 kleiner machen oder einen größeren Drucker wählen."]),
     ...(rb?[[true,`${rest} ${rest>1?"Bauteile":"Bauteil"} auf ${rb} Druckbett${rb>1?"en":""}${rest>1?`, mindestens ${BETT_ABSTAND} mm Abstand`:""}`,"",rb>1?`Passt auf ${rb} Druckbetten`:"Passt auf ein Druckbett"]]:[])]);
   return true;
 }

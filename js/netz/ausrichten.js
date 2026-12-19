@@ -29,6 +29,12 @@ function drehen(m,R){ const p=m.pos; for(let i=0;i<p.length;i+=3){ const x=p[i],
 const matMal=(A,B)=>[0,1,2].map(i=>[0,1,2].map(j=>A[i][0]*B[0][j]+A[i][1]*B[1][j]+A[i][2]*B[2][j]));
 // liegend (Prompt 144, Fach): so hinlegen, dass das Teil möglichst flach ist (z. B. Schraubendreher auf der Seite statt auf dem Griff)
 function ausrichten(m,aufrecht=false,stand=null,liegend=false){
+  // Prompt 196: Ohne sichere ebene Auflage (Löffel, Gabel …) nicht auf die Spitze stellen, sondern so flach wie möglich hinlegen.
+  // Die App fragt trotzdem nach („Steht das Teil richtig?“), deshalb bleibt unsicher gesetzt.
+  if(!aufrecht&&!stand&&!liegend){ const p0=Array.from(m.pos), r=ausrichten(m,false,null,"pruefen");
+    if(!r.unsicher) return r; for(let i=0;i<p0.length;i++) m.pos[i]=p0[i];
+    return {...ausrichten(m,false,null,"liegend"),unsicher:true}; }
+  if(liegend==="pruefen") liegend=false;
   const {n,fl}=netzNormalen(m), p=m.pos, t=m.idx, b=netzBox(m), groesse=Math.hypot(b[1]-b[0],b[3]-b[2],b[5]-b[4]);
   // Normalen in Fächer (je 6°) sortieren, Fläche je Fach aufsummieren
   const faecher=new Map();

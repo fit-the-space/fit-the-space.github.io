@@ -65,11 +65,12 @@ function masseKnopfSetzen(s){ const k=$("masseKnopf"); if(!k) return; if(!s){ k.
   k.title=an?"Maßlinien ausblenden":"Maßlinien am Bauteil zeigen – B Breite, T Tiefe, H Höhe, von vorne gesehen"; }   // Prompt 194
 $("masseKnopf")?.addEventListener("click",()=>{ masseAn=!masseSichtbar(); if(masse) for(const m of masse) m.lin.visible=masseSichtbar(); masseKnopfSetzen(masse&&masse.s); draw(); });
 schmal.addEventListener("change",()=>{ if(masseAn===null&&masse){ for(const m of masse) m.lin.visible=masseSichtbar(); masseKnopfSetzen(masse.s); } });
-function masseSetzen(box){
+// Prompt 196: hLinks – die Höhe links messen, wenn rechts etwas danebenliegt (Deckel neben der Box)
+function masseSetzen(box,hLinks=false){
   if(!masseEbene){ masseEbene=document.createElement("div"); masseEbene.className="masse-ebene"; masseEbene.setAttribute("aria-hidden","true"); bed.appendChild(masseEbene); }
   masseEbene.innerHTML=""; masse=null; masseKnopfSetzen(null); if(!box||box.isEmpty()) return;
-  const a=box.min, b=box.max, s=box.getSize(new THREE.Vector3()), off=Math.max(s.x,s.y,s.z)*0.06+2, z0=a.z+0.2;
-  const L=[["B",s.x,[a.x,a.y-off,z0],[b.x,a.y-off,z0]],["T",s.y,[a.x-off,a.y,z0],[a.x-off,b.y,z0]],["H",s.z,[b.x+off,a.y-off,a.z],[b.x+off,a.y-off,b.z]]];
+  const a=box.min, b=box.max, s=box.getSize(new THREE.Vector3()), off=Math.max(s.x,s.y,s.z)*0.06+2, z0=a.z+0.2, hx=hLinks?a.x-off:b.x+off;
+  const L=[["B",s.x,[a.x,a.y-off,z0],[b.x,a.y-off,z0]],["T",s.y,[a.x-off,a.y,z0],[a.x-off,b.y,z0]],["H",s.z,[hx,a.y-off,a.z],[hx,a.y-off,b.z]]];
   const mat=new THREE.LineBasicMaterial({color:new THREE.Color(cssColor("--ink")),depthTest:false,transparent:true,opacity:0.7});
   masse=L.map(([k,wert,p,q])=>{ const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute([...p,...q],3));
     const lin=new THREE.Line(g,mat); lin.renderOrder=5; lin.visible=masseSichtbar(); group.add(lin);
@@ -130,7 +131,10 @@ function show(model,mesh,textMesh,ueberTri){
   if(!renderer)return;
   clearGroup();
   const geo=meshGeo(mesh), netzGhost=model.ghost.some(g=>g.k==="netz")&&!(typeof planAn==="function"&&planAn());   // in der Anordnung kein Umschalter
-  $("zeigen").hidden=!netzGhost; $("legendGhost").hidden=!model.ghost.length; $("legendGhostText").textContent=model.ghostName||"Gegenstand";
+  // Prompt 196: Beim Weg „Modell ändern“ ist das Durchscheinende das geladene Modell, kein Gegenstand (Wortliste)
+  const geistName=model.ghostName||(typeof lageVon==="function"&&lageVon(state.kette)==="modell"?"Modell":"Gegenstand");
+  $("zeigen").hidden=!netzGhost; $("legendGhost").hidden=!model.ghost.length; $("legendGhostText").textContent=geistName;
+  { const z=document.querySelector('#zeigen button[data-zeigen="gegenstand"]'); if(z) z.textContent=model.ghostName?"Gegenstand":geistName; }
   for(const b of document.querySelectorAll("#zeigen button")) b.setAttribute("aria-pressed",String(b.dataset.zeigen===zeigen));
   const nurBauteil=netzGhost&&zeigen==="bauteil", nurGegenstand=netzGhost&&zeigen==="gegenstand", durch=netzGhost&&zeigen==="beides";
   // Bei 3MF die gewählten Druckfarben zeigen, sonst die Farben der App
@@ -165,7 +169,7 @@ function show(model,mesh,textMesh,ueberTri){
   /* Prompt 194: Box und Deckel sind zwei Teile – Maßlinien und Anzeige zeigen nur die Box (der Deckel liegt rechts daneben),
      statt beide zusammenzuzählen („B 410 mm“). */
   const nurBox=model.box&&model.box.lid&&!model.unterteilt&&(model.teile||[]).length>1&&model.dims;
-  masseSetzen(nurGegenstand?null:new THREE.Box3(new THREE.Vector3(b[0],b[2],b[4]),new THREE.Vector3(nurBox?b[0]+model.dims[0]:b[1],b[3],b[5])));
+  masseSetzen(nurGegenstand?null:new THREE.Box3(new THREE.Vector3(b[0],b[2],b[4]),new THREE.Vector3(nurBox?b[0]+model.dims[0]:b[1],b[3],b[5])),!!nurBox);
   draw();
 }
 
@@ -173,6 +177,7 @@ function show(model,mesh,textMesh,ueberTri){
    Überhang-Dreiecke wie bei show() gelb darüber. */
 function showNetz(d,bauteil,ueberTri,ebene){
   if(!renderer) return; clearGroup();
+  $("zeigen").hidden=true;   // Prompt 196: nur ein Netz, nichts umzuschalten (sonst blieb der Umschalter vom vorigen Bauteil stehen)
   if(!d.geo) d.geo=meshGeo(d.netz);
   const farbe=bauteil?cssColor("--model"):cssColor("--ghost");
   const o=new THREE.Mesh(d.geo,new THREE.MeshStandardMaterial({color:new THREE.Color(farbe),roughness:0.7,metalness:0.02,transparent:!bauteil,opacity:bauteil?1:0.55})); o.userData.keep=true; group.add(o);
@@ -222,7 +227,10 @@ function showPlan(sp){
         slotTex&&slotTex.tex.dispose(); slotTex={key,tex:new THREE.CanvasTexture(cv)}; }
       const tex=slotTex.tex, g=new THREE.PlaneGeometry(sp.W,sp.H); g.rotateX(Math.PI/2); g.rotateZ(Math.PI); g.translate(sp.W/2,0.05,sp.H/2);
       group.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:tex,roughness:0.95}))); }
-    center.set(sp.W/2,depth/2,sp.H/2); radius=Math.hypot(sp.W,sp.H,depth)/2; fitBox=null; }
+    // Prompt 196: Teile, die über die Wand hinausragen (Türhaken über der Türkante), gehören mit ins Bild
+    const rahmen=new THREE.Box3(new THREE.Vector3(0,0,0),new THREE.Vector3(sp.W,depth,sp.H));
+    for(const o of group.children) if(o.isMesh&&o.userData.keep&&o.geometry){ if(!o.geometry.boundingBox) o.geometry.computeBoundingBox(); rahmen.union(o.geometry.boundingBox.clone().translate(o.position)); }
+    rahmen.getCenter(center); radius=rahmen.getSize(new THREE.Vector3()).length()/2; fitBox=null; }
   else { const t=8, glas=new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--wall")),transparent:true,opacity:0.35,depthWrite:false,roughness:0.9});
     slab(-t,sp.L+t,-t,sp.B+t,-t,0,wall);
     slab(-t,0,-t,sp.B+t,0,sp.H,glas); slab(sp.L,sp.L+t,-t,sp.B+t,0,sp.H,glas); slab(0,sp.L,sp.B,sp.B+t,0,sp.H,glas); slab(0,sp.L,-t,0,0,sp.H,glas);

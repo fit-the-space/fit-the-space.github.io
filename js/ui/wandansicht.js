@@ -135,7 +135,7 @@ async function wandansichtOeffnen(){
     const n=alle?plan().items.length:0;
     los.disabled=false; los.onclick=()=>mv.activateAR();
     wandansichtStatus(boden?(alle?`${n>1?`Alle ${n} Boxen`:"Die Box"} wie in deinem Kasten, mit einem dunklen Rahmen in seinen Innenmaßen.`:"Deine Box in echter Größe.")
-      :n>1?`Alle ${n} Teile, mit den Abständen wie in deiner Anordnung.`:n===1?"Das Teil aus deiner Anordnung, in echter Größe.":"Deine Halterung in echter Größe.");
+      :n>1?`Alle ${n} Teile, mit den Abständen wie ${planArt().ort}.`:n===1?`Das Teil ${planArt().ort}, in echter Größe.`:"Deine Halterung in echter Größe.");   // Prompt 196: Ort statt „Anordnung“
     kameraTipps(boden,alle);
   }catch(e){ console.error(e); if(gilt()){ los.hidden=true; wandansichtStatus("Die Kamera-Ansicht ließ sich nicht laden. Prüf die Internetverbindung und versuch es noch einmal.",true); } }
 }
