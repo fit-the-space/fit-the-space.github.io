@@ -84,6 +84,8 @@ function ketteZeichnen(box,voll){
   k.glieder.filter(x=>x.op!=="fach"&&x.op!=="lose").forEach((x,i)=>{ if(!wartet){ lo.appendChild(gliedZeile(x,i+1,voll,pk)); return; }
     const li=document.createElement("li"); li.className="glied fehlt"; let t; try{ t=gliedText(x); }catch(err){ t=(KG(x)||{}).name||"Bauschritt"; }
     li.textContent=`${t} · kommt dazu, sobald das Modell geladen ist`; lo.appendChild(li); });
+  // Prompt 190: was die App selbst umgestellt hat (z. B. Deckel bei Stapelbar) – direkt unter den Bauschritten
+  if(ketteHinweis&&hatZusatz(k,"deckel")){ const p=document.createElement("p"); p.className="selnote"; p.setAttribute("role","status"); p.textContent=ketteHinweis; box.appendChild(p); }
   /* Prompt 173: Der Knopf steht dort, wo der neue Bauschritt erscheint – am Ende der Bauschritte, die Auswahl klappt darunter auf.
      Vorher stand „+ Ergänzen“ oben neben „Bauplan“, die Bauschritte unten: Man sah nicht, dass beides zusammengehört. */
   /* Prompt 176: Beim Weg „Modell ändern“ erst die STL laden – vorher weiß die App nicht, was zum Modell passt (ein Deckel für ein

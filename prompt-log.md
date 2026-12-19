@@ -5357,3 +5357,35 @@ Der Vermittler bleibt unverändert, ein neues Hochladen zu Cloudflare ist nicht 
 - Fehler aus dem Testdurchlauf lassen sich manchmal nur im selben Zustand nachstellen (offene Druckerliste).
 
 **Offen aus dem Bericht:** Punkte 14–17 und die Wortwahl.
+
+## Prompt 190 – Deckel bei „Stapelbar“ nicht mehr still umstellen (19.12.2026)
+
+**Prompts:**
+> Ja, Punkt 14
+
+(Punkt 14 aus dem Fehlerbericht von Prompt 178: Wer bei einer Box mit Steckdeckel den Stapelrand dazunimmt, hat danach ohne Hinweis einen Einlegedeckel; der Knopf „Steckdeckel“ verschwindet einfach.)
+
+**Ursache:** Die Regel aus Fill the Space – ein Steckdeckel ist nicht stapelbar, weil sein Rand oben übersteht – stellt in `ketteAnwenden` (js/kette/kette.js) den Deckel um, ohne etwas zu sagen.
+
+**Änderung:**
+- js/kette/kette.js: neue Variable `ketteHinweis`. Sie ist getrennt von `ketteMeldung`, weil der Chat `ketteMeldung` als „ging nicht“ liest. Beim Umstellen steht direkt unter den Bauschritten:
+  - Stapelrand zum Steckdeckel dazu: „Stapelbar geht nicht mit einem Steckdeckel. Der Deckel ist jetzt ein Einlegedeckel, ein Schiebedeckel geht auch. „Rückgängig“ holt den Steckdeckel zurück.“
+  - Deckel zu einer stapelbaren Box dazu: „… Der Deckel ist deshalb ein Einlegedeckel, ein Schiebedeckel geht auch.“
+  - Der Hinweis verschwindet beim nächsten Bauschritt, beim Entfernen, bei Rückgängig und bei „Neu beginnen“.
+- js/boxen/deckelbox.js: Das „i“ am Feld „Deckel“ erklärt, warum der Steckdeckel fehlt.
+- js/ui/kette-liste.js: zeigt den Hinweis an. js/kette/verlauf.js und js/ui/schritte.js leeren ihn.
+
+**Geprüft:**
+- Laptop 1280 × 800 hell, echter Klick auf „Stapelrand“ bei Box mit Steckdeckel: Hinweis unter den Bauschritten.
+- „Rückgängig“ holt den Steckdeckel zurück, der Hinweis ist weg. „Wiederholen“ stellt wieder um.
+- Das „i“ am Deckel zeigt den Grund.
+- Handy 390 × 844 dunkel, beide Reihenfolgen: der passende Text, kein seitliches Scrollen.
+- Keine Fehler in der Konsole.
+
+**Fehler unterwegs:** Zuerst stand in beiden Fällen „„Rückgängig“ holt den Steckdeckel zurück“. Kommt der Deckel erst nach dem Stapelrand dazu, gab es aber nie einen Steckdeckel; Rückgängig nimmt dann den ganzen Deckel weg. Daher gibt es jetzt zwei Texte.
+
+**Bilder:** 190-hinweis-deckel-stapelbar-laptop.jpg, 190-info-am-deckel-laptop.jpg, 190-hinweis-handy-dunkel.jpg
+
+**Dateien:** js/kette/kette.js, js/boxen/deckelbox.js, js/ui/kette-liste.js, js/kette/verlauf.js, js/ui/schritte.js, index.html, manifest.webmanifest, tests/umriss-test.html, tests/vermittler-test.html (v=190), prompt-log.md
+
+**Commit-Nachricht:** Prompt 190: Hinweis, wenn Stapelbar den Steckdeckel ersetzt

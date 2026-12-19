@@ -12,7 +12,7 @@ function verlaufMerken(sofort){
 }
 function verlaufLaden(s){
   const o=JSON.parse(s); state.kette=o.kette; state.type=o.type; state.v[o.type]=o.v; state.page=bereichVon(o.type);
-  verlauf.letzter=s; ketteMeldung="";
+  verlauf.letzter=s; ketteMeldung=""; ketteHinweis="";
   if(typeof verlaufNetze==="function") verlaufNetze();   // Prompt 139: geladenes Netz passend zum Stand
   // Prompt 76: Geändert wird nur in Wunsch und Anpassen. Aus dem Export (oder wenn Anpassen nicht mehr erreichbar ist)
   // führt Rückgängig dorthin zurück, wo man die Änderung sieht und weiterarbeiten kann.

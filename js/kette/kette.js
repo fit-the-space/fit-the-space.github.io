@@ -23,6 +23,9 @@ const hatZusatz=(k,b)=>k.glieder.some(g=>g.b===b);
 const BOX_GRUND=["box","schale"];
 function typVon(k){ const g=grundVon(k); if(!g) return null; const B=KAT_B[g.b]; return hatZusatz(k,"deckel")&&B.typMitDeckel?B.typMitDeckel:B.typ; }
 let ketteMeldung="";   // kurzer Hinweis unter der Kette (z. B. warum etwas nicht geht)
+/* Prompt 190: Hinweis, wenn die App selbst etwas umgestellt hat (Deckel bei Stapelbar). Eigene Variable, weil der Chat
+   ketteMeldung als „ging nicht“ liest; steht unter den Bauschritten, bis der nächste Bauschritt dazukommt oder wegfällt. */
+let ketteHinweis="";
 
 /* Kette auf die Bauteilart übertragen: Art wählen, Werte mitnehmen, Zusätze ein- oder ausschalten */
 function ketteAnwenden(std){
@@ -38,7 +41,9 @@ function ketteAnwenden(std){
   v._grund=g.b;
   if(BOX_GRUND.includes(g.b)) v.stack=hatZusatz(k,"stapelrand");
   v.txt=hatZusatz(k,"beschriftung");
-  if(v.stack&&v.lid==="steck") v.lid="einlege";   // Steckdeckel ist nicht stapelbar (Regel aus Fill the Space)
+  // Steckdeckel ist nicht stapelbar (Regel aus Fill the Space). Prompt 190: nicht mehr still umstellen, sondern sagen, was passiert ist
+  if(v.stack&&v.lid==="steck"){ v.lid="einlege"; if(hatZusatz(k,"deckel")){ const neuDeckel=(k.glieder.find(x=>x.id===k.wahl)||{}).b==="deckel";   // Deckel kam gerade erst dazu: es gab noch keinen Steckdeckel
+    ketteHinweis=neuDeckel?"Stapelbar geht nicht mit einem Steckdeckel. Der Deckel ist deshalb ein Einlegedeckel, ein Schiebedeckel geht auch.":"Stapelbar geht nicht mit einem Steckdeckel. Der Deckel ist jetzt ein Einlegedeckel, ein Schiebedeckel geht auch. „Rückgängig“ holt den Steckdeckel zurück."; } }
   renderAll();
 }
 
@@ -60,7 +65,7 @@ function grundWaehlen(b,h="du"){
   if(B.querschnitte){ for(const s of Object.keys(B.querschnitte)) if(!k.eingaben.some(e=>e.art==="querschnitt"&&e.seite===s)) k.eingaben.push({id:"e"+(++k.n),art:"querschnitt",seite:s,h}); }
   else k.eingaben=k.eingaben.filter(e=>e.art!=="querschnitt");
   // Standardwerte des Grundkörpers (z. B. Schale flacher als Box); ein anderer Halter startet mit seinen eigenen Werten
-  k.wahl=g.id; ketteMeldung="";
+  k.wahl=g.id; ketteMeldung=""; ketteHinweis="";
   let std=alt&&alt.b===b?null:(B.std||DEFAULTS[B.typ]);
   // Schild (Prompt 65): von Hand gewählt, steht gleich ein Platzhaltertext darauf; ein schon geschriebener Text bleibt.
   // Beim Wechsel zu einem anderen Grundkörper geht ein unveränderter Platzhalter wieder weg.
@@ -80,7 +85,7 @@ function zusatzHinzufuegen(b,h="du"){
   if(!g&&!(Z.auchNetz&&netzModell)){ ketteMeldung=`${Z.name} braucht einen Grundkörper${Z.auchNetz?" oder ein Modell":""}. Wähle zuerst Box, Schale oder einen Halter.`; renderAll(); return; }
   if(g&&Z.nurFuer&&!Z.nurFuer.includes(g.b)){ ketteMeldung=`${Z.name} passt nicht zu ${KAT_B[g.b].name}.`; renderAll(); return; }
   if(hatZusatz(k,b)){ k.wahl=k.glieder.find(x=>x.b===b).id; renderAll(); return; }
-  const z={id:"g"+(++k.n),b,h,p:{}}; k.glieder.push(z); k.wahl=z.id; ketteMeldung="";
+  const z={id:"g"+(++k.n),b,h,p:{}}; k.glieder.push(z); k.wahl=z.id; ketteMeldung=""; ketteHinweis="";
   if(netzModell){ renderAll(); return; }   // am Netz: kein Wechsel der Bauteilart
   ketteAnwenden();
 }
@@ -95,7 +100,7 @@ function gliedEntfernen(id){
     const namen=mit.map(x=>KAT_B[x.b].name), liste=namen.length>1?namen.slice(0,-1).join(", ")+" und "+namen.slice(-1):namen[0];
     if(typeof confirm==="function"&&!confirm(`${KAT_B[g.b].name} entfernen? Dann ist kein Bauteil mehr da${namen.length?`, ${liste} ${namen.length>1?"fallen":"fällt"} mit weg`:""}. Mit „Rückgängig“ holst du alles zurück.`)) return;
     verlaufMerken(true); weg=[g,...mit]; }
-  k.glieder=k.glieder.filter(x=>!weg.includes(x)); if(weg.some(x=>x.id===k.wahl)) k.wahl=null; ketteMeldung="";
+  k.glieder=k.glieder.filter(x=>!weg.includes(x)); if(weg.some(x=>x.id===k.wahl)) k.wahl=null; ketteMeldung=""; ketteHinweis="";
   ketteAnwenden();
 }
 /* Prompt 138: Wann die Reihenfolge das Ergebnis ändert. Grundkörper und Zusätze (Befestigung, Beschriftung …) schalten nur
