@@ -6842,3 +6842,28 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 **Schlüssel-Prompt:** Nr. 240 – „auf Herz und Nieren prüfen“ deckte auf, dass Mulden stellenweise über 1 mm zu eng waren. In der Vorschau war das nicht zu sehen.
 **Schwierigkeiten:** Die erste Reparatur der Zapfen erzeugte an einem anderen Teil einen neuen Zapfen und musste nachgebessert werden. Sehr große Boxen brauchen weiter 12 bis 15 Sekunden.
 **Präsentationstauglich:** ja, z. B. Gabel in der Mulde (241) und Schraubendreher stehend und liegend (242)
+
+## Prompt 244 – Zwölf Punkte aus der zweiten Designprüfung behoben (19.12.2026)
+
+**Prompt:**
+> Ja, beheben
+
+(Antwort auf die Frage, ob die 13 direkten Punkte aus Prompt 243 in der App behoben und veröffentlicht werden sollen.)
+
+**Was sich geändert hat:**
+- Geladene Modelle haben in der Vorschau saubere Flächen und scharfe Kanten statt dunkler Flecken.
+- Lange Dateinamen brechen um und laufen nicht mehr unter „von dir“ und das ✕, „.stl“ steht nicht mehr im Titel.
+- Der Hinweis „auf 400 mm gesetzt“ verschwindet bei „Neu beginnen“ und „Rückgängig“.
+- Texte: „Oder in der Datenbank und online suchen“, „Bauschritt wird berechnet …“, „−3 bis 5 mm“, „Lage vorne ↔ hinten“ oder „Lage unten ↔ oben“ je nach Richtung, Druckbett mit „mm“, im Kasten nur noch ein Hinweis, für welche Boxen Änderungen gelten.
+- „von dir“ steht erst an einer Karte, wenn etwas geladen ist, und immer rechts vom „i“.
+- Am Handy sind die Flächen zum Antippen bei Maßanzeige, „Ausblenden“, ✕ und Kontrollkästchen mindestens 44 px hoch.
+
+**Entscheidung:** Punkt 10 („Befestigungsart wählen“ umbenennen) bleibt, wie er ist. Claude hatte übersehen, dass Lioba sich diesen Text in Prompt 142 gewünscht hat.
+
+**Fehler unterwegs:** Ein Kommentar von Claude schaltete den Rest einer Codezeile ab, dadurch ließ sich kein Gegenstand mehr hinzufügen. Der Test fand das vor dem Veröffentlichen, es ist behoben.
+
+**Betroffene Dateien:** js/ui/vorschau3d.js, js/geometrie/netz.js, js/ui/eingaben.js, js/ui/formular.js, js/ui/anordnung.js, js/ui/export.js, js/ui/schritte.js, js/kette/kette.js, js/kette/verlauf.js, js/konto/konto.js, js/netz/suche.js, js/operationen/operationen.js, js/katalog/katalog.js, css/style.css, docs/wortliste.md, docs/designpruefung-2.md, Versionsnummer 244
+
+**Screenshot:** prompt-log-bilder/244-vorschau-vorher-nachher.png
+
+**Commit-Nachricht:** Prompt 244: Zwölf Punkte aus der zweiten Designprüfung

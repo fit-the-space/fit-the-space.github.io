@@ -14,6 +14,9 @@ function bauGrenze(k){ const a=(BAU_ACHSEN[state.type]||{})[k]; if(!a) return nu
    Das Feld zeigt danach den Wert, mit dem die App rechnet, und darunter steht kurz, warum. Der Hinweis hängt an der id des
    Felds und übersteht so das Neuzeichnen; er verschwindet, sobald im Feld wieder getippt wird. */
 let zahlHinweis=null;   // {id, text}
+// Prompt 244: Grenzen der Regler als „−3 bis 5 mm“, mit echtem Minuszeichen
+const minus=t=>String(t).replace(/^-/,"−");
+const spanne=(a,b,u)=>`${[a,b].map(x=>minus((+x).toLocaleString("de-DE",{maximumFractionDigits:2}))).join(" bis ")}${u?" "+u:""}`;
 const zahlText=(x,u)=>`${(Math.round(x*10)/10).toLocaleString("de-DE")}${u?" "+u:""}`;
 function zahlKorrigiert(roh,alt,min,max,u,ganz){
   const t=String(roh).trim(), x=parseFloat(t.replace(",","."));
@@ -86,11 +89,11 @@ function felderZeichnen(box,felder){
     if(f.c==="range"){ const w=document.createElement("div"); w.className="slider"; const sp=document.createElement("span"); sp.textContent=f.l; const o=document.createElement("output"); o.id=id+"-out";
       const i=document.createElement("input"); i.type="range"; i.id=id; i.min=typeof f.min==="function"?f.min(v):f.min; i.max=typeof f.max==="function"?f.max(v):f.max; i.step=f.step; i.value=v[f.k];
       i.setAttribute("aria-label",f.l);
-      const upd=()=>{ o.textContent = f.fmt ? f.fmt(+v[f.k],v) : `${(+v[f.k]).toLocaleString("de-DE",{maximumFractionDigits:1})} ${f.u}`; };
+      const upd=()=>{ o.textContent = f.fmt ? f.fmt(+v[f.k],v) : `${minus((+v[f.k]).toLocaleString("de-DE",{maximumFractionDigits:1}))} ${f.u}`; };
       i.addEventListener("input",()=>{ v[f.k]=parseFloat(i.value); upd(); feldGeaendert(f.k); schedule();
         const gm=w.querySelector(".grenzmarke"), bg=bauGrenze(f.k); if(gm){ gm.classList.toggle("drueber",v[f.k]>bg); gm.firstChild.textContent=`${v[f.k]>bg?"! ":""}Bauraum ${mmDE(bg)} mm`; } }); upd(); w.append(sp,o,i);
       // Grenzen aus dem Katalog bzw. der Bauteilart sichtbar unter dem Regler
-      const g=document.createElement("small"); g.className="grenzen"; g.textContent=`${(+i.min).toLocaleString("de-DE")} – ${(+i.max).toLocaleString("de-DE")} ${f.u}`; w.appendChild(g);
+      const g=document.createElement("small"); g.className="grenzen"; g.textContent=spanne(i.min,i.max,f.u); w.appendChild(g);
       // Grenzmarke: Bauraum liegt innerhalb des Wertebereichs → Strich in Gelb an dieser Stelle
       const bg=bauGrenze(f.k), mn=+i.min, mx=+i.max; if(bg!=null) w.dataset.mass=f.k;
       if(bg!=null&&bg>mn&&bg<mx){ const m=document.createElement("div"); m.className="grenzmarke"+(v[f.k]>bg?" drueber":""); m.style.setProperty("--pos",`${(bg-mn)/(mx-mn)*100}%`);

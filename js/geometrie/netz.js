@@ -51,7 +51,7 @@ function polygonize(f,bb,h){
     if(j<ny-1 && (V[o+nx]<0)!==in0) quad(cell(i-1,j,k-1),cell(i,j,k-1),cell(i,j,k),cell(i-1,j,k),in0);
     if(k<nz-1 && (V[o+sxy]<0)!==in0) quad(cell(i-1,j-1,k),cell(i,j-1,k),cell(i,j,k),cell(i-1,j,k),!in0);
   }
-  return {pos:new Float32Array(P), idx:new Uint32Array(T)};
+  return {pos:new Float32Array(P), idx:new Uint32Array(T), raster:true};   // raster: feine Kanten, siehe meshGeo (Prompt 244)
 }
 function meshStats(m){ let vol=0, area=0; const p=m.pos, t=m.idx;
   for(let q=0;q<t.length;q+=3){ const a=3*t[q],b=3*t[q+1],c=3*t[q+2];

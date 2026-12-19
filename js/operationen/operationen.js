@@ -62,7 +62,7 @@ function opText(x){ const O=KATALOG.operationen[x.op]; if(!O) return x.op; const
     return `Bohrung vergrößern · ${!L.length?"noch keine gewählt":[kl?`${kl} × auf ${norm}`:"",gr?`${gr} × schon groß genug`:""].filter(Boolean).join(", ")}`; }
   if(x.op==="aussparung"){ const L=(x.p&&x.p.aussparungen)||[]; return `Aussparung ändern · ${!L.length?"noch keine gewählt":L.length>1?L.length+" Stellen":aussparungMass(L[0])+(aussparungGeaendert(L[0])?" → "+aussparungMass(L[0],true):"")}`; }
   if(x.op==="abziehen") return `Ausschneiden · ${({bohrung:`Bohrung ${normVon(state.kette)}`,mulde:`Mulde ${n(w.laenge)} × ${n(w.breite)} × ${n(w.tiefe)} mm`,kanal:`Kanal ${n(w.breite)} mm breit, ${n(w.tiefe)} mm tief`})[w.form]} von ${w.richtung}`;
-  if(x.op==="versetzen") return `Dicker oder dünner · ${w.betrag>0?"+":""}${n(w.betrag)} mm`;
+  if(x.op==="versetzen") return `Dicker oder dünner · ${w.betrag>0?"+":""}${minus(n(w.betrag))} mm`;
   if(x.op==="grundformen"){ const b=((x.p&&x.p.bohrungen)||[]).length; return `Grundformen finden · Auflage, Rand, Schnittebene${b?`, ${b} Bohrung${b>1?"en":""}`:""}`; }
   if(x.op==="spiegeln") return `Spiegeln · ${w.achse==="y"?"vorne ↔\uFE0E hinten":"links ↔\uFE0E rechts"}`;
   if(x.op==="vereinigen") return w.mit==="fuss"?"Fuß darunter":"Wandplatte dahinter";
@@ -114,12 +114,12 @@ function opFelderZeichnen(box,x,nur){
     if(d.typ==="check"){ const l=document.createElement("label"); l.className="check"; const i=document.createElement("input"); i.type="checkbox"; i.checked=!!w[k];
       i.addEventListener("change",()=>setze(k,i.checked,true)); l.append(i,document.createTextNode(" "+d.l)); box.appendChild(l); continue; }
     const gk=G[k]||{}, mn=gk.min??d.min, mx=gk.max??d.max; if(mn==null||mx==null) continue;
-    const wr=document.createElement("div"); wr.className="slider"; const sp=document.createElement("span"); sp.textContent=d.l; const o=document.createElement("output");
-    const i=document.createElement("input"); i.type="range"; i.min=mn; i.max=mx; i.step=d.step||1; i.value=w[k]; i.setAttribute("aria-label",d.l); i.id=`op-${x.id}-${k}`;
-    const fmt=d.rundum?v=>fingerWo(x,v):v=>`${(+v).toLocaleString("de-DE",{maximumFractionDigits:2})}${d.u?" "+d.u:""}`; o.textContent=fmt(w[k]);
+    const wr=document.createElement("div"); wr.className="slider"; const name=d.lVon&&d.lVon[w.richtung]||d.l, sp=document.createElement("span"); sp.textContent=name; const o=document.createElement("output");
+    const i=document.createElement("input"); i.type="range"; i.min=mn; i.max=mx; i.step=d.step||1; i.value=w[k]; i.setAttribute("aria-label",name); i.id=`op-${x.id}-${k}`;
+    const fmt=d.rundum?v=>fingerWo(x,v):v=>`${minus((+v).toLocaleString("de-DE",{maximumFractionDigits:2}))}${d.u?" "+d.u:""}`; o.textContent=fmt(w[k]);
     i.addEventListener("input",()=>{ o.textContent=fmt(i.value); setze(k,parseFloat(i.value),false); });
     i.addEventListener("change",()=>renderKette());
-    const [kopf,text]=mitInfo(sp,d.l,x.op==="strecken"&&k==="mass"?"Gesamtmaß in der gewählten Richtung. Kürzer geht nur im gleichbleibenden Bereich, länger bis zum Bauraum.":d.hilfe,`op-${x.op||x.b}-${k}`);
+    const [kopf,text]=mitInfo(sp,name,x.op==="strecken"&&k==="mass"?"Gesamtmaß in der gewählten Richtung. Kürzer geht nur im gleichbleibenden Bereich, länger bis zum Bauraum.":d.hilfe,`op-${x.op||x.b}-${k}`);
     // Prompt 198: Das neue Maß beim Strecken auch genau eintippen (wie die Maße), statt nur mit dem Regler
     let rechts=o;
     if(x.op==="strecken"&&k==="mass"){ const z=document.createElement("input"); z.type="number"; z.inputMode="decimal"; z.min=mn; z.max=mx; z.step=d.step||0.5; z.value=Math.round(w[k]*10)/10;
@@ -127,7 +127,7 @@ function opFelderZeichnen(box,x,nur){
       zahlFeld(z,{alt:()=>w[k],min:+mn,max:+mx,u:"mm",uebernehmen:val=>{ i.value=val; setze(k,val,false); renderKette(); }});
       i.addEventListener("input",()=>{ z.value=i.value; }); }
     wr.append(kopf,rechts); if(text) wr.appendChild(text); wr.appendChild(i);
-    const gr=document.createElement("small"); gr.className="grenzen"; gr.textContent=d.rundum?"links herum ← vorne → rechts herum":`${fmt(mn)} – ${fmt(mx)}`; wr.appendChild(gr);
+    const gr=document.createElement("small"); gr.className="grenzen"; gr.textContent=d.rundum?"links herum ← vorne → rechts herum":spanne(mn,mx,d.u); wr.appendChild(gr);
     box.appendChild(wr); }
   // Prompt 223: Fingermulde je Gegenstand – jeder hat eine andere Form; bei mehreren steht der Name darüber
   if(x.op==="einlegen"&&!x.eingabe&&!nur){ const G=gegenstaende(state.kette).filter(e=>NETZE.has(e.id));
@@ -622,9 +622,9 @@ function netzSdfOps(nd,m,sdf,info,schluessel){
   let F=nd.sdfFelder[schluessel];
   if(!F){ const b=netzBox(m), h=Math.max(0.3,Math.max(b[1]-b[0],b[3]-b[2],b[5]-b[4])/220);
     nd.sdfFelder[schluessel]="rechnet"; feldBerechnen(m,h).then(E=>{ nd.sdfFelder[schluessel]=E; nd.ergKey=null; schedule(); }).catch(()=>{ nd.sdfFelder[schluessel]="fehler"; schedule(); });
-    info.push([true,"Fuß, Bohrung, Aussparung oder Fase werden berechnet …"]); return m; }
-  if(F==="rechnet"){ info.push([true,"Fuß, Bohrung, Aussparung oder Fase werden berechnet …"]); return m; }
-  if(F==="fehler"){ info.push([false,"Fuß, Bohrung, Aussparung oder Fase konnten nicht berechnet werden","Die Hintergrund-Rechnung ist fehlgeschlagen. Seite neu laden und erneut versuchen."]); return m; }
+    info.push([true,"Bauschritt wird berechnet …"]); return m; }
+  if(F==="rechnet"){ info.push([true,"Bauschritt wird berechnet …"]); return m; }
+  if(F==="fehler"){ info.push([false,"Bauschritt konnte nicht berechnet werden","Die Hintergrund-Rechnung ist fehlgeschlagen. Seite neu laden und erneut versuchen."]); return m; }
   const f0=feldFunktion(F), b=netzBox(m); let f=f0, bb=b.slice();
   for(const x of sdf){ const w=opWerte(x);
     if(x.op==="vereinigen"){ const r=w.rand, d=w.dicke;

@@ -361,10 +361,10 @@ function planZeichnenRest({P,A,wand,CW,CH,rects,bad,warn,CH0,nr,L,Z}){
   $("planPos").hidden=!it;
   if(it){ const ins=$("planPos").querySelectorAll("input"); [it.a,it.b].forEach((x,k)=>{ if(document.activeElement!==ins[k]) ins[k].value=Math.round(x); }); ins[1].disabled=A.art==="tuer"; }
   const nichtStapelbar = it&&!wand&&!stapelbar(meR) ? (HALTERUNGEN[it.type].fields.some(f=>f.k==="stack") ? " Zum Stapeln den Zusatz „Stapelrand“ antippen." : "") : "";
-  $("planSel").textContent = planMsg ? planMsg : it ? `Teil ${nr(it)} ist ausgewählt. ${!wand&&boxenGleich()?`Änderungen im Bauplan gelten für alle ${P.items.length} Boxen`:"Änderungen im Bauplan gelten nur für dieses Teil"}. Zum Verschieben ziehen.${nichtStapelbar}` : P.items.length ? `Kein Teil ausgewählt. Gestrichelt: was „${$("planAdd").textContent}“ aus dem Bauplan dort hinlegt. Ein Teil antippen, um es zu verschieben oder zu ändern.` : `Noch leer. Gestrichelt siehst du, wo das Teil aus dem Bauplan hinkäme. Stell im Bauplan ${wand?"eine Halterung":"eine Box"} ein und drück „${$("planAdd").textContent}“. Oder unter „Einzelteil“ das Teil ansehen und dort „${A.dazu}“ drücken.`;
+  $("planSel").textContent = planMsg ? planMsg : it ? `Teil ${nr(it)} ist ausgewählt. Zum Verschieben ziehen.${nichtStapelbar}` : P.items.length ? `Kein Teil ausgewählt. Gestrichelt: was „${$("planAdd").textContent}“ aus dem Bauplan dort hinlegt. Ein Teil antippen, um es zu verschieben oder zu ändern.` : `Noch leer. Gestrichelt siehst du, wo das Teil aus dem Bauplan hinkäme. Stell im Bauplan ${wand?"eine Halterung":"eine Box"} ein und drück „${$("planAdd").textContent}“. Oder unter „Einzelteil“ das Teil ansehen und dort „${A.dazu}“ drücken.`;
   planMsg="";
   const fs=$("formSel"); fs.hidden=false;
-  fs.textContent = it ? (!wand&&boxenGleich()?`Du bearbeitest alle ${P.items.length} Boxen ${A.ort}.`:`Du bearbeitest Teil ${nr(it)} ${A.ort}.`) : `Neues Teil: ${A.ort} gestrichelt zu sehen, bis du „${$("planAdd").textContent}“ drückst.`;
+  fs.textContent = it ? (!wand&&boxenGleich()?`Du bearbeitest ${P.items.length===2?"beide":`alle ${P.items.length}`} Boxen ${A.ort}.`:`Du bearbeitest Teil ${nr(it)} ${A.ort}.`) : `Neues Teil: ${A.ort} gestrichelt zu sehen, bis du „${$("planAdd").textContent}“ drückst.`;
 
   // 3D: Netze aus dem Zwischenspeicher an ihre Stelle setzen
   const parts=rects.map(r=>{ const b=r.e.bb; if(!r.e.geo&&renderer) r.e.geo=meshGeo(r.e.mesh);

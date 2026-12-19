@@ -52,7 +52,7 @@ const KATALOG = {
                     "p": {"form": {"typ": "seg", "l": "Was ausschneiden", "o": [["bohrung", "Bohrung"], ["mulde", "Mulde"], ["kanal", "Kanal"]], "std": "bohrung"},
                           "richtung": {"typ": "seg", "l": "Von", "o": [["oben", "oben"], ["vorne", "vorne"]], "std": "oben"},
                           "x": {"typ": "range", "l": "Lage links ↔\uFE0E rechts", "u": "%", "min": -45, "max": 45, "step": 1, "std": 0, "hilfe": "0 % = Mitte des Teils."},
-                          "y": {"typ": "range", "l": "Lage vorne ↔\uFE0E hinten bzw. unten ↔\uFE0E oben", "u": "%", "min": -45, "max": 45, "step": 1, "std": 0},
+                          "y": {"typ": "range", "l": "Lage vorne ↔\uFE0E hinten bzw. unten ↔\uFE0E oben", "lVon": {"oben": "Lage vorne ↔\uFE0E hinten", "vorne": "Lage unten ↔\uFE0E oben"}, "u": "%", "min": -45, "max": 45, "step": 1, "std": 0},
                           "breite": {"typ": "range", "l": "Breite", "u": "mm", "min": 2, "max": 100, "step": 0.5, "std": 10, "nur": {"form": ["mulde", "kanal"]}},
                           "laenge": {"typ": "range", "l": "Länge", "u": "mm", "min": 2, "max": 200, "step": 1, "std": 30, "nur": {"form": ["mulde"]}},
                           "tiefe": {"typ": "range", "l": "Tiefe", "u": "mm", "min": 0.5, "max": 100, "step": 0.5, "std": 5, "nur": {"form": ["mulde", "kanal"]}}}},

@@ -58,7 +58,7 @@ function bauteilMerken(){ chatAbbrechen();
   verlaufMerken(true);
   for(const d of NETZE.values()){ for(const g of [d.geo,d.erg&&d.erg.d&&d.erg.d.geo]) if(g) g.dispose(); }
   NETZE.clear(); netzMeldung="";
-  state.kette=ketteLeer(); state.v=JSON.parse(JSON.stringify(DEFAULTS)); state.type="sortierkasten"; state.page="box";
+  zahlHinweis=null; state.kette=ketteLeer(); state.v=JSON.parse(JSON.stringify(DEFAULTS)); state.type="sortierkasten"; state.page="box";
   state.schritt="wunsch"; plan().on=false; $("status").textContent=""; ketteMeldung=""; zuletztGemerkt=name;
   planCamera(); renderAll(); verlaufMerken(true); window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -244,7 +244,7 @@ function exportAnsicht(){
   const betten=exportBetten(teile), gross=teile.filter(zuGross), n=stueckzahl(teile), b=state.bed, rest=n-stueckzahl(gross), rb=betten.filter(p=>!p.gross).length;
   showBetten(betten.map(p=>p.teile.map(q=>{ const N=teilNetz(q.t), leg=m=>aufsBett(N.lage.drehen(m),N.lage,q); return {key:q.t.key,mesh:leg(N.mesh),text:N.text&&leg(N.text),gross:p.gross}; })),b);
   let g=0,m=0; for(const t of teile){ const u=gramm(t); g+=u.g*t.anzahl; m+=u.m*t.anzahl; }
-  $("outDim").textContent=(betten.length>1?`${betten.length} × `:"")+`${mmDE(b.x)} × ${mmDE(b.y)}`;
+  $("outDim").textContent=(betten.length>1?`${betten.length} × `:"")+`${mmDE(b.x)} × ${mmDE(b.y)} mm`;
   $("outG").textContent=`≈ ${Math.round(g)} g`; $("outGInfo").textContent=`${m.toLocaleString("de-DE",{maximumFractionDigits:1})} m${n>1?" für alles":""}`; $("outDir").textContent="Liegt schon richtig";
   const r=teile.map(t=>teilInfo(t).rec).sort((x,y)=>y.walls-x.walls||y.infill-x.infill)[0]; $("outRec").textContent=r.text; $("outRecInfo").textContent=teile.length>1?"Für alle zusammen: die stärkste Empfehlung der Bauteile.":r.detail;
   // Prompt 196: Was an der Wand oder im Kasten nicht passt (z. B. Überlappung), steht auch hier

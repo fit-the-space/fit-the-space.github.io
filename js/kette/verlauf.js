@@ -26,6 +26,7 @@ function verlaufMerken(sofort){
   if(sofort) tun(); else verlauf.timer=setTimeout(tun,500);
 }
 function verlaufLaden(s){
+  zahlHinweis=null;   // Prompt 244: gehört zum Stand davor
   const o=JSON.parse(s); state.kette=o.kette; klappWahl=state.kette.wahl;   /* Prompt 229: Rückgängig klappt nichts auf */
   state.type=o.type; state.v[o.type]=o.v; state.page=bereichVon(o.type);
   if(o.plan){ const B=state.plan.box, W=state.plan.halterung;

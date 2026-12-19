@@ -221,7 +221,7 @@ function projektOeffnen(id){ kontoTun("Projekt wird geöffnet …",async()=>{
   for(const e of netze){ kontoMelden(`„${e.name}“ wird geladen …`); dateien.push(await dbDateiLaden("eigene",projektPfad(p.id,e.id))); }
   verlaufMerken(true);
   for(const q in state.plan) state.plan[q]={...state.plan[q],items:[],sel:null,edit:null,on:false};
-  state.v=clone(DEFAULTS); state.kette=ketteLeer(); state.chat=[]; zustandLesen(p.inhalt); state.projekt={id:p.id}; ketteMeldung=""; netzMeldung=""; eingabeZu.clear();
+  zahlHinweis=null; state.v=clone(DEFAULTS); state.kette=ketteLeer(); state.chat=[]; zustandLesen(p.inhalt); state.projekt={id:p.id}; ketteMeldung=""; netzMeldung=""; eingabeZu.clear();
   for(let i=0;i<netze.length;i++){ const e=state.kette.eingaben.find(x=>x.id===netze[i].id); if(e) await netzLaden(e,new File([dateien[i]],/\.stl$/i.test(e.name)?e.name:e.name+".stl"),kontoMelden); }
   if(!schrittErreichbar(state.schritt)) state.schritt="wunsch"; else if(state.schritt==="wunsch") state.schritt="anpassen";
   planCamera(); renderAll(); verlaufMerken(true); $("konto").close(); window.scrollTo({top:0}); }); }

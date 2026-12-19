@@ -230,7 +230,7 @@ function neuBeginnen(){
   if(weg&&!confirm(`Neu beginnen? Der Bauplan wird geleert und ${weg} entfernt. ${m?`Mit „Rückgängig“ holst du ${n?"Bauplan und Teile":"den Bauplan"} zurück, gemerkte Bauteile nicht.`:"Mit „Rückgängig“ holst du alles zurück."}${datei}`)) return;
   if(!weg&&voll&&!confirm(`Neu beginnen? Der Bauplan wird geleert. Mit „Rückgängig“ holst du ihn zurück.${datei}`)) return;
   chatAbbrechen();   // Prompt 217: eine Antwort, die noch unterwegs ist, gilt nicht mehr
-  GEMERKT.length=0; zuletztGemerkt="";
+  GEMERKT.length=0; zuletztGemerkt=""; zahlHinweis=null;   // Prompt 244: alter Hinweis am Maß
   // Geladene Netze aus dem Speicher löschen (auch die Vorschau-Geometrie)
   for(const d of NETZE.values()){ for(const g of [d.geo,d.erg&&d.erg.d&&d.erg.d.geo]) if(g) g.dispose(); }
   NETZE.clear(); netzMeldung="";

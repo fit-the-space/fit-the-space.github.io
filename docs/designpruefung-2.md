@@ -13,6 +13,8 @@ die Bedienung mit der Tabulatortaste.
 Die Chat-Nachrichten waren Beispieltexte, es wurde nichts an den KI-Dienst geschickt. MyMiniFactory war im Test nicht erreichbar; ob das auch
 auf der veröffentlichten Seite so ist, wurde nicht geprüft.
 
+**Stand Prompt 244:** Die Punkte 1, 2, 3, 7, 9, 12, 14, 15, 16, 18, 19 und 20 sind behoben. Punkt 10 entfällt: „Befestigungsart wählen“ hat Lioba sich in Prompt 142 so gewünscht. Offen, mit Varianten: 4, 5, 6, 8, 11, 13 und 17.
+
 ## Das ist gut
 
 - Der Stil ist einheitlich, hell und dunkel. Grün steht für „gewählt“ oder „weiter“, Gelb für Warnungen und Ausschnitte.

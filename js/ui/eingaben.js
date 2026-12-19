@@ -147,8 +147,8 @@ function karteKopf(e,titel,info){
   const fest=e.art==="netz"&&!NETZE.has(e.id)||masseFest(e), offen=eingabeOffen(e);
   const h=document.createElement(fest?"div":"button"); h.className="karte-kopf"; h.innerHTML=symbol(e.art);
   if(!fest){ h.type="button"; h.setAttribute("aria-expanded",String(offen)); }
-  const t=document.createElement("b"); t.textContent=titel; h.appendChild(t);
-  const hk=document.createElement("span"); hk.className="herkunft "+e.h; hk.textContent=HERKUNFT[e.h]||""; h.appendChild(hk);
+  const t=document.createElement("b"); t.textContent=titel.replace(/\.stl$/i,"").replace(/_/g,"_\u200b"); h.appendChild(t);
+  const hk=document.createElement("span"); hk.className="herkunft "+e.h; hk.textContent=HERKUNFT[e.h]||""; hk.hidden=e.art==="netz"&&!NETZE.has(e.id)&&e.h==="du"; h.appendChild(hk);   // Prompt 244: „von dir“ erst, wenn etwas geladen ist
   if(!fest){ const p=document.createElement("i"); p.className="pfeil "+(offen?"unten":"rechts"); p.setAttribute("aria-hidden","true"); h.appendChild(p); }
   const um=()=>eingabeUmschalten(e);
   // Prompt 236: ✕ zum Herausnehmen, zugeklappt wie offen; der Pfeil bleibt ganz rechts
@@ -160,7 +160,7 @@ function karteKopf(e,titel,info){
      Die ganze Zeile klappt auf und zu, nur das „i“ nicht. */
   if(!fest){ const z=document.createElement("div"), [ib,ip]=info?infoKnopf(titel,info,"karte-"+titel):[]; z.className="karte-kopf-reihe"; z.append(...[h,ib,hk,weg,h.querySelector(".pfeil")].filter(Boolean));
     z.addEventListener("click",ev=>{ if(!ev.target.closest(".info-knopf,.karte-weg")) um(); }); w.append(...[z,ip].filter(Boolean)); return w; }
-  const zeile=mitInfo(h,titel,info,"karte-"+titel); if(weg) zeile[0].appendChild(weg); w.append(...zeile); return w;
+  const zeile=mitInfo(h,titel,info,"karte-"+titel); if(info) zeile[0].appendChild(hk); if(weg) zeile[0].appendChild(weg);   /* Reihenfolge überall: i, Herkunft, ✕, Pfeil */ w.append(...zeile); return w;
 }
 function segment(label,optionen,wert,on,info){
   const w=document.createElement("div"); w.style.cssText="display:flex;flex-direction:column;gap:4px";

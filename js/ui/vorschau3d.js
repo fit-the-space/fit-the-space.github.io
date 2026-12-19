@@ -126,7 +126,27 @@ function ghostMesh(gs,mat){
 }
 // Alte Darstellung entfernen; Netze aus dem Zwischenspeicher der Anordnung (keep) bleiben erhalten
 function clearGroup(){ $("legendSchnitt").hidden=$("schnittHinweis").hidden=$("schnittKnopf").hidden=true; licht.intensity=0.65; masse=null; masseKnopfSetzen(null); /* Prompt 176: kein altes Maß ohne Bauteil */ if(masseEbene) masseEbene.innerHTML=""; { const t=$("masseText"); if(t) t.textContent=""; } while(group.children.length){const c=group.children.pop(); if(!c.userData.keep) c.geometry&&c.geometry.dispose(); c.material&&c.material.dispose();} }
-function meshGeo(mesh){ const geo=new THREE.BufferGeometry(); geo.setAttribute("position",new THREE.BufferAttribute(mesh.pos,3)); geo.setIndex(new THREE.BufferAttribute(mesh.idx,1)); geo.computeVertexNormals(); return geo; }
+/* Prompt 244: Über scharfe Kanten wird die Beleuchtung nicht gerundet, sonst bekommen große ebene Flächen geladener Modelle dunkle
+   Flecken. Jeder Eckpunkt wird so oft angelegt, wie er verschiedene Flächenrichtungen hat; die Reihenfolge der Dreiecke bleibt.
+   Netze aus dem Rechenraster (mesh.raster) haben feine, gerundete Kanten und bleiben wie bisher. */
+const KANTE_COS=Math.cos(38*Math.PI/180);
+function meshGeo(mesh){
+  const geo=new THREE.BufferGeometry();
+  if(mesh.raster){ geo.setAttribute("position",new THREE.BufferAttribute(mesh.pos,3)); geo.setIndex(new THREE.BufferAttribute(mesh.idx,1)); geo.computeVertexNormals(); return geo; }
+  const P=mesh.pos, I=mesh.idx, nt=I.length/3, nv=P.length/3, F=new Float32Array(3*nt), E=new Float32Array(3*nt);   // F: Normale × Fläche, E: Länge 1
+  for(let t=0;t<nt;t++){ const a=3*I[3*t], b=3*I[3*t+1], c=3*I[3*t+2], ux=P[b]-P[a], uy=P[b+1]-P[a+1], uz=P[b+2]-P[a+2], vx=P[c]-P[a], vy=P[c+1]-P[a+1], vz=P[c+2]-P[a+2];
+    const x=uy*vz-uz*vy, y=uz*vx-ux*vz, z=ux*vy-uy*vx, l=Math.hypot(x,y,z)||1; F[3*t]=x; F[3*t+1]=y; F[3*t+2]=z; E[3*t]=x/l; E[3*t+1]=y/l; E[3*t+2]=z/l; }
+  const start=new Uint32Array(nv+1); for(let i=0;i<I.length;i++) start[I[i]+1]++; for(let v=0;v<nv;v++) start[v+1]+=start[v];
+  const voll=start.slice(0,nv), an=new Uint32Array(I.length); for(let i=0;i<I.length;i++) an[voll[I[i]]++]=i;   // Ecken je Eckpunkt
+  const pos=[], nor=[], idx=new Uint32Array(I.length);
+  for(let v=0;v<nv;v++){ const von=pos.length/3;
+    for(let j=start[v];j<start[v+1];j++){ const t=(an[j]/3|0)*3; let x=0,y=0,z=0;
+      for(let k=start[v];k<start[v+1];k++){ const u=(an[k]/3|0)*3; if(u===t||E[t]*E[u]+E[t+1]*E[u+1]+E[t+2]*E[u+2]>KANTE_COS){ x+=F[u]; y+=F[u+1]; z+=F[u+2]; } }
+      const l=Math.hypot(x,y,z)||1; x/=l; y/=l; z/=l; let n=-1;
+      for(let q=von;q<pos.length/3;q++) if(nor[3*q]*x+nor[3*q+1]*y+nor[3*q+2]*z>0.9999){ n=q; break; }
+      if(n<0){ n=pos.length/3; pos.push(P[3*v],P[3*v+1],P[3*v+2]); nor.push(x,y,z); }
+      idx[an[j]]=n; } }
+  geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3)); geo.setAttribute("normal",new THREE.Float32BufferAttribute(nor,3)); geo.setIndex(new THREE.BufferAttribute(idx,1)); return geo; }
 /* Fit the Space: Liegt ein geladener Gegenstand im Bauteil (z. B. im Kasten), wählt der Umschalter auf der Vorschau,
    was zu sehen ist: beides (Bauteil durchscheinend), nur das Bauteil oder nur der Gegenstand. */
 let zeigen="beides";
@@ -150,7 +170,7 @@ function show(model,mesh,textMesh,ueberTri){
   hauptteil.visible=!nurGegenstand; group.add(hauptteil);
   // Fit the Space: Überhang-Dreiecke in Warnfarbe über das Bauteil legen (gleiche Eckpunkte, nur ausgewählte Dreiecke)
   $("legendUeber").hidden=!ueberTri;
-  if(ueberTri){ const idx=new Uint32Array(ueberTri.length*3); ueberTri.forEach((t,i)=>{ idx[3*i]=mesh.idx[3*t]; idx[3*i+1]=mesh.idx[3*t+1]; idx[3*i+2]=mesh.idx[3*t+2]; });
+  if(ueberTri){ const von=geo.getIndex().array, idx=new Uint32Array(ueberTri.length*3); ueberTri.forEach((t,i)=>{ idx[3*i]=von[3*t]; idx[3*i+1]=von[3*t+1]; idx[3*i+2]=von[3*t+2]; });
     const g2=new THREE.BufferGeometry(); g2.setAttribute("position",geo.getAttribute("position")); g2.setIndex(new THREE.BufferAttribute(idx,1)); g2.computeVertexNormals();
     const o=new THREE.Mesh(g2,new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--alert-bg")),roughness:0.6,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
     o.userData.ueber=true; o.visible=!nurGegenstand; group.add(o); }
@@ -227,7 +247,7 @@ function showNetz(d,bauteil,ueberTri,ebene){
   const farbe=bauteil?cssColor("--model"):cssColor("--ghost");
   const o=new THREE.Mesh(d.geo,new THREE.MeshStandardMaterial({color:new THREE.Color(farbe),roughness:0.7,metalness:0.02,transparent:!bauteil,opacity:bauteil?1:0.55})); o.userData.keep=true; group.add(o);
   $("legendUeber").hidden=!ueberTri;
-  if(ueberTri){ const idx=new Uint32Array(ueberTri.length*3); ueberTri.forEach((t,i)=>{ idx[3*i]=d.netz.idx[3*t]; idx[3*i+1]=d.netz.idx[3*t+1]; idx[3*i+2]=d.netz.idx[3*t+2]; });
+  if(ueberTri){ const von=d.geo.getIndex().array, idx=new Uint32Array(ueberTri.length*3); ueberTri.forEach((t,i)=>{ idx[3*i]=von[3*t]; idx[3*i+1]=von[3*t+1]; idx[3*i+2]=von[3*t+2]; });
     const g2=new THREE.BufferGeometry(); g2.setAttribute("position",d.geo.getAttribute("position")); g2.setIndex(new THREE.BufferAttribute(idx,1)); g2.computeVertexNormals();
     group.add(new THREE.Mesh(g2,new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--alert-bg")),roughness:0.6,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}))); }
   const b=d.bb, size=Math.max(b[1],b[3])*1.8, div=Math.max(4,Math.round(size/10));

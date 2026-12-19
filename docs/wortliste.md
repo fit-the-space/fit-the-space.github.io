@@ -21,8 +21,8 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Box** | das gedruckte Behältnis („In einer Box einlegen“, „Größe der Box“) | Kiste (für das gedruckte Teil) |
 | **Kasten** | der Ort, in dem Boxen stehen („Im Kasten“) | – |
 | **Schublade, Kiste, Regalfach** | nur als echte Orte, als Beispiel („z. B. einer Schublade, Kiste oder eines Regalfachs“) | für das gedruckte Teil |
-| **Gegenstand** | eine geladene Datei oder ein Foto-Umriss, der gehalten oder eingelegt wird („Gegenstand · loeffel.stl“, „Gegenstand vom Foto“) | Netz |
-| **Modell** | eine geladene Datei, die selbst verändert wird und zum Bauteil wird („Modell · halter.stl“, Weg „Modell ändern“) | Netz |
+| **Gegenstand** | eine geladene Datei oder ein Foto-Umriss, der gehalten oder eingelegt wird („Gegenstand · loeffel“, „Gegenstand vom Foto“) | Netz |
+| **Modell** | eine geladene Datei, die selbst verändert wird und zum Bauteil wird („Modell · halter“, Weg „Modell ändern“) | Netz |
 | **Scan** | nur, wenn sicher ein gescannter Gegenstand gemeint ist („offene Stellen im Scan“) | – |
 | **Scan oder STL** | die Datei, solange ihr Zweck offen ist, und als Name der Eingabe im Katalog | Netz |
 | **STL** | das Dateiformat; die App nimmt nur STL an („+ Modell (STL) laden“, „STL-Dateien werden nicht gespeichert“) | – |
@@ -63,6 +63,9 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Passt nicht** | Legende für gelbe Teile im Kasten und an der Wand; der Grund steht direkt unter den Maßen (Prompt 214) | – |
 | **Vorschlag übernehmen** | Knopf im Chat, wenn man beim Warten selbst weitergebaut hat: Erst der Klick ändert den Bauplan (Prompt 218) | Überschreiben |
 | **Boden unten, Rückwand unten, Oberseite unten, Seitlich liegend** | Drucklage: welche Seite des Bauteils auf dem Druckbett liegt (Oberseite unten seit Prompt 219) | kopfüber |
+| **In der Datenbank und online suchen** | Suche in den Karten „Gegenstand“ und „Modell“; findet zuerst eigene Teile der Datenbank, dann Modelle im Netz (Prompt 244) | Modell online suchen (in den Karten) |
+| **Bauschritt wird berechnet …** | Meldung unter „Laufende Prüfung“, solange ein Bauschritt am Modell rechnet (Prompt 244) | Fuß, Bohrung, Aussparung oder Fase werden berechnet |
+| **−3 bis 5 mm** | Grenzen unter einem Regler, mit echtem Minuszeichen und „bis“ (Prompt 244) | -3 mm – 5 mm |
 | **Slicer** | das Programm, das die Datei für den 3D-Drucker vorbereitet; beim ersten Nennen mit Erklärung „dem Programm deines 3D-Druckers“ (Prompt 214) | Druckprogramm, Druckersoftware |
 | **Drucker wählen** | Knopf unter „Laufende Prüfung“, solange kein Drucker gewählt ist; danach „Ändern“ (Prompt 200) | unter „Drucker“ |
 | **Beides · Bauteil · Modell** | Umschalter der Vorschau beim Weg „Modell ändern“: das veränderte Bauteil und das geladene Modell; bei einem Gegenstand „Beides · Bauteil · Gegenstand“ (Prompt 196) | Gegenstand (für das Modell) |

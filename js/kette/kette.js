@@ -151,7 +151,7 @@ function netzWort(e){ return e.umriss?"Gegenstand vom Foto":e.rolle==="modell"?"
 function gliedText(eintrag){
   const v=state.v[state.type]||{}, n=x=>(+x).toLocaleString("de-DE",{maximumFractionDigits:1});
   if(eintrag.art==="netz"){ const d=NETZE.get(eintrag.id), w=netzWort(eintrag), rolle="";   /* „Modell“ sagt schon „wird verändert“ */
-    return d?`${eintrag.umriss?w:`${w} · ${d.name}`} · ${d.dims.map(x=>n(x)).join(" × ")} mm${rolle}`:`${w} · ${eintrag.name?eintrag.name+" neu laden":"noch nicht geladen"}${rolle}`; }
+    return d?`${eintrag.umriss?w:`${w} · ${d.name.replace(/\.stl$/i,"")}`} · ${d.dims.map(x=>n(x)).join(" × ")} mm${rolle}`:`${w} · ${eintrag.name?eintrag.name+" neu laden":"noch nicht geladen"}${rolle}`; }
   if(eintrag.art==="masse"){ const g=grundVon(state.kette); if(!g) return "Maße";
     const ks=KAT_B[g.b].masse, T=HALTERUNGEN[state.type];
     if(ks.every(x=>typeof v[x]==="number")&&ks.length===3) return `Maße · ${ks.map(x=>n(v[x])).join(" × ")} mm`;
