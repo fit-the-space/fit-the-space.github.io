@@ -121,7 +121,7 @@ const groesseText=b=>b>=1e6?`${(b/1e6).toLocaleString("de-DE",{maximumFractionDi
 function sucheBlock(e,laden){
   const w=document.createElement("div"); w.className="suche";
   const kopf=document.createElement("span"); kopf.className="seg-label"; kopf.textContent="Oder ein Modell online suchen – am besten auf Englisch";
-  w.append(...mitInfo(kopf,"Modell online suchen","Fit the Space – Datenbank (mit kostenlosem Konto): geprüfte Teile, die zur App passen; ein Klick lädt das Teil. Hier helfen deutsche Suchwörter (z. B. „Box“, „Haken“, „Profil“). Wikimedia Commons: ein Klick lädt das Modell direkt, mit Lizenz und Urheber. MyMiniFactory (nur Modelle, die man verändern darf; Lizenz steht beim Darüberfahren): ein Klick öffnet die Modellseite, dort mit kostenlosem Konto herunterladen und die Datei hierher ziehen. „Auch im Web suchen“ findet Modellseiten auf MakerWorld, Printables, Thingiverse, Cults und Thangs; deren Lizenz kennt die App nicht – auf der Seite prüfen, ob man das Modell verändern darf. Englische Suchwörter finden meist mehr (z. B. „holder“, „box“, „hook“)."));
+  w.append(...mitInfo(kopf,"Modell online suchen","Fit the Space – Datenbank: geprüfte Teile, die zur App passen; ein Klick lädt das Teil. Hier helfen deutsche Suchwörter (z. B. „Box“, „Haken“, „Profil“). Wikimedia Commons: ein Klick lädt das Modell direkt, mit Lizenz und Urheber. MyMiniFactory (nur Modelle, die man verändern darf; Lizenz steht beim Darüberfahren): ein Klick öffnet die Modellseite, dort mit kostenlosem Konto herunterladen und die Datei hierher ziehen. „Auch im Web suchen“ findet Modellseiten auf MakerWorld, Printables, Thingiverse, Cults und Thangs; deren Lizenz kennt die App nicht – auf der Seite prüfen, ob man das Modell verändern darf. Englische Suchwörter finden meist mehr (z. B. „holder“, „box“, „hook“)."));
   const f=document.createElement("form"); f.className="suche-feld"; f.setAttribute("role","search");
   const i=document.createElement("input"); i.type="search"; i.placeholder="z. B. box, hook"; i.value=SUCHE.begriff; i.setAttribute("aria-label","Suchbegriff"); i.maxLength=80; i.enterKeyHint="search";
   const b=document.createElement("button"); b.type="submit"; b.className="btn small"; b.textContent=SUCHE.laeuft?"Sucht …":"Suchen"; b.disabled=SUCHE.laeuft;
@@ -208,18 +208,18 @@ function sucheBlock(e,laden){
 }
 /* Prompt 130: Teile aus der eigenen Datenbank stehen in der Suche ganz oben – sie passen am besten zur App.
    Gesucht wird nur im Browser in der schon geladenen Liste (Name, Kategorie, Beschreibung); jedes Wort muss vorkommen.
-   Ohne Anmeldung steht dort ein Hinweis mit „Anmelden“; nach dem Schließen des Konto-Fensters erscheinen die Treffer. */
+   Prompt 238: geht ohne Anmeldung. Nur wenn die Datenbank das nicht freigibt, steht dort ein Hinweis mit „Anmelden“. */
 const DB_SUCHE={laedt:false};
 function sucheDatenbankLaden(){
-  if(!DB.sitzung||KONTO.teile||DB_SUCHE.laedt||DB_SUCHE.fehler===SUCHE.begriff) return; DB_SUCHE.laedt=true; DB_SUCHE.fehler="";
+  if(KONTO.teile||DB_SUCHE.laedt||DB_SUCHE.fehler===SUCHE.begriff) return; DB_SUCHE.laedt=true; DB_SUCHE.fehler="";
   // Fehlschlag merken (je Suchbegriff), sonst würde jedes Neuzeichnen wieder laden
-  dbLesen("teile","select=*&order=kategorie,name").then(t=>{ KONTO.teile=t; },()=>{ DB_SUCHE.fehler=SUCHE.begriff; }).finally(()=>{ DB_SUCHE.laedt=false; renderAll(); });
+  (DB.sitzung?dbLesen("teile","select=*&order=kategorie,name").then(t=>{ KONTO.teile=t; }):teileOffenLaden()).catch(()=>{ DB_SUCHE.fehler=SUCHE.begriff; }).finally(()=>{ DB_SUCHE.laedt=false; renderAll(); });
 }
 function sucheDatenbank(w,titel,laden){
   // Nach Anmeldung oder Abmeldung im Konto-Fenster die Suche neu zeichnen (einmal anmelden, beim ersten Zeichnen)
   if(!DB_SUCHE.horcht){ DB_SUCHE.horcht=true; $("konto").addEventListener("close",()=>{ if(SUCHE.begriff) renderAll(); }); }
   const p=t=>{ const x=document.createElement("p"); x.className="hint"; x.textContent=t; w.appendChild(x); return x; };
-  if(!DB.sitzung){ titel("Fit the Space – Datenbank");
+  if(!DB.sitzung&&KONTO.offen===false){ titel("Fit the Space – Datenbank");
     // Prompt 132: Anmelden als richtiger Knopf in einem eigenen Kasten, damit man es sieht
     const k=document.createElement("div"); k.className="suche-anmelden";
     const x=document.createElement("p"); x.textContent="Geprüfte Teile, die zur App passen – mit kostenlosem Konto.";

@@ -47,8 +47,16 @@ try{
   await geht("Administratorin lädt die Datei dazu hoch",()=>u(C,"insert into storage.objects(bucket_id,name) values('teile','winkel.stl') returning id"),r=>r.rows.length===1);
   await geht("Nutzer liest Teile",()=>u(A,"select * from public.teile"),r=>r.rows.length===1);
   await geht("Nutzer liest die Datei eines Teils",()=>u(A,"select * from storage.objects where bucket_id='teile'"),r=>r.rows.length===1);
-  await gesperrt("Nicht angemeldet: keine Teile",()=>g("select * from public.teile"));
-  await gesperrt("Nicht angemeldet: keine Dateien",()=>g("select * from storage.objects"));
+  // Prompt 238: Teile ansehen und laden geht ohne Anmeldung – aber nur lesen
+  await geht("Nicht angemeldet: Teile lesen",()=>g("select * from public.teile"),r=>r.rows.length===1);
+  await geht("Nicht angemeldet: Datei eines Teils lesen",()=>g("select * from storage.objects where bucket_id='teile'"),r=>r.rows.length===1);
+  await gesperrt("Nicht angemeldet: kein Teil anlegen",()=>g("insert into public.teile(name,datei) values('X','x.stl') returning id"));
+  await gesperrt("Nicht angemeldet: kein Teil ändern",()=>g("update public.teile set name='X' returning id"));
+  await gesperrt("Nicht angemeldet: kein Teil löschen",()=>g("delete from public.teile returning id"));
+  await gesperrt("Nicht angemeldet: nichts in die Teile hochladen",()=>g("insert into storage.objects(bucket_id,name) values('teile','x.stl') returning id"));
+  await gesperrt("Nicht angemeldet: keine Teile-Datei ändern",()=>g("update storage.objects set name='y.stl' returning id"));
+  await gesperrt("Nicht angemeldet: keine Teile-Datei löschen",()=>g("delete from storage.objects returning id"));
+  await gesperrt("Nicht angemeldet: nichts in die eigenen Dateien hochladen",()=>g(`insert into storage.objects(bucket_id,name) values('eigene','${A}/x.stl') returning id`));
   await gesperrt("Nicht angemeldet: keine Projekte",()=>g("select * from public.projekte"));
   await gesperrt("Nicht angemeldet: keine Profile",()=>g("select * from public.profile"));
   await gesperrt("Nicht angemeldet: Konto löschen",()=>g("select public.konto_loeschen()"));
@@ -71,6 +79,8 @@ try{
   await gesperrt("Nutzer A verschenkt kein Projekt an B",()=>u(A,"update public.projekte set nutzer=$1 returning id",[B]));
   await gesperrt("Projekt über 500 KB wird abgelehnt",()=>u(A,"insert into public.projekte(name,inhalt) values('groß',jsonb_build_object('x',repeat('a',600000))) returning id"));
   await geht("Nutzer A lädt eine eigene Datei hoch",()=>u(A,`insert into storage.objects(bucket_id,name) values('eigene','${A}/p1_n1.stl') returning id`),r=>r.rows.length===1);
+  await gesperrt("Nicht angemeldet: keine fremde Datei",()=>g("select * from storage.objects where bucket_id='eigene'"));
+  await gesperrt("Nicht angemeldet: kein fremdes Projekt, obwohl es eins gibt",()=>g("select * from public.projekte"));
   await gesperrt("Nutzer B sieht die Datei nicht",()=>u(B,"select * from storage.objects where bucket_id='eigene'"));
   await gesperrt("Nutzer B löscht die Datei nicht",()=>u(B,"delete from storage.objects where bucket_id='eigene' returning id"));
   await gesperrt("Nutzer B lädt nicht in den Ordner von A",()=>u(B,`insert into storage.objects(bucket_id,name) values('eigene','${A}/b.stl') returning id`));

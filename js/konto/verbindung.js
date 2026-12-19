@@ -1,7 +1,7 @@
 /* ---------- Verbindung zur Datenbank (Supabase, Frankfurt; Prompt 116) ----------
    Anmeldung, Tabellen und Dateien über die offene Schnittstelle von Supabase, ohne zusätzliche Bibliothek.
-   Vor dem Öffnen des Konto-Fensters geht keine Anfrage an Supabase. Wer was darf, entscheidet allein die Datenbank
-   (datenbank/schema.sql); der Schlüssel in konfig.js ist öffentlich und gibt ohne Anmeldung nichts frei.
+   Vor dem Öffnen der Datenbank oder einer Modellsuche geht keine Anfrage an Supabase. Wer was darf, entscheidet allein die
+   Datenbank (datenbank/schema.sql); der Schlüssel in konfig.js ist öffentlich und erlaubt ohne Anmeldung nur, die Teile zu lesen.
    Im Browser liegt nur die Sitzung (localStorage „fit-the-space-konto“), nie das Passwort. */
 const DB={sitzung:null, rolle:"nutzer", erneuert:null};
 const DB_STORE="fit-the-space-konto";
@@ -50,6 +50,8 @@ async function dbToken(){
   return DB.erneuert;
 }
 const dbMit=async(weg,o={})=>dbAnfrage(weg,{...o,token:await dbToken()});
+// Prompt 238: Teile lesen geht auch ohne Anmeldung. Ist eine alte Anmeldung abgelaufen, geht es ohne sie weiter.
+const dbFrei=async(weg,o={})=>{ let token; if(DB.sitzung) try{ token=await dbToken(); }catch(e){ if(DB.sitzung) throw e; } return dbAnfrage(weg,{...o,token}); };
 
 /* ---------- Konto ---------- */
 const dbRuecksprung=()=>"?redirect_to="+encodeURIComponent(location.origin+location.pathname);
@@ -63,11 +65,11 @@ async function dbRolle(){ const r=await dbMit("/rest/v1/profile?select=rolle&id=
 async function dbAbmelden(){ const s=DB.sitzung; dbSitzung(null); if(s) try{ await dbAnfrage("/auth/v1/logout?scope=local",{methode:"POST",token:s.access_token}); }catch(e){} }
 
 /* ---------- Tabellen und Dateien ---------- */
-const dbLesen=(tabelle,frage)=>dbMit(`/rest/v1/${tabelle}?${frage}`);
+const dbLesen=(tabelle,frage)=>(tabelle==="teile"?dbFrei:dbMit)(`/rest/v1/${tabelle}?${frage}`);
 const dbAnlegen=async(tabelle,zeile)=>(await dbMit("/rest/v1/"+tabelle,{methode:"POST",daten:zeile,kopf:{Prefer:"return=representation"}}))[0];
 const dbAendern=async(tabelle,id,werte)=>(await dbMit(`/rest/v1/${tabelle}?id=eq.${id}`,{methode:"PATCH",daten:werte,kopf:{Prefer:"return=representation"}}))[0]||null;
 const dbLoeschen=(tabelle,id)=>dbMit(`/rest/v1/${tabelle}?id=eq.${id}`,{methode:"DELETE"});
-const dbDateiLaden=(ablage,pfad)=>dbMit(`/storage/v1/object/authenticated/${ablage}/${pfad}`,{art:"blob"});
+const dbDateiLaden=(ablage,pfad)=>(ablage==="teile"?dbFrei:dbMit)(`/storage/v1/object/authenticated/${ablage}/${pfad}`,{art:"blob"});
 const dbDateiSpeichern=(ablage,pfad,inhalt,typ="model/stl")=>dbMit(`/storage/v1/object/${ablage}/${pfad}`,{methode:"POST",roh:new Blob([inhalt],{type:typ}),kopf:{"Content-Type":typ,"x-upsert":"true"}});
 // Dateinamen in einem Ordner der Ablage (Prompt 128: vorhandene Vorschaubilder)
 const dbDateiListe=async(ablage,ordner)=>(await dbMit(`/storage/v1/object/list/${ablage}`,{methode:"POST",daten:{prefix:ordner,limit:1000,offset:0}})).filter(d=>d.id).map(d=>d.name);

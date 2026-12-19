@@ -32,5 +32,5 @@ node_modules/
 *.key
 *.log
 
-# Startteile der Datenbank: nur mit Anmeldung, deshalb nicht im öffentlichen Repository (Prompt 116)
+# Startteile der Datenbank: liegen in der Datenbank, deshalb nicht im öffentlichen Repository (Prompt 116)
 /datenbank/startteile/

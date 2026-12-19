@@ -16,7 +16,10 @@
       const n=M.nutzer[b.email]; if(!n||n.pw!==b.password) return J({error_code:"invalid_credentials"},400); return n.ok?J(sitz(b.email)):J({error_code:"email_not_confirmed"},400); }
     if(p==="/auth/v1/signup"){ M.nutzer[b.email]=M.nutzer[b.email]||{id:crypto.randomUUID(),pw:b.password,rolle:"nutzer",ok:false}; return J({id:"x"}); }
     if(p==="/auth/v1/recover") return J({});
-    const ich=Object.entries(M.nutzer).find(([,n])=>n.id===id); if(p==="/auth/v1/logout") return J(null); if(!ich) return J({code:"42501"},401);
+    const ich=Object.entries(M.nutzer).find(([,n])=>n.id===id); if(p==="/auth/v1/logout") return J(null); if(!ich){   // Prompt 238: ohne Anmeldung nur Teile lesen (M.geschlossen=true: wie vor der Freigabe)
+      if(!M.geschlossen&&me==="GET"&&p==="/rest/v1/teile") return J(M.teile);
+      const f=p.match(/^\/storage\/v1\/object\/authenticated\/(teile\/.+)$/); if(!M.geschlossen&&me==="GET"&&f) return M.dateien.has(f[1])?new Response(M.dateien.get(f[1])):J({error:"not_found"},400);
+      return J({code:"42501"},401); }
     if(p==="/auth/v1/user"){ ich[1].pw=b.password; return J({}); }
     const admin=ich[1].rolle==="admin", zid=(q.get("id")||"").replace("eq.","");
     if(p==="/rest/v1/profile") return J([{id,rolle:ich[1].rolle}]);

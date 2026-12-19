@@ -3,7 +3,7 @@
 -- Darf wiederholt ausgeführt werden: Vorhandene Teile, Projekte und Rollen bleiben erhalten.
 --
 -- Wer darf was?
---   nicht angemeldet  nichts
+--   nicht angemeldet  Teile lesen (seit Prompt 238), sonst nichts
 --   Nutzer            Teile lesen; nur die eigenen Projekte und Dateien lesen, speichern, löschen
 --   Administratorin   zusätzlich Teile anlegen, ändern, löschen; fremde Projekte sieht auch sie in der App nicht
 -- Geprüft wird das hier in der Datenbank, nicht in der App. Test: tests/datenbank-test.html
@@ -80,6 +80,7 @@ $$ declare ich uuid:=auth.uid(); begin
 
 -- ---------- Rechte ----------
 revoke all on public.profile, public.teile, public.projekte from public, anon, authenticated;
+grant select on public.teile to anon;                                             -- Teile ansehen geht ohne Anmeldung, nur lesen
 grant select on public.profile to authenticated;                                  -- die Rolle kann niemand über die App ändern
 grant select, insert, update, delete on public.teile to authenticated;            -- eingeschränkt durch die Regeln unten
 grant select, insert, delete on public.projekte to authenticated;
@@ -99,7 +100,7 @@ drop policy if exists "eigenes Profil lesen" on public.profile;
 create policy "eigenes Profil lesen" on public.profile for select to authenticated using(id=(select auth.uid()));
 
 drop policy if exists "Teile lesen" on public.teile;
-create policy "Teile lesen" on public.teile for select to authenticated using(true);
+create policy "Teile lesen" on public.teile for select to anon, authenticated using(true);
 drop policy if exists "Teile anlegen" on public.teile;
 create policy "Teile anlegen" on public.teile for insert to authenticated with check((select intern.ist_admin()));
 drop policy if exists "Teile aendern" on public.teile;
@@ -112,12 +113,12 @@ create policy "eigene Projekte" on public.projekte for all to authenticated
   using(nutzer=(select auth.uid())) with check(nutzer=(select auth.uid()));
 
 -- ---------- Dateien (Storage) ----------
--- Beide Ablagen sind privat. Eigene Dateien liegen unter <Konto-ID>/<Projekt-ID>_<Netz>.stl
+-- Beide Ablagen sind privat, was jemand lesen darf, steht in den Regeln: „teile“ alle, „eigene“ nur das jeweilige Konto. Eigene Dateien liegen unter <Konto-ID>/<Projekt-ID>_<Netz>.stl
 insert into storage.buckets(id,name,public,file_size_limit) values('teile','teile',false,10485760),('eigene','eigene',false,6291456)
   on conflict(id) do update set public=false, file_size_limit=excluded.file_size_limit;
 
 drop policy if exists "fts Teile lesen" on storage.objects;
-create policy "fts Teile lesen" on storage.objects for select to authenticated using(bucket_id='teile');
+create policy "fts Teile lesen" on storage.objects for select to anon, authenticated using(bucket_id='teile');
 drop policy if exists "fts Teile anlegen" on storage.objects;
 create policy "fts Teile anlegen" on storage.objects for insert to authenticated with check(bucket_id='teile' and (select intern.ist_admin()));
 drop policy if exists "fts Teile aendern" on storage.objects;

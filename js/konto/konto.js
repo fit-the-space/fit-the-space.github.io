@@ -1,8 +1,9 @@
 /* ---------- Konto-Fenster: Anmeldung, Teile-Datenbank, eigene Projekte (Prompt 116) ----------
-   Die App bleibt ohne Konto vollständig nutzbar. Mit Konto: geprüfte Teile laden und eigene Projekte speichern.
+   Die App bleibt ohne Konto vollständig nutzbar, auch die Teile der Datenbank (Prompt 238). Mit Konto: eigene Projekte speichern.
    Ein Projekt enthält Arbeitsschritte, Werte, Anordnung und die aufbereiteten STL-Netze – nicht den Chat und nicht den Drucker.
    Ohne Adresse in konfig.js erscheint nichts davon. */
-const KONTO={bereich:"teile", form:"anmelden", teile:null, projekte:null, meldung:"", fehler:false, laeuft:false, wiederher:null, loeschen:"", email:"", registrieren:false};   // registrieren: „Neues Konto anlegen“ nur zeigen, wenn Supabase es erlaubt (Prompt 117)
+const KONTO={bereich:"teile", form:"anmelden", teile:null, projekte:null, meldung:"", fehler:false, laeuft:false, wiederher:null, loeschen:"", email:"", registrieren:false, offen:null};   // offen: false = die Datenbank gibt die Teile ohne Anmeldung (noch) nicht frei; dann wie früher zuerst anmelden
+                          // registrieren: „Neues Konto anlegen“ nur zeigen, wenn Supabase es erlaubt (Prompt 117)
 const el=(tag,klasse,text)=>{ const e=document.createElement(tag); if(klasse) e.className=klasse; if(text!=null) e.textContent=text; return e; };
 const kontoKnopf=(text,klick,klasse="btn small")=>{ const b=el("button",klasse,text); b.type="button"; b.disabled=KONTO.laeuft; b.addEventListener("click",klick); return b; };
 // Eine Aufgabe ausführen: Meldung zeigen, Knöpfe sperren, Fehler in Worten
@@ -18,22 +19,30 @@ async function kontoLaden(){
   await dbRolle();
   [KONTO.teile,KONTO.projekte]=await Promise.all([dbLesen("teile","select=*&order=kategorie,name"),dbLesen("projekte","select=id,name,geaendert&order=geaendert.desc")]);
 }
+// Prompt 238: die Teile ohne Anmeldung holen
+async function teileOffenLaden(){
+  try{ KONTO.teile=await dbLesen("teile","select=*&order=kategorie,name"); KONTO.offen=true; }
+  catch(e){ if(e.status!==401&&e.status!==403) throw e; KONTO.offen=false; } }
+const ohneKonto=()=>!DB.sitzung&&KONTO.bereich==="teile"&&KONTO.offen!==false;   // Teile ansehen, nicht angemeldet
 /* zurueck (Prompt 131): aus der Suche geöffnet – nach dem Anmelden schließt sich das Fenster, die Treffer stehen wieder da */
 function kontoOeffnen(bereich,zurueck=false){
   if(bereich) KONTO.bereich=bereich; KONTO.meldung=""; KONTO.loeschen=""; KONTO.zurueck=zurueck;
   if(!$("konto").open) $("konto").showModal(); kontoZeichnen();
-  if(DB.sitzung&&!KONTO.wiederher) kontoTun("Wird geladen …",kontoLaden);
-  else if(!KONTO.registrieren) dbRegistrierungOffen().then(an=>{ if(!an) return; KONTO.registrieren=true;
+  if(KONTO.wiederher) return;
+  if(DB.sitzung) return kontoTun("Wird geladen …",async()=>{ try{ await kontoLaden(); }catch(e){ if(!DB.sitzung) KONTO.bereich="konto"; throw e; } });   // Anmeldung abgelaufen: Formular zeigen
+  if(KONTO.bereich==="teile") kontoTun("Wird geladen …",teileOffenLaden);
+  if(!KONTO.registrieren) dbRegistrierungOffen().then(an=>{ if(!an) return; KONTO.registrieren=true;
     const w=document.querySelector("#konto .konto-wege"); if(w&&!DB.sitzung&&KONTO.form==="anmelden"&&!KONTO.laeuft) w.prepend(kontoKnopf("Neues Konto anlegen",()=>kontoFormular("neu"),"konto-link")); }).catch(()=>{});   // nur den Knopf ergänzen, Eingetipptes bleibt stehen
 }
 function kontoZeichnen(){
   const w=$("kontoInhalt"); w.innerHTML="";
-  $("kontoTitel").textContent=KONTO.wiederher?"Neues Passwort":DB.sitzung?"Datenbank":({neu:"Neues Konto anlegen",mail:"Passwort vergessen"})[KONTO.form]||"Anmelden";
+  $("kontoTitel").textContent=KONTO.wiederher?"Neues Passwort":DB.sitzung||ohneKonto()?"Datenbank":({neu:"Neues Konto anlegen",mail:"Passwort vergessen"})[KONTO.form]||"Anmelden";
   const m=el("p","konto-meldung"+(KONTO.fehler?" fehler":""),KONTO.meldung); m.setAttribute("role",KONTO.fehler?"alert":"status");
   if(KONTO.wiederher) return w.append(kontoPasswortForm(),m);
-  if(!DB.sitzung) return w.append(...kontoAnmeldung(),m);
   const t=el("div","seg konto-wahl"); t.setAttribute("role","group"); t.setAttribute("aria-label","Bereich");
-  for(const [id,name] of [["teile","Teile"],["projekte","Projekte"],["konto","Konto"]]){ const b=el("button","",name); b.type="button"; b.setAttribute("aria-pressed",String(KONTO.bereich===id)); b.addEventListener("click",()=>{ KONTO.bereich=id; KONTO.loeschen=""; if(!KONTO.laeuft) KONTO.meldung=""; kontoZeichnen(); }); t.appendChild(b); }
+  const bereiche=DB.sitzung?[["teile","Teile"],["projekte","Projekte"],["konto","Konto"]]:[["teile","Teile"],["konto","Anmelden"]];
+  for(const [id,name] of bereiche){ const b=el("button","",name); b.type="button"; b.setAttribute("aria-pressed",String(DB.sitzung?KONTO.bereich===id:(id==="teile")===(KONTO.bereich==="teile"))); b.addEventListener("click",()=>{ KONTO.bereich=id; KONTO.loeschen=""; if(!KONTO.laeuft) KONTO.meldung=""; if(!DB.sitzung&&id==="teile"&&!KONTO.teile&&!KONTO.laeuft) return kontoTun("Wird geladen …",teileOffenLaden); kontoZeichnen(); }); t.appendChild(b); }
+  if(!DB.sitzung) return ohneKonto()?w.append(t,m,...kontoTeile()):w.append(...(KONTO.offen===false?[]:[t]),...kontoAnmeldung(),m);
   w.append(t,m,...(KONTO.bereich==="teile"?kontoTeile():KONTO.bereich==="projekte"?kontoProjekte():kontoEinstellungen()));
 }
 
@@ -52,10 +61,10 @@ function kontoAnmeldung(){
   f.addEventListener("submit",ev=>{ ev.preventDefault(); const e=ie.value.trim(), p=ip.value; KONTO.email=e;
     if(mail) return kontoTun("Wird geschickt …",async()=>{ await dbPasswortMail(e); KONTO.form="anmelden"; return "Gibt es zu dieser Adresse ein Konto, ist jetzt eine Mail mit einem Link unterwegs."; });
     if(neu) return kontoTun("Konto wird angelegt …",async()=>{ kontoPasswortGut(p); const a=await dbRegistrieren(e,p); KONTO.form="anmelden"; if(a&&a.access_token){ dbSitzung(a); await kontoLaden(); return "Dein Konto ist angelegt."; } return "Fast fertig: Klick auf den Link in der Mail, die wir dir geschickt haben. Danach kannst du dich anmelden."; });
-    kontoTun("Wird angemeldet …",async()=>{ await dbAnmelden(e,p); if(KONTO.zurueck){ KONTO.zurueck=false; KONTO.teile=null; $("konto").close(); setTimeout(renderAll); return; } await kontoLaden(); }); });
+    kontoTun("Wird angemeldet …",async()=>{ await dbAnmelden(e,p); if(KONTO.zurueck){ KONTO.zurueck=false; KONTO.teile=null; $("konto").close(); setTimeout(renderAll); return; } if(KONTO.bereich==="konto") KONTO.bereich="teile"; await kontoLaden(); }); });
   const wahl=el("div","konto-wege"), weg=(text,form)=>wahl.appendChild(kontoKnopf(text,()=>kontoFormular(form),"konto-link"));
   if(KONTO.form!=="anmelden") weg("Zur Anmeldung","anmelden"); else { if(KONTO.registrieren) weg("Neues Konto anlegen","neu"); weg("Passwort vergessen","mail"); }
-  return [el("p","hint",mail?"Wir schicken dir einen Link für ein neues Passwort.":"Mit Konto kannst du fertige Teile laden und eigene Projekte speichern. Alles andere geht auch ohne."),f,wahl];
+  return [el("p","hint",mail?"Wir schicken dir einen Link für ein neues Passwort.":KONTO.offen===false?"Mit Konto kannst du fertige Teile laden und eigene Projekte speichern. Alles andere geht auch ohne.":"Mit Konto kannst du eigene Projekte speichern. Alles andere geht auch ohne."),f,wahl];
 }
 const datenschutzLink=()=>{ const a=el("a","","Datenschutz"); a.href="datenschutz.html"; a.target="_blank"; a.rel="noopener"; return a; };
 function kontoPasswortForm(){
@@ -69,8 +78,8 @@ function kontoRuecksprung(){
   const h=new URLSearchParams(location.hash.slice(1)), typ=h.get("type"), fehler=h.get("error_code")||h.get("error"); if(!typ&&!fehler) return;
   history.replaceState(null,"",location.pathname+location.search); if(!dbBereit()) return;
   if(startOffen()) startSchliessen();
-  if(typ==="recovery"&&h.get("access_token")){ dbSitzung(null); KONTO.wiederher=h.get("access_token"); kontoOeffnen(); }
-  else { kontoOeffnen(); KONTO.fehler=!!fehler; KONTO.meldung=fehler?"Der Link ist abgelaufen oder wurde schon benutzt. Fordere einen neuen an.":"Deine E-Mail-Adresse ist bestätigt. Du kannst dich jetzt anmelden."; kontoZeichnen(); }
+  if(typ==="recovery"&&h.get("access_token")){ dbSitzung(null); KONTO.wiederher=h.get("access_token"); kontoOeffnen("konto"); }
+  else { kontoOeffnen("konto"); KONTO.fehler=!!fehler; KONTO.meldung=fehler?"Der Link ist abgelaufen oder wurde schon benutzt. Fordere einen neuen an.":"Deine E-Mail-Adresse ist bestätigt. Du kannst dich jetzt anmelden."; kontoZeichnen(); }
 }
 
 /* ---------- Teile ---------- */
@@ -92,7 +101,7 @@ function kontoTeile(){
 /* ---------- Vorschaubilder der Teile (Prompt 128) ----------
    Je Teil ein kleines PNG (160 × 160 px) in der Ablage „teile“ unter vorschau/<Name>.png. Es entsteht im Browser beim
    Hochladen; für ältere Teile erzeugt die Administratorin die fehlenden mit einem Knopf. Die Datenbank bleibt unverändert,
-   die Zugriffsregeln der Ablage gelten auch für die Bilder (lesen: angemeldet, schreiben: Administration). */
+   die Zugriffsregeln der Ablage gelten auch für die Bilder (lesen: alle, schreiben: Administration). */
 const VORSCHAU=new Map();   // datei → Object-URL, "" = kein Bild, Promise = wird geladen
 const vorschauPfad=d=>"vorschau/"+d.replace(/\.stl$/i,"")+".png";
 let vorschauLaeuft=0; const vorschauWarten=[];
@@ -235,7 +244,7 @@ function kontoAuskunft(){ kontoTun("Daten werden zusammengestellt …",async()=>
 
 /* ---------- Einstieg ---------- */
 function kontoStartKnopf(){ const b=$("kontoStart"); if(!b) return; b.hidden=$("kontoSpeichern").hidden=$("seitenende").hidden=!dbBereit();
-  b.querySelector("small").textContent=DB.sitzung?`Angemeldet als ${DB.sitzung.user.email}`:"Fertige Teile laden, eigene Projekte speichern – mit Konto"; }
+  b.querySelector("small").textContent=DB.sitzung?`Angemeldet als ${DB.sitzung.user.email}`:"Fertige Teile laden, eigene Projekte speichern"; }
 $("kontoStart").addEventListener("click",()=>kontoOeffnen("teile"));
 $("kontoSpeichern").addEventListener("click",()=>kontoOeffnen("projekte"));
 $("kontoZu").addEventListener("click",()=>$("konto").close());

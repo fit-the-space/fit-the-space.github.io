@@ -42,6 +42,23 @@ Claude die Projekt-Adresse (`https://….supabase.co`) und den **Publishable key
 ## 8. Startteile hochladen
 In der App als Administratorin anmelden → „Teile“ → „Teile hinzufügen“ → alle Dateien aus dem Ordner `datenbank/startteile` auf einmal auswählen (42 STL und `teile.json`). Der Ordner liegt nur auf deinem Rechner. Teile, die schon in der Datenbank sind, überspringt die App; nach einer Ergänzung (Prompt 126: 19 neue Teile, Prompt 127: 15 Teile für Nutprofile) also einfach wieder alle Dateien wählen.
 
+## 9. Teile ohne Anmeldung zeigen (Prompt 238)
+In `schema.sql` schon enthalten. Für die bestehende Datenbank genügt einmal im „SQL Editor“:
+
+```sql
+grant select on public.teile to anon;
+alter policy "Teile lesen" on public.teile to anon, authenticated;
+alter policy "fts Teile lesen" on storage.objects to anon, authenticated;
+```
+
+Damit kann jeder die Teile ansehen und laden, aber nichts ändern. Projekte und eigene Dateien bleiben privat. Wieder schließen:
+
+```sql
+revoke select on public.teile from anon;
+alter policy "Teile lesen" on public.teile to authenticated;
+alter policy "fts Teile lesen" on storage.objects to authenticated;
+```
+
 ## Gut zu wissen
 - Kostenlos sind 0,5 GB Datenbank und 1 GB Dateien. Je Konto sind 20 Projekte und 30 STL-Dateien möglich.
 - Nach einer Woche ohne Nutzung pausiert Supabase das Projekt. Im Dashboard lässt es sich wieder starten; vor einer Vorführung prüfen.

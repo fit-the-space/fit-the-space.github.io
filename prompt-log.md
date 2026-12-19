@@ -6703,3 +6703,26 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 **Betroffene Dateien:** nur prompt-log.md (Änderung in der Datenbank)
 
 **Commit-Nachricht:** Prompt 237: Datenbank geprüft, drei Beschreibungen berichtigt
+
+## Prompt 238 – Datenbank ohne Anmeldung ansehen (vorbereitet) (19.12.2026)
+
+**Prompts:**
+> Ich habe eine Frage. Jetzt in der Datenbank habe ich ja die Daten selber hochgeladen in das Benutzerkonto, und wenn jetzt andere Leute sich mit einem eigenen Konto anmelden könnten sie es auch sehen. Das geht ja im Moment nicht, weil das auch etwas umständlich ist. Gibt es die Möglichkeit, dass man die Datenbank ohne Anmeldung nutzen könnte? Ein eigenes Benutzerkonto später soll trotzdem bleiben, um seine eigenen Daten hochzuladen. Aber die Datenbank an sich, kann man die öffentlich machen, ohne sich anmelden zu müssen? Als Frage erstmal.
+
+> Ja, vorbereiten
+
+**Entscheidung:** Die Teile darf jeder ansehen und laden. Eigene Projekte brauchen weiter ein Konto, Teile ändern kann nur die Administratorin.
+
+**Was sich geändert hat:**
+- Das Datenbank-Fenster zeigt ohne Anmeldung sofort die Teile, daneben steht „Anmelden“. Auch die Modellsuche findet die Teile ohne Anmeldung.
+- Die Zugriffsregeln erlauben Besuchern nur das Lesen der Teile.
+- Solange die Regeln bei Supabase noch nicht eingespielt sind, fragt die App wie bisher nach der Anmeldung. Das Einspielen macht Lioba (datenbank/README.md, Schritt 9).
+- Datenschutzseite (Entwurf): Hinweis, dass Supabase beim Öffnen der Datenbank die IP-Adresse verarbeitet.
+
+**Geprüft:** Zugriffsregeln in einer Testdatenbank im Browser, 49 von 49 bestanden, davon 14 für Besucher ohne Anmeldung. Fenster und Suche mit nachgebauter Datenbank, mit und ohne Freigabe, als Besucher, Nutzer und Administratorin, abgelaufene Anmeldung, Ausfall; 1280, 390 und 320 px, hell und dunkel. Mit der echten Datenbank erst nach dem Einspielen prüfbar.
+
+**Betroffene Dateien:** datenbank/schema.sql, datenbank/README.md, js/konto/konto.js, js/konto/verbindung.js, js/netz/suche.js, datenschutz.html, tests/datenbank-test.html, tests/konto-mock.js, index.html (Version 238)
+
+**Screenshot:** prompt-log-bilder/238-nachher.png
+
+**Commit-Nachricht:** Prompt 238: Datenbank ohne Anmeldung ansehen (vorbereitet)
