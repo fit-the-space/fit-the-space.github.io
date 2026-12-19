@@ -28,8 +28,11 @@ function mountParts(p,x0,x1,top,wall,warn,arm=0,kopf=false){
     // Die Oberkante der Halterung läuft bündig als Brücke über die Tür weiter, das Bein greift hinter die Tür; 0,8 mm Luft zur Tür
     const d=p.door, c=0.8, sc=p.doorScrews?screwSpec({sd:TUER_SCHRAUBE}):null;
     let th=p.hookT; if(sc&&th<screwWall(sc)){ th=screwWall(sc); warn.push(`Hakenstärke auf ${mmDE(th)} mm erhöht, damit die Senkköpfe oben ganz versenkt sind.`); }
+    // Prompt 241: Der Haken reicht höchstens bis zur Unterkante, sonst stünde das Teil beim Drucken auf dem Haken (und er war abgeschnitten)
+    if(th>top-5){ th=Math.max(1.6,top-5); warn.push(`Hakenstärke auf ${mmDE(Math.round(th*10)/10)} mm verringert, weil das Teil so niedrig ist.`); }
+    const bein=Math.min(top,Math.max(p.hookL,th+5)); if(bein<p.hookL-0.01) warn.push(`Hakenlänge auf ${mmDE(Math.round(bein*10)/10)} mm gekürzt, weil das Teil nicht höher ist. Für einen längeren Haken das Teil höher machen.`);
     const back=-(d+c+th);
-    parts.push([x0,x1,back,wall,top-th,top],[x0,x1,back,back+th,top-Math.max(p.hookL,th+5),top]);
+    parts.push([x0,x1,back,wall,top-th,top],[x0,x1,back,back+th,top-bein,top]);
     parts.info.t=th; parts.info.doorTop=top-th; parts.info.door=d;
     if(th>3.5) warn.push(`Der Haken ist ${mmDE(th)} mm dick. Prüfe, ob oberhalb der Schranktür so viel Luft ist, sonst schließt die Tür nicht.`);
     // Senkkopf-Löcher von oben mitten in die Türkante, Senkung oben
@@ -38,8 +41,8 @@ function mountParts(p,x0,x1,top,wall,warn,arm=0,kopf=false){
       parts.cutInfo=`${xs.length} × Senkkopfschraube ${mmDE(TUER_SCHRAUBE)} mm von oben in die Türkante bei x = ${xs.map(f2).join(", ")}, y = ${f2(yc)}`; }
   } else if(p.mount==="skadis"){
     // Zunge 4,4 mm breit, 5 mm hoch, geht durch den Schlitz; dahinter ein Haken 8 mm nach unten. Alles zusammen 13 mm hoch, passt also durch den 15-mm-Schlitz
-    const tw=4.4, deep=SKADIS.board+0.6, zt=kopf?top:top-4, hook=(x,tip)=>{ parts.push([x-tw/2,x+tw/2,-deep,0.5,zt-5,zt]);
-      if(tip){ parts.push([x-tw/2,x+tw/2,-deep-3,-deep+0.5,zt-13,zt]); parts.info.hooks++; parts.info.hx.push(x); } };
+    const tw=4.4, deep=SKADIS.board+0.6, zt=kopf?top:Math.max(top-4,Math.min(top,13)), hook=(x,tip)=>{ parts.push([x-tw/2,x+tw/2,-deep,0.5,zt-5,zt]);
+      if(tip){ parts.push([x-tw/2,x+tw/2,-deep-3,-deep+0.5,Math.max(0,zt-13),zt]); parts.info.hooks++; parts.info.hx.push(x); } };
     parts.info.zFix=zt; parts.info.zt=zt;
     if(zt-13<0) warn.push("Die Rückwand ist für einen SKÅDIS-Haken zu niedrig. Halterung höher machen.");
     // So viele Haken, dass PLA mit Sicherheitsabstand reicht und höchstens 200 mm zwischen zwei Haken liegen; mindestens 2 gegen Verdrehen

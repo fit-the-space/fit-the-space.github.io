@@ -18,12 +18,50 @@ function punktDreieck(px,py,pz,a,b,c,out){
   const va=d3*d6-d5*d4; if(va<=0&&(d4-d3)>=0&&(d5-d6)>=0){ const w=(d4-d3)/((d4-d3)+(d5-d6)); out[0]=b[0]+w*(c[0]-b[0]);out[1]=b[1]+w*(c[1]-b[1]);out[2]=b[2]+w*(c[2]-b[2]); return; }
   const den=1/(va+vb+vc), v=vb*den, w=vc*den; out[0]=a[0]+abx*v+acx*w; out[1]=a[1]+aby*v+acy*w; out[2]=a[2]+abz*v+acz*w;
 }
+/* Prompt 241: Umriss des Gegenstands von oben, fein und unabhängig vom groben Raster des Abstandsfelds (das ist Länge/160, bei
+   einer Fernbedienung 1,25 mm – damit war das Spiel der Mulde stellenweise zu klein). Die Dreiecke werden auf ein Raster von
+   meist 0,1 mm gezeichnet, Löcher im Umriss gefüllt, Spalte unter 1,8 mm geschlossen (dort bliebe sonst ein hauchdünner Steg
+   stehen) und der Abstand zur Umrisslinie genau gerechnet. Das Raster liegt so, dass die Außenmaße getroffen werden. */
+const UMRISS_SPALT=0.9;
+function abstand2D(M,nx,ny,wert){   // Abstand jeder Zelle zur nächsten Zelle mit M===wert, in Zellen (Felzenszwalb/Huttenlocher)
+  const N=nx*ny, G=1e12, d=new Float64Array(N), n=Math.max(nx,ny), f=new Float64Array(n), v=new Int32Array(n), z=new Float64Array(n+1);
+  for(let c=0;c<N;c++) d[c]=M[c]===wert?0:G;
+  const zeile=(start,schritt,len)=>{ for(let q=0;q<len;q++) f[q]=d[start+q*schritt]; let k=0; v[0]=0; z[0]=-Infinity; z[1]=Infinity;
+    for(let q=1;q<len;q++){ let s; do{ const r=v[k]; s=((f[q]+q*q)-(f[r]+r*r))/(2*q-2*r); }while(s<=z[k]&&--k>=0); k++; v[k]=q; z[k]=s; z[k+1]=Infinity; }
+    k=0; for(let q=0;q<len;q++){ while(z[k+1]<q) k++; d[start+q*schritt]=(q-v[k])*(q-v[k])+f[v[k]]; } };
+  for(let i=0;i<nx;i++) zeile(i,nx,ny); for(let j=0;j<ny;j++) zeile(j*nx,1,nx);
+  for(let c=0;c<N;c++) d[c]=Math.sqrt(d[c]); return d; }
+function umrissFein(pos,idx,b){
+  const L=b[1]-b[0], B=b[3]-b[2], rand=12; let h=Math.max(0.1,Math.sqrt((L+2*rand)*(B+2*rand)/2e6)); h=L/Math.max(1,Math.round(L/h));
+  const m=Math.ceil(rand/h), nx=Math.round(L/h)+2*m, ny=Math.ceil(B/h)+2*m, ox=b[0]-(m-0.5)*h, oy=(b[2]+b[3])/2-(ny-1)*h/2, N=nx*ny; let M=new Uint8Array(N);
+  for(let k=0;k<idx.length;k+=3){ const p=3*idx[k],q=3*idx[k+1],r=3*idx[k+2];
+    const ax=(pos[p]-ox)/h,ay=(pos[p+1]-oy)/h,bx=(pos[q]-ox)/h,by=(pos[q+1]-oy)/h,cx=(pos[r]-ox)/h,cy=(pos[r+1]-oy)/h;
+    const j0=Math.max(0,Math.ceil(Math.min(ay,by,cy)-1e-6)), j1=Math.min(ny-1,Math.floor(Math.max(ay,by,cy)+1e-6));
+    for(let j=j0;j<=j1;j++){ let l=Infinity, g=-Infinity;   // Schnitt der Zeile mit den drei Kanten
+      const kante=(x0,y0,x1,y1)=>{ if(Math.abs(y1-y0)<1e-9){ if(Math.abs(y0-j)<1e-6){ l=Math.min(l,x0,x1); g=Math.max(g,x0,x1); } return; }
+        const t=(j-y0)/(y1-y0); if(t<-1e-6||t>1+1e-6) return; const x=x0+t*(x1-x0); if(x<l) l=x; if(x>g) g=x; };
+      kante(ax,ay,bx,by); kante(bx,by,cx,cy); kante(cx,cy,ax,ay);
+      const i1=Math.min(nx-1,Math.floor(g+1e-6)); for(let i=Math.max(0,Math.ceil(l-1e-6));i<=i1;i++) M[j*nx+i]=1; } }
+  // Löcher füllen: alles, was vom Rand aus nicht erreichbar ist, gehört dazu
+  const fuellen=M=>{ const a=new Uint8Array(N), st=[0]; a[0]=1; const rein=c=>{ if(!a[c]&&!M[c]){ a[c]=1; st.push(c); } };
+    while(st.length){ const c=st.pop(), i=c%nx, j=(c/nx)|0; if(i>0) rein(c-1); if(i<nx-1) rein(c+1); if(j>0) rein(c-nx); if(j<ny-1) rein(c+nx); }
+    const o=new Uint8Array(N); for(let c=0;c<N;c++) o[c]=a[c]?0:1; return o; };
+  M=fuellen(M);
+  // Schmale Spalte schließen: um UMRISS_SPALT wachsen und wieder schrumpfen; der Umriss selbst bleibt
+  const r=UMRISS_SPALT/h, weg=abstand2D(M,nx,ny,1), dick=new Uint8Array(N); for(let c=0;c<N;c++) dick[c]=weg[c]<=r?1:0;
+  const zu=abstand2D(dick,nx,ny,0); for(let c=0;c<N;c++) if(zu[c]>r+0.5) M[c]=1;
+  M=fuellen(M);
+  const aus=abstand2D(M,nx,ny,1), ein=abstand2D(M,nx,ny,0); let d=new Float32Array(N);
+  for(let c=0;c<N;c++) d[c]=h*(M[c]?0.5-ein[c]:aus[c]-0.5);
+  // Treppen des Rasters an schrägen Kanten glätten
+  for(let k=0;k<2;k++) for(const s of [1,nx]){ const e=new Float32Array(d); for(let j=1;j<ny-1;j++) for(let i=1;i<nx-1;i++){ const c=j*nx+i; e[c]=(d[c-s]+2*d[c]+d[c+s])/4; } d=e; }
+  return {d,ox,oy,h,nx,ny}; }
 self.onmessage=e=>{
-  const {pos,idx,h}=e.data, t0=Date.now();
+  const {pos,idx,h,umriss}=e.data, t0=Date.now();
   let b=[1e9,-1e9,1e9,-1e9,1e9,-1e9]; for(let i=0;i<pos.length;i+=3) for(let a=0;a<3;a++){ const x=pos[i+a]; if(x<b[2*a]) b[2*a]=x; if(x>b[2*a+1]) b[2*a+1]=x; }
   // Rand um das Netz: genug Platz für Hüllen um den Gegenstand (Wand + Spiel, bis etwa 10 mm)
   const rand=Math.max((BAND+2)*h,12), o=[b[0]-rand,b[2]-rand,b[4]-rand], nx=Math.ceil((b[1]-b[0]+2*rand)/h)+1, ny=Math.ceil((b[3]-b[2]+2*rand)/h)+1, nz=Math.ceil((b[5]-b[4]+2*rand)/h)+1;
-  const N=nx*ny*nz, d=new Float32Array(N).fill(Infinity), sg=new Int8Array(N), band=BAND*h;
+  const N=nx*ny*nz, d=new Float32Array(N).fill(Infinity), sg=new Int8Array(N), steil=new Float32Array(N), band=BAND*h;
   const A=[0,0,0],B=[0,0,0],C=[0,0,0],q=[0,0,0];
   for(let k=0;k<idx.length;k+=3){
     for(let j=0;j<3;j++){ const P=j===0?A:j===1?B:C, s=3*idx[k+j]; P[0]=pos[s];P[1]=pos[s+1];P[2]=pos[s+2]; }
@@ -34,8 +72,18 @@ self.onmessage=e=>{
     const k0=Math.max(0,Math.floor((Math.min(A[2],B[2],C[2])-band-o[2])/h)), k1=Math.min(nz-1,Math.ceil((Math.max(A[2],B[2],C[2])+band-o[2])/h));
     for(let kk=k0;kk<=k1;kk++){ const z=o[2]+kk*h; for(let jj=j0;jj<=j1;jj++){ const y=o[1]+jj*h, base=(kk*ny+jj)*nx; for(let ii=i0;ii<=i1;ii++){
       const x=o[0]+ii*h; punktDreieck(x,y,z,A,B,C,q); const dx=x-q[0],dy=y-q[1],dz=z-q[2], dist=Math.hypot(dx,dy,dz);
-      const c=base+ii; if(dist<d[c]-1e-9){ d[c]=dist; const s=dx*fx+dy*fy+dz*fz; sg[c]=s>=0?1:-1; } } } }
+      const c=base+ii; if(dist>d[c]+1e-5) continue; const s=dx*fx+dy*fy+dz*fz, st=dist>0?Math.abs(s)/dist:1;
+      // Prompt 241: Liegt der nächste Punkt auf einer Kante, sind mehrere Dreiecke gleich nah. Dann gilt das, auf das man am
+      // steilsten schaut – das zuerst gefundene konnte innen und außen vertauschen (Zapfen an scharfen Kanten).
+      if(dist<d[c]-1e-5||st>steil[c]){ steil[c]=st; sg[c]=s>=0?1:-1; } if(dist<d[c]) d[c]=dist; } } }
   }
+  // Einzelne Ausreißer (nadeldünne Dreiecke): Zwischen zwei Nachbarzellen liegt nur dann Oberfläche, wenn ihre Abstände zusammen
+  // höchstens eine Rasterweite ergeben. Widerspricht eine Zelle so den meisten Nachbarn, ist ihr Vorzeichen falsch.
+  for(let lauf=0;lauf<3;lauf++){ const falsch=[];
+    for(let kk=1;kk<nz-1;kk++) for(let jj=1;jj<ny-1;jj++) for(let ii=1;ii<nx-1;ii++){ const c=(kk*ny+jj)*nx+ii; if(!(d[c]<=band)) continue; let gegen=0, mit=0;
+      for(const n of [c-1,c+1,c-nx,c+nx,c-nx*ny,c+nx*ny]) if(d[n]<=band&&d[c]+d[n]>h*1.001){ if(sg[n]===sg[c]) mit++; else gegen++; }
+      if(gegen>=3&&gegen>mit) falsch.push(c); }
+    if(!falsch.length) break; for(const c of falsch) sg[c]=-sg[c]; }
   // Außen: Flutfüllung vom Rand des Rasters durch alle Zellen außerhalb des Bands
   const aussen=new Uint8Array(N), stapel=[];
   const rein=c=>{ if(!aussen[c]&&!(d[c]<=band)){ aussen[c]=1; stapel.push(c); } };
@@ -54,5 +102,6 @@ self.onmessage=e=>{
   pass(vor,[0,0,0],[nx,ny,nz],1); pass(rueck,[nx-1,ny-1,nz-1],[-1,-1,-1],-1);
   const feld=new Float32Array(N); let innen=0;
   for(let c=0;c<N;c++){ const dd=isFinite(d[c])?d[c]:band; if(d[c]<=band) feld[c]=sg[c]*dd; else if(aussen[c]) feld[c]=dd; else { feld[c]=-dd; innen++; } }
-  self.postMessage({feld,o,h,nx,ny,nz,band,innen,ms:Date.now()-t0},[feld.buffer]);
+  const fein=umriss?umrissFein(pos,idx,b):null;
+  self.postMessage({feld,o,h,nx,ny,nz,band,innen,fein,ms:Date.now()-t0},fein?[feld.buffer,fein.d.buffer]:[feld.buffer]);
 };

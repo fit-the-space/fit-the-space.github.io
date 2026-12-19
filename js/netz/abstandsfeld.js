@@ -4,12 +4,12 @@
    Rasterweite: höchstens 160 Zellen über die größte Seite, mindestens 0,5 mm. Abfrage trilinear; außerhalb des Rasters
    der Abstand zur Rasterbox plus Band. Werte über dem Band sind auf das Band begrenzt (reicht für Spiel und Wandstärke). */
 function feldRasterweite(m){ const b=netzBox(m); return Math.max(0.5,Math.max(b[1]-b[0],b[3]-b[2],b[5]-b[4])/160); }
-function feldBerechnen(m,h){   // h: Rasterweite (sonst feldRasterweite)
+function feldBerechnen(m,h,umriss){   // h: Rasterweite (sonst feldRasterweite); umriss: auch den feinen Umriss von oben rechnen
   return new Promise((ok,fehler)=>{ let w;
-    try{ w=new Worker("js/netz/feld-worker.js?v=22"); }catch(e){ fehler(new Error("Hintergrund-Rechnung nicht möglich (Seite über einen Webserver öffnen).")); return; }
+    try{ w=new Worker("js/netz/feld-worker.js?v=241"); }catch(e){ fehler(new Error("Hintergrund-Rechnung nicht möglich (Seite über einen Webserver öffnen).")); return; }
     w.onmessage=e=>{ w.terminate(); ok(e.data); };
     w.onerror=e=>{ w.terminate(); fehler(new Error(e.message||"Abstandsfeld fehlgeschlagen")); };
-    w.postMessage({pos:m.pos, idx:m.idx, h:h||feldRasterweite(m)}); });
+    w.postMessage({pos:m.pos, idx:m.idx, h:h||feldRasterweite(m), umriss:!!umriss}); });
 }
 function feldFunktion(F){
   const {feld,o,h,nx,ny,nz,band}=F, sxy=nx*ny;
@@ -49,6 +49,11 @@ function netzWandstaerke(m,F){
    Gegenstand lässt sich immer einlegen und herausnehmen. Abstand per 2D-Chamfer (Gewichte h, h√2). Liefert f(x,y) in mm. */
 function feldSilhouette(F){
   if(F.silhouette) return F.silhouette;
+  if(F.fein){ const {d,ox,oy,h,nx,ny}=F.fein;   // Prompt 241: genau gerechnet (feld-worker.js)
+    return F.silhouette=(x,y)=>{ const fx=(x-ox)/h, fy=(y-oy)/h;
+      if(fx<0||fy<0||fx>nx-1||fy>ny-1) return 11+h*Math.hypot(Math.max(-fx,0,fx-nx+1),Math.max(-fy,0,fy-ny+1));
+      const i=Math.min(nx-2,fx|0), j=Math.min(ny-2,fy|0), u=fx-i, v=fy-j, c=j*nx+i;
+      return (d[c]*(1-u)+d[c+1]*u)*(1-v)+(d[c+nx]*(1-u)+d[c+nx+1]*u)*v; }; }
   const {feld,nx,ny,nz,o,h}=F, sxy=nx*ny, N=nx*ny, innen=new Uint8Array(N);
   for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ for(let k=0;k<nz;k++) if(feld[k*sxy+j*nx+i]<0){ innen[j*nx+i]=1; break; } }
   // Löcher füllen: alles, was vom Rand aus nicht erreichbar ist, gehört dazu

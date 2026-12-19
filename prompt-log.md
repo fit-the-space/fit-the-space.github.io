@@ -6774,3 +6774,25 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 **Screenshot:** prompt-log-bilder/240-haken-zu-lang.png
 
 **Commit-Nachricht:** Prompt 240: Mechanische Prüfung der App
+
+## Prompt 241 – Mulden passen, Haken, Rückgängig und Zapfen repariert (19.12.2026)
+
+**Prompt:**
+> Ja, beheben
+
+(Antwort auf die Frage, ob die vier schweren Fehler und die Zapfen aus Prompt 240 behoben und veröffentlicht werden sollen.)
+
+**Was sich geändert hat:**
+- Das Spiel in Mulden und Hüllen stimmt: Bei eingestellten 0,3 mm wurden meist 0,30 bis 0,35 mm gemessen, an der engsten Stelle 0,23 mm. Vorher war es stellenweise über 1 mm zu eng.
+- „In seiner Form“ ist auch bei Löffeln rundum geschlossen.
+- Ein Türhaken, der länger ist als das Teil hoch, wird gekürzt, und die App sagt das.
+- „Rückgängig“ und „Wiederholen“ funktionieren auch bei einer Box mit Gegenstand.
+- Beim Ändern von Modellen bleiben keine Zapfen mehr stehen.
+
+**Fehler unterwegs:** Die erste Reparatur der Zapfen erzeugte an der Türhaken-Leiste einen neuen Zapfen (0,36 mm), weil eine einzelne Rasterzelle falsch lag. Das fiel beim Nachmessen auf und ist mit einer zusätzlichen Nachbarprüfung behoben.
+
+**Betroffene Dateien:** js/netz/feld-worker.js, js/netz/abstandsfeld.js, js/netz/netze.js, js/halterungen/befestigung.js, js/kette/verlauf.js, js/main.js, docs/mechanikpruefung.md, Versionsnummer 241
+
+**Screenshot:** prompt-log-bilder/241-gabel-mulde.png
+
+**Commit-Nachricht:** Prompt 241: Mulden passen, Haken, Rückgängig und Zapfen repariert

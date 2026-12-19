@@ -44,7 +44,7 @@ function update(){
   const P=state.plan[state.page], selId=P.on?P.sel:P.edit, sel=(P.on||P.edit!=null)&&P.items.find(i=>i.id===selId);
   teilUebernehmen(P,sel,v);   // Prompt 213: bei „Alle gleich“ alle Boxen im Kasten
   // Bauteil für einen Gegenstand: Maße aus den Gegenständen (Köcher, Kiste „passend“), Halter kennt seinen Gegenstand
-  const vorher=[v.L,v.B,v.H,v.T].join(), vor=gegenstandVorbereiten(v);
+  const vorher=[v.L,v.B,v.H,v.T].join(), autoVor=autoStand(v), vor=gegenstandVorbereiten(v); if(autoStand(v)!==autoVor) verlauf.auto=true;   // Prompt 241
   if([v.L,v.B,v.H,v.T].join()!==vorher) renderFields();   // automatische Maße auch in der Eingaben-Karte zeigen
   const model=build(state.type,v,null,null);
   // Etappe 3: Operationen der Kette (Einlegen, Mulde, Unterteilen) auf das Modell anwenden

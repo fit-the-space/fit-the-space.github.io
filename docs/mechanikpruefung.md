@@ -21,6 +21,18 @@ kein echtes Handy und keinen Test im Slicer.
 | 7 | klein | Sehr große Teile rechnen lange, dabei steht die Seite still. | Druckdatei Box 400 × 400 × 300 mm: 19 s. Box 300 × 300 × 200 mm mit 1 mm Wand: Vorschau 6 s, Druckdatei 23 s. Vier gleiche Teilstücke werden viermal gerechnet: 29 s. | js/ui/export.js, feinesNetz |
 | 8 | klein | Schraubendreher in der Box mit Mulde steht aufrecht, die Box wird 110 bis 125 mm hoch. Über „Standfläche“ lässt er sich hinlegen. | 2 Schraubendreher | js/netz/netze.js, lageArtVon |
 
+## Behoben mit Prompt 241 (App-Version 241)
+
+| Nr. | Was geändert wurde | Nachgemessen |
+|---|---|---|
+| 1 | Der Umriss wird mit meist 0,1 mm Raster gerechnet statt mit bis zu 1,3 mm. Spalte unter 1,8 mm im Umriss werden geschlossen. | 8 Gegenstände, eingestellt 0,3 mm: meist 0,30 bis 0,35 mm, engste Stelle 0,23 mm, nirgends zu eng |
+| 2 | Durch Nr. 1 erledigt. | Esslöffel und Teelöffel: geschlossen, ein Stück |
+| 3 | Der Haken wird höchstens so lang wie das Teil hoch ist, mit Hinweis. | Köcher, Schild, Leiste: geschlossen |
+| 4 | Passt die App die Maße selbst an, zählt das nicht mehr als eigener Schritt. | Box und Köcher: zurück bis zum Anfang; Box: auch wieder vor |
+| 5 | Innen und außen werden an scharfen Kanten richtig bestimmt, einzelne Ausreißer korrigiert. | „Dicker“ an 35 Modellen: kein Zapfen. Fünf Bauschritte an vier Modellen: geschlossen, keine Hohlräume |
+
+Nr. 6 bis 8 sind noch offen.
+
 ## Das klappt gut
 
 - **Bauteile:** 1.666 zufällige Bauteile aller acht Arten, auch mit kleinsten und größten Werten: kein Absturz, nur der Haken (Nr. 3) ragt heraus.

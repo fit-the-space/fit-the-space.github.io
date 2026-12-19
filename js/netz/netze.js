@@ -99,7 +99,7 @@ function netzHinstellen(e,fest,netz){
   NETZE.set(e.id,d);
   if(d.nv){ NETZ_STAENDE.delete(d.nv); NETZ_STAENDE.set(d.nv,d); while(NETZ_STAENDE.size>8) NETZ_STAENDE.delete(NETZ_STAENDE.keys().next().value); }
   // Abstandsfeld im Hintergrund; danach die dünnste Wand (nur, wenn inzwischen nicht neu hingestellt wurde)
-  feldBerechnen(netz).then(F=>{ if(NETZE.get(e.id)!==d) return; if(fest.silhouette) F.silhouette=fest.silhouette; d.feld=F; d.wand=netzWandstaerke(netz,F); renderAll(); }).catch(err=>{ if(NETZE.get(e.id)!==d) return; d.feldFehler=err.message; renderAll(); });
+  feldBerechnen(netz,0,true).then(F=>{ if(NETZE.get(e.id)!==d) return; if(fest.silhouette) F.silhouette=fest.silhouette; d.feld=F; d.wand=netzWandstaerke(netz,F); renderAll(); }).catch(err=>{ if(NETZE.get(e.id)!==d) return; d.feldFehler=err.message; renderAll(); });
   return d;
 }
 // Passt die Lage nicht mehr zur Eingabe (Standfläche gewählt, Fuß dazu oder weg, Rückgängig), neu hinstellen. Aus renderAll.
