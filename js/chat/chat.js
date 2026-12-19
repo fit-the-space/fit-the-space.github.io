@@ -28,13 +28,13 @@ function chatSenden(ort,feld){
     if(m.anzahlNeu&&!springen){ renderAll(); const n=stueckzahlInAnordnung(); if(n){ const A=planArt();
       m.abweichungen=[...(m.abweichungen||[]),`${n} ${n>1?"Teile":"Teil"} ${A.kind==="wand"?"an die Wand gehängt":"in den Kasten gelegt"}`]; } }
     state.chat.push(m); if(state.chat.length>CHAT_MAX) state.chat=state.chat.slice(-CHAT_MAX);
-    if(springen){ schrittWechseln("anpassen");
-      // Am Handy steht die Vorschau oben: gleich zum Bauplan (Maße und Zusätze) scrollen
-      // (abzüglich der mitlaufenden Vorschau #bed, sonst liegt sie über den Maßen)
-      if(matchMedia("(max-width: 820px)").matches) setTimeout(()=>{ const z=$("ketteAnpassen"), bed=$("bed"); if(!z) return;
-        const oben=bed&&getComputedStyle(bed).position==="sticky"?bed.getBoundingClientRect().height+12:8;
-        window.scrollTo({top:z.getBoundingClientRect().top+scrollY-oben,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); },50); }
-    else renderAll(); speichern();
+    /* Prompt 191: Die Antwort muss man sehen – sie sagt, was übernommen wurde und was nicht ging. Bisher landete sie am Handy
+       unter der Fußleiste (nach dem Sprung wurde zum Bauplan gescrollt, die Antwort stand weit darunter). Jetzt wird sie ins
+       Bild geholt; scroll-padding in style.css hält sie frei von Vorschau und Fußleiste. Am Computer bleibt der Sprung oben. */
+    const antwortZeigen=()=>setTimeout(()=>{ const b=[...document.querySelectorAll(".chat-log .blase.app, .blase.app")].filter(x=>x.offsetParent).pop(); if(!b) return;
+      b.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); },60);
+    if(springen){ schrittWechseln("anpassen"); if(matchMedia("(max-width: 820px)").matches) antwortZeigen(); }
+    else { renderAll(); antwortZeigen(); } speichern();
   });
 }
 

@@ -5389,3 +5389,36 @@ Der Vermittler bleibt unverändert, ein neues Hochladen zu Cloudflare ist nicht 
 **Dateien:** js/kette/kette.js, js/boxen/deckelbox.js, js/ui/kette-liste.js, js/kette/verlauf.js, js/ui/schritte.js, index.html, manifest.webmanifest, tests/umriss-test.html, tests/vermittler-test.html (v=190), prompt-log.md
 
 **Commit-Nachricht:** Prompt 190: Hinweis, wenn Stapelbar den Steckdeckel ersetzt
+
+## Prompt 191 – Chat-Antwort nicht mehr unter Vorschau oder Fußleiste (19.12.2026)
+
+**Prompts:**
+> Ja, Punkt 15
+
+(Punkt 15 aus dem Fehlerbericht von Prompt 178: Nach einer Chat-Anfrage springt die App zu Anpassen; auf dem Handy ist die Antwort halb von der mitlaufenden Vorschau verdeckt. Die Vorschau verdeckt auch Zeilen der Liste.)
+
+**Nachgestellt (Handy 390 × 844):**
+- Wunsch „Eine Box 200 × 150 × 60 mm mit Deckel“: Die App springt zu Anpassen und scrollt zu den Eingaben. Die Antwort stand rund 400 px unter dem Bildschirmrand, nicht zu sehen.
+- „Mach sie 80 mm hoch“ im Feld „Änderung per Chat“: Die Antwort erschien hinter der Fußleiste.
+- Der Sprung selbst ist gewollt (Prompt 106) und bleibt.
+
+**Änderung:**
+- css/style.css:
+  - Für das Scrollen gilt jetzt unten ein Rand für die Fußleiste.
+  - Am Handy gilt oben außerdem ein Rand für die Vorschau (außer im Schritt Wunsch, dort gibt es keine Vorschau).
+  - Was die App oder der Browser ins Bild holt, landet so zwischen Vorschau und Fußleiste, z. B. ein angetipptes Eingabefeld.
+- js/chat/chat.js: Nach jeder Antwort wird sie ins Bild geholt. Am Handy gilt das auch nach dem Sprung. Am Computer bleibt die Seite nach dem Sprung oben, dort stehen Bauplan und Vorschau nebeneinander.
+
+**Geprüft:**
+- Handy 390 × 844 hell, Wunsch mit Sprung: Antwort ganz zu sehen, unter der Vorschau, über der Fußleiste.
+- Handy 390 × 844 dunkel, Änderung „80 mm hoch“: Antwort ganz zu sehen.
+- Handy 320 × 568, Änderung „70 mm hoch“: Antwort ganz zu sehen, kein seitliches Scrollen.
+- Eingabefeld „Länge“ unter der Vorschau angetippt: rückt darunter hervor.
+- Laptop 1280 × 800: Nach dem Sprung bleibt die Seite oben, die Antwort auf eine Änderung steht über der Fußleiste.
+- Keine Fehler in der Konsole.
+
+**Bilder:** 191-vorher-antwort-nicht-zu-sehen-handy.jpg, 191-antwort-nach-sprung-handy.jpg, 191-antwort-anpassen-handy-dunkel.jpg
+
+**Dateien:** css/style.css, js/chat/chat.js, index.html, manifest.webmanifest, tests/umriss-test.html, tests/vermittler-test.html (v=191), prompt-log.md
+
+**Commit-Nachricht:** Prompt 191: Chat-Antwort nicht mehr unter Vorschau oder Fußleiste
