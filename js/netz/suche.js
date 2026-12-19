@@ -132,15 +132,15 @@ function sucheBlock(e,laden){
   const titel=(t,info,anzahl)=>{ const h=document.createElement("p"); h.className="suche-quelle"; const s=document.createElement("b"); s.textContent=t; h.appendChild(s);
     const zusatz=[anzahl?`${anzahl} Treffer`:"",info||""].filter(Boolean).join(" · ");
     if(zusatz){ const i2=document.createElement("span"); i2.textContent=zusatz; h.appendChild(i2); } w.appendChild(h); };
-  // Ohne Bild: Fläche mit dem Namen der Plattform, damit alle Kacheln gleich aufgebaut sind (Prompt 82)
-  const platz=(a,text)=>{ const d=document.createElement("span"); d.className="treffer-platz"; d.setAttribute("aria-hidden","true"); d.textContent=text; a.appendChild(d); };
+  // Ohne Bild: gestrichelte Fläche „Kein Bild“ (Prompt 250, vorher der Name der Plattform in 8 px), damit alle Kacheln gleich aufgebaut sind (Prompt 82)
+  const platz=a=>{ const d=document.createElement("span"); d.className="treffer-platz"; d.setAttribute("aria-hidden","true"); d.textContent="Kein Bild"; a.appendChild(d); };
   if(SUCHE.begriff&&dbBereit()) sucheDatenbank(w,titel,laden);
   if(T) titel("Wikimedia Commons","",T.length+(SUCHE.weiter?"+":""));
   if(T&&T.length){
     const ul=document.createElement("ul"); ul.className="suche-treffer"; ul.setAttribute("aria-label",`Treffer für „${SUCHE.begriff}“`);
     for(const t of T){ const li=document.createElement("li");
       const k=document.createElement("button"); k.type="button"; k.className="treffer"; k.disabled=!!SUCHE.laedt;
-      if(t.bild){ const im=document.createElement("img"); im.src=t.bild; im.alt=""; im.loading="lazy"; im.width=120; im.height=120; k.appendChild(im); }
+      if(t.bild){ const im=document.createElement("img"); im.src=t.bild; im.alt=""; im.loading="lazy"; im.width=120; im.height=120; k.appendChild(im); } else platz(k);
       const n=document.createElement("b"); n.textContent=t.name; const m=document.createElement("small");
       m.textContent=`${LIZENZ_KURZ[t.lizenz]}${t.urheber?" · "+t.urheber:""} · ${groesseText(t.groesse)}${t.groesse>40e6?" – groß, lädt länger":""}`;
       k.append(n,m); k.setAttribute("aria-label",`${t.name} laden, ${m.textContent}`);
@@ -162,7 +162,7 @@ function sucheBlock(e,laden){
       for(const t of M.treffer){ const li=document.createElement("li"); li.className="treffer-mmf";
         const a=document.createElement("a"); a.className="treffer"; a.href=t.url; a.target="_blank"; a.rel="noopener noreferrer";
         if(t.bild){ const im=document.createElement("img"); im.src=t.bild; im.alt=""; im.loading="lazy"; im.width=120; im.height=120; im.referrerPolicy="no-referrer"; a.appendChild(im); }
-        else platz(a,"MyMiniFactory");
+        else platz(a);
         // Kachel knapp: Name und Maße; die Lizenz steht im Tooltip und für Screenreader (Prompt 82)
         const n=document.createElement("b"); n.textContent=t.name+" ↗\uFE0E"; a.appendChild(n);
         if(t.masse){ const s=document.createElement("small"); s.textContent=t.masse; a.appendChild(s); }
@@ -190,8 +190,8 @@ function sucheBlock(e,laden){
         for(const t of W.treffer){ const li=document.createElement("li"); li.className="treffer-mmf";
           const a=document.createElement("a"); a.className="treffer"; a.href=t.url; a.target="_blank"; a.rel="noopener noreferrer";
           if(t.bild){ const im=document.createElement("img"); im.src=t.bild; im.alt=""; im.loading="lazy"; im.width=120; im.height=120; im.referrerPolicy="no-referrer";
-            im.addEventListener("error",()=>{ im.remove(); platz(a,t.plattform); a.prepend(a.lastChild); }); a.appendChild(im); }
-          else platz(a,t.plattform);
+            im.addEventListener("error",()=>{ im.remove(); platz(a); a.prepend(a.lastChild); }); a.appendChild(im); }
+          else platz(a);
           const n=document.createElement("b"); n.textContent=t.name+" ↗\uFE0E"; const s=document.createElement("small"); s.textContent=t.plattform;
           a.append(n,s); a.title=t.name+(t.urheber?" – von "+t.urheber:""); a.setAttribute("aria-label",`${t.name} bei ${t.plattform} öffnen${t.urheber?", von "+t.urheber:""}. Lizenz auf der Seite prüfen.`); li.appendChild(a); ul.appendChild(li); }
         w.appendChild(ul); }

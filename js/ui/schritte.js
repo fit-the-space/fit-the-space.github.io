@@ -51,7 +51,7 @@ function renderSchritte(){
   listeMehr();
   // Prompt 201: im flachen Kopf (Anpassen, Export) kurz; vorgelesen wird immer die lange Form
   const wo=`Schritt ${idx+1} von ${SCHRITTE.length} · ${SCHRITTE[idx].name}`; $("schrittMobilText").setAttribute("aria-label",wo);
-  $("schrittMobilText").textContent=idx?`${idx+1}/${SCHRITTE.length} · ${SCHRITTE[idx].name}`:wo;
+  { const s=$("schrittMobilText"); if(!idx) s.textContent=wo; else { const von=document.createElement("span"); von.className="schritt-von"; von.textContent=`/${SCHRITTE.length}`; s.replaceChildren(String(idx+1),von,` · ${SCHRITTE[idx].name}`); } }
   renderStart(); zurueckWacheSetzen();
   // Sichtbarkeit der Bereiche
   for(const el of document.querySelectorAll("[data-schritt]")) if(el!==document.body) el.classList.toggle("aus",!el.dataset.schritt.split(" ").includes(state.schritt));

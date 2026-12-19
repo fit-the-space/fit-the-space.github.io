@@ -6992,3 +6992,32 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 **Screenshots:** prompt-log-bilder/249-varianten-schalter.png, prompt-log-bilder/249-schalter-vorher-nachher.png
 
 **Commit-Nachricht:** Prompt 249: Schalter für gleiche Boxen am Handy im Kasten
+
+## Prompt 250 – Kleine Schrift größer, mindestens 12 Pixel (19.12.2026)
+
+**Prompts:**
+> Ja, kleine Schriften als Vorher-nachher-Bild zeigen
+
+> Ja, größere Schrift einbauen und hochladen
+
+**Was sich geändert hat:**
+- Alle Texte sind jetzt mindestens 12 Pixel groß, vorher waren viele 10 bis 11 Pixel: „von dir“, Grenzen unter den Reglern, „Bauraum 250 mm“, „Drucker wählen“, Druckerliste, Kennzahlen im Export, Maße am Modell (Laptop), Schritt-Knopf und untere Leiste (Handy). Nur das „i“ in den kleinen Kreisen bleibt, es ist ein Zeichen.
+- An sehr schmalen Handys (bis 350 Pixel) steht oben „2 · Anpassen“ statt „2/3 · Anpassen“, damit der Knopf neben das Logo passt.
+- Suchergebnisse: Ohne Vorschaubild steht im Feld „Kein Bild“ statt des Plattformnamens in 8 Pixeln.
+- Nebenbei behoben: Treffer von Wikimedia Commons ohne Bild saßen schief, der Name war in die schmale Bildspalte gequetscht.
+
+**Geprüft:** Laptop 1280 × 800 hell und dunkel, Handy mit 320, 360, 375, 390 und 412 Pixel Breite: Startseite, Wunsch, Anpassen, Druckerliste, Kasten, Export und Suchergebnisse (mit Beispieltreffern). Kein Text unter 12 Pixel außer dem „i“, nichts läuft über, Konsole ohne Fehler. Beim Prüfen aufgefallen und behoben: „Filamentverbrauch“ war am kleinsten Handy abgeschnitten.
+
+**Betroffene Dateien:** css/style.css, css/startbild.css, js/ui/schritte.js, js/netz/suche.js, docs/wortliste.md, docs/designpruefung-2.md, Versionsnummer 250
+
+**Screenshots:** prompt-log-bilder/250-schrift-handy.png und 250-schrift-laptop.png (Entwurf, vorher und nachher), prompt-log-bilder/250-schrift-fertig.png
+
+**Commit-Nachricht:** Prompt 250: Schrift mindestens 12 Pixel
+
+### Etappe: Zweite Designprüfung abgeschlossen (Prompts 248–250, 19.12.2026)
+
+**Ziel:** Die letzten offenen Punkte der zweiten Designprüfung erledigen.
+**Ergebnis:** Alle 20 Punkte sind abgearbeitet (einer entfiel). Das ✕ steht im Titel des Bauschritts, der Schalter für gleiche Boxen ist am Handy direkt im Kasten, und keine Schrift ist mehr kleiner als 12 Pixel.
+**Schlüssel-Prompt:** Nr. 248 – Liobas Frage, ob man das „i“ immer braucht, führte dazu, dass es bei den meisten Bauschritten wegfiel.
+**Schwierigkeiten:** Größere Schrift braucht Platz. Am kleinsten Handy ragte der Schritt-Knopf über den Rand, und ein Wort wurde abgeschnitten.
+**Präsentationstauglich:** ja, 248 und 249 haben gute Vorher-nachher-Bilder.

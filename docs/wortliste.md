@@ -56,6 +56,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Adapter** | Grundkörper und Bauschritt („Adapter · Übergang 15 mm lang …“); „Übergang“ nur für das schräge Mittelstück zwischen den Steckenden („Länge des Übergangs“) (Prompt 196) | Übergang (als Name des Grundkörpers) |
 | **Stückzahl** | wie oft das Teil gedruckt wird (unter „Ergebnis“); liegt es schon im Kasten oder an der Wand: „Stückzahl im Kasten“, „Stückzahl an der Wand“ = Anzahl gleicher Teile dort (Prompt 207) | Anzahl (als Name des Feldes) |
 | **Boxen im Kasten: Alle gleich / Unterschiedlich** | Schalter ab zwei Boxen im Kasten: Eine Änderung gilt für alle Boxen oder nur für die ausgewählte (Prompt 213) | Nur dieses Teil, Änderungen gelten für |
+| **Kein Bild** | Feld in den Suchergebnissen, wenn ein Treffer kein Vorschaubild hat (Prompt 250) | Name der Plattform im Bildfeld |
 | **Alle Filme** | Überschrift über der Filmauswahl am Handy (Prompt 208) | Weitere Filme |
 | **SKÅDIS-Platte** | die Lochplatte von IKEA, überall gleich: Titel, Knopf „An der SKÅDIS-Platte“, „Teil 2 an der SKÅDIS-Platte“; „SKÅDIS“ allein nur als Name der Befestigung (Schrauben · Türhaken · SKÅDIS) und als Kurzform am Handy (Prompt 198) | SKÅDIS-Lochplatte, Lochplatte, IKEA-Lochplatte |
 | **Maße mit Tiefe** | Einheit an jedem Maß: „48 × 12 mm, 3,9 mm tief“, „Ø 8 mm, 5 mm tief“ (Prompt 198) | „48 × 12, 3,9 tief mm“ |

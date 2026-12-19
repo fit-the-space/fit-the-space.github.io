@@ -25,6 +25,8 @@ auf der veröffentlichten Seite so ist, wurde nicht geprüft.
 
 **Stand Prompt 249:** Punkt 13 ist behoben (Variante B, Schalter unter der Zeichnung des Kastens). Offen: der Rest von 17.
 
+**Stand Prompt 250:** Punkt 17 ist behoben (Schrift überall mindestens 12 px). Damit sind alle Punkte der zweiten Designprüfung erledigt, Punkt 10 entfiel.
+
 ## Das ist gut
 
 - Der Stil ist einheitlich, hell und dunkel. Grün steht für „gewählt“ oder „weiter“, Gelb für Warnungen und Ausschnitte.
