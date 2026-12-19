@@ -50,7 +50,8 @@ stehen im Katalog, sind aber als „später“ markiert und nicht wählbar.
     "surfaceStyle": {
       "border": "2px solid var(--line)",          // harte Ränder überall
       "radiusPanel": "14px",                      // .panel, .bed, .plan, .specs
-      "radiusField": "10px",                      // Zahlenfelder, Titel-Aufkleber, Kettenglieder
+      "radiusField": "10px",                      // Zahlenfelder, Titel-Aufkleber, Kettenglieder, kleine Kästen (--ecke-feld, Prompt 209)
+      "radiusSmall": "6px",                       // kleine Bilder in Listen (--ecke-klein)
       "radiusPill": "999px",                      // Knöpfe, Segmentschalter, Schrittleiste, Chips
       "shadowPanel": "5px 5px 0 var(--shadow)",   // versetzter Schatten wie Aufkleber
       "shadowButton": "4px 4px 0 var(--shadow)",
@@ -111,7 +112,7 @@ stehen im Katalog, sind aber als „später“ markiert und nicht wählbar.
     "scale": {
       "h1Titel": "Unbounded 800, clamp(22px,5.1vw,50px); Handy clamp(28px,6.4vw,62px); ≤360px 7.4vw",
       "schrittleiste": "Unbounded 800, 12px uppercase, letter-spacing .02em (Handy 11px)",
-      "gruppentitel": "Unbounded 700, 11–13px uppercase, .04em (Klasse legend/.group-label) – z. B. KETTE, EINGABEN, OPERATIONEN · REIHENFOLGE ZÄHLT, LAUFENDE PRÜFUNG",
+      "gruppentitel": "Unbounded 700, 13px uppercase, .04em (Klasse legend/.group-label) – z. B. KETTE, EINGABEN, OPERATIONEN · REIHENFOLGE ZÄHLT, LAUFENDE PRÜFUNG",
       "knopf": "Unbounded 800, 14px (klein 12–13px) uppercase",
       "text": "Space Grotesk 15px/1.5",
       "chat": "Space Grotesk 14px/1.45",

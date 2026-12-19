@@ -6005,3 +6005,33 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Dateien:** css/startbild.css, index.html, docs/wortliste.md, docs/designpruefung.md, Versionsnummer 208
 
 **Commit-Nachricht:** Prompt 208: Film am Handy oben, Auswahl darunter
+
+
+## Prompt 209 – Überschriften und Ecken einheitlich (19.12.2026)
+
+**Prompts:**
+> Ja, Varianten zeigen
+
+> a
+
+**Entscheidung:** Drei Varianten standen zur Wahl, alle mit gleich großen Überschriften (A: Ecken 14/10/6 px, fast wie bisher; B: 20/14/8 px, weicher; C: 6/4/2 px, kantiger). Lioba hat A gewählt.
+
+**Was sich geändert hat** (Punkt 19 der Designprüfung, der letzte offene):
+- Überschriften wie „Eingaben“, „Bauschritte“ und „Laufende Prüfung“ sind jetzt 13 px groß, genau wie „Kasten“ und „Dein Bauteil“ (vorher 11 px).
+- Für die Ecken gibt es drei Stufen: große Kästen 14 px, Felder und kleine Kästen 10 px, kleine Bilder 6 px. Sie stehen an einer Stelle im CSS. Runde Knöpfe und das Chat-Eingabefeld (20 px) bleiben, ebenso die kleinen Spitzen der Sprechblasen und Farbpunkte.
+
+**Getestet:** Startbild, Wunsch, Anpassen, Kasten und Export auf 320 × 568, 390 × 844 (dunkel), 768 × 1024 und 1280 × 800 (hell und dunkel); alle gemessenen Überschriften 13 px und einzeilig, kein seitliches Scrollen, keine Fehler in der Konsole. Nicht getestet: echtes Handy, Safari.
+
+**Bilder:** 209-ecken-varianten.png, 209-ecken.png
+
+**Dateien:** css/style.css, css/startbild.css, docs/design-und-uebernahme.md, docs/designpruefung.md, Versionsnummer 209
+
+**Commit-Nachricht:** Prompt 209: Überschriften und Ecken einheitlich
+
+### Etappe: Designprüfung, Punkte mit Varianten (Prompts 202–209, 19.12.2026)
+
+**Ziel:** Die übrigen Punkte der Designprüfung einzeln klären, jeweils mit Varianten als Bild vor dem Einbauen.
+**Ergebnis:** Alle 22 Punkte sind abgearbeitet. Handy-Leiste, Filme, Chatfenster, Zusätze, Stückzahl, Überschriften und Ecken sind aufgeräumt.
+**Schlüssel-Prompt:** Nr. 207 – aus einer Frage der Beschriftung wurde eine bessere Funktion: Die Stückzahl zeigt jetzt, was wirklich im Kasten liegt.
+**Schwierigkeiten:** Zwei Entscheidungen hat Lioba nach dem Ausprobieren zurückgenommen (Prompt 205). Den Vorschlag für den Film am Handy quer hat Lioba abgelehnt (Prompt 208).
+**Präsentationstauglich:** ja – die Bilder „Jetzt, A, B, C“ zeigen gut, wie die Entscheidungen entstanden sind.
