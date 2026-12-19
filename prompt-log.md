@@ -5096,3 +5096,33 @@ Ein kompletter Testdurchlauf am Laptop und Handy (Prompt 178) ergab einen Fehler
 **Dateien:** js/netz/sicherung.js (neu), js/netz/netze.js, js/ui/export.js, js/ui/schritte.js, js/main.js, js/ui/anordnung.js, js/kette/verlauf.js, datenschutz.html, docs/design-und-uebernahme.md, index.html, manifest.webmanifest, tests/umriss-test.html, tests/vermittler-test.html (v=181), prompt-log.md
 
 **Commit-Nachricht:** Prompt 181: STL und gemerkte Bauteile überstehen das Neuladen
+
+## Prompt 182 – „3 Fächer“ sind 3 Fächer (19.12.2026)
+
+**Prompts:**
+> Ja, Punkt 5
+
+(Punkt 5 aus dem Fehlerbericht von Prompt 178: Der Chat macht aus „3 Fächern“ 3 × 3 Fächer.)
+
+**Ursache:** Der Vermittler gibt dem Sprachmodell für die Box nur „Standard: fx=1, fy=1“, ohne zu sagen, dass fx die Fächer längs und fy die Fächer quer sind. Bei „3 Fächer“ setzte das Modell deshalb beide auf 3, also 9 Fächer.
+
+**Änderung:** In js/chat/chat.js stehen die neuen Funktionen faecherAusText und faecherNachrechnen. Die App liest die Zahl der Fächer selbst aus dem Text, wie schon bei Maßen und Stückzahl, und verlässt sich nicht auf das Sprachmodell:
+- „3 × 2 Fächer“ oder „3 mal 2 Fächer“ gilt wörtlich (längs × quer).
+- Eine Zahl allein („3 Fächer“, „drei Fächern“, „Fächer: 5“) ist die Gesamtzahl. Die App verteilt sie so auf längs und quer, dass die Fächer möglichst gleichmäßig werden: in der Box 160 × 110 mm 3 → 3 × 1 und 6 → 3 × 2, bei 120 × 120 mm 4 → 2 × 2.
+- Werden die Fächer auf beide Richtungen verteilt, nennt die Blase die Aufteilung („6 Fächer: 3 längs × 2 quer“).
+- „ohne Fächer“ ändert nichts.
+
+Der Vermittler bleibt unverändert, ein neues Hochladen zu Cloudflare ist nicht nötig.
+
+**Geprüft:**
+- Lesen: 11 Beispielsätze richtig, darunter „3 Boxen mit je 2 Fächern“ (Stückzahl 3, 2 Fächer).
+- Echter Chat am Laptop 1280 × 800: „Eine Box mit 3 Fächern“ ergibt 3 × 1. Im Schritt Anpassen ergibt „Mach 6 Fächer“ 3 × 2, mit Hinweis in der Blase.
+- Handy 390 × 844 dunkel: „Box mit 4 Fächern, 120 × 120 mm“ ergibt 2 × 2.
+- Handy 320 × 568 ohne seitliches Scrollen.
+- Keine Fehler in der Konsole.
+
+**Bilder:** 182-sechs-faecher-laptop.jpg, 182-vier-faecher-handy-dunkel.jpg
+
+**Dateien:** js/chat/chat.js, index.html, manifest.webmanifest, tests/umriss-test.html, tests/vermittler-test.html (v=182), prompt-log.md
+
+**Commit-Nachricht:** Prompt 182: „3 Fächer“ sind 3 Fächer

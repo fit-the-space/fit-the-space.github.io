@@ -115,7 +115,31 @@ function bauraumNachrechnen(text,d,erg){
   const jetzt=[v.L,v.B,v.H];
   if(/bauraum/i.test(d.antwort||"")&&passt(jetzt)){ const name=KAT_B[g.b]?KAT_B[g.b].name:"Bauteil", n=ketteAnzahl(k);
     d.antwort=`${n>1?`${n} × ${name}`:name} mit ${jetzt.map(x=>mmDE(x)).join(" × ")} mm. ${n>1?"Jedes Stück passt":"Das passt"} in den Bauraum (${bed.map(x=>mmDE(x)).join(" × ")} mm)${n>1?"; die App verteilt sie auf Druckbetten":""}.`; }
-}function antwortVerarbeiten(d,ort,text){
+}
+/* Prompt 182: „3 Fächer“ sind 3 Fächer insgesamt. Das Sprachmodell kennt nur die Kurznamen fx und fy und setzte beide auf 3
+   (3 × 3 = 9 Fächer). Die App liest die Zahl selbst: „3 × 2 Fächer“ gilt wörtlich (längs × quer), eine Zahl allein wird so auf
+   längs und quer verteilt, dass die Fächer möglichst gleichmäßig werden (3 → 3 × 1, 4 → 2 × 2, 12 → 4 × 3 je nach Box). */
+function faecherAusText(t){ t=String(t||""); if(!/fäch|fach/i.test(t)||/\b(ohne|keine)\s+(\S+\s+)?(fäch|fach|trenn)/i.test(t)) return null;
+  const zw=`(\\d{1,2}|${Object.keys(ZAHLWORT).join("|")})`;
+  const paar=new RegExp(`${zw}\\s*(?:[x×]|mal)\\s*${zw}\\s*(?:\\S+\\s+)?(?:fäch|fach)`,"i").exec(t);
+  if(paar){ const a=zahlVon(paar[1]), b=zahlVon(paar[2]); return a&&b?{fx:a,fy:b}:null; }
+  const n=new RegExp(`(?:^|[^\\d,.×x])${zw}\\s+(?:\\S+\\s+)?(?:fächer|fächern|fach\\b)`,"i").exec(t)||new RegExp(`(?:fächer|fach)\\w*\\D{0,12}?${zw}\\b(?!\\s*(?:mm|cm|%))`,"i").exec(t);
+  const z=n&&zahlVon(n[1]); return z?{n:z}:null; }
+function faecherNachrechnen(text,erg){
+  const g=grundVon(state.kette), v=state.v[state.type], f=faecherAusText(text);
+  if(!g||!v||!f||!("fx" in v)||!("fy" in v)) return;
+  const MAX=10; let fx=f.fx, fy=f.fy;
+  if(f.n){ let best=null;
+    for(let a=1;a<=Math.min(MAX,f.n);a++){ if(f.n%a) continue; const b=f.n/a; if(b>MAX) continue;
+      const w=(v.L||1)/a, h=(v.B||1)/b, r=Math.max(w,h)/Math.min(w,h); if(!best||r<best.r-1e-9) best={a,b,r}; }
+    if(!best){ erg.abweichungen.push(`${f.n} Fächer lassen sich nicht aufteilen – höchstens ${MAX} × ${MAX}`); return; }
+    fx=best.a; fy=best.b; }
+  fx=Math.min(MAX,fx); fy=Math.min(MAX,fy);
+  if(v.fx===fx&&v.fy===fy) return;
+  v.fx=fx; v.fy=fy; erg.uebernommen=true;
+  if(f.n&&fx>1&&fy>1) erg.abweichungen.push(`${f.n} Fächer: ${fx} längs × ${fy} quer`);
+}
+function antwortVerarbeiten(d,ort,text){
   d.grenzen=(d.grenzen||[]).filter(g=>!GRENZEN_APP_PRUEFT.includes(g.grenze));
   const such=suchwunsch(d,ort); if(such) return such;
   const schild=schildVorbereiten(d), leer=!((d.kette||{}).glieder||[]).length;
@@ -126,6 +150,7 @@ function bauraumNachrechnen(text,d,erg){
   // passen nicht in den Bauraum … auf 49 × 49 × 40 mm begrenzt“). Jedes Stück wird einzeln gedruckt: genannte Maße, die in den
   // Bauraum passen, gelten wie gewünscht; eine Bauraum-Behauptung in der Antwort wird nur stehen gelassen, wenn das Teil wirklich nicht passt.
   if(!erg.abgelehnt) bauraumNachrechnen(text,d,erg);
+  if(!erg.abgelehnt) faecherNachrechnen(text,erg);
   // Prompt 109: Hat die App die Stückzahl selbst gesetzt, das Sprachmodell aber nachgefragt („Möchtest du 4 Boxen …?“): keine Rückfrage stehen lassen
   if(erg.anzahlNeu&&/\?/.test(d.antwort||"")){ const g=grundVon(state.kette), name=g&&KAT_B[g.b]?KAT_B[g.b].name:"Bauteil";
     d.antwort=`Gern: ${ketteAnzahl(state.kette)} × ${name}, alle gleich. Die Stückzahl kannst du unter „Ergebnis“ ändern.`; }
