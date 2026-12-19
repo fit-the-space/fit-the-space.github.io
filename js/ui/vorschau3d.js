@@ -32,21 +32,26 @@ function freiraum(){ const o=schmal.matches?$("viewMode").offsetHeight:0, u=$("z
    übereinander). Deshalb werden zusätzlich die acht Ecken abgebildet: Liegt eine näher als VORSCHAU_RAND px am Rand – oben stehen
    Hinweis und Legende, unten „Maße ausblenden“ –, geht die Kamera zurück. Teile, die schon passen, bleiben wie bisher. */
 let fitBox=null;
+/* Prompt 247: An der Wand bestimmt allein fitBox den Abstand (der Ausschnitt mit den Teilen), das Zoomen kommt danach dazu –
+   sonst spränge das Bild beim Vergrößern. */
+let fitGenau=false;
 const VORSCHAU_RAND={oben:34,unten:40,seite:16};
 function kameraSetzen(r){ camera.position.set(center.x+r*Math.sin(view.phi)*Math.sin(view.theta), center.y-r*Math.sin(view.phi)*Math.cos(view.theta), center.z+r*Math.cos(view.phi));
   camera.lookAt(center); camera.updateMatrixWorld(); }
 function draw(){ if(!renderer)return; const w=bed.clientWidth, h=bed.clientHeight, [oben,unten]=freiraum(), frei=Math.max(h/2,h-oben-unten); if(!w||!h) return;
-  if(oben||unten) camera.setViewOffset(w,h,0,(unten-oben)/2,w,h); else if(camera.view&&camera.view.enabled) camera.clearViewOffset();
-  let r=radius/Math.sin(camera.fov*Math.PI/360)*1.1*view.zoom*h/frei;
+  const oW=fitGenau?Math.max(oben,VORSCHAU_RAND.oben):oben, uW=fitGenau?Math.max(unten,h<250?14:VORSCHAU_RAND.unten):unten;   // an der Wand genau in die Mitte des freien Bereichs
+  if(oW||uW) camera.setViewOffset(w,h,0,(uW-oW)/2,w,h); else if(camera.view&&camera.view.enabled) camera.clearViewOffset();
+  let r=radius/Math.sin(camera.fov*Math.PI/360)*1.1*(fitGenau?1:view.zoom)*h/frei;
   kameraSetzen(r);
-  if(fitBox&&!fitBox.isEmpty()&&view.zoom>=1){ const a=fitBox.min, b=fitBox.max, ecken=[0,1,2,3,4,5,6,7].map(i=>new THREE.Vector3(i&1?b.x:a.x,i&2?b.y:a.y,i&4?b.z:a.z));
-    const ro=Math.max(oben,VORSCHAU_RAND.oben), ru=Math.max(unten,VORSCHAU_RAND.unten), rs=VORSCHAU_RAND.seite;
+  if(fitBox&&!fitBox.isEmpty()&&(fitGenau||view.zoom>=1)){ const a=fitBox.min, b=fitBox.max, ecken=[0,1,2,3,4,5,6,7].map(i=>new THREE.Vector3(i&1?b.x:a.x,i&2?b.y:a.y,i&4?b.z:a.z));
+    const ro=Math.max(oben,VORSCHAU_RAND.oben), ru=Math.max(unten,fitGenau&&h<250?14:VORSCHAU_RAND.unten), rs=VORSCHAU_RAND.seite;
     for(let n=0;n<6;n++){ let f=1;
-      for(const e of ecken){ const v=e.clone().project(camera), x=(v.x+1)/2*w, y=(1-v.y)/2*h, cx=w/2, cy=h/2;
+      for(const e of ecken){ const v=e.clone().project(camera), x=(v.x+1)/2*w, y=(1-v.y)/2*h, cx=w/2, cy=fitGenau?(ro+h-ru)/2:h/2;
         // Wie weit liegt die Ecke über den erlaubten Bereich hinaus (als Faktor vom Bildmittelpunkt aus)?
         if(x<rs) f=Math.max(f,(cx-x)/(cx-rs)); if(x>w-rs) f=Math.max(f,(x-cx)/(w-rs-cx));
         if(y<ro) f=Math.max(f,(cy-y)/Math.max(1,cy-ro)); if(y>h-ru) f=Math.max(f,(y-cy)/Math.max(1,h-ru-cy)); }
-      if(f<=1.001) break; r*=Math.min(f,2)*1.01; kameraSetzen(r); } }
+      if(f<=1.001) break; r*=Math.min(f,2)*1.01; kameraSetzen(r); }
+    if(fitGenau) kameraSetzen(r*view.zoom); }
   renderer.render(scene,camera); masseZeichnen(); }
 
 /* Prompt 92: Grundmaße am Bauteil – Breite (x), Tiefe (y), Höhe (z) als Linien neben dem umgebenden Quader, die Zahl als
@@ -125,7 +130,7 @@ function ghostMesh(gs,mat){
   return out;
 }
 // Alte Darstellung entfernen; Netze aus dem Zwischenspeicher der Anordnung (keep) bleiben erhalten
-function clearGroup(){ $("zeigLeiste").hidden=true; bed.classList.remove("mit-leiste"); $("legendSchnitt").hidden=$("schnittHinweis").hidden=$("schnittKnopf").hidden=true; licht.intensity=0.65; masse=null; masseKnopfSetzen(null); /* Prompt 176: kein altes Maß ohne Bauteil */ if(masseEbene) masseEbene.innerHTML=""; { const t=$("masseText"); if(t) t.textContent=""; } while(group.children.length){const c=group.children.pop(); if(!c.userData.keep) c.geometry&&c.geometry.dispose(); c.material&&c.material.dispose();} }
+function clearGroup(){ fitGenau=false; $("zeigLeiste").hidden=true; bed.classList.remove("mit-leiste"); $("legendSchnitt").hidden=$("schnittHinweis").hidden=$("schnittKnopf").hidden=true; licht.intensity=0.65; masse=null; masseKnopfSetzen(null); /* Prompt 176: kein altes Maß ohne Bauteil */ if(masseEbene) masseEbene.innerHTML=""; { const t=$("masseText"); if(t) t.textContent=""; } while(group.children.length){const c=group.children.pop(); if(!c.userData.keep) c.geometry&&c.geometry.dispose(); c.material&&c.material.dispose();} }
 /* Prompt 244: Über scharfe Kanten wird die Beleuchtung nicht gerundet, sonst bekommen große ebene Flächen geladener Modelle dunkle
    Flecken. Jeder Eckpunkt wird so oft angelegt, wie er verschiedene Flächenrichtungen hat; die Reihenfolge der Dreiecke bleibt.
    Netze aus dem Rechenraster (mesh.raster) haben feine, gerundete Kanten und bleiben wie bisher. */
@@ -300,13 +305,15 @@ function showNetz(d,bauteil,ueberTri,ebene){
 
 /* Anordnung: Wand (von vorne, Teile mit der Rückseite bei y = 0) oder Kasten (Boden bei z = 0, vorne bei y = 0).
    parts: [{geo, x, y, z, rot, sel, bad}]; rot = 1 dreht das Teil um 90° */
-let slotTex=null;
+let slotTex=null, wandRahmen=null;
 function showPlan(sp){
   if(!renderer)return;
-  clearGroup();
+  clearGroup(); $("legendUeber").hidden=true;   // gehört zum Einzelteil, blieb sonst stehen
   const mat=c=>new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor(c)),roughness:0.6,metalness:0.02});
   const slab=(x0,x1,y0,y1,z0,z1,m)=>{ const g=new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0); g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); const o=new THREE.Mesh(g,m); group.add(o); return o; };
-  const wall=new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--wall")),roughness:0.95});
+  /* Prompt 247: Die Wand hat genau ihre Farbe, ohne Licht. Von vorne angestrahlt war sie im hellen Modus grellweiß. */
+  const anWand=sp.kind==="wand", wall=anWand?new THREE.MeshBasicMaterial({color:new THREE.Color(cssColor("--wall"))}):new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--wall")),roughness:0.95});
+  if(anWand) licht.intensity=0.35;   // wie beim Einzelteil, sonst sind die Teile überstrahlt
   let depth=0;
   // ghost: neues Teil, das noch nicht hinzugefügt ist (durchscheinend)
   for(const p of sp.parts){ const m=new THREE.Mesh(p.geo,p.ghost?new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--model")),transparent:true,opacity:0.45,depthWrite:false,roughness:0.6}):mat(p.bad?"--alert-bg":p.sel?"--model":"--placed")); m.userData.keep=true;
@@ -314,7 +321,12 @@ function showPlan(sp){
     if(p.textGeo){ const t=new THREE.Mesh(p.textGeo,mat("--ink")); t.userData.keep=true; t.rotation.z=m.rotation.z; t.position.copy(m.position); group.add(t); } }
   if(sp.kind==="wand"){
     // Schranktür so dick wie eingestellt; SKÅDIS-Lochplatte 5 mm mit Schlitzen als Bild auf der Vorderseite
-    slab(0,sp.W,sp.art==="tuer"?-sp.door:sp.art==="skadis"?-5:-12,0,0,sp.H,wall);
+    const platte=slab(0,sp.W,sp.art==="tuer"?-sp.door:sp.art==="skadis"?-5:-12,0,0,sp.H,wall);
+    const linien=(g,c)=>group.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:c})));
+    linien(new THREE.EdgesGeometry(platte.geometry),new THREE.Color(cssColor("--muted")));
+    // Raster alle 100 mm wie im Plan darunter, nur an der normalen Wand (die SKÅDIS-Platte hat ihre Löcher, die Tür bleibt glatt)
+    if(sp.art==="wand"){ const p=[], y=0.3; for(let x=100;x<sp.W;x+=100) p.push(sp.W-x,y,0,sp.W-x,y,sp.H); for(let z=100;z<sp.H;z+=100) p.push(0,y,z,sp.W,y,z);
+      const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(p,3)); linien(g,new THREE.Color(cssColor("--wall")).lerp(new THREE.Color(cssColor("--bed")),0.75)); }
     if(sp.art==="skadis"){ const key=[sp.W,sp.H,cssColor("--wall"),cssColor("--muted")].join();
       // Bild nur neu malen, wenn sich Größe oder Farben ändern (beim Ziehen wird oft neu gezeichnet)
       if(!slotTex||slotTex.key!==key){ const s=Math.min(2,2048/Math.max(sp.W,sp.H)), cv=document.createElement("canvas"), c=cv.getContext("2d");
@@ -322,11 +334,16 @@ function showPlan(sp){
         for(const q of sp.slots) c.fillRect((q.x-2.5)*s,(sp.H-q.z-15)*s,5*s,15*s);
         slotTex&&slotTex.tex.dispose(); slotTex={key,tex:new THREE.CanvasTexture(cv)}; }
       const tex=slotTex.tex, g=new THREE.PlaneGeometry(sp.W,sp.H); g.rotateX(Math.PI/2); g.rotateZ(Math.PI); g.translate(sp.W/2,0.05,sp.H/2);
-      group.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:tex,roughness:0.95}))); }
+      group.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:tex}))); }
     // Prompt 196: Teile, die über die Wand hinausragen (Türhaken über der Türkante), gehören mit ins Bild
-    const rahmen=new THREE.Box3(new THREE.Vector3(0,0,0),new THREE.Vector3(sp.W,depth,sp.H));
+    /* Prompt 247 (Variante B): nah an die Teile heran. Gezeigt wird der Ausschnitt mit allen Teilen und etwas Rand; sind sie weit verteilt,
+       ist es die ganze Wand. Ohne Teile die ganze Wand. Beim Ziehen im Plan wird der Ausschnitt nur größer, sonst wanderte die Wand mit. */
+    const wandBox=new THREE.Box3(new THREE.Vector3(0,0,0),new THREE.Vector3(sp.W,depth,sp.H)), rahmen=new THREE.Box3();
     for(const o of group.children) if(o.isMesh&&o.userData.keep&&o.geometry){ if(!o.geometry.boundingBox) o.geometry.computeBoundingBox(); rahmen.union(o.geometry.boundingBox.clone().translate(o.position)); }
-    rahmen.getCenter(center); radius=rahmen.getSize(new THREE.Vector3()).length()/2; fitBox=null; }
+    if(rahmen.isEmpty()) rahmen.copy(wandBox);
+    else { const g=rahmen.getSize(new THREE.Vector3()), rand=Math.max(50,0.2*Math.max(g.x,g.z)), teile=rahmen.clone(); rahmen.expandByVector(new THREE.Vector3(rand,0,rand)).intersect(wandBox.clone().union(teile)); }
+    if(planZieht&&wandRahmen) rahmen.union(wandRahmen); wandRahmen=rahmen.clone();
+    const g=rahmen.getSize(new THREE.Vector3()); rahmen.getCenter(center); radius=Math.max(Math.min(g.x,g.z)*0.35,Math.max(g.x,g.z)*0.15); fitBox=rahmen; fitGenau=true; }
   else { const t=8, glas=new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--wall")),transparent:true,opacity:0.35,depthWrite:false,roughness:0.9});
     slab(-t,sp.L+t,-t,sp.B+t,-t,0,wall);
     slab(-t,0,-t,sp.B+t,0,sp.H,glas); slab(sp.L,sp.L+t,-t,sp.B+t,0,sp.H,glas); slab(0,sp.L,sp.B,sp.B+t,0,sp.H,glas); slab(0,sp.L,-t,0,0,sp.H,glas);

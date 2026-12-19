@@ -19,6 +19,8 @@ auf der veröffentlichten Seite so ist, wurde nicht geprüft.
 
 **Stand Prompt 246:** Punkt 6 ist behoben (Variante C, Kacheln mit Suche und Gruppen). Offen: 8, 11, 13 und der Rest von 17.
 
+**Stand Prompt 247:** Punkt 8 ist behoben (Variante B, nah an den Teilen). Offen: 11, 13 und der Rest von 17.
+
 ## Das ist gut
 
 - Der Stil ist einheitlich, hell und dunkel. Grün steht für „gewählt“ oder „weiter“, Gelb für Warnungen und Ausschnitte.

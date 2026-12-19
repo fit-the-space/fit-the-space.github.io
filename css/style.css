@@ -101,6 +101,7 @@ label.num input{font:600 15px var(--mono);font-variant-numeric:tabular-nums;colo
   .zeig-leiste button[aria-pressed="false"] i{background:none!important;border:1.5px solid var(--muted)}
   .zeig-leiste button:focus-visible{outline:3px solid var(--fokus);outline-offset:-4px}
   .mit-leiste .legend>span:not(.sr-only){display:none}
+  .plan-on .bed .legend{padding:3px 6px;margin:-3px -6px;border-radius:6px;background:color-mix(in srgb,var(--bed) 85%,transparent)}   /* Prompt 247: die Wand reicht bis unter die Legende */
   #zeigen,#schnittKnopf{display:none}
   #schnittHinweis{bottom:40px} .mit-leiste #schnittHinweis{bottom:84px}
 }

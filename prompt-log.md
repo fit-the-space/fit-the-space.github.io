@@ -6913,3 +6913,36 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 **Screenshots:** prompt-log-bilder/246-varianten-datenbank.png, prompt-log-bilder/246-datenbank-kacheln.png
 
 **Commit-Nachricht:** Prompt 246: Datenbank mit Kacheln, Suche und Gruppen
+
+## Prompt 247 – Wandansicht: nah an den Teilen, nicht mehr grellweiß (19.12.2026)
+
+**Prompts:**
+> Ja, Varianten zeigen
+
+> Kannst du noch mal kurz erläutern, was das Problem war? Und die SCODIS-Platte fände ich natürlich cool, wenn die Löcher dann da bleiben.
+
+> Bau gern Variante B ein. Wichtig wäre nur, dass auf dem Foto oder besser gesagt nachher mit dem Handy an der Wand die Darstellung immer noch mit mehreren Teilen oder mit einem Teil möglich ist.
+
+(Auswahl zwischen A „Ganze Wand“, B „Nah an den Teilen“ und C „Umschalter“.)
+
+**Was sich geändert hat:**
+- Die 3D-Ansicht der Wand zeigt den Ausschnitt mit den Teilen. Sind sie weit verteilt, ist mehr oder die ganze Wand zu sehen.
+- Die Wand ist hellgrau wie der Plan darunter (im Dunkelmodus dunkelgrau), die normale Wand mit 10-cm-Raster. Die Löcher der SKÅDIS-Platte sind geblieben und größer zu sehen.
+- Die Kamera-Ansicht am Handy („An meiner Wand“) ist unverändert: ein Teil oder alle Teile mit ihren Abständen.
+- Nebenbei behoben: In der Wandansicht stand manchmal „Überhang“ in der Legende, obwohl das nur zum Einzelteil gehört.
+
+**Geprüft:** Laptop 1280 × 800, Handy 390 × 844 und 320 × 568, mit einem, mehreren und keinem Teil, Wand, SKÅDIS-Platte, Schranktür und Kasten, Ziehen und Zoomen. Das Modell für die Kamera-Ansicht wurde mit einem und mit drei Teilen erzeugt und im Fenster angezeigt, die Maße stimmen. Die echte Kamera am Handy lässt sich am Rechner nicht testen.
+
+**Betroffene Dateien:** js/ui/vorschau3d.js, js/ui/anordnung.js, css/style.css, docs/designpruefung-2.md, Versionsnummer 247
+
+**Screenshots:** prompt-log-bilder/247-varianten-wand.png, prompt-log-bilder/247-wand-vorher-nachher.png
+
+**Commit-Nachricht:** Prompt 247: Wandansicht nah an den Teilen
+
+### Etappe: Befunde der zweiten Designprüfung (Prompts 244–247, 19.12.2026)
+
+**Ziel:** Die Funde der zweiten Designprüfung beheben, größere Änderungen erst als Varianten zeigen.
+**Ergebnis:** Von 20 Punkten sind 16 ganz behoben und einer teilweise (17), einer entfiel (10), zwei sind noch offen (11, 13). Neu sind die Legende zum Antippen am Handy, die Datenbank mit Kacheln und Suche und die nahe Wandansicht.
+**Schlüssel-Prompt:** Nr. 246 – aus einer Liste mit 58 Einträgen wurde eine Übersicht mit Bildern, Suche und Gruppen.
+**Schwierigkeiten:** Ein Befund (Punkt 10) war falsch, weil der Text früher ausdrücklich so gewünscht war. Mehrere kleine Fehler fielen erst beim Prüfen auf den Bildschirmgrößen auf.
+**Präsentationstauglich:** ja, 246 und 247 haben gute Bilder mit Varianten und Vorher-nachher.
