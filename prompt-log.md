@@ -6070,7 +6070,7 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 
 **Beim Testen gefunden und behoben:** Bei einem 180 mm hohen Gegenstand blieb die Schale des neuen Köchers 170 mm hoch. Auf „Kannst du ihn höher machen?“ wäre die falsche Erfolgsmeldung noch stehen geblieben.
 
-**Geprüft:** 14 nachgestellte Chat-Antworten und 12 Schreibweisen für Maße, ohne Konsolenfehler. Mit der echten KI gingen 11 Anfragen hinaus, 4 wurden beantwortet, alle 4 richtig. Die übrigen fielen aus, weil der Vermittler beide KI-Anbieter nach einem Fehler kurz pausiert hatte (Cloudflare 15 Minuten wegen eines Limits). „Etwas höher“ beim Köcher ist deshalb nur nachgestellt geprüft.
+**Geprüft:** 16 nachgestellte Chat-Antworten und 12 Schreibweisen für Maße, ohne Konsolenfehler. Mit der echten KI gingen 11 Anfragen hinaus, 4 wurden beantwortet, alle 4 richtig. Die übrigen fielen aus, weil der Vermittler beide KI-Anbieter nach einem Fehler kurz pausiert hatte (Cloudflare 15 Minuten wegen eines Limits). „Etwas höher“ beim Köcher ist deshalb nur nachgestellt geprüft.
 
 **Betroffene Dateien:** js/chat/chat.js, js/halterungen/koecher.js, index.html und Testseiten (Version 211), docs/ux-pruefung.md
 
