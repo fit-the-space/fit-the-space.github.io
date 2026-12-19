@@ -374,6 +374,8 @@ function renderChat(){
   const fenster=$("chatFenster"); if(fenster) fenster.classList.toggle("leer",!state.chat.length&&!chatWartet);
   const box=$("chatNachrichten"), klein=$("chatAnpassen"); if(!box) return;
   box.innerHTML="";
+  // Prompt 204: Begrüßung, solange noch nichts geschrieben ist (am Handy ist der leere Verlauf ausgeblendet). Nur Anzeige, nicht in state.chat.
+  if(!state.chat.length&&!chatWartet){ const g=document.createElement("div"); g.className="blase gruss"; g.innerHTML="<p>Hallo! Schreib mir, was du brauchst, gern mit Maßen. Ich mache dir daraus einen Vorschlag.</p>"; box.appendChild(g); }
   for(const m of state.chat) box.appendChild(m.von==="du"?blaseDu(m):blaseApp(m,"wunsch"));
   if(chatWartet&&state.chat.length&&state.chat[state.chat.length-1].ort!=="anpassen") box.appendChild(blaseWarten());
   // Anpassen: nur der letzte Austausch von dort – oder der aus dem Wunsch, der hierher gesprungen ist (Prompt 106)

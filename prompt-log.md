@@ -5886,3 +5886,25 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Dateien:** css/startbild.css, css/style.css, docs/designpruefung.md, Versionsnummer 203
 
 **Commit-Nachricht:** Prompt 203: Filmauswahl am Handy in zwei Reihen
+
+
+## Prompt 204 – Chatfenster mit Begrüßung (19.12.2026)
+
+**Prompts:**
+> Ja, Varianten für das Chatfenster zeigen
+
+> b
+
+**Entscheidung:** Drei Varianten standen zur Wahl (A: leer nur das Eingabefeld, B: Begrüßung und feste Höhe, C: wie B mit drei Beispielen zum Anklicken). Lioba hat B gewählt. Das passt zu Prompt 93: Das Fenster bleibt groß, Beispiel-Knöpfe kommen nicht zurück.
+
+**Was sich geändert hat** (Punkt 8 der Designprüfung, nur am Laptop sichtbar):
+- Im leeren Chatfenster steht jetzt: „Hallo! Schreib mir, was du brauchst, gern mit Maßen. Ich mache dir daraus einen Vorschlag.“ Mit der ersten Nachricht verschwindet die Begrüßung.
+- Das Fenster ist immer 388 px hoch. Vorher wuchs es mit, wenn rechts „Neu bauen“ aufklappte, und das Eingabefeld rutschte aus dem Bild.
+
+**Getestet:** 1280 × 800 hell, 1280 × 720 und 900 × 800 dunkel, 390 × 844 hell, 320 × 568 dunkel; leer, mit offenem „Neu bauen“ und mit zehn Testnachrichten (neueste unten sichtbar); keine Fehler in der Konsole. Nicht getestet: eine echte Anfrage an den KI-Dienst, Safari.
+
+**Bilder:** 204-chatfenster-varianten.png, 204-chatfenster.png
+
+**Dateien:** css/style.css, js/chat/chat.js, index.html, docs/designpruefung.md, Versionsnummer 204
+
+**Commit-Nachricht:** Prompt 204: Chatfenster mit Begrüßung

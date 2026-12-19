@@ -9,7 +9,7 @@ Laptop 1280 × 800 und Handy 390 × 844 hell; Laptop und Handy 320 × 568 dunkel
 **Nicht geprüft:** echtes Handy und Safari, Vorlesefunktion, geladene Modelle und Suchtreffer, Kamera-Ansicht, Foto-Erkennung, Bereich nach dem
 Anmelden. Die Chat-Antworten im Bild sind Beispieltexte, es wurde nichts an den KI-Dienst geschickt.
 
-**Stand Prompt 200:** Die Punkte 3, 5, 6, 7, 9, 12, 14, 16, 17, 20, 21 und 22 sind behoben. In Prompt 201 kamen 1, 2 und 18 dazu (flacher Kopf, Variante A). In Prompt 202 kam 10 dazu (untere Leiste, Variante A), damit sind auch dort alle Knöpfe mindestens 44 px breit. In Prompt 203 kam 11 dazu (Filmauswahl in zwei Reihen, Variante A), von 15 ist die Lücke über dem Film weg. Offen sind 4, 8, 13, 15 (Platz unter dem Film; Handy quer: Text unter dem Film halb verdeckt) und 19 (mit Varianten).
+**Stand Prompt 200:** Die Punkte 3, 5, 6, 7, 9, 12, 14, 16, 17, 20, 21 und 22 sind behoben. In Prompt 201 kamen 1, 2 und 18 dazu (flacher Kopf, Variante A). In Prompt 202 kam 10 dazu (untere Leiste, Variante A), damit sind auch dort alle Knöpfe mindestens 44 px breit. In Prompt 203 kam 11 dazu (Filmauswahl in zwei Reihen, Variante A), von 15 ist die Lücke über dem Film weg. In Prompt 204 kam 8 dazu (Chatfenster mit Begrüßung und fester Höhe, Variante B). Offen sind 4, 13, 15 (Platz unter dem Film; Handy quer: Text unter dem Film halb verdeckt) und 19 (mit Varianten).
 
 ## Das ist gut
 
