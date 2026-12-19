@@ -6357,3 +6357,20 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Screenshot:** prompt-log-bilder/221-entwuerfe.png, 221-nachher.png
 
 **Commit-Nachricht:** Prompt 221: Ausschnitt in der Vorschau sichtbar machen
+
+## Prompt 222 – Ausschnitt ohne schwarze Kanten (19.12.2026)
+
+**Prompt:**
+> Das finde ich ziemlich gut. Das Einzige, was mir nicht so gut gefällt, sind die schwarzen Kanten an der durchsichtigen Form. Die sind zu dominant. Kann man die weglassen?
+
+**Was sich geändert hat:**
+- Die Kantenlinien am Ausschnitt sind weg, auch die kräftigen Ränder der Bohrung.
+- Die Seiten haben leicht unterschiedliche Grautöne, damit die Form räumlich bleibt.
+
+**Geprüft:** Mulde, Kanal und Bohrung an Box, Konsole, Schild, unterteilter Box und geladener STL, Laptop und Handygröße, hell und dunkel.
+
+**Betroffene Dateien:** js/ui/vorschau3d.js, index.html und Testseiten (Version 222)
+
+**Screenshot:** vorher prompt-log-bilder/221-nachher.png, nachher prompt-log-bilder/222-nachher.png
+
+**Commit-Nachricht:** Prompt 222: Ausschnitt ohne schwarze Kanten

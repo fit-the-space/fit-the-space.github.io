@@ -187,18 +187,19 @@ function schnittPruefen(){ const k=state.kette, x=k.glieder.find(g=>g.id===k.wah
 function schnittZeigen(schnitte){
   const k=state.kette, x=k.glieder.find(g=>g.id===k.wahl), S=state.schritt==="anpassen"&&x&&x.op==="abziehen"?(schnitte||[]).filter(g=>g.id===x.id):[];
   if(!renderer||!S.length) return;
-  const farbe=new THREE.Color(cssColor("--ghost")), linie=new THREE.LineBasicMaterial({color:farbe,depthTest:false}), dazu=(o,n)=>{ o.renderOrder=n; group.add(o); };
-  const flaeche=op=>new THREE.MeshBasicMaterial({color:farbe,transparent:true,opacity:op,depthWrite:false,depthTest:false});
+  const farbe=new THREE.Color(cssColor("--ghost")), dazu=(o,n)=>{ o.renderOrder=n; group.add(o); };
+  /* Prompt 222: ohne Kantenlinien. Damit die Form räumlich bleibt, ist jede Seite je nach Richtung etwas heller oder dunkler. */
+  const flaeche=op=>new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:op,depthWrite:false,depthTest:false}), hell=farbe.r>0.4;
+  const toenen=G=>{ const n=G.getAttribute("normal"), c=new Float32Array(n.count*3); for(let i=0;i<n.count;i++){ const l=0.55*Math.max(0,n.getZ(i))+0.28*Math.abs(n.getX(i)), f=farbe.clone(); if(hell) f.multiplyScalar(0.55+0.8*l); else f.lerp(new THREE.Color(0xffffff),0.3*l); f.toArray(c,3*i); } G.setAttribute("color",new THREE.BufferAttribute(c,3)); return G; };
   const beispiel=group.children.filter(o=>o.userData.beispiel); for(const o of beispiel) o.visible=false; if(beispiel.length) $("legendGhost").hidden=true;
   for(const g of S){ const oben=g.achse==="z", u=g.x1-g.x0, w=oben?g.y1-g.y0:g.z1-g.z0, t=oben?g.z1-g.z0:g.y1-g.y0, mitte=[(g.x0+g.x1)/2,(g.y0+g.y1)/2,(g.z0+g.z1)/2];
     const legen=G=>{ if(!oben) G.rotateX(Math.PI/2); G.translate(...mitte); return G; };   // gebaut entlang z, bei „vorne“ nach y gekippt
-    if(g.rund){ /* Bohrungen sind klein: etwas über das Teil hinaus zeigen und beide Ränder kräftig zeichnen */
-      const r=u/2, l=t+Math.max(4,radius*0.08), dick=Math.max(0.25,radius/180), Z=new THREE.CylinderGeometry(r,r,l,40); Z.rotateX(Math.PI/2); dazu(new THREE.Mesh(legen(Z),flaeche(0.5)),4);
-      for(const e of [-1,1]){ const T=new THREE.TorusGeometry(r,dick,8,40); T.translate(0,0,e*l/2); dazu(new THREE.Mesh(legen(T),flaeche(0.9)),5); } }
+    if(g.rund){ // Bohrungen sind klein: etwas über das Teil hinaus zeigen
+      const r=u/2, l=t+Math.max(4,radius*0.08), Z=new THREE.CylinderGeometry(r,r,l,40); Z.rotateX(Math.PI/2); dazu(new THREE.Mesh(toenen(legen(Z)),flaeche(0.65)),4); }
     else { const r=Math.min(g.r,u/2,w/2), a=u/2, b=w/2, P=[], ecken=r>0.05?[[a-r,b-r,0],[r-a,b-r,1],[r-a,r-b,2],[a-r,r-b,3]]:[[a,b],[-a,b],[-a,-b],[a,-b]];
       for(const [cx,cy,n] of ecken){ if(n===undefined){ P.push(new THREE.Vector2(cx,cy)); continue; } for(let i=0;i<=5;i++){ const q=(n+i/5)*Math.PI/2; P.push(new THREE.Vector2(cx+r*Math.cos(q),cy+r*Math.sin(q))); } }
       const G=new THREE.ExtrudeGeometry(new THREE.Shape(P),{depth:t,bevelEnabled:false}); G.translate(0,0,-t/2); legen(G);
-      dazu(new THREE.Mesh(G,flaeche(0.42)),4); dazu(new THREE.LineSegments(new THREE.EdgesGeometry(G,40),linie),5); } }
+      dazu(new THREE.Mesh(toenen(G),flaeche(0.5)),4); } }
   $("legendSchnitt").hidden=false; $("schnittHinweis").hidden=!S.every(g=>g.nichts);
   draw();
 }
