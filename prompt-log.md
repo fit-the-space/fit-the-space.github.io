@@ -6643,3 +6643,27 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Screenshot:** prompt-log-bilder/234-nachher.png
 
 **Commit-Nachricht:** Prompt 234: Mit Gegenstand stehen oben nur noch die Maße
+
+## Prompt 235 – Spielkarten, Spielfiguren und Würfel für die Datenbank (19.12.2026)
+
+**Prompt:**
+> Gerne noch ein paar Bauteile in die Datenbank packen. Ein Stapel Spielkarten und ein paar Spielfiguren und ein Spielwürfel. Alles Standardgrößen.
+
+**Ergebnis:** Sechs neue Gegenstände, selbst gebaut, ohne Marken, Lizenz CC BY „FIT THE SPACE“, Kategorie „Gegenstände“:
+
+| Gegenstand | Maße |
+|---|---|
+| Spielkarten Skat (32 Karten) | 91 × 59 × 10 mm |
+| Spielkarten Poker (52 Karten) | 88,9 × 63,5 × 16 mm |
+| Spielfigur Kegel | Ø 12 mm, 24 mm hoch |
+| Spielfigur Männchen | 16 × 16 × 10 mm |
+| Schachfigur Bauer | Ø 30 mm, 50 mm hoch |
+| Spielwürfel 16 mm | 16 × 16 × 16 mm |
+
+Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur lokal, nicht im Repository). Hochladen macht Lioba selbst über das Administrator-Konto.
+
+**Geprüft:** Jedes Teil ist ein geschlossenes Stück ohne Löcher; alle sechs in der App geladen und eine Box mit Mulde darum gerechnet. Die Kartenhöhe ist ein typischer Wert und hängt von der Kartenstärke ab.
+
+**Screenshot:** prompt-log-bilder/235-spielteile.png
+
+**Commit-Nachricht:** Prompt 235: Spielkarten, Spielfiguren und Würfel für die Datenbank
