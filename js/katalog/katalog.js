@@ -114,7 +114,7 @@ const KATALOG = {
   "grenzen": {
     "beweglich":              {"glied": "ergebnis",  "text": "Alle Teile sind starr; bewegliche Teile, Federn und Mechanik sind nicht möglich.", "alternative": "aufgesteckte oder eingelegte Teile"},
     "ueber_bauraum":          {"glied": "ergebnis",  "text": "Das Bauteil ist größer als der Bauraum des Druckers.", "alternative": "kleiner machen oder in Schalen unterteilen"},
-    "freies_modellieren":     {"glied": "operation", "text": "Freies Modellieren, Skizzen und Ziehen an Flächen sind nicht möglich.", "alternative": "Operation aus dem Katalog"},
+    "freies_modellieren":     {"glied": "operation", "text": "Freies Modellieren, Skizzen und Ziehen an Flächen sind nicht möglich.", "alternative": "einen Bauschritt aus der Liste"},
     "keine_eingabe":          {"glied": "eingabe",   "text": "Die Anwendung erfindet keine Form; es fehlt eine Eingabe oder ein Grundkörper.", "alternative": "Maße eingeben oder Grundkörper wählen"},
     "feine_details":          {"glied": "operation", "text": "Details unter der Rechengenauigkeit gehen verloren, z. B. feine Gewinde.", "alternative": "Normteil-Bohrung statt Gewinde"},
     "lizenz_keine_aenderung": {"glied": "eingabe",   "text": "Die Lizenz des Modells erlaubt keine Änderung.", "alternative": "Modell mit CC0 oder CC BY"},

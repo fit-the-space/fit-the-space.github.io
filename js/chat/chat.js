@@ -20,7 +20,7 @@ function chatSenden(ort,feld){
   const text=feld.value.trim(); if(!text||chatWartet) return;
   if(text.length>KONFIG.wunschMax){ feld.setCustomValidity(`Höchstens ${KONFIG.wunschMax} Zeichen.`); feld.reportValidity(); return; }
   // Verlauf: die letzten Texte vor diesem Wunsch (ohne Ausfall-Hinweise)
-  const verlauf=state.chat.filter(m=>!m.ausfall&&m.text).slice(-KONFIG.verlaufMax).map(m=>({von:m.von,text:m.text}));
+  const verlauf=state.chat.filter(m=>!m.ausfall&&!m.limit&&m.text).slice(-KONFIG.verlaufMax).map(m=>({von:m.von,text:m.text}));
   state.chat.push({von:"du",text,ort}); feld.value=""; feldHoehe(feld); chatWartet=true; renderChat(); speichern();
   const nr=++chatNr; let stand=null; setTimeout(()=>{ stand=bauStand(); },300);   // erst nach dem laufenden Neuberechnen
   vermittlerFragen(text,verlauf,ort).then(r=>{
@@ -29,7 +29,7 @@ function chatSenden(ort,feld){
     if(r.ok&&ort==="anpassen") r.d._aenderung={text,textZahlen:zahlenAus(text),alteZahlen:zahlenAus(verlauf.map(m=>m.text).join(" "))};
     if(r.ok&&stand!==null&&stand!==bauStand()&&(state.kette.glieder.length||state.kette.eingaben.length)){
       antwortEintragen({von:"app",ort,text:"Du hast inzwischen selbst weitergebaut. Deshalb habe ich meinen Vorschlag noch nicht übernommen. Er würde deinen Bauplan ändern.",wartend:{d:r.d,text},gesprungen:ort==="wunsch"&&state.schritt!=="wunsch"},ort); return; }
-    antwortEintragen(r.ok?antwortVerarbeiten(r.d,ort,text):{von:"app",ort,ausfall:r.art==="ausfall",text:r.art==="ausfall"?ausfallText(r.versuche):r.text,versuche:r.versuche},ort);
+    antwortEintragen(r.ok?antwortVerarbeiten(r.d,ort,text):{von:"app",ort,ausfall:r.art==="ausfall",limit:r.art==="limit",text:r.art==="ausfall"?ausfallText(r.versuche):r.text,versuche:r.versuche},ort);
   });
 }
 function wartendenUebernehmen(m){ const i=state.chat.indexOf(m); if(chatWartet||i<0||!m.wartend) return; verlaufMerken(true); state.chat.splice(i,1); const n=antwortVerarbeiten(m.wartend.d,m.ort,m.wartend.text); if(m.ort==="wunsch"&&state.schritt!=="wunsch") n.gesprungen=true; antwortEintragen(n,m.ort); }
@@ -374,7 +374,7 @@ function ketteAufbauen(kv,erg,ablehnen,aend){
     else for(const e of k.eingaben) if(e.art==="netz") e.rolle="gegenstand"; }
   // Der Grundkörper muss zur Ausgangslage passen (z. B. keine Konsole für einen geladenen Gegenstand)
   if(grund.length&&LAGE_GRUND[kv.lage]&&!LAGE_GRUND[kv.lage].includes(grund[0].id)){ const L=AUSGANGSLAGEN.find(x=>x.id===kv.lage);
-    return ablehnen(KAT_B[grund[0].id].name,`${KAT_B[grund[0].id].name} passt nicht zur Ausgangslage „${L?L.name:kv.lage}“.`,`Stattdessen: ${LAGE_GRUND[kv.lage].map(id=>KAT_B[id].name).join(", ")}.`); }
+    return ablehnen(KAT_B[grund[0].id].name,`${KAT_B[grund[0].id].name} passt nicht zu „${L?L.name:kv.lage}“.`,`Stattdessen: ${LAGE_GRUND[kv.lage].map(id=>KAT_B[id].name).join(", ")}.`); }
   if(grund.length){ grundWaehlen(grund[0].id,"chat");
     if(!grundVon(state.kette)) return ablehnen(KAT_B[grund[0].id].name,`${KAT_B[grund[0].id].name} ist noch nicht verfügbar.`,ABLEHNEN_ALT); }
   // Halte-Art für einen Gegenstand: Die zugehörige Operation (z. B. Mulde am Boden beim Fuß) gehört immer dazu – wie bei der Wahl von Hand
@@ -455,6 +455,7 @@ function blaseApp(m,wo="wunsch"){
     k.addEventListener("click",()=>{ if(schrittErreichbar("anpassen")) schrittWechseln("anpassen"); else { const s=$("startChips"); if(s) s.scrollIntoView({behavior:"smooth",block:"center"}); } });
     a.appendChild(k); b.appendChild(a); return b; }
   const p=document.createElement("p"); p.textContent=m.text; b.appendChild(p);
+  if(m.limit&&m===state.chat[state.chat.length-1]){ const z=document.createElement("div"); z.className="chat-weiter"; const n=document.createElement("button"); n.type="button"; n.className="btn small primary"; n.textContent="Nochmal versuchen"; n.addEventListener("click",()=>nochmalSenden(m)); z.appendChild(n); b.appendChild(z); }   // Prompt 220
   if(m.wartend&&m===state.chat[state.chat.length-1]){ const z=document.createElement("div"); z.className="chat-weiter"; const n=document.createElement("button"); n.type="button"; n.className="btn small primary"; n.textContent="Vorschlag übernehmen"; n.addEventListener("click",()=>wartendenUebernehmen(m)); z.appendChild(n); b.appendChild(z); }
   if(m.suchbegriff){ const s=document.createElement("p"); s.className="chat-such"; s.innerHTML="<b>Suchbegriff:</b> "; s.appendChild(document.createTextNode(m.suchbegriff)); b.appendChild(s);
     // Prompt 69: gleich in der Online-Datenbank suchen

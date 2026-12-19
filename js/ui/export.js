@@ -32,7 +32,7 @@ function exportTeile(){
   // Aufbereitetes Netz ohne Grundkörper (Rolle „wird verändert“)
   const ne=netzEingabe(state.kette), nd=netzDaten(ne);
   if(!grund&&nd&&ne.rolle==="modell"&&current){ const r=nd.erg, g={basis:"netz",netz:nd,eingabe:ne,v:{},anzahl:ketteAnzahl(state.kette),nrn:[],kette:true,neu:geplant}, ops=JSON.stringify(state.kette.glieder.map(x=>[x.op||x.b,x.p]));
-    out.push({...g,key:"netz"+nd.name+ops,netzTeil:r?r.mesh:nd.netz,dims:r?r.dims:nd.dims});
+    out.push({...g,key:"netz"+nd.name+ops,netzTeil:r?r.mesh:nd.netz,dims:r?(b=>[b[1]-b[0],b[3]-b[2],b[5]-b[4]])(netzBox(r.mesh)):nd.dims});   // Prompt 220: nur das Teil, ohne den Deckel daneben
     for(const [i,t] of (r?r.teile:[]).entries()){ const n=druckNetz(t.mesh,"Boden unten"); out.push({...g,key:`netz${nd.name}${ops}:${i}`,netzTeil:t.mesh,teilTitel:t.name,dims:[n.w,n.d,n.h]}); } }
   return [...GEMERKT,...out];
 }
@@ -213,7 +213,7 @@ for(const [id,k] of [["farbeTeil","teil"],["farbeText","text"]]){ const i=$(id);
   i.addEventListener("input",()=>{ state.farben[k]=i.value; schedule(); }); }
 // Prompt 214: STL oder 3MF – die Erklärung stand bisher nur unten im Text „Hinweise zu Datei und Befestigung“
 { const [b,p]=infoKnopf("STL oder 3MF","STL: nur die Form, das öffnet jeder Slicer. 3MF: Beschriftung und Bauteile bleiben getrennt und haben eine eigene Farbe, gut für Druck in zwei Farben. Wenn du unsicher bist, nimm STL."); p.style.flexBasis="100%"; $("fmtInfo").replaceWith(b); b.parentElement.insertBefore(p,$("dl")); }
-$("teileInfo").replaceWith(...mitInfo($("teileTitel"),"Deine Bauteile","Ein Klick auf ein Bauteil lädt es herunter, schon in der richtigen Lage zum Drucken. Der große Knopf speichert alle zusammen, so wie sie auf dem Druckbett liegen. Was nicht auf ein Bett passt, kommt auf ein weiteres. „Merken und weiteres Bauteil bauen“ legt das Bauteil in die Liste und fängt ein neues an. Die Liste bleibt nur, solange die Seite offen ist.","teile"));
+$("teileInfo").replaceWith(...mitInfo($("teileTitel"),"Deine Bauteile","Ein Klick auf ein Bauteil lädt es herunter, schon in der richtigen Lage zum Drucken. Der große Knopf speichert alle zusammen, so wie sie auf dem Druckbett liegen. Was nicht auf ein Bett passt, kommt auf ein weiteres. „Merken und weiteres Bauteil bauen“ legt das Bauteil in die Liste und fängt ein neues an. Die Liste bleibt in diesem Browser gespeichert, auch nach dem Neuladen. „Neu beginnen“ leert sie.","teile"));
 
 /* Vorschau und Kennzahlen im Schritt Export: immer die gefüllten Druckbetten. false = kein Bauteil da (z. B. nur ein Gegenstand) */
 function exportAnsicht(){

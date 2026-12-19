@@ -6300,3 +6300,34 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Screenshot:** prompt-log-bilder/219-vorher.webp, 219-nachher.png
 
 **Commit-Nachricht:** Prompt 219: Konsole und Leiste ohne Stützen drucken
+
+## Prompt 220 – Die 14 kleinen Befunde aus dem Gesamttest (19.12.2026)
+
+**Prompt:**
+> Okay, dann jetzt weiter mit den kleinen Fehlern von eben.
+
+**Was sich geändert hat:**
+- Maße: Liste und Dateiname nennen bei einer geladenen STL mit Deckel nur das Teil selbst, und der Einlegedeckel steht mit seinem echten Maß da (Nr. 25, 26).
+- Hinweise: Leeres Maßfeld sagt „Keine Zahl“. Im Export gibt es keine falsche Warnung nach dem Merken. Passt eine Beschriftung nur kleiner, steht das direkt unter dem Regler (Nr. 27, 28, 30).
+- Wörter: „Ausgangslage“, „Etappe“ und „Operation“ sind aus den sichtbaren Texten verschwunden. Bei der Liste steht jetzt, dass sie das Neuladen übersteht (Nr. 29, 31, 36, 37).
+- Chat: „Nochmal versuchen“ gibt es auch, wenn zu viele Anfragen gestellt wurden (Nr. 32).
+- Ansicht: Filmtext in niedrigen Fenstern ganz lesbar, Druckermaß bricht nicht mehr um, Zwischentitel sind für Vorleseprogramme Überschriften (Nr. 33, 34, 35).
+- Konto: „Passwort vergessen“ hat den passenden Titel, der Cursor steht im E-Mail-Feld (Nr. 38).
+
+**Geprüft:** Alle 14 Punkte einzeln, dazu sieben Grundkörper am Laptop und am Handy (dunkel), Konsole ohne Fehler. Das Chat-Limit wurde nachgestellt, Vorleseprogramm und echtes Handy nicht ausprobiert.
+
+**Entscheidung:** Die Queransicht des Films am Handy bleibt unverändert (Wunsch aus Prompt 208), angepasst sind nur niedrige Fenster am Computer.
+
+**Betroffene Dateien:** js/ui (export, formular, pruefung, schritte, drucker, kette-liste, info), js/chat/chat.js, js/konto/konto.js, js/operationen/operationen.js, js/katalog/katalog.js, js/geometrie/schrift.js, js/boxen/grundform.js, css/style.css, css/startbild.css, index.html, docs/gesamttest.md
+
+**Screenshot:** prompt-log-bilder/220-vorher.png, 220-nachher.png
+
+**Commit-Nachricht:** Prompt 220: Die 14 kleinen Befunde aus dem Gesamttest
+
+### Etappe: Unabhängiger Gesamttest und Behebung (Prompts 216–220, 19.12.2026)
+
+**Ziel:** Die ganze App unabhängig prüfen und die Funde beheben.
+**Ergebnis:** Alle 38 Befunde sind behoben, dazu die Drucklage von Konsole und Leiste.
+**Schlüssel-Prompt:** Nr. 216 – der Klicktest fand Fehler, die in den einzelnen Prüfungen davor nicht auffielen.
+**Schwierigkeiten:** Die falsche Drucklage fand nicht der Gesamttest, sondern Lioba beim Benutzen. Einige Korrekturen brachten neue kleine Fehler mit, die erst das Nachtesten zeigte.
+**Präsentationstauglich:** ja, Vorher-nachher-Bild aus Prompt 219

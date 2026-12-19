@@ -19,7 +19,7 @@ function zahlKorrigiert(roh,alt,min,max,u,ganz){
   const t=String(roh).trim(), x=parseFloat(t.replace(",","."));
   if(!t||!isFinite(x)) return {wert:alt,grund:`Keine Zahl – es bleibt bei ${zahlText(alt,u)}.`};
   if(x<min) return {wert:min,grund:`Mindestens ${zahlText(min,u)} – auf ${zahlText(min,u)} gesetzt.`};
-  if(x>max) return {wert:max,grund:`Höchstens ${zahlText(max,u)} – auf ${zahlText(max,u)} gesetzt.`};
+  if(x>max) return {wert:max,ueber:true,grund:`Höchstens ${zahlText(max,u)} – auf ${zahlText(max,u)} gesetzt.`};
   if(ganz&&Math.round(x)!==x){ const r=Math.min(max,Math.max(min,Math.round(x))); return {wert:r,grund:`Nur ganze Zahlen – auf ${zahlText(r,u)} gesetzt.`}; }
   return {wert:x,grund:null};
 }
@@ -44,7 +44,7 @@ function tippMerken(i,v){ const T=HALTERUNGEN[state.type], R=T?T.fields.filter(f
 function zahlFeld(i,{alt,min,max,u="mm",ganz=false,uebernehmen,bau=null}){
   i.addEventListener("input",()=>{ if(zahlHinweis&&zahlHinweis.id===i.id){ zahlHinweis=null; zahlHinweisZeigen(); } });
   const fertig=()=>{ if(felderNeu) return; tippFeld=null; const k=zahlKorrigiert(i.value,alt(),min,max,u,ganz), g=bau&&bauGrenze(bau);
-    if(k.grund&&g&&k.wert===max&&max>g) k.grund=`Mehr als ${zahlText(max,u)} rechnet die App nicht – auf ${zahlText(max,u)} gesetzt. Für deinen Drucker ist auch das zu groß, siehe gelben Hinweis.`;
+    if(k.ueber&&g&&max>g) k.grund=`Mehr als ${zahlText(max,u)} rechnet die App nicht – auf ${zahlText(max,u)} gesetzt. Für deinen Drucker ist auch das zu groß, siehe gelben Hinweis.`;
     i.value=String(Math.round(k.wert*10)/10); zahlHinweisSetzen(i,k.grund); uebernehmen(k.wert); };
   i.addEventListener("change",fertig); i.addEventListener("blur",()=>{ if(tippFeld&&tippFeld.id===i.id) fertig(); });   // nach dem Neuzeichnen meldet der Browser kein change
   i.addEventListener("keydown",ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); i.blur(); } });
@@ -115,8 +115,17 @@ function felderZeichnen(box,felder){
 /* Prompt 56: Passt das Teil nicht auf den Drucker, wird das zu große Maß gelb, und direkt darunter steht der gelbe Balken mit der
    Erklärung zum Aufklappen. Die gleiche Zeile der Laufenden Prüfung (li.bett) ist dann versteckt. Liegt es an keinem sichtbaren
    Maß (Netz, Deckel daneben, zugeklappte Karte), bleibt sie dort stehen. Läuft nach jedem Zeichnen und jeder Berechnung. */
+/* Prompt 220: Passt die Beschriftung nur kleiner, steht das direkt unter dem Regler „Schriftgröße“. Ist der Regler zugeklappt, bleibt
+   der Hinweis bei den anderen unter dem Bauplan. */
+function schriftHinweis(){
+  for(const e of document.querySelectorAll(".schrift-hinweis")) e.remove();
+  const m=current&&current.model, w=$("warn"), s=m&&m.schriftKlein; if(!s) return;
+  const i=document.getElementById(`f-${state.type}-th`), da=i&&i.closest(".slider"), rest=m.warn.filter(x=>!da||x!==s.text);
+  w.textContent=rest.join(" "); w.hidden=!rest.length;
+  if(da){ const p=document.createElement("p"); p.className="hint schrift-hinweis"; p.textContent=`Gebaut mit ${mmDE(s.ist)} mm – größer passt der Text nicht auf die Fläche.`; da.after(p); }
+}
 let massOffen=false;
-function massWarnung(){
+function massWarnung(){ schriftHinweis();
   for(const e of document.querySelectorAll(".mass-alert")) e.remove();
   const bett=current&&current.model&&(current.model.alerts||[]).find(a=>a.id==="bett"), v=state.v[state.type]||{}, A=BAU_ACHSEN[state.type]||{}, zuGross={};
   if(bett){ const b=state.bed, xy=Object.keys(A).filter(k=>A[k]==="xy").sort((p,q)=>v[q]-v[p]);

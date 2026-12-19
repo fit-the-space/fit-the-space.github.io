@@ -24,11 +24,11 @@ function kontoOeffnen(bereich,zurueck=false){
   if(!$("konto").open) $("konto").showModal(); kontoZeichnen();
   if(DB.sitzung&&!KONTO.wiederher) kontoTun("Wird geladen …",kontoLaden);
   else if(!KONTO.registrieren) dbRegistrierungOffen().then(an=>{ if(!an) return; KONTO.registrieren=true;
-    const w=document.querySelector("#konto .konto-wege"); if(w&&!DB.sitzung&&KONTO.form==="anmelden"&&!KONTO.laeuft) w.prepend(kontoKnopf("Neues Konto anlegen",()=>{ KONTO.form="neu"; KONTO.meldung=""; kontoZeichnen(); },"konto-link")); }).catch(()=>{});   // nur den Knopf ergänzen, Eingetipptes bleibt stehen
+    const w=document.querySelector("#konto .konto-wege"); if(w&&!DB.sitzung&&KONTO.form==="anmelden"&&!KONTO.laeuft) w.prepend(kontoKnopf("Neues Konto anlegen",()=>kontoFormular("neu"),"konto-link")); }).catch(()=>{});   // nur den Knopf ergänzen, Eingetipptes bleibt stehen
 }
 function kontoZeichnen(){
   const w=$("kontoInhalt"); w.innerHTML="";
-  $("kontoTitel").textContent=KONTO.wiederher?"Neues Passwort":DB.sitzung?"Datenbank":"Anmelden";
+  $("kontoTitel").textContent=KONTO.wiederher?"Neues Passwort":DB.sitzung?"Datenbank":({neu:"Neues Konto anlegen",mail:"Passwort vergessen"})[KONTO.form]||"Anmelden";
   const m=el("p","konto-meldung"+(KONTO.fehler?" fehler":""),KONTO.meldung); m.setAttribute("role",KONTO.fehler?"alert":"status");
   if(KONTO.wiederher) return w.append(kontoPasswortForm(),m);
   if(!DB.sitzung) return w.append(...kontoAnmeldung(),m);
@@ -38,6 +38,8 @@ function kontoZeichnen(){
 }
 
 /* ---------- Anmelden, Registrieren, Passwort ---------- */
+// Prompt 220: Nach dem Wechsel steht der Cursor im E-Mail-Feld statt auf „Schließen“
+function kontoFormular(form){ KONTO.form=form; KONTO.meldung=""; KONTO.fehler=false; kontoZeichnen(); const i=document.querySelector("#konto .konto-form input"); if(i) i.focus(); }
 const kontoPasswortGut=p=>{ if(p.length<10) throw new Error("Das Passwort ist zu kurz. Nimm mindestens 10 Zeichen."); };
 function kontoFeld(name,typ,auto,wert=""){ const l=el("label","konto-feld",name), i=el("input"); i.type=typ; i.autocomplete=auto; i.required=true; i.value=wert; i.maxLength=typ==="password"?72:254; if(auto==="new-password") i.minLength=10; l.appendChild(i); return [l,i]; }
 function kontoAnmeldung(){
@@ -51,7 +53,7 @@ function kontoAnmeldung(){
     if(mail) return kontoTun("Wird geschickt …",async()=>{ await dbPasswortMail(e); KONTO.form="anmelden"; return "Gibt es zu dieser Adresse ein Konto, ist jetzt eine Mail mit einem Link unterwegs."; });
     if(neu) return kontoTun("Konto wird angelegt …",async()=>{ kontoPasswortGut(p); const a=await dbRegistrieren(e,p); KONTO.form="anmelden"; if(a&&a.access_token){ dbSitzung(a); await kontoLaden(); return "Dein Konto ist angelegt."; } return "Fast fertig: Klick auf den Link in der Mail, die wir dir geschickt haben. Danach kannst du dich anmelden."; });
     kontoTun("Wird angemeldet …",async()=>{ await dbAnmelden(e,p); if(KONTO.zurueck){ KONTO.zurueck=false; KONTO.teile=null; $("konto").close(); setTimeout(renderAll); return; } await kontoLaden(); }); });
-  const wahl=el("div","konto-wege"), weg=(text,form)=>wahl.appendChild(kontoKnopf(text,()=>{ KONTO.form=form; KONTO.meldung=""; kontoZeichnen(); },"konto-link"));
+  const wahl=el("div","konto-wege"), weg=(text,form)=>wahl.appendChild(kontoKnopf(text,()=>kontoFormular(form),"konto-link"));
   if(KONTO.form!=="anmelden") weg("Zur Anmeldung","anmelden"); else { if(KONTO.registrieren) weg("Neues Konto anlegen","neu"); weg("Passwort vergessen","mail"); }
   return [el("p","hint",mail?"Wir schicken dir einen Link für ein neues Passwort.":"Mit Konto kannst du fertige Teile laden und eigene Projekte speichern. Alles andere geht auch ohne."),f,wahl];
 }

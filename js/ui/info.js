@@ -5,6 +5,8 @@
 const infoOffen=new Set();
 let infoNr=0;
 // Liefert [knopf, text]; „zu“ ist der Name für Vorleseprogramme, „key“ unterscheidet gleichnamige Felder
+// Prompt 220: Zwischentitel auch für Vorleseprogramme als Überschrift
+function ueberschrift(el,ebene=2){ el.setAttribute("role","heading"); el.setAttribute("aria-level",ebene); }
 function infoKnopf(zu,text,key=zu){
   const p=document.createElement("p"); p.className="hint info-text"; p.id="info-"+(++infoNr); p.textContent=text;
   const b=document.createElement("button"); b.type="button"; b.className="info-knopf"; b.textContent="i"; b.setAttribute("aria-label",`Info: ${zu}`); b.setAttribute("aria-controls",p.id);

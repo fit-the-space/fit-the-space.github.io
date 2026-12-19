@@ -118,7 +118,7 @@ function schriftModel(model,p,warn){
   const fw=S.u1-S.u0, fh=S.z1-S.z0, maxTh=Math.floor(2*Math.min(fh/hAll,fw/wAll))/2;
   let th=p.th;
   if(th>maxTh){ if(maxTh<3){ warn.push("Für die Beschriftung ist auf dieser Fläche zu wenig Platz. Text kürzen, eine andere Fläche wählen oder das Bauteil größer machen."); return; }
-    th=maxTh; warn.push(`Schriftgröße auf ${mmDE(th)} mm verkleinert, damit die Beschriftung auf die Fläche passt.`); }
+    th=maxTh; const text=`Schriftgröße auf ${mmDE(th)} mm verkleinert, damit die Beschriftung auf die Fläche passt.`; warn.push(text); model.schriftKlein={ist:th,text}; }
   const tw=wAll*th, thh=hAll*th, uc=(S.u0+S.u1)/2, zmin=S.z0+thh/2, zmax=S.z1-thh/2;
   let zc=Math.max(zmin,Math.min(zmax,(S.z0+S.z1)/2+(+p.lage||0)));
   // Freizuhaltenden Stellen ausweichen: nächstgelegene freie Höhe

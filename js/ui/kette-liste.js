@@ -13,7 +13,7 @@ function ketteKurzZeichnen(box){
   const grenzen=[...(k.chatGrenzen||[]).map(f=>({...f,kopf:"Grenze vom Chat"})),...pk.fehler.filter(f=>!f.warnung&&(k.eingaben.length||k.glieder.length))];
   if(!teile.length&&!grenzen.length) return;
   const z=document.createElement("div"); z.className="kette-kurz-zeile";
-  const t=document.createElement("span"); t.className="group-label"; t.textContent="Dein Bauplan"; z.appendChild(t);
+  const t=document.createElement("span"); t.className="group-label"; ueberschrift(t); t.textContent="Dein Bauplan"; z.appendChild(t);
   teile.forEach((p,i)=>{ if(i){ const a=document.createElement("span"); a.className="kurz-pfeil"; a.setAttribute("aria-hidden","true"); a.textContent="→"; z.appendChild(a); }
     const s=document.createElement("span"); s.className="kurz-glied"+(typeof chatNeu!=="undefined"&&chatNeu.has(p.id)?" neu":""); s.textContent=p.text; z.appendChild(s); });
   if(teile.length&&schrittErreichbar("anpassen")){ const b=document.createElement("button"); b.type="button"; b.className="btn small"; b.textContent="Bearbeiten"; b.addEventListener("click",()=>schrittWechseln("anpassen")); z.appendChild(b); }
@@ -69,7 +69,7 @@ function ketteZeichnen(box,voll){
      „Ausgangslage: …“ sagten nur, was man im Schritt Wunsch schon gewählt hat. Im Schritt Wunsch bleibt die Überschrift. */
   if(!voll) box.appendChild(kopf);
 
-  const gruppe=txt=>{ const s=document.createElement("span"); s.className="group-label"; s.textContent=txt; box.appendChild(s); };
+  const gruppe=txt=>{ const s=document.createElement("span"); s.className="group-label"; ueberschrift(s); s.textContent=txt; box.appendChild(s); };
   const liste=()=>{ const ol=document.createElement("ol"); ol.className="glieder"; box.appendChild(ol); return ol; };
 
   // Eingaben
@@ -86,7 +86,7 @@ function ketteZeichnen(box,voll){
   // Operationen und Bausteine
   /* Prompt 138: „Bauschritte“ statt „Operationen · Reihenfolge zählt“. Die Erklärung zur Reihenfolge steht nur dann hinter
      dem „i“, wenn sie wirklich etwas ändert (reihenfolgeWichtig in kette.js). */
-  if(voll&&reihenfolgeWichtig(k)){ const s=document.createElement("span"); s.className="group-label"; s.textContent="Bauschritte";
+  if(voll&&reihenfolgeWichtig(k)){ const s=document.createElement("span"); s.className="group-label"; ueberschrift(s); s.textContent="Bauschritte";
     const [z,ip]=mitInfo(s,"Bauschritte","Diese Schritte verändern das Modell nacheinander, von oben nach unten. Beispiel: Erst „Dicker oder dünner“, dann eine Bohrung ausschneiden – die Bohrung behält ihr Maß. Umgekehrt wird auch die Bohrung um den Betrag enger oder weiter. Mit ↑ ↓ stellst du die Reihenfolge um.","bauschritte");
     box.append(z,...(ip?[ip]:[])); }
   else gruppe("Bauschritte");
@@ -263,7 +263,7 @@ function katalogZeichnen(){
   let leer=true; const mehrere=gruppen.filter(([,l])=>l.length).length>1;
   for(const [titel,liste] of gruppen){ if(!liste.length) continue; leer=false;
     // Prompt 173: Die Auswahl steht schon unter „Bauschritte“ – Überschriften nur, wenn es mehrere Gruppen gibt
-    if(mehrere){ const s=document.createElement("span"); s.className="group-label"; s.textContent=titel; box.appendChild(s); }
+    if(mehrere){ const s=document.createElement("span"); s.className="group-label"; ueberschrift(s,3); s.textContent=titel; box.appendChild(s); }
     const w=document.createElement("div"); w.className="chips";
     for(const [id,E,art] of liste){ const b=document.createElement("button"); b.type="button"; b.className="chip"; b.title=E.hint||"";
       b.innerHTML=symbol(id); const t=document.createElement("span"); t.textContent=E.name; b.appendChild(t);

@@ -8,10 +8,10 @@
 
 /* ---------- Kette: Operationen ergänzen, prüfen, beschriften ---------- */
 function opMoeglich(id){
-  const k=state.kette, g=grundVon(k), ne=netzEingabe(k), O=KATALOG.operationen[id]; if(!O||!O.bereit) return "Kommt in einer späteren Etappe";
-  if(O.braucht.includes("netzModell")&&!(ne&&ne.rolle==="modell"&&!g)) return "Braucht ein Modell (Ausgangslage „Modell ändern“)";
+  const k=state.kette, g=grundVon(k), ne=netzEingabe(k), O=KATALOG.operationen[id]; if(!O||!O.bereit) return "Kommt später";
+  if(O.braucht.includes("netzModell")&&!(ne&&ne.rolle==="modell"&&!g)) return "Braucht ein Modell (im Schritt Wunsch: „Modell ändern“)";
   if(O.braucht.includes("netzModell")&&!netzPasst(id).ok) return netzPasst(id).grund;
-  if(O.braucht.includes("netzGegenstand")&&!(ne&&ne.rolle==="gegenstand")) return "Braucht einen geladenen Gegenstand (Ausgangslage „Bauteil für einen Gegenstand“)";
+  if(O.braucht.includes("netzGegenstand")&&!(ne&&ne.rolle==="gegenstand")) return "Braucht einen Gegenstand (Foto, Scan oder STL)";
   if(O.nurFuer&&!(g&&O.nurFuer.includes(g.b))) return g?`Passt nicht zu ${KAT_B[g.b].name}`:"Braucht einen Grundkörper";
   if(O.braucht.includes("netz")&&!ne) return "Braucht einen Scan oder eine STL";
   if(O.braucht.includes("teil")&&!g&&!(ne&&ne.rolle==="modell")) return "Braucht einen Grundkörper oder ein Modell";
@@ -43,7 +43,7 @@ function opHinzufuegen(id,h="du"){
   if(!x){ x={id:"g"+(++k.n),op:id,h,p:{}}; k.glieder.push(x); }
   k.wahl=x.id; ketteMeldung=""; renderAll();
 }
-function opPruefen(x,k){ const grund=opMoeglich(x.op); return grund?{text:`${KATALOG.operationen[x.op].name}: ${grund}.`,alternative:"Bauschritt entfernen oder die Ausgangslage ändern."}:null; }
+function opPruefen(x,k){ const grund=opMoeglich(x.op); return grund?{text:`${KATALOG.operationen[x.op].name}: ${grund}.`,alternative:"Bauschritt entfernen oder im Schritt Wunsch neu wählen."}:null; }
 function opText(x){ const O=KATALOG.operationen[x.op]; if(!O) return x.op; const w=opWerte(x), n=v=>mmDE(Math.round(v*10)/10);
   if(x.op==="strecken"){ const s=current&&current.streckInfo; return s?`Strecken · ${s.achsName} ${n(s.alt)} → ${n(s.neu)} mm${s.weitere&&s.weitere.length?" · auch "+s.weitere.join(", "):""}`:"Strecken"; }
   if(x.op==="gegenstueck") return `Mulde am Boden · ${Math.round(w.tiefe)} % tief, Spiel ${n(w.spiel)} mm`;
@@ -235,7 +235,7 @@ function grundformenErkennen(m,nd,x){
   if(kb){ ebene={ax,pos:kb.mitte}; info.push([true,`Schnittebene: in ${ACHS_NAME[ax]} gleichbleibender Querschnitt über ${n(kb.laenge)} mm (${n(kb.von-b[2*ax])} bis ${n(kb.bis-b[2*ax])} mm), Mitte bei ${n(kb.mitte-b[2*ax])} mm – dort lässt sich strecken, ohne Bohrungen zu verzerren`]); }
   else info.push([false,`Schnittebene: in ${ACHS_NAME[ax]} kein gleichbleibender Bereich`,"Strecken würde hier Rundungen oder Bohrungen verzerren."]);
   const L=(x&&x.p&&x.p.bohrungen)||[];
-  if(!L.length) info.push([true,nd&&lageVon(state.kette)==="modell"?"Bohrungen: in der Vorschau auf die Innenwand einer Bohrung klicken":"Bohrungen anklicken geht bei der Ausgangslage „Modell ändern“"]);
+  if(!L.length) info.push([true,nd&&lageVon(state.kette)==="modell"?"Bohrungen: in der Vorschau auf die Innenwand einer Bohrung klicken":"Bohrungen anklicken geht nur bei „Modell ändern“"]);
   L.forEach((B,i)=>{ const a=B.achse.map(Math.abs), k=a.indexOf(Math.max(...a)), gerade=a[k]>0.98;
     info.push([true,`Bohrung ${i+1}: Ø ${n(B.r*2)} mm, Achse ${gerade?ACHS_NAME[k]:"schräg"}`]); });
   return {info,ebene};

@@ -46,20 +46,20 @@ Chat und Wege, Design und Bedienbarkeit. Danach hat Claude die wichtigsten Funde
 | 22 | mittel, **behoben (Prompt 218)** | Handy: Regler sind nur 16 Pixel hoch, empfohlen sind 44. | ja | css/style.css:71, 755 |
 | 23 | mittel, **behoben (Prompt 218)** | Handy quer: Es erscheint die Laptop-Ansicht mit kleinen Knöpfen. | nein | css/style.css:212, 755 |
 | 24 | mittel, **behoben (Prompt 218)** | Kasten in 844 bis 960 Pixel breiten Fenstern: Hinweis zum Drehen und Legende liegen übereinander. | ja | css/style.css:92 |
-| 25 | klein | Geladene STL mit Deckel: Maß in Liste und Dateiname zählt den Deckel mit. | nein | js/ui/export.js:35 |
-| 26 | klein | Box mit Stapelrand und Deckel: Maß des Deckels in der Liste stimmt nicht. | nein | js/ui/export.js:31 |
-| 27 | klein | Maßfeld steht auf 400 und wird geleert: Die Meldung spricht von „mehr als 400 mm“. | nein | js/ui/formular.js:39 |
-| 28 | klein | Nach dem Merken direkt zum Export: gelbe Warnung „es fehlt eine Eingabe“, obwohl die Liste stimmt. | nein | js/ui/pruefung.js:89 |
-| 29 | klein | „Die Liste bleibt nur, solange die Seite offen ist“ stimmt nicht mehr, sie übersteht das Neuladen. | im Code | js/ui/export.js:212 |
-| 30 | klein | Schild mit langem Namen: Der Regler zeigt 14 mm, gebaut werden 5,5 mm. Der Hinweis liegt unter dem Bildrand. | nein | js/geometrie/schrift.js:121 |
-| 31 | klein | Meldung nennt die „Ausgangslage“, die in der App nirgends so heißt. | nein | js/operationen/operationen.js:12, 14 |
-| 32 | klein | Chat am Minutenlimit: kein Knopf „Nochmal versuchen“. | nein | js/chat/chat.js:399 |
-| 33 | klein | Film bei niedrigem Fenster: zweite Textzeile abgeschnitten. | nein | css/startbild.css:69 |
-| 34 | klein | „Eingaben“, „Bauschritte“ und andere sind für Vorleseprogramme keine Überschriften. | nein | index.html |
-| 35 | klein | Druckerzeile auf 320 Pixel: Das Maß bricht mitten in der Zeile um. | nein | css/style.css:492 |
-| 36 | klein | „In den nächsten Etappen“: „Etappe“ ist laut Wortliste nur intern. | nein | js/ui/schritte.js:214 |
-| 37 | klein | Grenze im Chat nennt „Operation“, ein nicht erlaubtes Wort. | nein | js/katalog/katalog.js:117 |
-| 38 | klein | „Passwort vergessen“: Titel bleibt „Anmelden“, der Cursor springt auf „Schließen“. | nein | js/konto/konto.js:29–58 |
+| 25 | klein, **behoben (Prompt 220)** | Geladene STL mit Deckel: Maß in Liste und Dateiname zählt den Deckel mit. | nein | js/ui/export.js:35 |
+| 26 | klein, **behoben (Prompt 220)** | Box mit Stapelrand und Deckel: Maß des Deckels in der Liste stimmt nicht. | nein | js/ui/export.js:31 |
+| 27 | klein, **behoben (Prompt 220)** | Maßfeld steht auf 400 und wird geleert: Die Meldung spricht von „mehr als 400 mm“. | nein | js/ui/formular.js:39 |
+| 28 | klein, **behoben (Prompt 220)** | Nach dem Merken direkt zum Export: gelbe Warnung „es fehlt eine Eingabe“, obwohl die Liste stimmt. | nein | js/ui/pruefung.js:89 |
+| 29 | klein, **behoben (Prompt 220)** | „Die Liste bleibt nur, solange die Seite offen ist“ stimmt nicht mehr, sie übersteht das Neuladen. | im Code | js/ui/export.js:212 |
+| 30 | klein, **behoben (Prompt 220)** | Schild mit langem Namen: Der Regler zeigt 14 mm, gebaut werden 5,5 mm. Der Hinweis liegt unter dem Bildrand. | nein | js/geometrie/schrift.js:121 |
+| 31 | klein, **behoben (Prompt 220)** | Meldung nennt die „Ausgangslage“, die in der App nirgends so heißt. | nein | js/operationen/operationen.js:12, 14 |
+| 32 | klein, **behoben (Prompt 220)** | Chat am Minutenlimit: kein Knopf „Nochmal versuchen“. | nein | js/chat/chat.js:399 |
+| 33 | klein, **behoben (Prompt 220)** | Film bei niedrigem Fenster: zweite Textzeile abgeschnitten. | nein | css/startbild.css:69 |
+| 34 | klein, **behoben (Prompt 220)** | „Eingaben“, „Bauschritte“ und andere sind für Vorleseprogramme keine Überschriften. | nein | index.html |
+| 35 | klein, **behoben (Prompt 220)** | Druckerzeile auf 320 Pixel: Das Maß bricht mitten in der Zeile um. | nein | css/style.css:492 |
+| 36 | klein, **behoben (Prompt 220)** | „In den nächsten Etappen“: „Etappe“ ist laut Wortliste nur intern. | nein | js/ui/schritte.js:214 |
+| 37 | klein, **behoben (Prompt 220)** | Grenze im Chat nennt „Operation“, ein nicht erlaubtes Wort. | nein | js/katalog/katalog.js:117 |
+| 38 | klein, **behoben (Prompt 220)** | „Passwort vergessen“: Titel bleibt „Anmelden“, der Cursor springt auf „Schließen“. | nein | js/konto/konto.js:29–58 |
 
 **Nur Lioba:** Die Datenschutzseite ist öffentlich, aber als „Entwurf“ markiert. Name, Anschrift, E-Mail und der Vertragspartner bei Supabase sind Platzhalter (datenschutz.html:21–47).
 

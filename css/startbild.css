@@ -67,6 +67,8 @@
 @media (max-width:480px){ .start-knoepfe .btn{flex:1 1 0;min-width:0;padding:10px 8px;font-size:12px} #filmPause{min-width:0} }
 @media (max-width:360px){ .start-film .start-knoepfe .btn{padding:10px 4px;font-size:11px} #filmLos{flex-grow:1.3} .start-kopf p{font-size:14px} .gross .comic-text{font-size:13px;padding:7px 10px} .gross .comic-play{top:44px;width:52px;height:52px;font-size:20px} .startbild>.start-film{padding-top:10px} .film-wahl{gap:6px} .film-bild svg{height:36px} .film-bild span{padding:4px 2px} }
 @media (max-height:480px){ .film-wahl{display:none} .film-rahmen{width:min(100%,calc((100dvh - 150px)*16/9))} .film-text{min-height:0} }
+/* Prompt 220: niedriges Fenster am Computer – Film etwas kleiner, damit der Text ganz zu sehen ist. Das Handy quer bleibt, wie es ist. */
+@media (max-height:480px) and (pointer:fine){ .startbild>.start-film{gap:8px;padding-top:12px} .film-rahmen{min-width:0;width:min(100%,calc((100dvh - 236px)*16/9))} .film-text{font-size:16px;max-width:none} }
 
 /* Prompt 208 (Variante C): Am Handy hochkant steht der Film oben, darunter Text und Szenen, dann die Auswahl „Alle Filme“.
    Die Bilder der Auswahl füllen den freien Platz. Handy quer bleibt unverändert (deshalb min-height). Der Text hält Platz für

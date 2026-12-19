@@ -10,12 +10,14 @@ const alleDrucker=()=>[...DRUCKER_VORLAGEN,...drucker.eigene];
 const aktuellerDrucker=()=>drucker.gewaehlt&&(drucker.gewaehlt.id==="eigen"?drucker.gewaehlt:alleDrucker().find(d=>d.id===drucker.gewaehlt.id))||null;
 function druckerSpeichern(){ try{ localStorage.setItem(DRUCKER_SPEICHER,JSON.stringify({gewaehlt:drucker.gewaehlt,eigene:drucker.eigene})); }catch(e){} }
 function druckerSetzen(d){ drucker.gewaehlt=d; const a=aktuellerDrucker(); state.bed=a?{x:a.x,y:a.y,z:a.z}:{x:DRUCKBETT,y:DRUCKBETT,z:DRUCKBETT}; druckerSpeichern(); renderDrucker(); schedule(); }
+// Prompt 220: Das Maß bricht nicht mitten in der Zeile um
+function druckerZeigen(){ for(const el of document.querySelectorAll(".drucker-name")){ const [n,...m]=druckerText().split(" · ").reverse(), s=document.createElement("span"); s.className="drucker-mass"; s.textContent=n; el.replaceChildren(m.reverse().join(" · ")+" · ",s); } }
 const druckerText=()=>{ const a=aktuellerDrucker(), b=state.bed; return `${a?a.name:"Kein Drucker gewählt"} · ${mmDE(b.x)} × ${mmDE(b.y)} × ${mmDE(b.z)} mm`; };
 // Beim Start: gewählten Drucker anwenden
 { const a=aktuellerDrucker(); if(a) state.bed={x:a.x,y:a.y,z:a.z}; }
 
 function renderDrucker(){
-  for(const el of document.querySelectorAll(".drucker-name")) el.textContent=druckerText();
+  druckerZeigen();
   for(const b of document.querySelectorAll(".drucker-aendern")){ b.setAttribute("aria-expanded",String(drucker.offen)); b.textContent=drucker.offen?"Fertig":aktuellerDrucker()?"Ändern":"Drucker wählen"; }
   const box=$("druckerWahl"); box.hidden=!drucker.offen; if(!drucker.offen) return;
   box.innerHTML="";
@@ -30,7 +32,7 @@ function renderDrucker(){
       x.addEventListener("click",()=>{ drucker.eigene=drucker.eigene.filter(e=>e!==d); if(drucker.gewaehlt&&drucker.gewaehlt.id===d.id) drucker.gewaehlt=null; druckerSetzen(drucker.gewaehlt); });
       li.appendChild(x); }
     return li; };
-  const titel=(t,zu=box)=>{ const h=document.createElement("span"); h.className="group-label"; h.textContent=t; zu.appendChild(h); };
+  const titel=(t,zu=box)=>{ const h=document.createElement("span"); h.className="group-label"; ueberschrift(h,3); h.textContent=t; zu.appendChild(h); };
   /* Prompt 134: Eigene Maße stehen gleich oben unter der Druckerzeile (eingeklappt), damit „Fertig“ und „Speichern“
      zusammen zu sehen sind. Vorlagen je Hersteller in einem eigenen Kasten. */
   const HERSTELLER=["Bambu Lab","Prusa","Creality","Anycubic","Elegoo"], hersteller=d=>HERSTELLER.find(x=>d.name.startsWith(x+" "))||"";
@@ -51,7 +53,7 @@ function renderDrucker(){
   const wert={...state.bed};
   for(const [k,l] of [["x","Länge"],["y","Breite"],["z","Höhe"]]){ const lab=document.createElement("label"); lab.className="num"; lab.textContent=l;
     const w=document.createElement("span"); w.className="inp"; w.dataset.u="mm"; const i=document.createElement("input"); i.type="number"; i.min=50; i.max=1000; i.step=1; i.value=wert[k]; i.inputMode="decimal"; i.id="drucker-eigen-"+k;
-    const setze=x=>{ wert[k]=x; drucker.gewaehlt={id:"eigen",name:"Eigene Maße",...wert}; state.bed={...wert}; druckerSpeichern(); for(const el of document.querySelectorAll(".drucker-name")) el.textContent=druckerText(); schedule(); };
+    const setze=x=>{ wert[k]=x; drucker.gewaehlt={id:"eigen",name:"Eigene Maße",...wert}; state.bed={...wert}; druckerSpeichern(); druckerZeigen(); schedule(); };
     i.addEventListener("input",()=>{ const x=parseFloat(i.value); if(isFinite(x)&&x>=50) setze(Math.min(1000,x)); });
     zahlFeld(i,{alt:()=>wert[k],min:50,max:1000,uebernehmen:x=>{ if(x!==wert[k]) setze(x); }});   /* Prompt 157 */
     w.appendChild(i); lab.appendChild(w); nums.appendChild(lab); }

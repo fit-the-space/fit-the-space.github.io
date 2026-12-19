@@ -86,7 +86,10 @@ function zeigePruefung(model,mesh,v,extra){
   const listen=document.querySelectorAll(".pruefung"), offen=new Set([...document.querySelectorAll(".pruefung details[open]")].map(d=>d.dataset.id));
   const zeilen=[], mmT=x=>mmDE(x); let bettZeile="";
   // Kette selbst
-  const pk=pruefeKette(state.kette); for(const f of pk.fehler) zeilen.push([false,f.text,f.alternative,knopfKette(f)]);
+  const pk=pruefeKette(state.kette);
+  // Prompt 220: Im Export zählt die Liste – ein leerer Bauplan ist dort kein Fehler, wenn schon Bauteile darin stehen
+  const nurListe=state.schritt==="export"&&!state.kette.glieder.length&&!netzEingabe(state.kette)&&exportTeile().length>0;
+  for(const f of nurListe?[]:pk.fehler) zeilen.push([false,f.text,f.alternative,knopfKette(f)]);
   // Ergebnisse der Operationen (Strecken, Gegenstück, Unterteilen, Rand) – dort, wo sie auftreten
   for(const z of (extra||[])) zeilen.push(z);
   // Prompt 217: Es ist nichts mehr da (z. B. „Dicker oder dünner“ auf −3 bei dünnen Wänden) – dann gilt keine der anderen Prüfungen

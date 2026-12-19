@@ -492,6 +492,8 @@ button.karte-kopf{width:100%;margin:0;padding:0;border:0;background:none;color:i
 .pruefung .alert-knopf{margin:6px 0 2px 12px}
 .drucker-zeile{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;border:1.5px solid var(--line);border-radius:var(--ecke-feld);padding:6px 6px 6px 10px}
 .drucker-name{flex:1;min-width:0}
+.drucker-mass{display:inline-block;white-space:nowrap}
+@media (max-width:374px){ .drucker-name{flex:1 1 100%} }
 .drucker-zeile .btn{padding:6px 12px;font-size:11px;box-shadow:2px 2px 0 var(--shadow)}
 .drucker-wahl{display:flex;flex-direction:column;gap:8px;border:2px dashed var(--line);border-radius:var(--ecke-feld);padding:10px}
 .drucker-wahl .group-label{margin:2px 0 0}

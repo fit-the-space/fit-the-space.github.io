@@ -211,7 +211,7 @@ function renderStart(){
 }
 // Kurzliste „Was kann Fit the Space?“ aus dem Katalog
 { const kann=Object.values(KAT_B).filter(B=>B.bereit).map(B=>B.name).join(", "), spaeter=[...Object.values(KATALOG.operationen),...Object.values(KAT_B)].filter(B=>!B.bereit).map(B=>B.name).join(", ");
-  $("kannListe").textContent=`Jetzt schon: ${kann}, eigene Scans, Online-Modelle (STL) und Gegenstände vom Foto. In den nächsten Etappen: ${spaeter}. Nicht möglich: bewegliche Teile, freies Modellieren; Festigkeit wird nicht geprüft.`; }
+  $("kannListe").textContent=`Jetzt schon: ${kann}, eigene Scans, Online-Modelle (STL) und Gegenstände vom Foto. Kommt später: ${spaeter}. Nicht möglich: bewegliche Teile, freies Modellieren; Festigkeit wird nicht geprüft.`; }
 /* Neu beginnen: Kette, geladene Netze (STL), Werte, Anordnung und Export-Auswahl leeren, zurück zu Schritt 1.
    Der gewählte Drucker bleibt (gilt für alle Projekte). „↶ Rückgängig“ holt die letzte Kette zurück; eine STL muss dann neu
    geladen werden. Seit Prompt 196 kommen auch Kasten und Wand mit zurück, gemerkte Bauteile nicht. */
