@@ -6198,3 +6198,20 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Schlüssel-Prompt:** Nr. 214 – sechs Verbesserungen an Kasten, Chat, Export und Konsole.
 **Schwierigkeiten:** Ein Vorschlag aus dem Bericht widersprach einer früheren Entscheidung von Lioba und wurde angepasst.
 **Präsentationstauglich:** ja, 214-export-chat.png zeigt den Druckbett-Hinweis mit „Unterteilen“.
+
+## Prompt 216 – Unabhängiger Gesamttest (19.12.2026)
+
+**Prompt:**
+> Okay, danke. Kannst du jetzt noch mal unter allen Aspekten, Designmechanik und User Experience, einen unabhängigen Test durchlaufen? Also quasi ein Klicktest aller Teile, ein Chat, alles, was möglich ist.
+
+**Was sich geändert hat:**
+- An der App nichts, es wurde nur geprüft. Drei voneinander unabhängige Prüfer (KI-Agenten) haben Mechanik, Chat und Wege sowie Design und Bedienbarkeit getestet, ohne die früheren Berichte zu kennen.
+- Ergebnis: 38 Befunde (8 schwer, 16 mittel, 14 klein) in docs/gesamttest.md. Claude hat die wichtigsten selbst nachgestellt.
+
+**Ehrlich festgehalten:** Der Test fand Fehler, die Claudes eigene Prüfungen übersehen hatten, etwa das langsame Tippen in Maßfeldern. Der unlesbare Knopf „Unterteilen“ im Dunkelmodus stammt aus Prompt 214.
+
+**Betroffene Dateien:** docs/gesamttest.md
+
+**Screenshot:** prompt-log-bilder/216-funde.png
+
+**Commit-Nachricht:** Prompt 216: Unabhängiger Gesamttest
