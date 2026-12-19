@@ -6035,3 +6035,23 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Schlüssel-Prompt:** Nr. 207 – aus einer Frage der Beschriftung wurde eine bessere Funktion: Die Stückzahl zeigt jetzt, was wirklich im Kasten liegt.
 **Schwierigkeiten:** Zwei Entscheidungen hat Lioba nach dem Ausprobieren zurückgenommen (Prompt 205). Den Vorschlag für den Film am Handy quer hat Lioba abgelehnt (Prompt 208).
 **Präsentationstauglich:** ja – die Bilder „Jetzt, A, B, C“ zeigen gut, wie die Entscheidungen entstanden sind.
+
+
+## Prompt 210 – User-Experience-Prüfung, Teil 1: Probelauf (19.12.2026)
+
+**Prompt:**
+> Ja, mit dem Probelauf anfangen
+
+**Was gemacht wurde:** Claude hat sechs typische Aufgaben wie beim ersten Besuch durchgespielt (Schublade, Halter für eine Fernbedienung, Schild, eigene STL, Chat, Export). An der App wurde nichts geändert.
+
+**Ergebnis:** 14 Befunde, davon 5 wichtige, 6 mittlere und 3 kleine. Die wichtigsten: Der Chat übergeht genannte Maße und verlangt eine STL; er meldet eine Änderung, die es nicht gibt; beim Köcher und bei der Box passen die Bezeichnungen der Maße nicht zusammen; gleiche Boxen im Kasten lassen sich nur einzeln ändern. Alles steht in docs/ux-pruefung.md.
+
+**Vorgehen beim Chat:** Vom Testserver aus war der Chat nicht erreichbar. Deshalb liefen elf kurze Sätze ohne persönliche Daten über die veröffentlichte Seite in einem leeren Testbrowser.
+
+**Grenze:** Claude ist kein neuer Nutzer. Wo Menschen wirklich stocken, zeigt erst Teil 2 mit Testpersonen.
+
+**Bilder:** 210-ux-chat.png, 210-ux-kasten.png, 210-ux-masse.png
+
+**Dateien:** docs/ux-pruefung.md (neu)
+
+**Commit-Nachricht:** Prompt 210: UX-Prüfung, Probelauf
