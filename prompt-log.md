@@ -6751,3 +6751,26 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 **Schlüssel-Prompt:** Nr. 236 – der Hinweis auf das fehlende ✕ deckte auf, dass die eigenen Maße beim Entfernen verloren gingen.
 **Schwierigkeiten:** Beim Beheben der drei offenen Punkte tauchten zwei weitere Fehler auf (fehlender Knopf nach dem Entfernen, fehlender Regler für den Abstand). Claude hatte zweimal etwas Falsches geschrieben (Konsole und Leiste wechselten angeblich in die Köcher-Ansicht, Liobas Konto sei ein normales Nutzerkonto) und es danach berichtigt.
 **Präsentationstauglich:** ja – die Datenbank lässt sich live ohne Anmeldung zeigen.
+
+## Prompt 240 – Mechanische Prüfung der App (19.12.2026)
+
+**Prompt:**
+> Perfekt. Kannst du das jetzt nochmal mechanisch die App auf Herz und Nieren prüfen?
+
+**Ergebnis:** An der App wurde nichts geändert. Acht Befunde (4 schwer, 1 mittel, 3 klein), alle mit Messwerten in docs/mechanikpruefung.md.
+
+**Die vier schweren:**
+- Das Spiel stimmt bei Mulden und Hüllen nicht: 0,3 mm eingestellt, beim Spielwürfel bleiben meist 0,05 mm, bei langen Gegenständen ist es stellenweise zu eng.
+- „In seiner Form“ ist bei Löffeln vorne offen.
+- Ein Türhaken, der länger ist als das Teil, wird unten abgeschnitten.
+- Box mit Gegenstand: „Rückgängig“ bleibt hängen.
+
+**Geprüft:** 1.845 Bauteile mit Zufallswerten (179 davon in Druckqualität), 59 Kombinationen aus Gegenstand und Halteart, 446 Beschriftungen, 41 Bauschritte an geladenen Modellen, Exportdateien, Neuladen, 1.069 zufällige Klicks auf drei Bildschirmgrößen.
+
+**Ehrlich festgehalten:** Frühere Prüfungen hatten die Luft in der Mulde nie am echten Umriss nachgemessen, deshalb blieb der erste Befund so lange unbemerkt. Einige erste Treffer waren Fehler der Prüfskripte (3MF, lose Schriftinseln) und sind nicht im Bericht.
+
+**Betroffene Dateien:** docs/mechanikpruefung.md (neu)
+
+**Screenshot:** prompt-log-bilder/240-haken-zu-lang.png
+
+**Commit-Nachricht:** Prompt 240: Mechanische Prüfung der App
