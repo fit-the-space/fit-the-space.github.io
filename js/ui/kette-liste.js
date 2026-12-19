@@ -112,19 +112,28 @@ function ketteZeichnen(box,voll){
   const kurz=!mitTeil?"–":(anz>1?`${anz} Teile`:"1 Teil")+(extra?" · "+(hatZusatz(k,"deckel")?"Box und Deckel als zwei Teile":"Beschriftung als eigenes Teil (3MF)"):"");
   const hinweis=t=>{ const p=document.createElement("p"); p.className="ergebnis-text"; p.textContent=t; box.appendChild(p); };
   if(!(voll&&mitTeil)) hinweis(kurz);
-  // Prompt 104: Stückzahl – so oft kommt das Bauteil im Export aufs Druckbett
+  // Prompt 104: Stückzahl – so oft kommt das Bauteil im Export aufs Druckbett. Prompt 207: liegt es im Kasten oder an der Wand, gilt die Anzahl dort
   if(voll&&mitTeil){ const z=document.createElement("div"); z.className="stueckzahl"; z.setAttribute("role","group"); z.setAttribute("aria-label","Stückzahl");
-    const l=document.createElement("span"); l.textContent="Stückzahl";
-    const o=document.createElement("output"); o.textContent=String(anz); o.setAttribute("aria-live","polite");
+    const l=document.createElement("span");
+    const o=document.createElement("output"); o.setAttribute("aria-live","polite");
     const knopf=(t,d,lab)=>{ const b=document.createElement("button"); b.type="button"; b.className="btn small"; b.textContent=t; b.setAttribute("aria-label",lab);
-      b.disabled=d<0?anz<=1:anz>=KETTE_ANZAHL_MAX; b.addEventListener("click",()=>{ verlaufMerken(true); k.anzahl=anz+d; if(k.anzahl<=1) delete k.anzahl; renderAll(); verlaufMerken(); }); return b; };
+      b.addEventListener("click",()=>{ const n=stueckzahlJetzt()+d; if(n<1||n>KETTE_ANZAHL_MAX) return; verlaufMerken(true); ketteMeldung="";
+        if(gleicheTeile().length) stueckzahlSetzen(n); else { k.anzahl=n; if(n<=1) delete k.anzahl; renderAll(); } verlaufMerken(); }); return b; };
     z.append(l,knopf("−",-1,"Ein Stück weniger"),o,knopf("+",1,"Ein Stück mehr")); box.appendChild(z);
-    if(extra) hinweis(extra); }
+    if(extra) hinweis(extra); stueckzahlZeigen(); }
   chatGrenzen("ergebnis");
   // Fehler ohne eigenes Glied (z. B. fehlender Grundkörper) stehen am Ergebnis
   if(k.eingaben.length||k.glieder.length) for(const f of pk.fehler.filter(f=>!f.id)) box.appendChild(grenzeKasten(f));   // ganz am Anfang noch keine Grenze zeigen
   if(ketteMeldung){ const p=document.createElement("p"); p.className="selnote"; p.textContent=ketteMeldung; box.appendChild(p); }
 }
+
+// Prompt 207: auch nach jedem Neuberechnen (main.js), weil neue Maße das Teil von den übrigen unterscheiden können
+function stueckzahlZeigen(){ for(const z of document.querySelectorAll(".stueckzahl")){ const da=gleicheTeile().length, n=stueckzahlJetzt(), [minus,plus]=z.querySelectorAll("button");
+  const t=da?`Stückzahl ${planArt().ort}`:"Stückzahl"; z.setAttribute("aria-label",t); z.querySelector("span").textContent=t;
+  const o=z.querySelector("output"); if(o.textContent!==String(n)) o.textContent=String(n); minus.disabled=n<=1; plus.disabled=n>=KETTE_ANZAHL_MAX;
+  // Liegen auch andere Teile dort, erklärt eine Zeile, warum die Zahl kleiner ist als „Im Kasten (3)“
+  const alle=da?plan().items.length:0; let p=z.nextElementSibling; if(!p||!p.classList.contains("stueck-info")){ p=document.createElement("p"); p.className="ergebnis-text stueck-info"; z.after(p); }
+  p.hidden=alle<=da; p.textContent=p.hidden?"":`Gezählt sind nur gleiche Teile, insgesamt sind es ${alle}.`; } }
 
 function grenzeKasten(f){
   const d=document.createElement("div"); d.className="grenze";

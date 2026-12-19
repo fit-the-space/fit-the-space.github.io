@@ -50,6 +50,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Kamera-Ansicht** | in Meldungen; Fenstertitel „An meiner Wand“ bzw. „In meiner Schublade“ | Wandansicht |
 | **im Kasten / an der Wand** | sichtbarer Ort der Teile, je nach Wandart auch „an der SKÅDIS-Platte“, „an der Tür“ („alle 3 Teile im Kasten“) – „Anordnung“ nur intern (Prompt 196) | Anordnung |
 | **Adapter** | Grundkörper und Bauschritt („Adapter · Übergang 15 mm lang …“); „Übergang“ nur für das schräge Mittelstück zwischen den Steckenden („Länge des Übergangs“) (Prompt 196) | Übergang (als Name des Grundkörpers) |
+| **Stückzahl** | wie oft das Teil gedruckt wird (unter „Ergebnis“); liegt es schon im Kasten oder an der Wand: „Stückzahl im Kasten“, „Stückzahl an der Wand“ = Anzahl gleicher Teile dort (Prompt 207) | Anzahl (als Name des Feldes) |
 | **SKÅDIS-Platte** | die Lochplatte von IKEA, überall gleich: Titel, Knopf „An der SKÅDIS-Platte“, „Teil 2 an der SKÅDIS-Platte“; „SKÅDIS“ allein nur als Name der Befestigung (Schrauben · Türhaken · SKÅDIS) und als Kurzform am Handy (Prompt 198) | SKÅDIS-Lochplatte, Lochplatte, IKEA-Lochplatte |
 | **Maße mit Tiefe** | Einheit an jedem Maß: „48 × 12 mm, 3,9 mm tief“, „Ø 8 mm, 5 mm tief“ (Prompt 198) | „48 × 12, 3,9 tief mm“ |
 | **Beispiel** | Legende der Vorschau: durchscheinender Platzhalter, solange kein Gegenstand geladen ist – bei Köcher, Konsole, Leiste, Halter und Fuß gleich (Prompt 200) | Gegenstand (solange nichts geladen ist) |

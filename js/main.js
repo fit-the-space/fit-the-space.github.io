@@ -77,7 +77,7 @@ function update(){
   if(state.schritt==="export"&&exportAnsicht()){ speichern(); verlaufMerken(); return; }   // im Export immer das Druckbett
   if(planAn()){ if(!model.plan&&!planCache.has(planKey(state.type,v))) planCache.set(planKey(state.type,v),{bb:model.bb,mesh,mount:model.mount,textMesh}); drawPlan(); }
   else show(model,mesh,textMesh,model.ueberhang&&model.ueberhang.stellen.length?model.ueberhang.tri:null);
-  planLabels(); if(typeof ketteTitelNachfuehren==="function") ketteTitelNachfuehren();   // Prompt 184
+  planLabels(); stueckzahlZeigen(); if(typeof ketteTitelNachfuehren==="function") ketteTitelNachfuehren();   // Prompt 184
   speichern(); verlaufMerken();
 }
 

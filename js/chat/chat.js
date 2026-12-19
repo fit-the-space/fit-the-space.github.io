@@ -25,8 +25,8 @@ function chatSenden(ort,feld){
     const springen=ort==="wunsch"&&m.uebernommen&&!m.abgelehnt&&state.schritt==="wunsch"&&schrittErreichbar("anpassen");
     if(springen) m.gesprungen=true;
     // Prompt 108: Neue Stückzahl bei offenem Kasten (oder Wand): die Teile gleich hineinlegen
-    if(m.anzahlNeu&&!springen){ renderAll(); const n=stueckzahlInAnordnung(); if(n){ const A=planArt();
-      m.abweichungen=[...(m.abweichungen||[]),`${n} ${n>1?"Teile":"Teil"} ${A.kind==="wand"?"an die Wand gehängt":"in den Kasten gelegt"}`]; } }
+    if(m.anzahlNeu&&!springen){ renderAll(); const diff=stueckzahlInAnordnung(), n=Math.abs(diff); if(n){ const A=planArt();
+      m.abweichungen=[...(m.abweichungen||[]),`${n} ${n>1?"Teile":"Teil"} ${A.kind==="wand"?(diff>0?"an die Wand gehängt":"von der Wand genommen"):diff>0?"in den Kasten gelegt":"aus dem Kasten genommen"}`]; } }
     state.chat.push(m); if(state.chat.length>CHAT_MAX) state.chat=state.chat.slice(-CHAT_MAX);
     /* Prompt 191: Die Antwort muss man sehen – sie sagt, was übernommen wurde und was nicht ging. Bisher landete sie am Handy
        unter der Fußleiste (nach dem Sprung wurde zum Bauplan gescrollt, die Antwort stand weit darunter). Jetzt wird sie ins
@@ -96,7 +96,7 @@ function wunschAbgleichen(text,erg,sichern,antwort){
   if(ausA.length) erg.abweichungen.push(`${ausA.join(" und ")} ergänzt – stand in der Antwort`);
   let n=stueckzahlAusText(t); const k=state.kette;
   if(!n){ const na=stueckzahlAusText(a); if(na>1&&new RegExp(`(^|\\D)${na}(\\D|$)|\\b${Object.keys(ZAHLWORT).find(w=>ZAHLWORT[w]===na&&w.length>3)||"#"}\\b`,"i").test(t)) n=na; }
-  if(n&&(grundVon(k)||netzEingabe(k))&&n!==(k.anzahl||1)){ vorAenderung(); k.anzahl=n; geaendert=true; erg.anzahlNeu=true; erg.abweichungen.push(`Stückzahl ${n} – steht unter „Ergebnis“`); }
+  if(n&&(grundVon(k)||netzEingabe(k))&&(n!==(k.anzahl||1)||n!==stueckzahlJetzt())){ vorAenderung(); k.anzahl=n; geaendert=true; erg.anzahlNeu=true; erg.abweichungen.push(`Stückzahl ${n} – steht unter „Ergebnis“`); }
   if(geaendert){ const neu=state.kette.glieder.filter(x=>x.h==="chat"&&dazu.includes((KG(x)||{}).name)).map(x=>x.id); for(const id of neu) chatNeu.add(id); }
   return geaendert;
 }

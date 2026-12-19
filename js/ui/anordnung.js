@@ -141,14 +141,25 @@ function addItem(it){
 }
 /* Prompt 108: „Teil hinzufügen“ legt so viele Teile hinein, wie unter „Stückzahl“ stehen (state.kette.anzahl).
    Jedes bekommt einen eigenen freien Platz; ausgewählt ist danach das letzte. */
-const neuAnzahl=()=>ketteAnzahl(state.kette);
+/* Prompt 207: Liegt das Teil aus dem Bauplan schon im Kasten (oder an der Wand), zeigt „Stückzahl“ die echte Anzahl gleicher Teile dort.
+   Gleich = gleicher Schlüssel wie im Export (teilKey); das ausgewählte Teil zählt immer mit. Plus und Minus legen hinein und nehmen heraus. */
+function gleicheTeile(){ if(!grundVon(state.kette)||bereichVon(state.type)!==state.page) return [];
+  const P=plan(), id=P.on?P.sel:P.edit, k=teilKey(state.type,state.v[state.type]); return P.items.filter(i=>i.type===state.type&&(i.id===id||teilKey(i.type,i.v)===k)); }
+const stueckzahlJetzt=()=>gleicheTeile().length||ketteAnzahl(state.kette);
+function stueckzahlSetzen(ziel){ const P=plan(), da=gleicheTeile(), rot=da.length?da[da.length-1].rot||0:0, vorher=P.items.length;
+  for(let i=da.length;i<ziel;i++){ const n=P.items.length; addItem({type:state.type,v:clone(state.v[state.type]),rot}); if(P.items.length===n) break; }
+  for(let i=da.length;i>ziel;i--){ const L=planLayout(P.items.map(planRect)), id=P.on?P.sel:P.edit, G=gleicheTeile().filter(x=>x.id!==id).reverse();
+    const weg=G.find(x=>!aufgestapelt(x.id,L).size)||G[0]; if(!weg) break; P.items=P.items.filter(x=>x!==weg); }
+  if(!P.on){ P.sel=null; if(planMsg){ ketteMeldung=planMsg; planMsg=""; } }   // im Einzelteil bleibt nichts ausgewählt; den Hinweis „kein Platz“ dort zeigen
+  renderAll(); return P.items.length-vorher; }
+// Liegt schon ein gleiches Teil drin, kommt mit „Teil hinzufügen“ genau eines dazu
+const neuAnzahl=()=>gleicheTeile().length?1:ketteAnzahl(state.kette);
 function kettenTeileHinzufuegen(nur){ const n=nur??neuAnzahl(), P=plan(), vorher=P.items.length;
   for(let i=0;i<n;i++){ addItem({type:state.type,v:clone(state.v[state.type]),rot:0}); if(P.items.length===vorher+i) break; } }   // passt nicht (Wand): aufhören
 $("planAdd").addEventListener("click",()=>kettenTeileHinzufuegen());
-// Chat setzt die Stückzahl, während Kasten oder Wand offen ist: fehlende gleiche Teile gleich hineinlegen. Liefert die Zahl der neuen Teile.
-function stueckzahlInAnordnung(){ const P=plan(); if(!planAn()||P.sel!=null||bereichVon(state.type)!==state.page) return 0;
-  const k=teilKey(state.type,state.v[state.type]), da=P.items.filter(i=>teilKey(i.type,i.v)===k).length, fehlt=neuAnzahl()-da;
-  if(fehlt<=0) return 0; const vorher=P.items.length; kettenTeileHinzufuegen(fehlt); return P.items.length-vorher; }
+// Chat setzt die Stückzahl: gleiche Teile in Kasten oder Wand angleichen. Liefert, wie viele dazukamen (negativ: herausgenommen wurden).
+function stueckzahlInAnordnung(){ const P=plan(); if(!gleicheTeile().length&&(!planAn()||P.sel!=null||bereichVon(state.type)!==state.page)) return 0;
+  return stueckzahlSetzen(ketteAnzahl(state.kette)); }
 $("planDup").addEventListener("click",()=>{ const P=plan(), it=P.items.find(i=>i.id===P.sel); if(it) addItem({type:it.type,v:clone(it.v),rot:it.rot||0,stack:false}); });
 $("planRot").addEventListener("click",()=>{ const P=plan(), it=P.items.find(i=>i.id===P.sel); if(!it) return; it.rot=it.rot?0:1; clampItem(it); drawPlan(); savePlan(); });
 // Stapeln: auf eine Box stellen, auf der noch nichts steht (gleich große zuerst); zurück: auf einen freien Platz am Boden

@@ -5953,3 +5953,29 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Dateien:** js/ui/kette-liste.js, js/ui/eingaben.js, js/ui/anordnung.js, js/kette/kette.js, js/chat/chat.js, js/boxen/deckelbox.js, docs/wortliste.md, docs/designpruefung.md, Versionsnummer 206
 
 **Commit-Nachricht:** Prompt 206: Zusätze nur noch bei Maße
+
+
+## Prompt 207 – Stückzahl zeigt, was wirklich im Kasten liegt (19.12.2026)
+
+**Prompts:**
+> Ja, Varianten für die Stückzahl zeigen
+
+> c
+
+**Entscheidung:** Drei Varianten standen zur Wahl (A: Stückzahl im Kasten ausblenden, B: „Stück beim Hinzufügen“ mit Erklärung, C: „Stückzahl im Kasten“ mit der echten Anzahl). Lioba hat C gewählt. Vorher legte die Zahl nur fest, wie viele Teile „Teil hinzufügen“ auf einmal hineinlegt; das war nirgends zu erkennen.
+
+**Was sich geändert hat** (Punkt 13 der Designprüfung):
+- Liegt das Teil im Kasten oder an der Wand, steht links „Stückzahl im Kasten“ bzw. „Stückzahl an der Wand“ mit der echten Anzahl. Plus legt ein gleiches Teil dazu, Minus nimmt eines heraus, „Rückgängig“ gilt auch dafür.
+- Gezählt werden nur gleiche Teile. Liegen auch andere dort, steht darunter „Gezählt sind nur gleiche Teile, insgesamt sind es 3.“ (beim Testen ergänzt, war nicht im Entwurf).
+- „Teil hinzufügen“ legt genau eines dazu, sobald schon ein gleiches Teil drin liegt. Ist der Kasten leer, gilt die Stückzahl wie bisher.
+- Eine Stückzahl aus dem Chat gleicht den Kasten jetzt in beide Richtungen an, auch wenn ein Teil ausgewählt ist („Doch nur 2 Boxen“ nimmt welche heraus).
+
+**Getestet:** Kasten, Wand und SKÅDIS-Platte; Plus, Minus, Rückgängig, Wiederholen, verschiedene Maße, gestapelte Boxen, voller Kasten, Anzahl im Export; Chat mit nachgestellter Antwort; Laptop hell, Handy 390 × 844 dunkel und 320 × 568 hell; keine Fehler in der Konsole. Nicht getestet: echte KI-Anfrage, Tür, echtes Handy, Safari.
+
+**Bekannt:** Am Handy ist der Bauplan in der Ansicht „Kasten“ ausgeblendet (wie vorher). Die Stückzahl steht dort unter „Einzelteil“.
+
+**Bilder:** 207-stueckzahl-varianten.png, 207-stueckzahl.png
+
+**Dateien:** js/ui/anordnung.js, js/ui/kette-liste.js, js/main.js, js/chat/chat.js, docs/wortliste.md, docs/designpruefung.md, Versionsnummer 207
+
+**Commit-Nachricht:** Prompt 207: Stückzahl zeigt die echte Anzahl im Kasten
