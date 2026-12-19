@@ -6970,3 +6970,25 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 **Screenshots:** prompt-log-bilder/248-varianten-kreuz.png, prompt-log-bilder/248-kreuz-vorher-nachher.png
 
 **Commit-Nachricht:** Prompt 248: ✕ im Titel des Bauschritts
+
+## Prompt 249 – Schalter „Alle gleich | Unterschiedlich“ am Handy im Kasten (19.12.2026)
+
+**Prompts:**
+> Ja, Varianten zeigen
+
+> Variante B einbauen
+
+(Auswahl zwischen A „über der Teileliste“, B „unter der Zeichnung“ und C „beim ausgewählten Teil“.)
+
+**Was sich geändert hat:**
+- Am Handy steht der Schalter „Boxen im Kasten: Alle gleich | Unterschiedlich“ jetzt direkt unter der Zeichnung des Kastens. Vorher war er erst nach „Teil bearbeiten“ zu finden. Er erscheint ab zwei Boxen, wenn eine ausgewählt ist.
+- „Teil bearbeiten“ landet direkt beim Schalter und bei den Maßen. Vorher landete man weiter unten bei den Bauschritten, Schalter und Maße lagen hinter der Vorschau. Das gilt auch für eine einzelne Box und für Halterungen an der Wand.
+- Am Laptop bleibt alles gleich.
+
+**Geprüft:** Laptop 1280 × 800 hell und dunkel, Handy 390 × 844 hell und 320 × 568 dunkel: eine, drei und keine ausgewählte Box, umschalten in beide Richtungen, eine Höhe ändern, Rückgängig, Halterungen an der Wand (dort kein Schalter). Konsole ohne Fehler.
+
+**Betroffene Dateien:** index.html, js/ui/anordnung.js, js/ui/kette-liste.js, docs/designpruefung-2.md, Versionsnummer 249
+
+**Screenshots:** prompt-log-bilder/249-varianten-schalter.png, prompt-log-bilder/249-schalter-vorher-nachher.png
+
+**Commit-Nachricht:** Prompt 249: Schalter für gleiche Boxen am Handy im Kasten

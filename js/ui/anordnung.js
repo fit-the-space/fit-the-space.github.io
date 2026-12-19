@@ -229,7 +229,7 @@ $("toPlan").addEventListener("click",()=>{ const P=plan(); P.on=true; planCamera
   // Nach „Teil bearbeiten“: zurück in die Anordnung, das Teil bleibt ausgewählt
   if(P.edit!=null){ P.sel=P.edit; P.edit=null; renderAll(); return; }
   kettenTeileHinzufuegen(); });
-$("planEdit").addEventListener("click",()=>{ const P=plan(); if(P.sel==null) return; const id=P.sel; P.edit=id; P.on=false; werkzeug="masse"; planCamera(); selectItem(id); });
+$("planEdit").addEventListener("click",()=>{ const P=plan(); if(P.sel==null) return; const id=P.sel; P.edit=id; P.on=false; werkzeug="masse"; planCamera(); selectItem(id); bearbeitenZeigen(); });
 for(const b of document.querySelectorAll("#viewMode button")) b.addEventListener("click",()=>{ const P=plan(), on=b.dataset.mode==="plan"; if(P.on===on) return;
   P.on=on; if(!on){ P.sel=null; } else if(P.edit!=null){ P.sel=P.edit; P.edit=null; } planCamera(); renderAll(); });
 
@@ -259,6 +259,7 @@ let shownArt=null;
 function renderPlanPanel(){
   const P=plan(), A=planArt(), S=planSize(), an=planAn(); shownArt=A.art;
   for(const b of document.querySelectorAll("#viewMode button")) b.setAttribute("aria-pressed",String((b.dataset.mode==="plan")===P.on));
+  { const box=$("planBoxen"), f=fokusMerken(box), w=an&&A.kind!=="wand"?boxenSchalter():null; box.innerHTML=""; box.hidden=!w; if(w) box.appendChild(w); if(f) f(); }   // Prompt 249: am Handy unter der Zeichnung, am Computer steht er links im Bauplan
   planLabels(); $("plan").hidden=!an; $("toPlan").hidden=an; document.body.classList.toggle("plan-on",an);
   if(an) $("zeigen").hidden=true;   // Beides/Bauteil/Gegenstand gilt nur für das Einzelteil (Prompt 39)
   // Legende der 3D-Vorschau: in der Anordnung ausgewähltes Teil und weitere Teile
