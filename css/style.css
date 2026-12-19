@@ -225,9 +225,9 @@ label.num input[type=text]{font:500 15px var(--body)}
   .grid{display:flex;flex-direction:column;gap:12px;align-items:stretch}   /* sonst ist die Vorschau 0 px breit (Prompt 40) */
   .panel,.view{display:contents}
   .grid>*,.panel>*,.view>*{order:3}
-  .bed{order:1;position:sticky;top:6px;z-index:5;box-sizing:border-box;height:max(38vh,220px);min-height:0;aspect-ratio:auto}
+  .bed{order:1;position:sticky;top:6px;z-index:5;box-sizing:border-box;height:var(--vorschau);min-height:0;aspect-ratio:auto}
   /* Prompt 200: Fläche hinter der mitlaufenden Vorschau, über die ganze Breite. Sonst schaut beim Scrollen Inhalt oben, an den runden Ecken und rechts hervor */
-  .view::before{content:"";order:1;position:sticky;top:0;z-index:4;flex:none;height:calc(max(38vh,220px) + 10px);margin:0 -16px calc(-1*max(38vh,220px) - 22px);background:var(--bg);pointer-events:none}
+  .view::before{content:"";order:1;position:sticky;top:0;z-index:4;flex:none;height:calc(var(--vorschau) + 10px);margin:0 -16px calc(-1*var(--vorschau) - 22px);background:var(--bg);pointer-events:none}
   .tools{order:2;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;width:100%;min-width:0;touch-action:pan-x;overscroll-behavior-x:contain;position:sticky;top:calc(max(38vh,220px) + 6px);z-index:5;background:var(--bg);padding:8px 2px 10px;margin:-4px -2px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .tools::-webkit-scrollbar{display:none}
   .tools button{flex:none;font:800 12px var(--display);text-transform:uppercase;letter-spacing:.02em;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:9px 14px;cursor:pointer}
@@ -379,10 +379,13 @@ body[data-schritt="wunsch"] .view{display:none}
 /* Prompt 191: Was die App ins Bild holt (Chat-Antwort, aufgeklappte Zeile), landet nicht unter der Fußleiste und am Handy
    nicht unter der mitlaufenden Vorschau. Im Schritt Wunsch gibt es keine Vorschau. */
 html{scroll-padding-bottom:84px}
-@media (max-width:820px){ html:has(body:not([data-schritt="wunsch"])){scroll-padding-top:calc(max(38vh,220px) + 20px)} }
+@media (max-width:820px){ html:has(body:not([data-schritt="wunsch"])){scroll-padding-top:calc(var(--vorschau) + 20px)} }
 /* Prompt 196: Kleine Handys (wenig Höhe): Im Kasten und an der Wand läuft die Vorschau nicht mit, sonst verdeckt sie den Plan,
    in dem man die Teile zieht – Plan und Knöpfe sind dann nie gleichzeitig zu sehen. */
+/* Prompt 201: Höhe der mitlaufenden Vorschau am Handy; auf kleinen Handys niedriger, damit die Maßfelder gleich zu sehen sind */
+:root{--vorschau:max(38vh,220px)}
 @media (max-width:820px) and (max-height:700px){
+  :root{--vorschau:190px}
   body.plan-on .bed{position:relative;top:auto;height:34vh;min-height:180px}
   body.plan-on .viewmode{position:relative;top:auto}
   body.plan-on .view::before{display:none}
@@ -750,3 +753,20 @@ body.bohrung-waehlen .bed{cursor:crosshair}
   .senden{width:44px;height:44px}
   .konto-zu{flex:none}
 }
+
+/* Prompt 201 (Variante A der Designprüfung): In Anpassen und Export ist der Kopf flach – Titel klein, Schritte daneben, Zeichen
+   klein rechts; am Handy Titel und kurzer Schritt-Knopf („2/3 · Anpassen“) in einer Zeile. Startbild und Wunsch bleiben groß. */
+body:not([data-schritt="wunsch"]) .wrap>header{display:flex;align-items:center;gap:22px;padding:14px 0}
+body:not([data-schritt="wunsch"]) .wrap>header h1{font-size:24px;border-radius:8px;box-shadow:3px 3px 0 var(--ink);white-space:nowrap}
+body:not([data-schritt="wunsch"]) .wrap>header .schritt-zeile{margin-top:0}
+body:not([data-schritt="wunsch"]) .wrap>header .kopf-netz{--nb:270px;top:50%;bottom:auto;right:-16px;margin-top:calc(var(--nb)*-.15833)}
+@media (max-width:1000px){ body:not([data-schritt="wunsch"]) .wrap>header{--platten:none} }
+@media (max-width:820px){
+  body:not([data-schritt="wunsch"]) .wrap>header{align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 0}
+  body:not([data-schritt="wunsch"]) .wrap>header .kopf-netz{display:none}
+  body:not([data-schritt="wunsch"]) .wrap>header h1{margin-top:3px;font-size:17px;padding:.42em .6em .47em}
+  body:not([data-schritt="wunsch"]) .wrap>header .schritt-mobil summary{box-sizing:border-box;min-height:44px;font-size:11px;padding:12px 14px;white-space:nowrap}
+  body:not([data-schritt="wunsch"]) .wrap>header .schritte-liste{box-sizing:border-box;width:240px;min-width:0;margin-left:-130px}   /* Liste breiter als der Knopf, nach links */
+}
+@media (max-width:400px){ body:not([data-schritt="wunsch"]) .wrap>header{gap:8px} body:not([data-schritt="wunsch"]) .wrap>header h1{font-size:15px} body:not([data-schritt="wunsch"]) .wrap>header .schritt-mobil summary{font-size:10.5px;padding:12px} }
+@media (max-width:360px){ body:not([data-schritt="wunsch"]) .wrap>header h1{font-size:12.5px;padding:.7em .6em .75em} body:not([data-schritt="wunsch"]) .wrap>header .schritt-mobil summary{font-size:10px;padding:13px 10px} }

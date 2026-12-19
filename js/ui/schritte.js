@@ -38,7 +38,9 @@ function renderSchritte(){
       if(i===idx) b.setAttribute("aria-current","step");
       if(!schrittErreichbar(s.id)){ b.setAttribute("aria-disabled","true"); b.title=schrittFehlt(s.id); }
       b.addEventListener("click",()=>schrittWechseln(s.id)); nav.appendChild(b); }); }
-  $("schrittMobilText").textContent=`Schritt ${idx+1} von ${SCHRITTE.length} · ${SCHRITTE[idx].name}`;
+  // Prompt 201: im flachen Kopf (Anpassen, Export) kurz; vorgelesen wird immer die lange Form
+  const wo=`Schritt ${idx+1} von ${SCHRITTE.length} · ${SCHRITTE[idx].name}`; $("schrittMobilText").setAttribute("aria-label",wo);
+  $("schrittMobilText").textContent=idx?`${idx+1}/${SCHRITTE.length} · ${SCHRITTE[idx].name}`:wo;
   renderStart(); zurueckWacheSetzen();
   // Sichtbarkeit der Bereiche
   for(const el of document.querySelectorAll("[data-schritt]")) if(el!==document.body) el.classList.toggle("aus",!el.dataset.schritt.split(" ").includes(state.schritt));

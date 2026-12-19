@@ -5799,3 +5799,38 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Dateien:** css/style.css, css/startbild.css, css/konto.css, index.html, js/main.js, js/ui/vorschau3d.js, js/ui/anordnung.js, js/ui/drucker.js, js/ui/schritte.js, js/netz/suche.js, js/netz/sicherung.js, js/halterungen/ (3 Dateien), docs/wortliste.md, docs/designpruefung.md, Versionsnummer 200
 
 **Commit-Nachricht:** Prompt 200: Zwölf Punkte der Designprüfung behoben
+
+
+## Prompt 201 – Flacher Kopf in Anpassen und Export (19.12.2026)
+
+**Prompts:**
+> Ja, zeig mir Varianten für den flacheren Kopf
+
+> Mich würde erst noch interessieren, ob das auf allen Bildschirmen sein wird oder nur auf Schritt 2 Bildschirmen.
+
+> Variante A einbauen, Schritt 1 bleibt groß
+
+**Entscheidung:** Aus drei Varianten (A: alles in einer Zeile, B: ohne Zeichen und am Handy ohne Titel, C: etwas größer) hat Lioba A gewählt. Der flache Kopf gilt in Schritt 2 und 3; Startbild und Schritt 1 behalten den großen Kopf.
+
+**Was sich geändert hat** (Punkte 1, 2 und 18 der Designprüfung):
+- Laptop: Titel klein, die drei Schritte daneben, das Zeichen klein rechts. Der Kopf ist 70 statt 193 px hoch, die Vorschau ist ganz zu sehen.
+- Handy: Titel und ein kurzer Schritt-Knopf („2/3 · Anpassen“) in einer Zeile, 70 statt 166 px. Das Zeichen entfällt dort und stößt nirgends mehr an.
+- Auf kleinen Handys (bis 700 px Höhe) ist die Vorschau niedriger, die Maßfelder sind beim Öffnen sofort zu sehen.
+
+**Fehler unterwegs:** Im Entwurf ragte der Schritt-Knopf am Handy aus dem Bild, deshalb der kurze Text. Nach dem Einbau lag das Zeichen auf dem Tablet hinter dem Knopf; es ist jetzt bis 820 px Breite ausgeblendet.
+
+**Getestet:** Breiten 1280, 830, 768, 390, 375 und 320 px, dabei 1280, 390 und 320 hell und dunkel; aufgeklappte Schrittliste, Export, Kasten, zurück zu Wunsch; kein seitliches Scrollen, keine Fehler in der Konsole. Nicht getestet: echtes Handy, Safari.
+
+**Bilder:** 201-kopf-varianten-laptop.png, 201-kopf-varianten-handy.png, 201-flacher-kopf.png
+
+**Dateien:** css/style.css, js/ui/schritte.js, docs/wortliste.md, docs/designpruefung.md, Versionsnummer 201
+
+**Commit-Nachricht:** Prompt 201: Flacher Kopf in Anpassen und Export
+
+### Etappe: Designprüfung (Prompts 199–201, 19.12.2026)
+
+**Ziel:** Das Aussehen der App nach der technischen Prüfung gründlich durchsehen und verbessern.
+**Ergebnis:** Von 22 Befunden sind 15 behoben, darunter der flache Kopf, größere Knöpfe am Handy und ein sichtbarer Tastatur-Rahmen. Sieben Punkte sind offen, bei denen zuerst Varianten gezeigt werden.
+**Schlüssel-Prompt:** Nr. 199 – die Prüfung hat nur gesammelt und sortiert, geändert wurde erst nach Liobas Auswahl.
+**Schwierigkeiten:** Überlastete Testläufe in Prompt 199; Entwürfe, die auf schmalen Handys nicht passten.
+**Präsentationstauglich:** ja, der Variantenvergleich und die Vorher-nachher-Bilder.
