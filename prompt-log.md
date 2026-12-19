@@ -6398,3 +6398,21 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Screenshot:** prompt-log-bilder/223-nachher.png
 
 **Commit-Nachricht:** Prompt 223: Fingermulde einstellbar und sichtbar
+
+## Prompt 224 – Größe der Bohrung direkt beim Loch (19.12.2026)
+
+**Prompt:**
+> Ich schaue mir das jetzt erstmal an. Parallel habe ich noch festgestellt, wenn man ein Loch hinzufügt, geht oben ein Fenster auf, wie groß die Bohrung sein soll. Das ist natürlich gut, nur das Fenster fällt halt nicht auf, weil es oben aufgeht. Das wäre natürlich cool, wenn man jetzt ein Loch einfügt, dass das irgendwo sichtbar ist in dem Moment, wo man das Loch einfügt. Bei Mulde und so muss das natürlich nicht sein, aber bei der Bohrung wäre das sinnvoll.
+
+**Was sich geändert hat:**
+- „Größe der Bohrung“ (M3 bis M8) steht jetzt direkt im Bauschritt unter „Was ausschneiden“, darunter das Maß, z. B. „Schraube M4 → Loch 4,5 mm“. Die Karte oben bei den Eingaben entfällt. Dasselbe gilt für „Bohrung vergrößern“.
+- Fügt man einen Bauschritt hinzu, steht er danach im sichtbaren Bereich. Vorher lag er oberhalb des Bildschirms, am Handy hinter der Vorschau.
+- Fehler behoben: Beim kurzen Wechsel zu „Mulde“ und zurück sprang die Größe auf M4; jetzt bleibt die Wahl.
+
+**Geprüft:** Box und geladene STL, beide Bauschritte mit Bohrung, M6 und M8, Wechsel zu Mulde und zurück, Export, „Unterteilen“ am Handy; Laptop, 390 und 320 Pixel breit, hell und dunkel. Kein echtes Handy.
+
+**Betroffene Dateien:** js/operationen/operationen.js, js/ui/eingaben.js, js/ui/kette-liste.js, js/katalog/katalog.js, docs/wortliste.md, index.html und Testseiten (Version 224)
+
+**Screenshot:** prompt-log-bilder/224-nachher.png
+
+**Commit-Nachricht:** Prompt 224: Größe der Bohrung direkt beim Loch

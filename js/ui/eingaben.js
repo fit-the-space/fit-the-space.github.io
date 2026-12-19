@@ -21,14 +21,12 @@ function eingabenZeichnen(box){
   if(g&&g.b==="formhalter"){ const c=document.createElement("div"); c.className="eingabe-karte"; c.appendChild(koecherArtSegment("form")); box.appendChild(c); }
   // Prompt 172: Maße-Karte (mit der Wahl „Wie steht der Gegenstand darin?“) immer oben, Gegenstände darunter – sonst springt die
   // Gegenstand-Karte beim Wechsel der Art, weil der Wechsel die Maße-Eingabe hinten anhängt
-  for(const e of [...k.eingaben.filter(e=>e.art==="masse"),...k.eingaben.filter(e=>e.art!=="masse")]){
+  for(const e of [...k.eingaben.filter(e=>e.art==="masse"),...k.eingaben.filter(e=>e.art!=="masse"&&e.art!=="normteil")]){   // Prompt 224: die Schraube steht im Bauschritt mit der Bohrung
     const grenzen=pk.fehler.filter(f=>f.id===e.id).map(grenzeKasten);
     if(!eingabeOffen(e)){ const c=document.createElement("div"); c.className="eingabe-karte zu"; c.dataset.anker=e.id; c.appendChild(karteKopf(e,e.rolle==="gegenstand"&&NETZE.has(e.id)?netzWort(e)+" · "+NETZE.get(e.id).name:eingabeTitel(e,g)));   // Prompt 146: welcher Gegenstand
       const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=e.rolle==="gegenstand"&&sammelGlied(k)&&NETZE.has(e.id)?fachKurz(e)+" · "+NETZE.get(e.id).dims.map(x=>mmDE(Math.round(x))).join(" × ")+" mm":gliedText(e).replace(/^(Netz|Gegenstand|Modell|Maße) · /,""); c.append(p,...grenzen); box.appendChild(c); continue; }
     // Prompt 136: In der offenen Netz-Karte kein Warnkasten „Noch kein Netz geladen“ – das Ablagefeld darüber sagt es schon
     if(e.art==="netz"){ const c=netzKarte(e); c.dataset.anker=e.id; c.append(...pk.fehler.filter(f=>f.id===e.id&&!f.leer).map(grenzeKasten)); box.appendChild(c); continue; }
-    if(e.art==="normteil"){ const c=document.createElement("div"); c.className="eingabe-karte"; c.dataset.anker=e.id; c.appendChild(karteKopf(e,"Normteil · Schraube"));
-      c.append(normteilFelder(e),...grenzen); box.appendChild(c); continue; }
     const c=document.createElement("div"); c.className="eingabe-karte"; c.dataset.anker=e.id;   // Prompt 175: Platz halten (kette-liste.js)
     const qs=e.art==="querschnitt";
     c.appendChild(karteKopf(e,eingabeTitel(e,g),qs?""   // was zu messen ist, steht am Schalter darunter (über- oder einstecken)

@@ -33,6 +33,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Loch oder Mulde ausschneiden** | Bauschritt: Bohrung, Mulde oder Kanal aus dem Teil schneiden; im Bauplan kurz „Ausschneiden · …“ (Prompt 173) | Abziehen |
 | **Ausschnitt** | Legende der Vorschau: der dunkle Körper, der gerade weggeschnitten wird; trifft er nichts, steht in der Vorschau „Schneidet das Bauteil nicht“ (Prompt 221) | Schnittkörper |
 | **Fingermulde** | runde Vertiefung neben dem eingelegten Gegenstand, damit man ihn herausnehmen kann; je Gegenstand an/aus, Lage und Größe (Prompt 223) | Griffmulde, Fingerloch |
+| **Größe der Bohrung** | Auswahl M3 bis M8 im Bauschritt mit der Bohrung, darunter „Schraube M4 → Loch 4,5 mm“; keine eigene Karte bei den Eingaben (Prompt 224) | Karte „Normteil · Schraube“ |
 | **Halter** | eine bestimmte Halterung, z. B. „Halter um den Gegenstand“ (Formhalter) | – |
 | **In seiner Form** | dritte Art im Köcher mit Gegenstand (neben „In einer Mulde“ und „Lose im Köcher“): Hülle in der Form des Gegenstands auf einer Rückwand; im Bauplan heißt der Grundkörper dann „Halter um den Gegenstand“ (Prompt 171) | Formhalter (nur intern) |
 | **Maße** | Zahlen in mm („Maße · Box“, „Eigene Maße“) | – |

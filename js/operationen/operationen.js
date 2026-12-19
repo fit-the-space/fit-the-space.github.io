@@ -27,15 +27,20 @@ function normteilAbgleichen(){
   if(noetig&&!e){ const alt=k.glieder.find(x=>x.p&&x.p.norm);   // ältere Ketten: Schraube stand am Glied „Bohrung vergrößern“
     const op=k.glieder.find(x=>x.op==="bohrung"||x.op==="abziehen");
     k.eingaben.push({id:"e"+(++k.n),art:"normteil",norm:alt&&KATALOG.normteile[alt.p.norm]?alt.p.norm:"M4",h:op?op.h:"du"}); }
-  if(!noetig&&e) k.eingaben=k.eingaben.filter(x=>x!==e);
+  if(!noetig&&e){ const op=k.glieder.find(x=>x.op==="abziehen"); if(op) op.p={...op.p,norm:e.norm};   // Prompt 224: kurz auf „Mulde“ und zurück – die gewählte Schraube bleibt
+    k.eingaben=k.eingaben.filter(x=>x!==e); }
 }
 function normteilWaehlen(e,norm){ if(!KATALOG.normteile[norm]) return; e.norm=norm; e.h="du"; const nd=netzDaten(netzEingabe(state.kette)); if(nd) nd.ergKey=null; renderAll(); }
-// Auswahl M3 … M8 (Eingaben-Karte und aufgeklapptes Glied)
+/* Auswahl M3 … M8. Prompt 224: steht direkt im Bauschritt mit der Bohrung, nicht mehr als Karte oben bei den Eingaben – dort fiel sie
+   beim Einfügen nicht auf. Die Schraube bleibt eine Eingabe der Kette und gilt für alle Bohrungen im Bauplan. */
+const normteilEingabe=k=>k.eingaben.find(e=>e.art==="normteil");
 function normteilFelder(e){
+  const dn=mmDE(KATALOG.normteile[normVon(state.kette)]);
   const w=document.createElement("div"); w.style.cssText="display:flex;flex-direction:column;gap:4px";
-  const l=document.createElement("span"); l.className="seg-label"; l.textContent="Schraube"; const s=document.createElement("div"); s.className="seg"; s.setAttribute("role","group"); s.setAttribute("aria-label","Schraube");
+  const l=document.createElement("span"); l.className="seg-label"; l.textContent="Größe der Bohrung"; const s=document.createElement("div"); s.className="seg"; s.setAttribute("role","group"); s.setAttribute("aria-label","Größe der Bohrung, passend zur Schraube");
   for(const n of Object.keys(KATALOG.normteile)){ const b=document.createElement("button"); b.type="button"; b.textContent=n; b.setAttribute("aria-pressed",String(normVon(state.kette)===n)); b.addEventListener("click",()=>normteilWaehlen(e,n)); s.appendChild(b); }
-  w.append(...mitInfo(l,"Schraube",`Für die Bohrung im Bauplan: Das Loch wird ${mmDE(KATALOG.normteile[normVon(state.kette)])} mm groß (ISO 273, mittel), die Schraube geht leicht hindurch.`),s); return w;
+  const g=document.createElement("small"); g.className="grenzen"; g.textContent=`Schraube ${normVon(state.kette)} → Loch ${dn} mm`;
+  w.append(...mitInfo(l,"Größe der Bohrung","Wähl die Schraube, die hindurch soll. Das Loch wird etwas größer als die Schraube (ISO 273, mittel), damit sie leicht hindurchgeht. Die Größe gilt für alle Bohrungen im Bauplan."),s,g); return w;
 }
 function opHinzufuegen(id,h="du"){
   const grund=opMoeglich(id); if(grund){ ketteMeldung=`${KATALOG.operationen[id].name}: ${grund}.`; renderAll(); return; }
@@ -103,7 +108,9 @@ function opFelderZeichnen(box,x,nur){
             if(s&&(x.p.mass!==undefined||x.p.lage!==undefined)){ x.p.weitere={...(x.p.weitere||{}),[s.achse]:{mass:x.p.mass,lage:x.p.lage}}; }
             delete x.p.mass; delete x.p.lage; }
           x.p[k]=val; setze(k,val,true); }); s.appendChild(b); }
-      wr.append(l,s); box.appendChild(wr); continue; }
+      wr.append(l,s); box.appendChild(wr);
+      if(x.op==="abziehen"&&k==="form"&&w.form==="bohrung"){ const e=normteilEingabe(state.kette); if(e) box.appendChild(normteilFelder(e)); }   // Prompt 224
+      continue; }
     if(d.typ==="check"){ const l=document.createElement("label"); l.className="check"; const i=document.createElement("input"); i.type="checkbox"; i.checked=!!w[k];
       i.addEventListener("change",()=>setze(k,i.checked,true)); l.append(i,document.createTextNode(" "+d.l)); box.appendChild(l); continue; }
     const gk=G[k]||{}, mn=gk.min??d.min, mx=gk.max??d.max; if(mn==null||mx==null) continue;

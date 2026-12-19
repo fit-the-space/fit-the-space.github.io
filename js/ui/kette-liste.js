@@ -33,6 +33,12 @@ for(const ev of ["wheel","touchmove","keydown"]) document.addEventListener(ev,e=
 function kettenAnkerHalten(){ const a=kettenAnker; if(!a) return; if(performance.now()>a.bis){ kettenAnker=null; return; }
   const box=$("ketteAnpassen"), el=box&&box.querySelector(`[data-anker="${CSS.escape(a.key)}"]`); if(!el) return;
   const d=el.getBoundingClientRect().top-a.top; if(Math.abs(d)>1) window.scrollBy({top:d,behavior:"instant"}); }
+/* Prompt 224: Ein neuer Bauschritt klappt über dem Knopf „+ Bauschritt hinzufügen“ auf. Weil der Knopf an seinem Platz blieb, lag der
+   neue Bauschritt oberhalb des Bildschirms, am Handy hinter der Vorschau. Jetzt steht seine Zeile danach oben im sichtbaren Bereich. */
+function neuenBauschrittZeigen(){
+  const id=state.kette.wahl, el=id&&$("ketteAnpassen").querySelector(`[data-anker="${CSS.escape(id)}"]`); if(!el) return;
+  const rand=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||20, ist=el.getBoundingClientRect().top, top=ist>=rand&&ist<=innerHeight*0.45?ist:rand;
+  kettenAnker={key:id,top,bis:performance.now()+1500}; kettenAnkerHalten(); }
 /* Prompt 218: Tastatur. Beim Neuzeichnen verschwand der Knopf, auf dem man stand (z. B. „+“ bei der Stückzahl), und Tab fing wieder
    ganz oben an. fokusMerken hält fest, wo man stand; danach steht man wieder dort oder auf dem nächstliegenden Knopf. */
 function fokusMerken(box){ const e=document.activeElement; if(!e||e===box||!box.contains(e)||e.matches("input:not([type=range]):not([type=checkbox]),textarea,select")) return null;
@@ -203,6 +209,7 @@ function gliedZeile(e,nr,voll,pk){
     } else if(e.art==="normteil") body.appendChild(normteilFelder(e));
     if(e.op||(!istEingabe&&gliedParams(e))){ const ob=document.createElement("div"); ob.className="felder"; opFelderZeichnen(ob,e); body.appendChild(ob); }
     // Bohrung vergrößern: Liste der angeklickten Bohrungen, jede mit ✕
+    if(e.op==="bohrung"){ const ne=normteilEingabe(k); if(ne){ const nb=document.createElement("div"); nb.className="felder"; nb.appendChild(normteilFelder(ne)); body.appendChild(nb); } }   // Prompt 224
     if(e.op==="bohrung"||e.op==="grundformen"){ const L=(e.p&&e.p.bohrungen)||[]; e.p=e.p||{};
       const ul=document.createElement("ul"); ul.className="bohr-liste"; L.forEach((B,i)=>{ const li=document.createElement("li"); const s=document.createElement("span"); s.textContent=`Bohrung ${i+1} · erkannt mit Ø ${mmDE(Math.round(B.r*20)/10)} mm`;
         const x=document.createElement("button"); x.type="button"; x.className="chip"; x.textContent="✕"; x.setAttribute("aria-label",`Bohrung ${i+1} entfernen`); x.addEventListener("click",()=>{ L.splice(i,1); renderAll(); });
@@ -268,7 +275,8 @@ function katalogZeichnen(){
     for(const [id,E,art] of liste){ const b=document.createElement("button"); b.type="button"; b.className="chip"; b.title=E.hint||"";
       b.innerHTML=symbol(id); const t=document.createElement("span"); t.textContent=E.name; b.appendChild(t);
       /* Prompt 170: Fuß am Modell wie früher „Fuß darunter“ in der Modell-Karte: Modell bleibt aufrecht wie in der Datei (Prompt 96) */
-      b.addEventListener("click",()=>{ katalogOffen=false; if(art==="op"&&id==="vereinigen"&&netzModell) fussUnterModell(); else if(art==="op") opHinzufuegen(id); else if(art==="grund") grundWaehlen(id); else zusatzHinzufuegen(id); });
+      b.addEventListener("click",()=>{ katalogOffen=false; if(art==="op"&&id==="vereinigen"&&netzModell) fussUnterModell(); else if(art==="op") opHinzufuegen(id); else if(art==="grund") grundWaehlen(id); else zusatzHinzufuegen(id);
+        if(art!=="grund") neuenBauschrittZeigen(); });
       w.appendChild(b); }
     box.appendChild(w); }
   if(leer){ const p=document.createElement("p"); p.className="hint"; p.textContent="Für dieses Teil gibt es im Moment keine weiteren Bauschritte."; box.appendChild(p); }
