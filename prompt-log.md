@@ -6374,3 +6374,27 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Screenshot:** vorher prompt-log-bilder/221-nachher.png, nachher prompt-log-bilder/222-nachher.png
 
 **Commit-Nachricht:** Prompt 222: Ausschnitt ohne schwarze Kanten
+
+## Prompt 223 – Fingermulde einstellbar und sichtbar (19.12.2026)
+
+**Prompt:**
+> Beim Gegenstand in eine Mulde legen gibt ist ja ein Loch für den Finger, damit man Dinge besser rausnehmen kann. Ich habe schon die Erfahrung gemacht, dass dieses Loch manchmal sehr ungünstig liegt oder schon gar nicht an dem Bauteil dran, was man einlegt. Ich fände es cool, wenn man die Position selber bestimmen könnte und die Größe oder auch es ausschalten könnte.
+
+**Ergänzung während der Arbeit:**
+> Gut, wenn man die Finger im Mulde dann auch in schwarz sehen würde, also oder halt in einer anderen durchsichtigen Farbe, ähnlich wie bei der Mulde. Schwarz ist natürlich auch das eingelegte Bauteil.
+
+**Was sich geändert hat:**
+- Fehler behoben: Die Fingermulde lag immer vorne in der Mitte des Rechtecks um den Gegenstand, bei schmalen oder winkligen Formen also daneben. Jetzt liegt sie immer an der Kante des Gegenstands.
+- Im Bauschritt „Einlegen“ gibt es je Gegenstand: an/aus, Lage (wandert rund um den Umriss) und Größe (10 bis 50 mm).
+- Solange der Bauschritt offen ist, ist die Fingermulde durchsichtig blau zu sehen, mit Eintrag in der Legende.
+- Die passende Box wächst mit, wenn die Fingermulde Platz braucht; die Außenwand wird nie angeschnitten. Bei eigenen Maßen meldet die Prüfung, wenn daneben zu wenig Platz ist.
+
+**Schwierigkeiten:** Die erste Fassung drehte die Mulde nach Winkel um die Mitte. Bei langen und winkligen Teilen waren Stellen nicht erreichbar, deshalb wandert sie jetzt am Umriss entlang. Am Handy verdeckte die Maßangabe den neuen Legendeneintrag, bei engen Boxen ragte die blaue Form durch die Wand; beides behoben.
+
+**Geprüft:** Winkel, Löffelform, Klotz, sehr kleines Teil, zwei Gegenstände, eigene Maße, unterteilte Box, Wechsel zum Fach, Rückgängig, Export, Werte wie aus dem Chat; Laptop und Handygröße, hell und dunkel. Kein echtes Handy, kein Probedruck, Box mit Deckel nicht eigens geprüft.
+
+**Betroffene Dateien:** js/operationen/operationen.js, js/katalog/katalog.js, js/ui/vorschau3d.js, js/chat/chat.js, css/style.css, index.html, docs/wortliste.md, Testseiten (Version 223)
+
+**Screenshot:** prompt-log-bilder/223-nachher.png
+
+**Commit-Nachricht:** Prompt 223: Fingermulde einstellbar und sichtbar

@@ -76,6 +76,8 @@ function opGrenzen(x){
   // Prompt 144: Fach – flache, lange Stücke (Besteck) liegen ineinander, alles andere aufeinander
   if(x.op==="fach"){ const e=x.eingabe||gegenstaende(state.kette)[0], d=e&&NETZE.get(e.id); /* Prompt 146: je Gegenstand */ if(d){ const [lx,ly,lz]=d.dims, flach=lz<0.15*Math.max(lx,ly);
     g.stapel={std:flach?Math.max(2,Math.round(lz*0.25*2)/2):Math.round(lz*2)/2}; } }
+  // Prompt 223: Fingermulde – für kleine Gegenstände kleiner, sonst 20 mm
+  if(x.op==="einlegen"){ const d=x.eingabe&&NETZE.get(x.eingabe.id); g.griffGroesse={std:d?Math.max(10,Math.min(20,Math.round(0.8*Math.min(d.dims[0],d.dims[1])))):20}; }
   if(x.op==="unterteilen"){ const v=state.v[state.type]||{}, b=state.bed, nx=Math.max(1,Math.ceil(v.L/b.x-1e-9)), ny=Math.max(1,Math.ceil(v.B/b.y-1e-9));
     g.nx={std:nx===1&&ny===1?2:nx}; g.ny={std:ny}; }   // Prompt 198: Passt sie schon aufs Druckbett, sonst täte der Schritt erst einmal nichts
   return g;
@@ -88,7 +90,7 @@ function opWerte(x){ const P=gliedParams(x)||{}, G=opGrenzen(x), w={};
 // Regler und Schalter für die Parameter eines Glieds (Stil wie die Felder aus Fill the Space)
 function opFelderZeichnen(box,x,nur){
   const P=gliedParams(x); if(!P) return; const G=opGrenzen(x), w=opWerte(x); x.p=x.p||{};
-  const setze=(k,v,neu)=>{ x.p[k]=v; x.h="du"; if(neu) renderKette(); schedule(); };
+  const setze=(k,v,neu)=>{ x.p[k]=v; x.h="du"; if(x.eingabe){ const y=state.kette.glieder.find(g=>g.op===x.op); if(y) y.h="du"; } if(neu) renderKette(); schedule(); };
   for(const [k,d] of Object.entries(P)){
     if(d.nur&&Object.entries(d.nur).some(([nk,werte])=>!werte.includes(w[nk]))) continue;   // z. B. Länge nur bei der Mulde
     // Prompt 145/146: „karte“ steht in der Karte „Maße“, „je“ in der Karte jedes Gegenstands (Fach); nur = Auswahl dafür
@@ -107,7 +109,7 @@ function opFelderZeichnen(box,x,nur){
     const gk=G[k]||{}, mn=gk.min??d.min, mx=gk.max??d.max; if(mn==null||mx==null) continue;
     const wr=document.createElement("div"); wr.className="slider"; const sp=document.createElement("span"); sp.textContent=d.l; const o=document.createElement("output");
     const i=document.createElement("input"); i.type="range"; i.min=mn; i.max=mx; i.step=d.step||1; i.value=w[k]; i.setAttribute("aria-label",d.l); i.id=`op-${x.id}-${k}`;
-    const fmt=v=>`${(+v).toLocaleString("de-DE",{maximumFractionDigits:2})}${d.u?" "+d.u:""}`; o.textContent=fmt(w[k]);
+    const fmt=d.rundum?v=>fingerWo(x,v):v=>`${(+v).toLocaleString("de-DE",{maximumFractionDigits:2})}${d.u?" "+d.u:""}`; o.textContent=fmt(w[k]);
     i.addEventListener("input",()=>{ o.textContent=fmt(i.value); setze(k,parseFloat(i.value),false); });
     i.addEventListener("change",()=>renderKette());
     const [kopf,text]=mitInfo(sp,d.l,x.op==="strecken"&&k==="mass"?"Gesamtmaß in der gewählten Richtung. Kürzer geht nur im gleichbleibenden Bereich, länger bis zum Bauraum.":d.hilfe,`op-${x.op||x.b}-${k}`);
@@ -118,9 +120,40 @@ function opFelderZeichnen(box,x,nur){
       zahlFeld(z,{alt:()=>w[k],min:+mn,max:+mx,u:"mm",uebernehmen:val=>{ i.value=val; setze(k,val,false); renderKette(); }});
       i.addEventListener("input",()=>{ z.value=i.value; }); }
     wr.append(kopf,rechts); if(text) wr.appendChild(text); wr.appendChild(i);
-    const gr=document.createElement("small"); gr.className="grenzen"; gr.textContent=`${fmt(mn)} – ${fmt(mx)}`; wr.appendChild(gr);
+    const gr=document.createElement("small"); gr.className="grenzen"; gr.textContent=d.rundum?"links herum ← vorne → rechts herum":`${fmt(mn)} – ${fmt(mx)}`; wr.appendChild(gr);
     box.appendChild(wr); }
+  // Prompt 223: Fingermulde je Gegenstand – jeder hat eine andere Form; bei mehreren steht der Name darüber
+  if(x.op==="einlegen"&&!x.eingabe&&!nur){ const G=gegenstaende(state.kette).filter(e=>NETZE.has(e.id));
+    for(const e of G){ if(G.length>1){ const h=document.createElement("span"); h.className="group-label"; ueberschrift(h,3); h.textContent=(e.name||"Gegenstand").replace(/\.stl$/i,""); box.appendChild(h); } opFelderZeichnen(box,fachGliedVon(x,e),d=>d.je); } }
 }
+/* Prompt 223: Fingermulde. Bisher lag sie vorne in der Mitte des Rechtecks um den Gegenstand – bei schmalen oder geschwungenen Formen
+   ohne Kontakt zu ihm. Jetzt wandert sie auf der Umrisslinie: lage in Prozent des Umfangs, 0 = vorne, + rechts herum, − links herum.
+   So ist jede Stelle erreichbar, auch bei langen oder winkligen Teilen. Liefert {x,y} im Maß des Gegenstands und die Richtung nach außen. */
+function umrissLinie(d){
+  const F=d.feld; if(F.umrissLinie) return F.umrissLinie;
+  const S=feldSilhouette(F), [L,B]=d.dims, g=Math.max(0.5,Math.max(L,B)/250), nx=Math.ceil(L/g)+5, ny=Math.ceil(B/g)+5, W=new Float32Array(nx*ny), X=i=>(i-2)*g;
+  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++) W[j*nx+i]=i&&j&&i<nx-1&&j<ny-1?(S(X(i),X(j))||1e-6):1;
+  // Schnittpunkte der Linie mit den Gitterkanten (2c = waagerecht, 2c+1 = senkrecht), je Zelle verbunden
+  const P=new Map(), N=new Map(), kante=(id,a,b,ax,ay,bx,by)=>{ if((W[a]<0)===(W[b]<0)) return null; if(!P.has(id)){ const t=W[a]/(W[a]-W[b]); P.set(id,[ax+(bx-ax)*t,ay+(by-ay)*t]); N.set(id,[]); } return id; };
+  for(let j=0;j<ny-1;j++) for(let i=0;i<nx-1;i++){ const c=j*nx+i, x=X(i), y=X(j), K=[kante(2*c,c,c+1,x,y,x+g,y),kante(2*c+3,c+1,c+nx+1,x+g,y,x+g,y+g),kante(2*(c+nx),c+nx,c+nx+1,x,y+g,x+g,y+g),kante(2*c+1,c,c+nx,x,y,x,y+g)].filter(k=>k!==null);
+    for(let k=0;k+1<K.length;k+=2){ N.get(K[k]).push(K[k+1]); N.get(K[k+1]).push(K[k]); } }
+  let best=[], bl=0; const da=new Set();
+  for(const s of P.keys()){ if(da.has(s)) continue; const l=[]; let k=s; while(k!==undefined){ da.add(k); l.push(P.get(k)); k=N.get(k).find(n=>!da.has(n)); }
+    let u=0; l.forEach((p,i)=>{ const q=l[(i+1)%l.length]; u+=Math.hypot(q[0]-p[0],q[1]-p[1]); }); if(u>bl){ bl=u; best=l; } }
+  let fl=0, sx=0; best.forEach((p,i)=>{ const q=best[(i+1)%best.length], k=p[0]*q[1]-q[0]*p[1]; fl+=k/2; sx+=(p[0]+q[0])*k/6; });
+  if(fl<0) best.reverse();   // gegen den Uhrzeigersinn: von vorne nach rechts
+  const mx=fl?sx/fl:L/2; let start=0, w=1e9; best.forEach((p,i)=>{ const v=Math.abs(p[0]-mx)*3+p[1]; if(v<w){ w=v; start=i; } });   // vorne unter dem Schwerpunkt
+  return F.umrissLinie={punkte:[...best.slice(start),...best.slice(0,start)],umfang:bl};
+}
+function fingerPunkt(d,lage,sp){
+  const {punkte:l,umfang}=umrissLinie(d), n=l.length; if(!n) return {x:d.dims[0]/2,y:-sp,ux:0,uy:-1};
+  const bei=s=>{ s=((s%umfang)+umfang)%umfang; for(let i=0;i<n;i++){ const p=l[i], q=l[(i+1)%n], k=Math.hypot(q[0]-p[0],q[1]-p[1]); if(s<=k) return [p[0]+(q[0]-p[0])*(k?s/k:0),p[1]+(q[1]-p[1])*(k?s/k:0)]; s-=k; } return l[0]; };
+  const s=umfang*lage/100, e=Math.min(3,umfang/20), [x,y]=bei(s), a=bei(s-e), b=bei(s+e), k=Math.hypot(b[0]-a[0],b[1]-a[1])||1, ux=(b[1]-a[1])/k, uy=(a[0]-b[0])/k;
+  return {x:x+ux*sp,y:y+uy*sp,ux,uy};
+}
+// Wo die Fingermulde gerade liegt, in Worten: nach der Seite des Gegenstands, an der sie sitzt
+const fingerWo=(x,v)=>{ const d=x.eingabe&&NETZE.get(x.eingabe.id); if(!d||!d.feld) return "vorne"; const P=fingerPunkt(d,+v,0), w=Math.atan2(P.ux,-P.uy);
+  return ["vorne","vorne rechts","rechts","hinten rechts","hinten","hinten links","links","vorne links"][(Math.round(w/(Math.PI/4))+8)%8]; };
 
 /* ---------- Netz als Bauteil: Strecken, Stapelrand, Deckel ---------- */
 const AXN=["Länge","Breite","Höhe"];
@@ -293,7 +326,7 @@ function modellSpiegeln(model,achse){
   for(const k of ["text","textPreview"]) if(model[k]){ const t=model[k], b=t.bb, lo=achse==="y"?b[2]:b[0], hi=achse==="y"?b[3]:b[1], dv=s-lo-hi;
     model[k]={...t,cut:null,dir:t.achse===achse?-t.dir:t.dir,f:achse==="y"?(x,y,z)=>t.f(x,y-dv,z):(x,y,z)=>t.f(x-dv,y,z),bb:achse==="y"?[b[0],b[1],b[2]+dv,b[3]+dv,b[4],b[5]]:[b[0]+dv,b[1]+dv,...b.slice(2)]}; }
   const ks=achse==="y"?["y","cy"]:["x","cx"], paar=achse==="y"?["y0","y1"]:["x0","x1"];
-  const u=paar[0], o1=paar[1]; if(model.schnitte) model.schnitte=model.schnitte.map(g=>({...g,[u]:s-g[o1],[o1]:s-g[u]}));
+  const u=paar[0], o1=paar[1]; if(model.schnitte) model.schnitte=model.schnitte.map(g=>({...g,[u]:s-g[o1],[o1]:s-g[u],...(g.finger?{["m"+u[0]]:-g["m"+u[0]]}:{})}));
   model.ghost=(model.ghost||[]).map(g=>{ const o={...g}; for(const k of ks) if(typeof o[k]==="number") o[k]=s-o[k];
     if(typeof o[paar[0]]==="number"){ const a=o[paar[0]]; o[paar[0]]=s-o[paar[1]]; o[paar[1]]=s-a; } return o; });
 }
@@ -369,7 +402,7 @@ function modellOps(model,v,glieder,ne,nd,vor){
         if(vorher.length) info.push([false,`Unterteilt ohne „${KATALOG.operationen[vorher[0].op].name}“`,"Die Schalen werden neu gebaut, der Bauschritt davor geht dabei verloren. Den Bauschritt entfernen und nach „Unterteilen“ neu hinzufügen, dann gilt er für jede Schale."]);
         model.text=null; model.textPreview=null;
         // Prompt 221: Mit Inlay bleibt der Ausschnitt und wird mit den Kacheln auseinandergerückt, sonst geht er verloren
-        model.schnitte=model.gegenstueck?(model.schnitte||[]).flatMap(g=>{ const aus=[]; for(let i=0;i<nx;i++) for(let j=0;j<ny;j++){ const X=i*(lx+fuge), Y=j*(ly+fuge), k={...g,x0:Math.max(g.x0,X),x1:Math.min(g.x1,X+lx),y0:Math.max(g.y0,Y),y1:Math.min(g.y1,Y+ly)}; if(k.x1>k.x0&&k.y1>k.y0) aus.push(schnittRuecken(k,i*8,j*8)); } return aus; }):[];
+        model.schnitte=model.gegenstueck?(model.schnitte||[]).flatMap(g=>{ const aus=[]; if(g.finger){ const n=(a,l,q)=>Math.max(0,Math.min(q-1,Math.floor(a/(l+fuge)))); return [schnittRuecken(g,n((g.x0+g.x1)/2,lx,nx)*8,n((g.y0+g.y1)/2,ly,ny)*8)]; } for(let i=0;i<nx;i++) for(let j=0;j<ny;j++){ const X=i*(lx+fuge), Y=j*(ly+fuge), k={...g,x0:Math.max(g.x0,X),x1:Math.min(g.x1,X+lx),y0:Math.max(g.y0,Y),y1:Math.min(g.y1,Y+ly)}; if(k.x1>k.x0&&k.y1>k.y0) aus.push(schnittRuecken(k,i*8,j*8)); } return aus; }):[];
         info.push([true,`Unterteilt in ${nx} × ${ny} = ${nx*ny} Teile zu je ${mmDE(Math.round(lx))} × ${mmDE(Math.round(ly))} mm${teile.some(t=>t.deckel)?", jedes mit eigenem Deckel":""} – jedes passt einzeln in den Bauraum, zusammen füllen sie ${mmDE(L)} × ${mmDE(B)} mm`]); }
     }
   }
@@ -383,12 +416,18 @@ const gegenstaende=k=>k.eingaben.filter(e=>e.art==="netz"&&e.rolle==="gegenstand
 function kisteLayout(w,v,zellen){
   const items=[];
   for(const e of gegenstaende(state.kette)){ const d=NETZE.get(e.id); if(!d||!d.feld) continue; for(let i=0;i<Math.max(1,Math.round(e.anzahl||1));i++) items.push({d,e}); }
-  const sp=w.spiel, a=w.rand, fx=it=>it.d.dims[0]+2*sp, fy=it=>it.d.dims[1]+2*sp, pos=[]; let nicht=0, innenL, innenB;
+  const sp=w.spiel, a=w.rand, fx=it=>it.d.dims[0]+2*sp+it.ex[0]+it.ex[1], fy=it=>it.d.dims[1]+2*sp+it.ex[2]+it.ex[3], pos=[];
+  // Prompt 223: Wächst die Box mit, bekommt die Fingermulde Platz (ex = links, rechts, vorne, hinten), sonst schnitte sie die Außenwand an
+  const ein=state.kette.glieder.find(x=>x.op==="einlegen");
+  for(const it of items){ const we=ein?fachWerteVon(ein,it.e):{}; it.ex=[0,0,0,0]; it.finger=null; if(!we.griff) continue;
+    const r=we.griffGroesse/2, P=fingerPunkt(it.d,we.griffLage,sp), [dx,dy]=it.d.dims, b=r-sp-a; it.finger={...P,r};
+    if(w.groesse!=="eigen") it.ex=[b-P.x,b-(dx-P.x),b-P.y,b-(dy-P.y)].map(z=>Math.max(0,z)); }
+  let nicht=0, innenL, innenB;
   if(!items.length) return {pos,innenL:0,innenB:0,maxH:0,nicht,n:0};
   if(w.groesse!=="eigen"){ const cols=Math.ceil(Math.sqrt(items.length)), rows=Math.ceil(items.length/cols), cw=Array(cols).fill(0), rh=Array(rows).fill(0);
     items.forEach((it,i)=>{ cw[i%cols]=Math.max(cw[i%cols],fx(it)); rh[Math.floor(i/cols)]=Math.max(rh[Math.floor(i/cols)],fy(it)); });
     const cx=[a], ry=[a]; for(let c=1;c<cols;c++) cx[c]=cx[c-1]+cw[c-1]+a; for(let r=1;r<rows;r++) ry[r]=ry[r-1]+rh[r-1]+a;
-    items.forEach((it,i)=>{ const c=i%cols, r=Math.floor(i/cols); pos.push({...it,x:cx[c]+(cw[c]-fx(it))/2+sp,y:ry[r]+(rh[r]-fy(it))/2+sp}); });
+    items.forEach((it,i)=>{ const c=i%cols, r=Math.floor(i/cols); pos.push({...it,x:cx[c]+(cw[c]-fx(it))/2+sp+it.ex[0],y:ry[r]+(rh[r]-fy(it))/2+sp+it.ex[2]}); });
     innenL=cx[cols-1]+cw[cols-1]+a; innenB=ry[rows-1]+rh[rows-1]+a; }
   else if(zellen){
     // Unterteilt (Brettspiel): Gegenstände Kachel für Kachel anordnen, damit keine Mulde über einen Schnitt läuft
@@ -429,7 +468,7 @@ function gegenstandVorbereiten(v){
   // Prompt 196: Mit Deckel muss der ganze Gegenstand in die Box passen (nicht nur die Mulde), dazu 3 mm unter dem Deckel
   const oben=hatZusatz(k,"deckel")?gz+L.maxH+3:fuellOben;
   if(w.groesse!=="eigen"&&L.n){ v.L=Math.ceil(L.innenL+2*v.t); v.B=Math.ceil(L.innenB+2*v.t); v.H=Math.max(10,Math.ceil(oben)); v.r=Math.min(v.r,6); }
-  return {L,w,gz,fuellOben};
+  return {L,w,gz,fuellOben,id:x.id};
 }
 /* Prompt 144/145: Fach – leere Box; jeder Gegenstand bekommt ein eigenes Fach, die Fächer liegen nebeneinander (in y)
    und sind durch Trennwände (so dick wie die Wand) getrennt – wie ein Besteckeinsatz.
@@ -515,16 +554,22 @@ function einlegenAnwenden(model,v,vor,info){
   if(!L.pos.length){ info.push([true,"Einlegen wartet auf geladene Gegenstände …"]); return; }
   const boden=(v.stack?BOX_FUSS:0)+v.tb, fuellOben=Math.min(vor.fuellOben,model.box&&model.box.lid?v.H-3:v.H), fuell=innenFuellung(model,v,boden,fuellOben);
   // Mulde = Umriss des Gegenstands von oben (Löcher gefüllt), senkrecht nach oben offen, flacher Boden auf Höhe gz
-  const mulden=L.pos.map(p=>({S:feldSilhouette(p.d.feld),x:v.t+p.x,y:v.t+p.y,d:p.d}));
-  const sp=w.spiel, r=Math.min(10,Math.max(5,L.maxH*w.tiefe/100*0.8));
+  const mulden=L.pos.map(p=>({S:feldSilhouette(p.d.feld),x:v.t+p.x,y:v.t+p.y,d:p.d,e:p.e,finger:p.finger&&{...p.finger,x:v.t+p.x+p.finger.x,y:v.t+p.y+p.finger.y}}));
+  const sp=w.spiel, F=mulden.map(m=>m.finger).filter(Boolean), innen=(x,y)=>rr2(x,y,v.L/2,v.B/2,v.L/2-v.t,v.B/2-v.t,Math.max(0,v.r-v.t));
   const f0=model.teile?model.teile[0].f:model.f;
   const fNeu=(x,y,z)=>{ let s=Math.min(f0(x,y,z),fuell(x,y,z));
     for(const m of mulden){ s=Math.max(s,-Math.max(m.S(x-m.x,y-m.y)-sp,gz-z));
-      // Griffmulde: halbe Kugel vorne an jeder Mulde, damit man den Gegenstand greifen kann
-      if(w.griff){ const cx=m.x+m.d.dims[0]/2, cy=m.y-sp; s=Math.max(s,-(Math.hypot(x-cx,y-cy,z-fuellOben)-r)); } }
+    }
+    // Fingermulde: halbe Kugel an der Kante des Gegenstands, höchstens so tief wie die Mulde; die Außenwand bleibt stehen
+    for(const q of F) s=Math.max(s,-Math.max(Math.hypot(x-q.x,y-q.y,z-fuellOben)-q.r,gz-z,innen(x,y)));
     return s; };
   if(model.teile){ model.teile[0]={...model.teile[0],f:fNeu}; const rest=model.teile.slice(1); model.f=(x,y,z)=>Math.min(fNeu(x,y,z),...rest.map(t=>t.f(x,y,z))); } else model.f=fNeu;
   model.ghost=mulden.map(m=>({k:"netz",d:m.d,x:m.x,y:m.y,z:gz,z0:gz})); model.gegenstueck={gz,fuellOben};
+  model.schnitte=[...(model.schnitte||[]),...F.map(q=>{ const x0=Math.max(v.t,q.x-q.r), x1=Math.min(v.L-v.t,q.x+q.r), y0=Math.max(v.t,q.y-q.r), y1=Math.min(v.B-v.t,q.y+q.r);   // an der Wand abgeschnitten; mx/my = Mitte der Kugel, gemessen von der Mitte des Kastens
+    return {id:vor.id,finger:true,r:q.r,x0,x1,y0,y1,mx:q.x-(x0+x1)/2,my:q.y-(y0+y1)/2,z0:Math.max(gz,fuellOben-q.r),z1:fuellOben}; })];
+  // Bei eigenen Maßen kann die Wand so nah sein, dass kein Finger daneben passt
+  for(const m of mulden){ const q=m.finger; if(!q) continue; let t=0; while(t<q.r&&innen(q.x+q.ux*t,q.y+q.uy*t)<0) t+=0.5; if(t>=Math.min(8,q.r)-0.6) continue;
+    info.push([false,`Fingermulde: neben dem Gegenstand sind nur ${mmDE(Math.round(t))} mm Platz`,"Die Wand der Box ist hier zu nah. Die Lage der Fingermulde ändern, „Rand und Abstand“ vergrößern oder die Box größer machen."]); break; }
   info.push([true,`Inlay: ${L.pos.length} Gegenst${L.pos.length>1?"ände":"and"} in passenden Mulden (${mmDE(sp)} mm Spiel, ${Math.round(w.tiefe)} % tief), Box ${mmDE(v.L)} × ${mmDE(v.B)} × ${mmDE(v.H)} mm`]);
   const ueber=gz+L.maxH-(v.H-3);
   if(model.box&&model.box.lid&&ueber>0.01) info.push([false,`Der Gegenstand ragt ${mmDE(Math.ceil(ueber))} mm zu hoch, der Deckel schließt nicht`,"Box höher machen oder „Größe der Box: Passend zu den Gegenständen“ wählen."]);

@@ -426,7 +426,8 @@ function werteSetzen(g,erg){
     for(const w of g.werte){ const d=P[w.name]; if(!d||(w.zahl===0&&!w.text&&d.typ!=="check")) continue;
       if(d.typ==="range"&&typeof w.zahl==="number") x.p[w.name]=begrenzt(d.l,w.zahl,d.min,d.max,d.u);
       else if(d.typ==="seg"&&d.o.some(o=>o[0]===w.text)) x.p[w.name]=w.text;
-      else if(d.typ==="check"&&typeof w.zahl==="number") x.p[w.name]=!!w.zahl; }
+      else if(d.typ==="check"&&typeof w.zahl==="number") x.p[w.name]=!!w.zahl;
+      if(d.je) for(const e of gegenstaende(k)) if(e[x.op]) e[x.op][w.name]=x.p[w.name]; }   // Prompt 223
     return; }
   const B=KAT_B[x.b], keys=eigeneFelder(B);
   const v=state.v[state.type], T=HALTERUNGEN[state.type]; if(!T) return;
