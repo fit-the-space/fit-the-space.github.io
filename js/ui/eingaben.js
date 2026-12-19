@@ -33,8 +33,7 @@ function eingabenZeichnen(box){
     c.appendChild(karteKopf(e,eingabeTitel(e,g),qs?""   // was zu messen ist, steht am Schalter darunter (über- oder einstecken)
       :g&&g.b==="wandplatte"?"Schreib deinen Text auf das Schild und stell Breite und Höhe ein. Schriftart, Schriftgröße, Stärke und Schrauben findest du unten bei den Bauschritten."
       :g&&KAT_B[g.b].halter?"Maße des Gegenstands, der in den Halter soll. Spiel und Wand kommen dazu."
-      :"Außenmaße des Teils. Alles Weitere, z. B. die Wandstärke, stellst du unten bei den Bauschritten ein."
-        +(g&&BOX_GRUND.includes(g.b)?" In der Vorschau stehen die Maße von vorne gesehen: B (Breite) ist die Länge, T (Tiefe) die Breite, H die Höhe.":"")));   // Prompt 194
+      :"Außenmaße des Teils. Alles Weitere, z. B. die Wandstärke, stellst du unten bei den Bauschritten ein."));
     const auto=masseAutomatisch(c,g); 
     if(g&&g.b==="wandplatte"&&hatZusatz(k,"beschriftung")){ const f=document.createElement("div"); f.className="felder"; felderZeichnen(f,felderAus(["text"])); c.appendChild(f); }   // Schild: Text gleich hier ändern (Prompt 65)
     if(!auto){ const f=document.createElement("div"); f.className="felder"; felderZeichnen(f,felderVon(e)); c.appendChild(f); }

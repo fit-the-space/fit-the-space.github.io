@@ -6077,3 +6077,27 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Screenshot:** prompt-log-bilder/211-halter-nach-mass.png, 211-ehrliche-antwort.png (vorher: 210-ux-chat.png)
 
 **Commit-Nachricht:** Prompt 211: Chat-Fehler und Köcher-Beschriftung behoben
+
+
+## Prompt 212 – Maße im Bild heißen wie in den Feldern (19.12.2026)
+
+**Prompt:**
+> Ja, Varianten zeigen
+
+**Prompt:**
+> Im Maße der Box bin ich auf jeden Fall für A. Das versteht jeder. Bei den gleichen Boxen möchte ich nochmal hinterfragen, was ist denn, wenn jemand explizit 3 unterschiedliche Boxen in der Höhe haben will?
+
+**Was sich geändert hat:**
+- Bei Box, Schale, Fuß und geladenen Modellen stehen im Bild jetzt L, B und H, passend zu Länge, Breite und Höhe in den Feldern. Vorher hieß die Länge der Box im Bild „B“.
+- Köcher, Konsole, Leiste, Schild und Adapter behalten B, T und H für Breite, Tiefe und Höhe.
+- Die Erklärung hinter dem „i“ der Maße ist dadurch überflüssig und entfällt.
+
+**Entscheidung:** Claude hatte die ausgeschriebene Variante B empfohlen, Lioba hat A gewählt. Bei den gleichen Boxen im Kasten ist noch nichts entschieden und nichts geändert.
+
+**Geprüft:** alle acht Grundkörper und ein geladenes Modell, Laptop und Handy (390 × 844, 320 × 568), hell und dunkel, ohne Konsolenfehler.
+
+**Betroffene Dateien:** js/…/vorschau3d.js, js/ui/eingaben.js, docs/wortliste.md, docs/ux-pruefung.md, index.html und Testseiten (Version 212)
+
+**Screenshot:** prompt-log-bilder/212-masse-laptop.png, 212-masse-handy.png, 212-varianten-masse.png, 212-varianten-gleiche-boxen.png
+
+**Commit-Nachricht:** Prompt 212: Maße im Bild heißen wie in den Feldern

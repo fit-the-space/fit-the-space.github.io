@@ -42,7 +42,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Löschen** | endgültig: Konto, gespeicherter Drucker, gespeichertes Projekt | – |
 | **Mit der Kamera ansehen** | Knopf für die Kamera-Ansicht (Wand und Schublade) | An meiner Wand ansehen |
 | **Größer als das Druckbett** | Teil passt in der Fläche nicht auf den Drucker; „Zu hoch für den Drucker“, wenn nur die Höhe nicht passt; beides: „Größer als das Druckbett und zu hoch“ – in Anpassen und Export gleich (Prompt 194) | Zu groß für den Drucker, Größer als der Drucker |
-| **B · T · H** | Maßlinien und Maßanzeige in der Vorschau: Breite, Tiefe, Höhe von vorne gesehen; bei Box und Schale ist B die Länge, T die Breite (steht hinter dem „i“ der Maße). Bei Box mit Deckel nur die Box (Prompt 194) | – |
+| **L · B · H** und **B · T · H** | Maßlinien und Maßanzeige in der Vorschau, immer wie die Felder links: bei Box, Schale, Fuß und geladenen Modellen Länge, Breite, Höhe (L, B, H), sonst Breite, Tiefe, Höhe (B, T, H). Bei Box mit Deckel nur die Box (Prompt 194, 212) | B und T bei der Box |
 | **+ Gegenstand hineinlegen** | Karte bei Box, Schale, Köcher und Fuß; bei Konsole, Leiste und Halter „+ Gegenstand halten“ (Prompt 194) | + Gegenstand dazu |
 | **Außenmaße der Box / der Schale** | Überschrift der Maße, je nach Grundkörper (Prompt 194) | – |
 | **Modell ändern** | Weg im Schritt Wunsch und Name des Films dazu (Prompt 194) | STL ändern |

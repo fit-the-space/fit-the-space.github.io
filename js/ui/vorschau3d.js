@@ -56,13 +56,16 @@ let masse=null, masseEbene=null;
 /* Prompt 140: Maße lassen sich ausblenden (Knopf unten rechts bzw. auf dem Handy oben rechts). Ohne eigene Wahl:
    auf dem Laptop an, auf dem Handy aus – dort verdecken sie sonst das kleine Bild. Ausgeblendet zeigt der Knopf die Maße kurz. */
 let masseAn=null;
+/* Prompt 212: Im Bild stehen dieselben Maße wie in den Feldern. Box, Schale, Fuß und geladene Modelle haben Länge, Breite, Höhe
+   (L, B, H), alles andere Breite, Tiefe, Höhe (B, T, H). Vorher hieß die Länge der Box im Bild „B“. */
+const masseNamen=()=>{ const g=grundVon(state.kette); return !g||[...BOX_GRUND,"fuss"].includes(g.b)?["Länge","Breite","Höhe"]:["Breite","Tiefe","Höhe"]; };
 const masseSichtbar=()=>masseAn===null?!schmal.matches:masseAn;
 function masseKnopfSetzen(s){ const k=$("masseKnopf"); if(!k) return; if(!s){ k.hidden=true; return; }
-  const an=masseSichtbar(), r=v=>mmDE(Math.round(v));
+  const an=masseSichtbar(), r=v=>mmDE(Math.round(v)), N=masseNamen();
   k.hidden=false; k.setAttribute("aria-pressed",String(an));
-  // Prompt 141: Buchstaben wie an den Maßlinien (Breite, Tiefe, Höhe) statt eines Pfeils
-  k.textContent=an?"Maße ausblenden":`B ${r(s.x)} · T ${r(s.y)} · H ${r(s.z)} mm`;
-  k.title=an?"Maßlinien ausblenden":"Maßlinien am Bauteil zeigen – B Breite, T Tiefe, H Höhe, von vorne gesehen"; }   // Prompt 194
+  // Prompt 141: Buchstaben wie an den Maßlinien statt eines Pfeils
+  k.textContent=an?"Maße ausblenden":`${N[0][0]} ${r(s.x)} · ${N[1][0]} ${r(s.y)} · ${N[2][0]} ${r(s.z)} mm`;
+  k.title=an?"Maßlinien ausblenden":`Maßlinien am Bauteil zeigen – ${N.map(n=>n[0]+" "+n).join(", ")}`; }   // Prompt 194
 $("masseKnopf")?.addEventListener("click",()=>{ masseAn=!masseSichtbar(); if(masse) for(const m of masse) m.lin.visible=masseSichtbar(); masseKnopfSetzen(masse&&masse.s); draw(); });
 schmal.addEventListener("change",()=>{ if(masseAn===null&&masse){ for(const m of masse) m.lin.visible=masseSichtbar(); masseKnopfSetzen(masse.s); } });
 // Prompt 196: hLinks – die Höhe links messen, wenn rechts etwas danebenliegt (Deckel neben der Box)
@@ -70,7 +73,7 @@ function masseSetzen(box,hLinks=false){
   if(!masseEbene){ masseEbene=document.createElement("div"); masseEbene.className="masse-ebene"; masseEbene.setAttribute("aria-hidden","true"); bed.appendChild(masseEbene); }
   masseEbene.innerHTML=""; masse=null; masseKnopfSetzen(null); if(!box||box.isEmpty()) return;
   const a=box.min, b=box.max, s=box.getSize(new THREE.Vector3()), off=Math.max(s.x,s.y,s.z)*0.06+2, z0=a.z+0.2, hx=hLinks?a.x-off:b.x+off;
-  const L=[["B",s.x,[a.x,a.y-off,z0],[b.x,a.y-off,z0]],["T",s.y,[a.x-off,a.y,z0],[a.x-off,b.y,z0]],["H",s.z,[hx,a.y-off,a.z],[hx,a.y-off,b.z]]];
+  const N=masseNamen(), L=[[N[0][0],s.x,[a.x,a.y-off,z0],[b.x,a.y-off,z0]],[N[1][0],s.y,[a.x-off,a.y,z0],[a.x-off,b.y,z0]],[N[2][0],s.z,[hx,a.y-off,a.z],[hx,a.y-off,b.z]]];
   const mat=new THREE.LineBasicMaterial({color:new THREE.Color(cssColor("--ink")),depthTest:false,transparent:true,opacity:0.7});
   masse=L.map(([k,wert,p,q])=>{ const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute([...p,...q],3));
     const lin=new THREE.Line(g,mat); lin.renderOrder=5; lin.visible=masseSichtbar(); group.add(lin);
@@ -78,7 +81,7 @@ function masseSetzen(box,hLinks=false){
     return {el, lin, mitte:new THREE.Vector3((p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2)}; });
   masse.s=s; masse.ecken=[0,1,2,3,4,5,6,7].map(i=>new THREE.Vector3(i&1?b.x:a.x,i&2?b.y:a.y,i&4?b.z:a.z)); masseKnopfSetzen(s);
   // Für Screenreader steht dasselbe in der Legende (siehe .legend)
-  const t=$("masseText"); if(t) t.textContent=`Maße: Breite ${mmDE(Math.round(s.x*10)/10)}, Tiefe ${mmDE(Math.round(s.y*10)/10)}, Höhe ${mmDE(Math.round(s.z*10)/10)} mm`;
+  const t=$("masseText"); if(t) t.textContent=`Maße: ${N[0]} ${mmDE(Math.round(s.x*10)/10)}, ${N[1]} ${mmDE(Math.round(s.y*10)/10)}, ${N[2]} ${mmDE(Math.round(s.z*10)/10)} mm`;
 }
 function masseZeichnen(){ if(!masse) return; const w=bed.clientWidth, h=bed.clientHeight, [oben,unten]=freiraum(), klemme=(v,a,b)=>Math.max(a,Math.min(b,v));
   if(!masseSichtbar()){ for(const m of masse) m.el.hidden=true; return; }
