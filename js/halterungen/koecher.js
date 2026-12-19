@@ -6,8 +6,9 @@ HALTERUNGEN.koecher = {
     {k:"shape",c:"seg",l:"Querschnitt",o:[["eckig","Eckig"],["abgerundet","Abgerundet"]]},
     {row:[{k:"B",l:"Breite",min:10,max:300},{k:"T",l:"Tiefe",min:5,max:250},{k:"H",l:"Höhe",min:20,max:400}],l:"Maße des Gegenstands"},
     {k:"r",c:"range",l:"Eckenradius",u:"mm",min:1,max:60,step:0.5,show:v=>v.shape!=="eckig"},
+    // Bei „Lose im Köcher“ gilt dessen Regler „Höhe des Köchers“ (Prompt 218)
     // Standard: Schale so hoch wie das Bauteil und wandert mit, solange man sie nicht selbst verstellt; niedriger oder höher geht auch
-    {k:"hs",c:"range",l:"Höhe der Schale",u:"mm",min:()=>10,max:v=>v.H+100,step:1,follow:"H"},
+    {k:"hs",c:"range",l:"Höhe der Schale",u:"mm",min:()=>10,max:v=>v.H+100,step:1,follow:"H",show:()=>!state.kette.glieder.some(x=>x.op==="lose")},
     {k:"lip",c:"range",l:"Lippe vorne",u:"mm",min:4,max:80,step:1,show:v=>v.mount==="schrauben"||!v.closed},
     {k:"t",c:"range",l:"Wandstärke",u:"mm",min:1,max:4,step:0.2},
     {k:"s",c:"range",l:"Spiel pro Seite",u:"mm",min:0,max:2,step:0.1},

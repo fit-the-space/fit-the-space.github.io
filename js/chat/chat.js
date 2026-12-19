@@ -10,6 +10,11 @@ const CHAT_MAX=30;
 const AUSFALL_TEXT="Der Chat ist gerade nicht erreichbar. Du kannst den Bauplan selbst zusammenstellen.";
 const ABLEHNEN_ALT="Bauschritt weglassen oder im Schritt Anpassen selbst ergänzen.";
 
+/* Prompt 218: Wann es weitergeht, weiß der Vermittler (versuche: bis) – nur sagen, wenn die Angabe brauchbar ist */
+function ausfallText(v){ v=Array.isArray(v)?v:[]; const ms=Math.min(...v.map(x=>Date.parse(x&&x.bis)-Date.now()).filter(x=>x>0&&x<=3600e3)), m=Math.ceil(ms/6e4);
+  return AUSFALL_TEXT+(isFinite(ms)?` In etwa ${m<2?"einer Minute":m+" Minuten"} geht es voraussichtlich wieder.`:v.length?" Versuche es in ein paar Minuten noch einmal.":navigator.onLine===false?" Prüfe deine Internetverbindung.":""); }
+/* Prompt 218: Wer weiterbaut, während die Antwort unterwegs ist, verliert nichts: Der Vorschlag wartet dann auf einen Klick */
+const bauStand=()=>{ const k=state.kette, v=state.v[state.type]||{}; return JSON.stringify([k.eingaben.map(e=>[e.id,e.rolle,e.anzahl]),k.glieder.map(x=>[x.id,x.op||x.b,x.p]),k.anzahl||1,state.type,Object.keys(v).filter(q=>q[0]!=="_").sort().map(q=>v[q])]); };
 /* ---------- Senden ---------- */
 function chatSenden(ort,feld){
   const text=feld.value.trim(); if(!text||chatWartet) return;
@@ -17,12 +22,18 @@ function chatSenden(ort,feld){
   // Verlauf: die letzten Texte vor diesem Wunsch (ohne Ausfall-Hinweise)
   const verlauf=state.chat.filter(m=>!m.ausfall&&m.text).slice(-KONFIG.verlaufMax).map(m=>({von:m.von,text:m.text}));
   state.chat.push({von:"du",text,ort}); feld.value=""; feldHoehe(feld); chatWartet=true; renderChat(); speichern();
-  const nr=++chatNr;
+  const nr=++chatNr; let stand=null; setTimeout(()=>{ stand=bauStand(); },300);   // erst nach dem laufenden Neuberechnen
   vermittlerFragen(text,verlauf,ort).then(r=>{
     if(nr!==chatNr) return; chatWartet=false;
     // Prompt 179: Im Schritt Anpassen ist der Text eine Änderung am bestehenden Bauplan (siehe ketteAufbauen)
     if(r.ok&&ort==="anpassen") r.d._aenderung={text,textZahlen:zahlenAus(text),alteZahlen:zahlenAus(verlauf.map(m=>m.text).join(" "))};
-    const m=r.ok?antwortVerarbeiten(r.d,ort,text):{von:"app",ort,ausfall:r.art==="ausfall",text:r.art==="ausfall"?AUSFALL_TEXT:r.text,versuche:r.versuche};
+    if(r.ok&&stand!==null&&stand!==bauStand()&&(state.kette.glieder.length||state.kette.eingaben.length)){
+      antwortEintragen({von:"app",ort,text:"Du hast inzwischen selbst weitergebaut. Deshalb habe ich meinen Vorschlag noch nicht übernommen. Er würde deinen Bauplan ändern.",wartend:{d:r.d,text},gesprungen:ort==="wunsch"&&state.schritt!=="wunsch"},ort); return; }
+    antwortEintragen(r.ok?antwortVerarbeiten(r.d,ort,text):{von:"app",ort,ausfall:r.art==="ausfall",text:r.art==="ausfall"?ausfallText(r.versuche):r.text,versuche:r.versuche},ort);
+  });
+}
+function wartendenUebernehmen(m){ const i=state.chat.indexOf(m); if(chatWartet||i<0||!m.wartend) return; verlaufMerken(true); state.chat.splice(i,1); const n=antwortVerarbeiten(m.wartend.d,m.ort,m.wartend.text); if(m.ort==="wunsch"&&state.schritt!=="wunsch") n.gesprungen=true; antwortEintragen(n,m.ort); }
+function antwortEintragen(m,ort){
     // Prompt 106: Hat der Chat im Schritt Wunsch etwas gebaut, geht es gleich dorthin, wo man es bearbeitet (Schritt Anpassen).
     // Die Antwort steht dann dort unter „Änderung per Chat“.
     const springen=ort==="wunsch"&&m.uebernommen&&!m.abgelehnt&&state.schritt==="wunsch"&&schrittErreichbar("anpassen");
@@ -39,7 +50,6 @@ function chatSenden(ort,feld){
       b.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); },60);
     if(springen){ schrittWechseln("anpassen"); antwortZeigen(); }
     else { renderAll(); antwortZeigen(); } speichern();
-  });
 }
 
 /* Schild (Prompt 68): Dafür ist nie ein Netz nötig und es trägt immer eine Beschriftung, auch wenn das Sprachmodell etwas
@@ -445,6 +455,7 @@ function blaseApp(m,wo="wunsch"){
     k.addEventListener("click",()=>{ if(schrittErreichbar("anpassen")) schrittWechseln("anpassen"); else { const s=$("startChips"); if(s) s.scrollIntoView({behavior:"smooth",block:"center"}); } });
     a.appendChild(k); b.appendChild(a); return b; }
   const p=document.createElement("p"); p.textContent=m.text; b.appendChild(p);
+  if(m.wartend&&m===state.chat[state.chat.length-1]){ const z=document.createElement("div"); z.className="chat-weiter"; const n=document.createElement("button"); n.type="button"; n.className="btn small primary"; n.textContent="Vorschlag übernehmen"; n.addEventListener("click",()=>wartendenUebernehmen(m)); z.appendChild(n); b.appendChild(z); }
   if(m.suchbegriff){ const s=document.createElement("p"); s.className="chat-such"; s.innerHTML="<b>Suchbegriff:</b> "; s.appendChild(document.createTextNode(m.suchbegriff)); b.appendChild(s);
     // Prompt 69: gleich in der Online-Datenbank suchen
     const k=document.createElement("button"); k.type="button"; k.className="btn small"; k.textContent="Modell online suchen";

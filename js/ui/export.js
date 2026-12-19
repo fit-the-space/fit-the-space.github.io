@@ -27,8 +27,8 @@ function exportTeile(){
     g.kette=true; g.key=k+(ops.length?JSON.stringify(ops.map(x=>[x.op,x.p])):""); }
   const out=[...gruppen.values()].flatMap(g=>{ const m=teilInfo(g).model, T=m.teile||[], ut=m.unterteilt; if(m.beispiel) return []; if(T.length<2) return [g];   // Beispiel ohne geladene STL wird nicht gedruckt
     const mitText=ut?-1:textStueck(m);
-    return T.map((t,i)=>({...g,key:g.key+":"+i,modellTeil:t,mitText:i===mitText,stueck:ut?`Stück ${i+1} von ${T.length}`:"",deckel:!ut&&i>0,
-      dims:ut?[ut.lx,ut.ly,m.dims[2]]:i?[t.bb[1]-t.bb[0],t.bb[3]-t.bb[2],t.bb[5]-t.bb[4]]:m.dims})); });
+    return T.map((t,i)=>({...g,key:g.key+":"+i,modellTeil:t,mitText:i===mitText,stueck:ut?`Stück ${t.nr||i+1} von ${ut.nx*ut.ny}`:"",deckel:ut?!!t.deckel:i>0,
+      dims:ut&&!t.deckel?[ut.lx,ut.ly,m.dims[2]]:i?[t.bb[1]-t.bb[0],t.bb[3]-t.bb[2],t.bb[5]-t.bb[4]]:m.dims})); });
   // Aufbereitetes Netz ohne Grundkörper (Rolle „wird verändert“)
   const ne=netzEingabe(state.kette), nd=netzDaten(ne);
   if(!grund&&nd&&ne.rolle==="modell"&&current){ const r=nd.erg, g={basis:"netz",netz:nd,eingabe:ne,v:{},anzahl:ketteAnzahl(state.kette),nrn:[],kette:true,neu:geplant}, ops=JSON.stringify(state.kette.glieder.map(x=>[x.op||x.b,x.p]));
@@ -92,7 +92,7 @@ function teilNetz(t){
 }
 const teilMasse=t=>t.dims||teilInfo(t).model.dims;
 const netzName=t=>t.netz.name.replace(/\.stl$/i,"");
-const teilTitel=t=>t.titel?t.titel:t.netz?(t.teilTitel?`${t.teilTitel} für ${netzName(t)}`:netzName(t)):t.deckel?`Deckel für ${teilName(t.type,t.v)}`+(t.mitText&&t.v.text?` „${t.v.text}“`:""):
+const teilTitel=t=>t.titel?t.titel:t.netz?(t.teilTitel?`${t.teilTitel} für ${netzName(t)}`:netzName(t)):t.deckel?`Deckel für ${teilName(t.type,t.v)}`+(t.mitText&&t.v.text?` „${t.v.text}“`:"")+(t.stueck?", "+t.stueck:""):
   teilName(t.type,t.v)+(t.v.stack?" mit Stapelrand":"")+(t.v.txt&&t.v.text&&(!t.modellTeil||t.mitText)?` „${t.v.text}“`:"")+(t.stueck?", "+t.stueck:"");
 const druckMass=t=>{ const {w,d,h}=teilNetz(t).lage; return {t,w,d,h}; };
 const zuGross=t=>!!bettenPacken([druckMass(t)],state.bed)[0].gross;
@@ -146,6 +146,8 @@ async function zip(dateien){
   const daten=await Promise.all(dateien.map(async d=>({name:d.name,data:new Uint8Array(await d.file.arrayBuffer())})));
   return new Blob([zipOhneKompression(daten)],{type:"application/zip"});
 }
+// Prompt 218: Der Hinweis nach dem Speichern lag am Handy zum Teil hinter der unteren Leiste
+const statusZeigen=()=>requestAnimationFrame(()=>{ const s=$("status"); if(s.textContent) s.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); });
 const groesse=f=>`${(f.size/1e3).toLocaleString("de-DE",{maximumFractionDigits:0})} kB`;
 const zipName=d=>`fit-the-space-${d.length}-druckbetten.zip`;
 const nichtsText=e=>`Nicht gespeichert: Von „${e.teil}“ bleibt nichts übrig. Zurück zu „Anpassen“, den Betrag bei „Dicker oder dünner“ verkleinern oder den letzten Bauschritt entfernen.`;
@@ -157,7 +159,7 @@ async function speichernKlick(btn,t){
     else { const z=await zip(d), name=zipName(d); saveFile(name,z); st.textContent=`Gespeichert: ${name} (${groesse(z)})`; weiter("So geht es weiter: Entpacke die ZIP-Datei und öffne die Dateien nacheinander im Slicer, dem Programm deines 3D-Druckers (z. B. Bambu Studio, PrusaSlicer oder Cura)."); }
     if(t){ exportFertig.add(t.key); renderFormat(); } }
   catch(e){ const n=e&&e.message==="nichts"; if(!n&&!(e&&e.message==="leer")) console.error(e); st.textContent=n?nichtsText(e):e&&e.message==="leer"?"Noch kein Bauteil zum Speichern.":"Speichern ist hier nicht möglich."; }
-  finally{ btn.disabled=false; }
+  finally{ btn.disabled=false; statusZeigen(); }
 }
 $("dl").addEventListener("click",()=>speichernKlick($("dl")));
 $("merken").addEventListener("click",bauteilMerken);
@@ -171,7 +173,7 @@ $("teilen").addEventListener("click",async()=>{
       st.textContent="Dieser Browser kann 3D-Dateien nicht an andere Apps weitergeben (am Computer meist nicht möglich, am Handy meist schon). Die Datei wurde stattdessen gespeichert."; return; }
     await navigator.share({files,title:d.length===1?d[0].name:"Fit the Space"}); st.textContent=`Weitergegeben: ${d.map(x=>x.name).join(", ")}`; }
   catch(e){ st.textContent=e&&e.message==="nichts"?nichtsText(e):e&&e.name==="AbortError"?"Teilen abgebrochen.":e&&e.message==="leer"?"Noch kein Bauteil zum Teilen.":"Teilen hat nicht geklappt – bitte „Speichern“ nehmen."; }
-  finally{ btn.disabled=false; }
+  finally{ btn.disabled=false; statusZeigen(); }
 });
 
 /* Liste: jede Zeile ist ein Knopf, der das Bauteil herunterlädt. Mit der Maus darauf leuchtet es auf dem Druckbett auf. */

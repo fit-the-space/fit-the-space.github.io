@@ -33,13 +33,28 @@ for(const ev of ["wheel","touchmove","keydown"]) document.addEventListener(ev,e=
 function kettenAnkerHalten(){ const a=kettenAnker; if(!a) return; if(performance.now()>a.bis){ kettenAnker=null; return; }
   const box=$("ketteAnpassen"), el=box&&box.querySelector(`[data-anker="${CSS.escape(a.key)}"]`); if(!el) return;
   const d=el.getBoundingClientRect().top-a.top; if(Math.abs(d)>1) window.scrollBy({top:d,behavior:"instant"}); }
+/* Prompt 218: Tastatur. Beim Neuzeichnen verschwand der Knopf, auf dem man stand (z. B. „+“ bei der Stückzahl), und Tab fing wieder
+   ganz oben an. fokusMerken hält fest, wo man stand; danach steht man wieder dort oder auf dem nächstliegenden Knopf. */
+function fokusMerken(box){ const e=document.activeElement; if(!e||e===box||!box.contains(e)||e.matches("input:not([type=range]):not([type=checkbox]),textarea,select")) return null;
+  const anker=e.closest("[data-anker]"), name=x=>x.getAttribute("aria-label")||x.textContent.replace(/^[\s✓+−]+/,"").trim(), wort=name(e), key=anker&&anker.dataset.anker, katalog=!!e.closest(".katalog"), knoepfe=o=>[...o.querySelectorAll("button,summary,input,a[href]")].filter(x=>x.checkVisibility());
+  let w={id:e.id,key,katalog,wort,gleiche:knoepfe(anker&&anker!==e?anker:box).filter(x=>name(x)===wort).indexOf(e),bis:performance.now()+1200};
+  if(e._wunsch&&performance.now()<e._wunsch.bis) w=e._wunsch;   // mehrmals hintereinander neu gezeichnet: der ursprüngliche Knopf zählt, nicht der Ersatz
+  return ()=>fokusSetzen(box,w,name,knoepfe); }
+function fokusSetzen(box,{id,key,katalog,wort,gleiche,bis},name,knoepfe){ if(document.activeElement!==document.body) return; const a=key&&box.querySelector(`[data-anker="${CSS.escape(key)}"]`);
+    let z=id&&document.getElementById(id); if(!z&&a&&a.matches("button")) z=a;
+    if(!z){ const g=knoepfe(a||box).filter(x=>name(x)===wort); z=g[gleiche]||g[0]; }
+    const genau=!!z;
+    if(z&&z.disabled) z=knoepfe(z.parentElement).find(x=>!x.disabled);
+    if(!z&&a) z=knoepfe(a)[0];
+    if(!z&&katalog) z=box.querySelector('[data-anker="bauschritt-neu"]');
+    if(z){ if(!genau) z._wunsch={id,key,katalog,wort,gleiche,bis}; z.focus({preventScroll:true}); } }
 function renderKette(){
   normteilAbgleichen();   // Normteil kommt mit einer Bohrung in die Kette und geht ohne sie wieder
   { const kurz=$("ketteKurz"); if(kurz){ kurz.innerHTML=""; if(state.schritt==="wunsch") ketteKurzZeichnen(kurz); } }
   for(const [id,voll] of [["ketteWunsch",false],["ketteAnpassen",true]]){
     const box=$(id); if(!box) continue;
     const sichtbar=voll?state.schritt==="anpassen":state.schritt==="wunsch";
-    box.innerHTML=""; if(sichtbar) ketteZeichnen(box,voll);
+    const fokus=fokusMerken(box); box.innerHTML=""; if(sichtbar) ketteZeichnen(box,voll); if(fokus) fokus();
   }
   massWarnung(); kettenAnkerHalten();
 }

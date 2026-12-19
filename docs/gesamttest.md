@@ -30,22 +30,22 @@ Chat und Wege, Design und Bedienbarkeit. Danach hat Claude die wichtigsten Funde
 | 6 | schwer, **behoben (Prompt 217)** | Chat am Laptop: Nach dem Sprung zu Anpassen liegt die Antwort unter dem sichtbaren Bereich. | ja | js/chat/chat.js:36 |
 | 7 | schwer, **behoben (Prompt 217)** | Chat: „Neu beginnen“, während die Antwort noch kommt. Die alte Antwort baut danach trotzdem ein Teil. | ja | js/chat/chat.js:18–38 |
 | 8 | schwer, **behoben (Prompt 217)** | Dunkelmodus: „Ohne Chat weiter“ und „Unterteilen“ sind fast weiß auf Gelb (Kontrast 1,22 zu 1). „Unterteilen“ kam erst mit Prompt 214 dazu. | ja | css/style.css:113, 361 |
-| 9 | mittel | Box mit Deckel, dann „Loch oder Mulde ausschneiden“: In der Mitte entsteht kein Loch. | ja | js/operationen/operationen.js:286 |
-| 10 | mittel | Box mit Deckel, dann „Unterteilen“: Die Deckelteile stehen im Export mit den Maßen der Box. | ja | js/operationen/operationen.js:330, js/ui/export.js:30 |
-| 11 | mittel | Box mit Beschriftung, dann „Dicker“: Die Schrift verschwindet in der Wand, ohne Hinweis. | ja | js/operationen/operationen.js:291 |
-| 12 | mittel | Beschriftete Box unterteilen: Die Schrift fällt ohne Hinweis weg. | nein | js/operationen/operationen.js:335 |
-| 13 | mittel | Köcher, 300 mm breit: „✓ Bauraum“, obwohl er nicht auf das Druckbett passt. Erst der Export warnt. | ja | js/halterungen/empfehlung.js:40 |
-| 14 | mittel | Köcher mit Gegenstand: Der Regler „Höhe der Schale“ hat keine Wirkung. | nein | js/operationen/operationen.js:382, 423 |
-| 15 | mittel | Box mit Gegenstand und eigenen Maßen: Passt der Gegenstand nicht, steht dort „wartet auf geladene Gegenstände“. | nein | js/operationen/operationen.js:477 |
-| 16 | mittel | Adapter: angezeigt 42,4 mm, gebaut 39,4 mm. Die Form stimmt, die Zahl nicht. | ja | js/operationen/uebergang.js:90 |
-| 17 | mittel | Chat: Wer beim Warten selbst weiterbaut, dessen Teil wird von der Antwort ohne Meldung ersetzt. | nein | js/chat/chat.js:25 |
-| 18 | mittel | Chat: Eine zweite Nachricht nach etwa 8 Sekunden ergab „nicht erreichbar“, Minuten später ging es. Es fehlt „In etwa einer Minute geht es wieder“. | nein | Vermittler und js/chat/vermittler.js |
-| 19 | mittel | „Im Kasten“ am Laptop: Die Maße der Schublade liegen unter dem Bildrand. | nein | Reihenfolge in index.html |
-| 20 | mittel | Tastatur: Nach „+“ bei der Stückzahl oder „Bauschritt hinzufügen“ ist die Stelle verloren, man fängt oben an. | ja | js/ui/kette-liste.js:42 |
-| 21 | mittel | Export am Handy: Der Hinweis nach dem Speichern liegt zum Teil hinter der unteren Leiste. | ja | js/ui/export.js:150 |
-| 22 | mittel | Handy: Regler sind nur 16 Pixel hoch, empfohlen sind 44. | ja | css/style.css:71, 755 |
-| 23 | mittel | Handy quer: Es erscheint die Laptop-Ansicht mit kleinen Knöpfen. | nein | css/style.css:212, 755 |
-| 24 | mittel | Kasten in 844 bis 960 Pixel breiten Fenstern: Hinweis zum Drehen und Legende liegen übereinander. | ja | css/style.css:92 |
+| 9 | mittel, **behoben (Prompt 218)** | Box mit Deckel, dann „Loch oder Mulde ausschneiden“: In der Mitte entsteht kein Loch. | ja | js/operationen/operationen.js:286 |
+| 10 | mittel, **behoben (Prompt 218)** | Box mit Deckel, dann „Unterteilen“: Die Deckelteile stehen im Export mit den Maßen der Box. | ja | js/operationen/operationen.js:330, js/ui/export.js:30 |
+| 11 | mittel, **behoben (Prompt 218)** | Box mit Beschriftung, dann „Dicker“: Die Schrift verschwindet in der Wand, ohne Hinweis. | ja | js/operationen/operationen.js:291 |
+| 12 | mittel, **behoben (Prompt 218)** | Beschriftete Box unterteilen: Die Schrift fällt ohne Hinweis weg. | nein | js/operationen/operationen.js:335 |
+| 13 | mittel, **behoben (Prompt 218)** | Köcher, 300 mm breit: „✓ Bauraum“, obwohl er nicht auf das Druckbett passt. Erst der Export warnt. | ja | js/halterungen/empfehlung.js:40 |
+| 14 | mittel, **behoben (Prompt 218)** | Köcher mit Gegenstand: Der Regler „Höhe der Schale“ hat keine Wirkung. | nein | js/operationen/operationen.js:382, 423 |
+| 15 | mittel, **behoben (Prompt 218)** | Box mit Gegenstand und eigenen Maßen: Passt der Gegenstand nicht, steht dort „wartet auf geladene Gegenstände“. | nein | js/operationen/operationen.js:477 |
+| 16 | mittel, **behoben (Prompt 218)** | Adapter: angezeigt 42,4 mm, gebaut 39,4 mm. Die Form stimmt, die Zahl nicht. | ja | js/operationen/uebergang.js:90 |
+| 17 | mittel, **behoben (Prompt 218)** | Chat: Wer beim Warten selbst weiterbaut, dessen Teil wird von der Antwort ohne Meldung ersetzt. | nein | js/chat/chat.js:25 |
+| 18 | mittel, **behoben (Prompt 218)** | Chat: Eine zweite Nachricht nach etwa 8 Sekunden ergab „nicht erreichbar“, Minuten später ging es. Es fehlt „In etwa einer Minute geht es wieder“. | nein | Vermittler und js/chat/vermittler.js |
+| 19 | mittel, **behoben (Prompt 218)** | „Im Kasten“ am Laptop: Die Maße der Schublade liegen unter dem Bildrand. | nein | Reihenfolge in index.html |
+| 20 | mittel, **behoben (Prompt 218)** | Tastatur: Nach „+“ bei der Stückzahl oder „Bauschritt hinzufügen“ ist die Stelle verloren, man fängt oben an. | ja | js/ui/kette-liste.js:42 |
+| 21 | mittel, **behoben (Prompt 218)** | Export am Handy: Der Hinweis nach dem Speichern liegt zum Teil hinter der unteren Leiste. | ja | js/ui/export.js:150 |
+| 22 | mittel, **behoben (Prompt 218)** | Handy: Regler sind nur 16 Pixel hoch, empfohlen sind 44. | ja | css/style.css:71, 755 |
+| 23 | mittel, **behoben (Prompt 218)** | Handy quer: Es erscheint die Laptop-Ansicht mit kleinen Knöpfen. | nein | css/style.css:212, 755 |
+| 24 | mittel, **behoben (Prompt 218)** | Kasten in 844 bis 960 Pixel breiten Fenstern: Hinweis zum Drehen und Legende liegen übereinander. | ja | css/style.css:92 |
 | 25 | klein | Geladene STL mit Deckel: Maß in Liste und Dateiname zählt den Deckel mit. | nein | js/ui/export.js:35 |
 | 26 | klein | Box mit Stapelrand und Deckel: Maß des Deckels in der Liste stimmt nicht. | nein | js/ui/export.js:31 |
 | 27 | klein | Maßfeld steht auf 400 und wird geleert: Die Meldung spricht von „mehr als 400 mm“. | nein | js/ui/formular.js:39 |

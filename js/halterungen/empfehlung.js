@@ -37,6 +37,7 @@ function recommend(type,v,model){
   const hebel=Math.hypot(1,(model.arm||0)/Math.max(zFix,10)), last=kg*hebel, cap=mountCapacity(model);
   // Biegung der Halterung selbst (Konsole, Leiste, Ablage): Spannung an der Rückwand in N/mm²
   const sigma=model.beam&&model.beam.Wsec>0 ? kg*9.81*(model.arm||0)/model.beam.Wsec : 0;
+  if(!cap) bedAlert(model,alerts);   // Prompt 218: Druckbett auch ohne Befestigung prüfen
   if(!cap) return {text:"–", detail:"Ohne Befestigung lässt sich nichts abschätzen.", mat:MATERIALIEN[0], walls:3, infill:0.15};
   // Material: das einfachste, bei dem Befestigung (höchstens 60 % der Tragkraft) und Halterung (Biegung) reichen
   const ausl=m=>Math.max(last/(cap*m.faktor), 0.6*sigma/(SPANNUNG*m.faktor));

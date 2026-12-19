@@ -87,8 +87,9 @@ function buildAdapter(p){
   const ws=Math.min(2,Math.max(0,p.anschlag||0)), hr=2;
   if(ws>0&&ue<2*hr){ ue=2*hr; }
   const LA=p.aL, LB=p.bL, H=LA+ue+LB;
-  const kr=ws>0&&(!A.ueber||!B.ueber)?ws:0;   // Kragen außen macht das Teil etwas breiter
-  const W=2*Math.max(A.aussen.hw,B.aussen.hw)+2*kr, D=2*Math.max(A.aussen.hh,B.aussen.hh)+2*kr, cx=W/2, cy=D/2;
+  // Kragen außen macht das Teil nur an seinem eigenen Ende breiter (Prompt 218: vorher zum größeren Ende dazugezählt, 42,4 statt 39,4 mm)
+  const kante=(P,Q,k)=>{ const a=P.aussen[k]; return ws>0&&!P.ueber?Math.max(a,a+(Q.aussen[k]-a)*Math.min(1,hr/ue))+ws:a; }, halb=k=>Math.max(kante(A,B,k),kante(B,A,k));
+  const W=2*halb("hw"), D=2*halb("hh"), cx=W/2, cy=D/2;
   const anteil=z=>z<=LA?0:z>=LA+ue?1:ue>0?(z-LA)/ue:0;
   const f=(x,y,z)=>{
     const a=anteil(z), u=x-cx, w=y-cy;

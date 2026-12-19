@@ -6244,3 +6244,33 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Screenshot:** prompt-log-bilder/217-schublade-adapter.png, 217-leer-dunkel.png
 
 **Commit-Nachricht:** Prompt 217: Acht schwere Fehler behoben
+
+## Prompt 218 – Die 16 mittleren Befunde aus dem Gesamttest (19.12.2026)
+
+**Prompt:**
+> Ja, beheben
+
+(Antwort auf die Frage, ob Claude die 16 mittleren Befunde beheben und veröffentlichen soll, Nr. 9–24 in docs/gesamttest.md.)
+
+**Was sich geändert hat:**
+- **Box mit Deckel:** Ein Loch sitzt jetzt wirklich in der Mitte der Box. Beim Unterteilen liegt jeder Deckel neben seiner Schale und steht mit eigenen Maßen im Export.
+- **Beschriftung:** Bei „Dicker“ bleibt die Schrift außen sichtbar. Beim Unterteilen sagt die App, dass die Schrift wegfällt.
+- **Köcher:** Die Warnung zum Druckbett kommt schon in Anpassen. Der Regler „Höhe der Schale“ wirkt auch mit Gegenstand.
+- **Gegenstand zu groß:** Statt „wartet auf geladene Gegenstände“ steht dort „Der Gegenstand passt nicht in die Box“, mit Rat.
+- **Adapter:** Das angezeigte Außenmaß stimmt mit dem gebauten überein (39,4 statt 42,4 mm).
+- **Chat:** Wer beim Warten weiterbaut, behält seinen Stand und entscheidet mit „Vorschlag übernehmen“. Macht der KI-Dienst Pause, nennt die App die ungefähre Wartezeit, wenn sie bekannt ist.
+- **Bedienung:** Maße der Schublade am Laptop ohne Scrollen, Tastatur bleibt an ihrer Stelle, Hinweis nach dem Speichern am Handy ganz sichtbar, Regler am Handy 44 statt 16 Pixel hoch zum Treffen, große Knöpfe auch im Querformat, Legende überdeckt den Hinweis zum Drehen nicht mehr.
+
+**Fehler beim Testen, behoben:** „Vorschlag übernehmen“ tat zuerst nichts, weil der Name der Funktion schon vergeben war. Danach wurden alle Dateien auf doppelte Namen geprüft, es gibt keine mehr.
+
+**Neu gefunden und gleich mitgemacht:** Ein Loch vor dem Unterteilen ging ohne Hinweis verloren. Jetzt sagt die App das. Nach dem Unterteilen gilt ein Loch für jede Schale.
+
+**Geprüft:** Alle 16 Punkte nachgestellt, dazu die acht Punkte aus Prompt 217 noch einmal. Laptop 1280 × 800, Fenster 844 bis 960 Pixel, Handy 390 × 844, 320 × 568 (dunkel) und quer 844 × 390 (nachgestellt, nicht auf einem echten Handy). Antworten des Chats nachgestellt, ohne echte KI. Keine Konsolenfehler.
+
+**Grenzen:** Eingelassene Schrift wird bei „Dünner“ breiter, darauf weist die App hin. Die 14 kleinen Befunde sind noch offen.
+
+**Betroffene Dateien:** js/operationen/operationen.js, js/operationen/uebergang.js, js/geometrie/schrift.js, js/halterungen/empfehlung.js, js/halterungen/koecher.js, js/ui/export.js, js/ui/kette-liste.js, js/chat/chat.js, css/style.css, docs/gesamttest.md, docs/wortliste.md, index.html und Testseiten (Version 218)
+
+**Screenshot:** prompt-log-bilder/218-laptop.png, 218-handy.png
+
+**Commit-Nachricht:** Prompt 218: 16 mittlere Befunde behoben

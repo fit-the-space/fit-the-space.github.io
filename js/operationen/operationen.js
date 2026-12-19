@@ -264,7 +264,7 @@ function abziehInfo(w,ak,f0,info){
 function modellVerschieben(model,d){
   const um=f=>(x,y,z)=>f(x-d,y-d,z-d), bbV=b=>b.map(v=>v+d);
   model.f=um(model.f); model.bb=bbV(model.bb); if(model.teile) model.teile=model.teile.map(t=>({...t,f:um(t.f),bb:bbV(t.bb)}));
-  for(const k of ["text","textPreview"]) if(model[k]) model[k]={...model[k],f:um(model[k].f),bb:bbV(model[k].bb)};
+  for(const k of ["text","textPreview"]) if(model[k]) model[k]={...model[k],f:um(model[k].f),cut:model[k].cut&&um(model[k].cut),bb:bbV(model[k].bb)};
   model.ghost=(model.ghost||[]).map(g=>{ const o={...g}; for(const s of ["x","y","z","z0","z1","cx","cy","x0","x1","y0","y1"]) if(typeof o[s]==="number") o[s]+=d; return o; });
 }
 function modellSpiegeln(model,achse){
@@ -272,7 +272,7 @@ function modellSpiegeln(model,achse){
   model.f=sp(model.f); if(model.teile) model.teile=model.teile.map(t=>({...t,f:sp(t.f),bb:achse==="y"?[t.bb[0],t.bb[1],s-t.bb[3],s-t.bb[2],t.bb[4],t.bb[5]]:[s-t.bb[1],s-t.bb[0],...t.bb.slice(2)]}));
   // Beschriftung bleibt lesbar: Sie wird nicht gespiegelt, sondern nur an die gespiegelte Stelle verschoben
   for(const k of ["text","textPreview"]) if(model[k]){ const t=model[k], b=t.bb, lo=achse==="y"?b[2]:b[0], hi=achse==="y"?b[3]:b[1], dv=s-lo-hi;
-    model[k]={...t,f:achse==="y"?(x,y,z)=>t.f(x,y-dv,z):(x,y,z)=>t.f(x-dv,y,z),bb:achse==="y"?[b[0],b[1],b[2]+dv,b[3]+dv,b[4],b[5]]:[b[0]+dv,b[1]+dv,...b.slice(2)]}; }
+    model[k]={...t,cut:null,dir:t.achse===achse?-t.dir:t.dir,f:achse==="y"?(x,y,z)=>t.f(x,y-dv,z):(x,y,z)=>t.f(x-dv,y,z),bb:achse==="y"?[b[0],b[1],b[2]+dv,b[3]+dv,b[4],b[5]]:[b[0]+dv,b[1]+dv,...b.slice(2)]}; }
   const ks=achse==="y"?["y","cy"]:["x","cx"], paar=achse==="y"?["y0","y1"]:["x0","x1"];
   model.ghost=(model.ghost||[]).map(g=>{ const o={...g}; for(const k of ks) if(typeof o[k]==="number") o[k]=s-o[k];
     if(typeof o[paar[0]]==="number"){ const a=o[paar[0]]; o[paar[0]]=s-o[paar[1]]; o[paar[1]]=s-a; } return o; });
@@ -283,13 +283,22 @@ function modellOps(model,v,glieder,ne,nd,vor){
   if(vor) einlegenAnwenden(model,v,vor,info);
   for(const x of glieder){ if(!x.op) continue; const w=opWerte(x);
     if(x.op==="grundformen"){ if(nd&&nd.netz) info.push(...grundformenErkennen(nd.netz,nd,x).info.map(z=>[z[0],"Gegenstand · "+z[1],z[2]])); else info.push([true,"Grundformen: wartet auf den Gegenstand …"]); continue; }
-    if(x.op==="abziehen"){ const ak=abziehKoerper(w,model.bb), f0=model.f, cut=ak.f;
-      if(model.teile){ const t0=model.teile[0].f; model.teile[0]={...model.teile[0],f:(a,b,c)=>Math.max(t0(a,b,c),-cut(a,b,c))}; const T=model.teile; model.f=(a,b,c)=>Math.min(...T.map(t=>t.f(a,b,c))); }
-      else model.f=(a,b,c)=>Math.max(f0(a,b,c),-cut(a,b,c));
+    // Prompt 218: Lage je Teil messen, nicht über Box und danebenliegenden Deckel zusammen – „Mitte“ lag sonst zwischen beiden.
+    // Unterteilt: jede Schale bekommt den Ausschnitt, Deckel nie.
+    if(x.op==="abziehen"){ const T0=model.teile?model.teile[0]:model, ak=abziehKoerper(w,T0.bb), f0=T0.f;
+      const raus=(f,cut)=>(a,b,c)=>Math.max(f(a,b,c),-cut(a,b,c));
+      if(model.teile){ model.teile=model.teile.map((t,i)=>i===0||model.unterteilt&&!t.deckel?{...t,f:raus(t.f,abziehKoerper(w,t.bb).f)}:t); const T=model.teile; model.f=(a,b,c)=>Math.min(...T.map(t=>t.f(a,b,c))); }
+      else model.f=raus(f0,ak.f);
       abziehInfo(w,ak,f0,info); }
     if(x.op==="versetzen"){ const d=w.betrag; if(!d) continue;
       const fa=model.f; model.f=(a,b,c)=>fa(a,b,c)-d; if(model.teile) model.teile=model.teile.map(t=>{ const g=t.f; return {...t,f:(a,b,c)=>g(a,b,c)-d,bb:t.bb.map((v,i)=>v+(i%2?Math.max(d,0):-Math.max(d,0)))}; });
       model.bb=model.bb.map((v,i)=>v+(i%2?Math.max(d,0):-Math.max(d,0)));
+      // Prompt 218: Die Beschriftung wandert mit der Oberfläche nach außen bzw. innen, sonst verschwindet sie in der dickeren Wand.
+      // Eingelassene Schrift wird an der neuen Stelle noch einmal ausgeschnitten.
+      for(const k of ["text","textPreview"]) if(model[k]&&model[k].achse){ const t=model[k], a={x:0,y:1,z:2}[t.achse], s=t.dir*d, um=f=>f&&((x,y,z)=>f(x-(a===0?s:0),y-(a===1?s:0),z-(a===2?s:0)));
+        model[k]={...t,f:um(t.f),cut:um(t.cut),bb:t.bb.map((q,i)=>i>>1===a?q+s:q)};
+        if(t.cut&&d>0){ const c=model[k].cut, raus=f=>(x,y,z)=>Math.max(f(x,y,z),-c(x,y,z)); model.f=raus(model.f); if(model.teile) model.teile=model.teile.map(q=>({...q,f:raus(q.f)})); }
+        if(t.cut&&d<0) info.push([false,"Die eingelassene Schrift wird durch „Dünner“ breiter","Die Vertiefung wächst mit, schmale Buchstaben können zulaufen. Bei der Beschriftung „Erhaben“ wählen oder den Betrag verkleinern."]); }
       if(d>0) modellVerschieben(model,d);   // damit das Teil wieder auf z = 0 steht
       model.dims=model.dims.map(v=>v+2*d); if(model.printDims) model.printDims=model.printDims.map(v=>v+2*d);
       if(model.minWand) model.minWand=Math.max(0,model.minWand+2*d); model.versetzt=(model.versetzt||0)+d;
@@ -324,16 +333,20 @@ function modellOps(model,v,glieder,ne,nd,vor){
           for(let i=0;i<nx;i++) for(let j=0;j<ny;j++){ const x0=i*(lx+fuge), y0=j*(ly+fuge), dx=i*8, dy=j*8;
             const zelle=(px,py,pz)=>box3(px,py,pz,x0,x0+lx,y0,y0+ly,-1,H+1), rahmen=(px,py,pz)=>Math.max(box3(px,py,pz,x0,x0+lx,y0,y0+ly,0,H),-box3(px,py,pz,x0+t,x0+lx-t,y0+t,y0+ly-t,-1,H+1));
             const fz=(px,py,pz)=>Math.min(Math.max(f0(px,py,pz),zelle(px,py,pz)),rahmen(px,py,pz));
-            teile.push({f:(px,py,pz)=>fz(px-dx,py-dy,pz), bb:[x0+dx,x0+lx+dx,y0+dy,y0+ly+dy,0,H]}); }
+            teile.push({nr:teile.length+1,f:(px,py,pz)=>fz(px-dx,py-dy,pz), bb:[x0+dx,x0+lx+dx,y0+dy,y0+ly+dy,0,H]}); }
           model.ghost=(model.ghost||[]).map(g=>{ const i=Math.min(nx-1,Math.floor(g.x/(lx+fuge))), j=Math.min(ny-1,Math.floor(g.y/(ly+fuge))); return {...g,x:g.x+i*8,y:g.y+j*8}; });
         }
-        else for(let i=0;i<nx;i++) for(let j=0;j<ny;j++){ const m=T.build({...v,L:lx,B:ly,holes:false}), dx=i*(lx+fuge+8), dy=j*(ly+fuge+8);
-          const ts=(m.teile||[{f:m.f,bb:m.bb}]).map(t=>({f:(px,py,pz)=>t.f(px-dx,py-dy,pz), bb:[t.bb[0]+dx,t.bb[1]+dx,t.bb[2]+dy,t.bb[3]+dy,t.bb[4],t.bb[5]]})); teile.push(...ts); }
+        else for(let i=0;i<nx;i++) for(let j=0;j<ny;j++){ const m=T.build({...v,L:lx,B:ly,holes:false,txt:false}), dx=i*(Math.max(lx+fuge,m.bb[1]-m.bb[0])+8), dy=j*(Math.max(ly+fuge,m.bb[3]-m.bb[2])+8);   // mit Deckel braucht jede Schale mehr Platz
+          const ts=(m.teile||[{f:m.f,bb:m.bb}]).map((t,q)=>({nr:i*ny+j+1,deckel:q>0,f:(px,py,pz)=>t.f(px-dx,py-dy,pz), bb:[t.bb[0]+dx,t.bb[1]+dx,t.bb[2]+dy,t.bb[3]+dy,t.bb[4],t.bb[5]]})); teile.push(...ts); }
         const bb=[Math.min(...teile.map(t=>t.bb[0])),Math.max(...teile.map(t=>t.bb[1])),Math.min(...teile.map(t=>t.bb[2])),Math.max(...teile.map(t=>t.bb[3])),Math.min(...teile.map(t=>t.bb[4])),Math.max(...teile.map(t=>t.bb[5]))];
         model.teile=teile; model.f=(px,py,pz)=>Math.min(...teile.map(t=>t.f(px,py,pz))); model.bb=bb;
         model.printDims=[lx,ly,model.dims[2]]; model.unterteilt={nx,ny,lx,ly};
+        // Prompt 218: sagen, was beim Unterteilen wegfällt
+        if(model.text||(model.textPreview&&!model.gegenstueck)) info.push([false,"Unterteilt ohne Beschriftung","Die einzelnen Schalen bekommen keine Schrift. Für eine Beschriftung „Unterteilen“ entfernen oder mehrere kleine Boxen bauen."]);
+        const vorher=model.gegenstueck?[]:glieder.slice(0,glieder.indexOf(x)).filter(y=>y.op==="abziehen"||y.op==="versetzen"&&opWerte(y).betrag);
+        if(vorher.length) info.push([false,`Unterteilt ohne „${KATALOG.operationen[vorher[0].op].name}“`,"Die Schalen werden neu gebaut, der Bauschritt davor geht dabei verloren. Den Bauschritt entfernen und nach „Unterteilen“ neu hinzufügen, dann gilt er für jede Schale."]);
         model.text=null; model.textPreview=null;
-        info.push([true,`Unterteilt in ${nx} × ${ny} = ${nx*ny} Teile zu je ${mmDE(Math.round(lx))} × ${mmDE(Math.round(ly))} mm – jedes passt einzeln in den Bauraum, zusammen füllen sie ${mmDE(L)} × ${mmDE(B)} mm`]); }
+        info.push([true,`Unterteilt in ${nx} × ${ny} = ${nx*ny} Teile zu je ${mmDE(Math.round(lx))} × ${mmDE(Math.round(ly))} mm${teile.some(t=>t.deckel)?", jedes mit eigenem Deckel":""} – jedes passt einzeln in den Bauraum, zusammen füllen sie ${mmDE(L)} × ${mmDE(B)} mm`]); }
     }
   }
   return info;
@@ -379,7 +392,7 @@ function gegenstandVorbereiten(v){
   // Prompt 148: Köcher „Lose“ – offen, ohne Mulde, für ein oder mehrere Stücke nebeneinander (mehrere Gegenstände: Trennwände)
   const lx=k.glieder.find(x=>x.op==="lose");
   if(g.b==="koecher"&&lx) return koecherLoseLayout(lx,v,k);
-  if(g.b==="koecher"&&d){ const [x,y,z]=d.dims; v.B=Math.ceil(x); v.T=Math.ceil(y); v.H=Math.ceil(z); v.hs=v.H; v._H=v.H; return null; }
+  if(g.b==="koecher"&&d){ const [x,y,z]=d.dims; v.B=Math.ceil(x); v.T=Math.ceil(y); const H=Math.ceil(z); if(v.hs===v.H) v.hs=H; v.H=H; v.hs=Math.min(v.hs,H+100); v._H=H; return null; }   // Prompt 218: selbst eingestellte Höhe der Schale bleibt
   if(g.b==="fuss"){ if(d){ const [x,y,z]=d.dims; v._gw=x; v._gd=y; v._gh=z; v.L=Math.ceil(x+2*v.rand); v.B=Math.ceil(y+2*v.rand); } else v._gw=0; return null; }
   // Prompt 144: Fach – leere Box um die Stücke, Innenmaß = Gegenstand (mal Anzahl) plus Luft
   const fx=k.glieder.find(x=>x.op==="fach");
@@ -474,7 +487,8 @@ function fachAnwenden(model,v,A,info){
 function einlegenAnwenden(model,v,vor,info){
   if(vor.fach) return fachAnwenden(model,v,vor.fach,info);
   if(vor.koecherLose) return koecherLoseAnwenden(model,v,vor.koecherLose,info);
-  const {L,w,gz}=vor; if(!L.pos.length){ info.push([true,"Einlegen wartet auf geladene Gegenstände …"]); return; }
+  const {L,w,gz}=vor; if(!L.pos.length&&L.n){ info.push([false,L.n>1?"Die Gegenstände passen nicht in die Box":"Der Gegenstand passt nicht in die Box",`Innen ist die Box ${mmDE(Math.round(L.innenL))} × ${mmDE(Math.round(L.innenB))} mm groß. Box größer machen, den Rand verkleinern – oder „Größe der Box: Passend zu den Gegenständen“ wählen.`]); return; }
+  if(!L.pos.length){ info.push([true,"Einlegen wartet auf geladene Gegenstände …"]); return; }
   const boden=(v.stack?BOX_FUSS:0)+v.tb, fuellOben=Math.min(vor.fuellOben,model.box&&model.box.lid?v.H-3:v.H), fuell=innenFuellung(model,v,boden,fuellOben);
   // Mulde = Umriss des Gegenstands von oben (Löcher gefüllt), senkrecht nach oben offen, flacher Boden auf Höhe gz
   const mulden=L.pos.map(p=>({S:feldSilhouette(p.d.feld),x:v.t+p.x,y:v.t+p.y,d:p.d}));

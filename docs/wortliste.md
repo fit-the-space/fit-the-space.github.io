@@ -57,6 +57,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Maße mit Tiefe** | Einheit an jedem Maß: „48 × 12 mm, 3,9 mm tief“, „Ø 8 mm, 5 mm tief“ (Prompt 198) | „48 × 12, 3,9 tief mm“ |
 | **Beispiel** | Legende der Vorschau: durchscheinender Platzhalter, solange kein Gegenstand geladen ist – bei Köcher, Konsole, Leiste, Halter und Fuß gleich (Prompt 200) | Gegenstand (solange nichts geladen ist) |
 | **Passt nicht** | Legende für gelbe Teile im Kasten und an der Wand; der Grund steht direkt unter den Maßen (Prompt 214) | – |
+| **Vorschlag übernehmen** | Knopf im Chat, wenn man beim Warten selbst weitergebaut hat: Erst der Klick ändert den Bauplan (Prompt 218) | Überschreiben |
 | **Slicer** | das Programm, das die Datei für den 3D-Drucker vorbereitet; beim ersten Nennen mit Erklärung „dem Programm deines 3D-Druckers“ (Prompt 214) | Druckprogramm, Druckersoftware |
 | **Drucker wählen** | Knopf unter „Laufende Prüfung“, solange kein Drucker gewählt ist; danach „Ändern“ (Prompt 200) | unter „Drucker“ |
 | **Beides · Bauteil · Modell** | Umschalter der Vorschau beim Weg „Modell ändern“: das veränderte Bauteil und das geladene Modell; bei einem Gegenstand „Beides · Bauteil · Gegenstand“ (Prompt 196) | Gegenstand (für das Modell) |
