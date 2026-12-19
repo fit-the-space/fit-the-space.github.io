@@ -1,5 +1,5 @@
 /* ---------- Vier kurze Comic-Filme (Prompt 42) ----------
-   Boxen (= „So geht’s“, großes Bild im Startbild), Wandhalter, Adapter, STL ändern. Aufbau der Szenen wie in film.js.
+   Boxen (= „So geht’s“, großes Bild im Startbild), Wandhalter, Adapter, Modell ändern (Prompt 194, früher „STL ändern“). Aufbau der Szenen wie in film.js.
    Beschriftungen (Maße · Köcher, Außen drüber, Strecken …) stehen so auch in der App; ändern sie sich dort, hier mitziehen. */
 {
   const grund=f=>`<rect width="960" height="540" fill="${f}"/>`;
@@ -124,7 +124,7 @@
   const HELL=[CF.weiss,CF.grau,CF.grau2];
   // Kasten mit zwei runden Löchern vorn; die Löcher bleiben beim Strecken rund
   const lochkasten=(x,y,L,farben,B=120,inhalt="")=>{ const H=86; return cBox({x,y,L,B,H,w:9,farben,inhalt})+[34,L-34].map(a=>`<g transform="matrix(.866 .5 0 -1 ${(x+(a-L/2-B/2)*.866).toFixed(1)} ${(y+(a-L/2+B/2)*.5-H/2).toFixed(1)})"><circle r="15" fill="${CF.schwarz}"/></g>`).join(""); };
-  FILME.stl={name:"STL ändern", szenen:[
+  FILME.stl={name:"Modell ändern", szenen:[
     {name:"Fast passend", dauer:6.5, text:"Du hast ein fertiges Modell aus dem Internet, aber es ist zu kurz?",
       bild:()=>grund(CF.gelb)+cRaster(90,80,280)+cAn("pop",.1,.5,lochkasten(310,400,190,HELL))
         +cVon(.9,.9,620,-60,0,0,cGruppe(330,262,1.5,cWerkzeug(CF.gruen),30)+cHand(482,346,"halten",{s:1.05,dreh:-58}))+cAn("pop",1.9,.4,cKnall(650,110,180,78,"ZU KURZ!",34,CF.weiss))},

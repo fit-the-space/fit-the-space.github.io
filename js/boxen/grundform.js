@@ -6,7 +6,7 @@ const BOX_SPIEL=0.3;     // mm Luft zwischen Teilen, die ineinander passen
 const BOX_FUSS=3;        // mm Höhe des Stapelfußes
 const BOX_STECK=5;       // mm Höhe des Steckrands am Deckel
 
-const BOX_MASSE={row:[{k:"L",l:"Länge",min:30,max:400},{k:"B",l:"Breite",min:20,max:400},{k:"H",l:"Höhe",min:10,max:300}],l:"Außenmaße der Box"};
+const BOX_MASSE={row:[{k:"L",l:"Länge",min:30,max:400},{k:"B",l:"Breite",min:20,max:400},{k:"H",l:"Höhe",min:10,max:300}],l:v=>`Außenmaße der ${v._grund==="schale"?"Schale":"Box"}`};   // Prompt 194: bei der Schale „Außenmaße der Schale“
 const BOX_FAECHER={row:[{k:"fx",l:"Fächer längs",u:"",min:1,max:10,step:1},{k:"fy",l:"Fächer quer",u:"",min:1,max:10,step:1}],l:"Fächer"};
 const BOX_WAND=[
   {k:"r",c:"range",l:"Eckenradius",u:"mm",min:0,max:30,step:0.5},

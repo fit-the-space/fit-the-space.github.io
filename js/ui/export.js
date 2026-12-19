@@ -96,6 +96,8 @@ const teilTitel=t=>t.titel?t.titel:t.netz?(t.teilTitel?`${t.teilTitel} für ${ne
   teilName(t.type,t.v)+(t.v.stack?" mit Stapelrand":"")+(t.v.txt&&t.v.text&&(!t.modellTeil||t.mitText)?` „${t.v.text}“`:"")+(t.stueck?", "+t.stueck:"");
 const druckMass=t=>{ const {w,d,h}=teilNetz(t).lage; return {t,w,d,h}; };
 const zuGross=t=>!!bettenPacken([druckMass(t)],state.bed)[0].gross;
+// Prompt 194 (Wortliste): dieselben Worte wie in der Laufenden Prüfung (bettKurz in empfehlung.js)
+const grossText=t=>{ const m=druckMass(t), b=state.bed; return bettKurz((m.w<=b.x&&m.d<=b.y)||(m.w<=b.y&&m.d<=b.x),m.h<=b.z); };
 const gramm=t=>filamentUse(teilNetz(t).vol,teilNetz(t).area,teilInfo(t).rec);
 
 // Feines Netz für die Datei: {mesh, text}, schon in Druckrichtung gedreht (lage); Raster wie in der Vorschau bestimmen, dann fein rechnen
@@ -185,7 +187,7 @@ function renderFormat(){
     k.textContent=[teilMasse(t).map(x=>mmDE(Math.round(x*10)/10)).join(" × ")+" mm",`${Math.round(gramm(t).g)} g`,t.nrn.length?`Teil ${t.nrn.join(", ")} ${t.ort}`:t.gemerkt?(t.ort?`gemerkt, ${t.ort}`:"gemerkt"):t.neu&&!t.netz?"noch nicht eingeplant":"",
       t.netz&&t.eingabe.lizenz!=="eigen"?LIZENZ_KURZ[t.eingabe.lizenz]+(t.eingabe.urheber?", Modell von "+t.eingabe.urheber:"")+" (steht in der Datei)":""].filter(Boolean).join(" · ");
     txt.className="datei-text"; txt.append(s,k);
-    if(zuGross(t)){ const w=document.createElement("small"); w.className="datei-warnung"; w.textContent="! Zu groß für den Drucker"; txt.appendChild(w); }
+    if(zuGross(t)){ const w=document.createElement("small"); w.className="datei-warnung"; w.textContent="! "+grossText(t); txt.appendChild(w); }
     if(fertig){ const f=document.createElement("small"); f.className="datei-ok"; f.textContent="✓ Gespeichert"; txt.appendChild(f); }
     i.className="datei-laden"; i.innerHTML=symbol("laden"); b.append(txt,i);
     b.addEventListener("click",()=>speichernKlick(b,t));
@@ -210,10 +212,10 @@ function exportAnsicht(){
   const betten=exportBetten(teile), gross=teile.filter(zuGross), n=stueckzahl(teile), b=state.bed, rest=n-stueckzahl(gross), rb=betten.filter(p=>!p.gross).length;
   showBetten(betten.map(p=>p.teile.map(q=>{ const N=teilNetz(q.t), leg=m=>aufsBett(N.lage.drehen(m),N.lage,q); return {key:q.t.key,mesh:leg(N.mesh),text:N.text&&leg(N.text),gross:p.gross}; })),b);
   let g=0,m=0; for(const t of teile){ const u=gramm(t); g+=u.g*t.anzahl; m+=u.m*t.anzahl; }
-  $("outDim").textContent=(betten.length>1?`${betten.length} × `:"")+`${mmDE(b.x)}×${mmDE(b.y)}`;
+  $("outDim").textContent=(betten.length>1?`${betten.length} × `:"")+`${mmDE(b.x)} × ${mmDE(b.y)}`;
   $("outG").textContent=`≈ ${Math.round(g)} g`; $("outGInfo").textContent=`${m.toLocaleString("de-DE",{maximumFractionDigits:1})} m${n>1?" für alles":""}`; $("outDir").textContent="Liegt schon richtig";
   const r=teile.map(t=>teilInfo(t).rec).sort((x,y)=>y.walls-x.walls||y.infill-x.infill)[0]; $("outRec").textContent=r.text; $("outRecInfo").textContent=teile.length>1?"Für alle zusammen: die stärkste Empfehlung der Bauteile.":r.detail;
-  zeigePruefung(null,null,{},[...gross.map(t=>[false,`${teilTitel(t)} ist zu groß für den Drucker`,"Das Bauteil liegt allein auf einem Druckbett und ragt darüber hinaus. In Schritt 2 kleiner machen oder einen größeren Drucker wählen."]),
+  zeigePruefung(null,null,{},[...gross.map(t=>[false,`${teilTitel(t)}: ${grossText(t)}`,"Das Bauteil liegt allein auf einem Druckbett und ragt darüber hinaus. In Schritt 2 kleiner machen oder einen größeren Drucker wählen."]),
     ...(rb?[[true,`${rest} ${rest>1?"Bauteile":"Bauteil"} auf ${rb} Druckbett${rb>1?"en":""}${rest>1?`, mindestens ${BETT_ABSTAND} mm Abstand`:""}`,"",rb>1?`Passt auf ${rb} Druckbetten`:"Passt auf ein Druckbett"]]:[])]);
   return true;
 }

@@ -74,6 +74,8 @@ function filamentUse(vol,area,rec){
 
 /* Druckraum in der empfohlenen Druckrichtung: Grundfläche a × b (auch um 90° gedreht) und Höhe c.
    printDims: was tatsächlich gedruckt wird (z. B. Box und Deckel nebeneinander) */
+/* Prompt 194 (Wortliste): ein Wort für ein zu großes Teil, in Anpassen und Export gleich */
+const bettKurz=(flaeche,hoehe)=>!flaeche&&!hoehe?"Größer als das Druckbett und zu hoch":!flaeche?"Größer als das Druckbett":"Zu hoch für den Drucker";
 function bedAlert(model,alerts){
   /* Prompt 180: Box und Deckel sind zwei eigene Teile. Im Export kommen sie einzeln aufs Druckbett – passen sie nicht
      zusammen auf eines, auf zwei (nacheinander drucken). Deshalb wird hier jedes Teil für sich geprüft, nicht beide nebeneinander. */
@@ -83,12 +85,12 @@ function bedAlert(model,alerts){
     const zuGross=model.bettStuecke.map(s=>{ const [a,b,c]=s.dims, flaeche=(a<=L&&b<=B)||(a<=B&&b<=L), hoehe=c<=Hd; return {...s,flaeche,hoehe}; }).filter(s=>!s.flaeche||!s.hoehe);
     if(!zuGross.length) return;
     const s=zuGross[0], [a,b,c]=s.dims, beide=zuGross.length>1;
-    alerts.push({id:"bett",kurz:s.hoehe?"Größer als das Druckbett":s.flaeche?"Zu hoch für den Drucker":"Größer als der Drucker", lang:
+    alerts.push({id:"bett",kurz:bettKurz(s.flaeche,s.hoehe), lang:
       `Box und Deckel werden einzeln gedruckt. ${s.name[0].toUpperCase()+s.name.slice(1)} braucht beim Drucken (${model.dir}) eine Fläche von ${mmDE(a)} × ${mmDE(b)} mm und ist ${mmDE(c)} mm hoch${beide?", der Deckel ist ebenfalls zu groß":""}. Dein Drucker ist auf ${mmDE(L)} × ${mmDE(B)} mm und ${mmDE(Hd)} mm Höhe eingestellt. Kleiner machen, in Teilen drucken oder unter „Drucker“ die Maße deines Druckers eintragen.`});
     return; }
   model.bettStuecke=null;
   const [dx,dy,dz]=model.printDims||model.dims, [a,b,c]=model.dir==="Boden unten"?[dx,dy,dz]:model.dir==="Rückwand unten"?[dx,dz,dy]:[dy,dz,dx], {x:L,y:B,z:Hd}=state.bed;
   const flaeche=(a<=L&&b<=B)||(a<=B&&b<=L), hoehe=c<=Hd;
-  if(!flaeche||!hoehe) alerts.push({id:"bett",kurz:hoehe?"Größer als das Druckbett":flaeche?"Zu hoch für den Drucker":"Größer als der Drucker", lang:
+  if(!flaeche||!hoehe) alerts.push({id:"bett",kurz:bettKurz(flaeche,hoehe), lang:
     `Beim Drucken (${model.dir}) braucht ${model.box?(model.box.lid?"die Box mit Deckel":"die Box"):"die Halterung"} eine Fläche von ${mmDE(a)} × ${mmDE(b)} mm und ist ${mmDE(c)} mm hoch. Dein Drucker ist auf ${mmDE(L)} × ${mmDE(B)} mm und ${mmDE(Hd)} mm Höhe eingestellt. Kleiner machen, in Teilen drucken oder unter „Drucker“ die Maße deines Druckers eintragen.`});
 }

@@ -33,7 +33,8 @@ function eingabenZeichnen(box){
     c.appendChild(karteKopf(e,eingabeTitel(e,g),qs?""   // was zu messen ist, steht am Schalter darunter (über- oder einstecken)
       :g&&g.b==="wandplatte"?"Schreib deinen Text auf das Schild und stell Breite und Höhe ein. Schriftart, Schriftgröße, Stärke und Schrauben findest du unten bei den Bauschritten."
       :g&&KAT_B[g.b].halter?"Maße des Gegenstands, der in den Halter soll. Spiel und Wand kommen dazu."
-      :"Außenmaße des Teils. Alles Weitere, z. B. die Wandstärke, stellst du unten bei den Bauschritten ein."));
+      :"Außenmaße des Teils. Alles Weitere, z. B. die Wandstärke, stellst du unten bei den Bauschritten ein."
+        +(g&&BOX_GRUND.includes(g.b)?" In der Vorschau stehen die Maße von vorne gesehen: B (Breite) ist die Länge, T (Tiefe) die Breite, H die Höhe.":"")));   // Prompt 194
     const auto=masseAutomatisch(c,g); 
     if(g&&g.b==="wandplatte"&&hatZusatz(k,"beschriftung")){ const f=document.createElement("div"); f.className="felder"; felderZeichnen(f,felderAus(["text"])); c.appendChild(f); }   // Schild: Text gleich hier ändern (Prompt 65)
     if(!auto){ const f=document.createElement("div"); f.className="felder"; felderZeichnen(f,felderVon(e)); c.appendChild(f); }
@@ -56,7 +57,7 @@ function eingabenZeichnen(box){
   else if(!netzEingabe(k)&&!(g&&(KAT_B[g.b].querschnitte||g.b==="wandplatte"))){ const c=document.createElement("button");   // Adapter und Schild: kein Netz nötig
     c.type="button"; c.className="eingabe-karte neu";
     c.innerHTML=symbol("netz"); const s=document.createElement("span"); const fs=g&&g.b==="fuss";   // Prompt 79: STL auf den Fuß = STL mit Fuß darunter
-    s.textContent=fs?"+ STL daraufstellen (wird mit dem Fuß ein Teil)":g?"+ Gegenstand dazu (Foto, Scan oder STL)":"+ Modell (STL) laden"; c.appendChild(s);
+    s.textContent=fs?"+ STL daraufstellen (wird mit dem Fuß ein Teil)":g?(BOX_GRUND.includes(g.b)?"+ Gegenstand hineinlegen (Foto, Scan oder STL)":"+ Gegenstand halten (Foto, Scan oder STL)"):"+ Modell (STL) laden"; c.appendChild(s);
     c.addEventListener("click",()=>{ if(fs) return fussUnterModell(); netzHinzufuegen(g?"gegenstand":"modell"); renderAll(); if(!g) setTimeout(()=>{ const i=document.querySelector(".netz-datei"); if(i) i.click(); },50); });
     box.appendChild(c); }
 }

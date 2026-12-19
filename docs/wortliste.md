@@ -41,6 +41,12 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Entfernen** | ein Teil, einen Bauschritt, einen Gegenstand oder ein Modell herausnehmen | – |
 | **Löschen** | endgültig: Konto, gespeicherter Drucker, gespeichertes Projekt | – |
 | **Mit der Kamera ansehen** | Knopf für die Kamera-Ansicht (Wand und Schublade) | An meiner Wand ansehen |
+| **Größer als das Druckbett** | Teil passt in der Fläche nicht auf den Drucker; „Zu hoch für den Drucker“, wenn nur die Höhe nicht passt; beides: „Größer als das Druckbett und zu hoch“ – in Anpassen und Export gleich (Prompt 194) | Zu groß für den Drucker, Größer als der Drucker |
+| **B · T · H** | Maßlinien und Maßanzeige in der Vorschau: Breite, Tiefe, Höhe von vorne gesehen; bei Box und Schale ist B die Länge, T die Breite (steht hinter dem „i“ der Maße). Bei Box mit Deckel nur die Box (Prompt 194) | – |
+| **+ Gegenstand hineinlegen** | Karte bei Box, Schale, Köcher und Fuß; bei Konsole, Leiste und Halter „+ Gegenstand halten“ (Prompt 194) | + Gegenstand dazu |
+| **Außenmaße der Box / der Schale** | Überschrift der Maße, je nach Grundkörper (Prompt 194) | – |
+| **Modell ändern** | Weg im Schritt Wunsch und Name des Films dazu (Prompt 194) | STL ändern |
+| **Im Kasten** | Umschalter der Vorschau am Computer; am Handy aus Platzgründen kurz „Kasten“ | – |
 | **Kamera-Ansicht** | in Meldungen; Fenstertitel „An meiner Wand“ bzw. „In meiner Schublade“ | Wandansicht |
 
 Interne Wörter bleiben im Code und in Kommentaren erlaubt (Kette, Glied, Netz, Operation, Baustein, Etappe), erscheinen
@@ -49,7 +55,7 @@ aber nie in der Oberfläche oder in der Chat-Antwort.
 ## Schreibweisen
 
 - **Anrede:** immer „du“ (du, dein, dir) – nie „Sie“. Der Vermittler wandelt Sie-Wendungen des Sprachmodells um.
-- **Maße:** Zahl, Leerzeichen, Einheit: „30 mm“, „20 × 15 cm“ mit „×“, nicht „x“. Komma als Dezimalzeichen: „2,4 mm“.
+- **Maße:** Zahl, Leerzeichen, Einheit: „30 mm“, „20 × 15 cm“ mit „×“, nicht „x“, auch ohne Einheit mit Leerzeichen („220 × 220“). Komma als Dezimalzeichen: „2,4 mm“.
 - **Anführungszeichen:** deutsch „…“, Namen von Knöpfen in Anführungszeichen: „+ Bauschritt hinzufügen“.
 - **Striche:** Gedankenstrich „–“ mit Leerzeichen, Auslassung „…“, Apostroph ’ („So geht’s“).
 - **Großbuchstaben:** Knöpfe der Klasse `.btn` stehen per CSS in Großbuchstaben, deshalb dort kein „ß“ (Grundsatz 7).

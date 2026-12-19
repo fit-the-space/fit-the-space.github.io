@@ -5494,3 +5494,57 @@ Der Vermittler bleibt unverändert, ein neues Hochladen zu Cloudflare ist nicht 
 **Commit-Nachricht:** Prompt 193: Neu beginnen fragt auch bei einem Bauplan nach
 
 Damit sind alle 17 Punkte des Fehlerberichts aus Prompt 178 bearbeitet (Prompts 179–193). Offen bleiben die Punkte zur Wortwahl.
+
+## Prompt 194 – Wortwahl aus dem Testdurchlauf (19.12.2026)
+
+**Prompts:**
+> Ja, Wortwahl
+
+(Teil C aus dem Fehlerbericht von Prompt 178, dazu die offene Maßanzeige aus Prompt 180.)
+
+**Vorgehen:** Zuerst alle Stellen gesucht und mit docs/wortliste.md verglichen. Vier Fragen hat Lioba entschieden, der Rest folgt aus der Wortliste:
+- **Maßlinien:** „Bleibt B/T/H“ (Breite, Tiefe, Höhe von vorne gesehen). Erklärt wird es nur hinter dem „i“.
+- **Zu großes Teil:** überall „Größer als das Druckbett“.
+- **Gegenstand-Knopf:** je nach Teil.
+- **Maßanzeige bei Box mit Deckel:** nur die Box.
+
+**Änderungen:**
+- **Maßlinien:**
+  - Hinter dem „i“ der Maße von Box und Schale steht jetzt: „In der Vorschau stehen die Maße von vorne gesehen: B (Breite) ist die Länge, T (Tiefe) die Breite, H die Höhe.“
+  - Der Maß-Knopf in der Vorschau nennt die Buchstaben im Tooltip.
+- **Größer als das Druckbett** (js/halterungen/empfehlung.js, js/ui/export.js):
+  - Gemeinsame Wörter für Anpassen und Export: „Größer als das Druckbett“, nur bei der Höhe „Zu hoch für den Drucker“, bei beidem „Größer als das Druckbett und zu hoch“.
+  - Vorher stand im Export „Zu groß für den Drucker“, in Anpassen bei beidem „Größer als der Drucker“.
+- **Gegenstand** (js/ui/eingaben.js): Bei der Schale steht jetzt „+ Gegenstand hineinlegen“ wie bei Box, Köcher und Fuß. Bei Konsole, Leiste und Halter steht „+ Gegenstand halten“ statt „+ Gegenstand dazu“.
+- **Maßanzeige** (js/ui/vorschau3d.js): Bei Box mit Deckel messen Maßlinien und Anzeige nur die Box („B 160“ statt „B 330/410“).
+- **Aus der Wortliste:**
+  - „Außenmaße der Schale“ bei der Schale (js/boxen/grundform.js, js/ui/formular.js).
+  - „220 × 220“ mit Leerzeichen im Export.
+  - Film und Startbild „Modell ändern“ statt „STL ändern“ (js/start/filme.js, js/start/startbild.js).
+- **Unverändert:** Am Handy heißt der Umschalter weiter kurz „Kasten“, am Computer „Im Kasten“. Das ist absichtlich wegen des Platzes und steht jetzt so in der Wortliste.
+- **docs/wortliste.md:** neue Einträge für alle Entscheidungen. „220 × 220“ steht jetzt auch ohne Einheit mit Leerzeichen.
+
+**Geprüft:**
+- Laptop 1280 × 800:
+  - Box mit Deckel: Maßlinien B 160 / T 110 / H 80.
+  - Schale: „Außenmaße der Schale“ und „+ Gegenstand hineinlegen“.
+  - Konsole: „+ Gegenstand halten“.
+  - Box 300 mm: in Anpassen „Größer als das Druckbett“. Im Export „! Größer als das Druckbett“, „Box: Größer als das Druckbett“, Druckbett „220 × 220“.
+  - Startbild: „Modell ändern“.
+- Handy 390 × 844 dunkel: Anzeige „B 160 · T 110 · H 80 mm“, Text hinter dem „i“ der Maße vorhanden, kein seitliches Scrollen.
+- Keine Fehler in der Konsole.
+
+**Bilder:** 194-film-modell-aendern-laptop.jpg, 194-export-druckbett-laptop.jpg, 194-nur-box-masse-handy-dunkel.jpg
+
+**Dateien:** docs/wortliste.md, js/halterungen/empfehlung.js, js/ui/export.js, js/ui/eingaben.js, js/ui/vorschau3d.js, js/ui/formular.js, js/boxen/grundform.js, js/start/filme.js, js/start/startbild.js, index.html, manifest.webmanifest, tests/umriss-test.html, tests/vermittler-test.html (v=194), prompt-log.md
+
+**Commit-Nachricht:** Prompt 194: Wortwahl aus dem Testdurchlauf
+
+### Etappen-Zusammenfassung Prompts 193–194: Abschluss des Fehlerberichts
+
+**Erledigt:**
+- „Neu beginnen“ fragt auch bei einem Bauplan nach (193).
+- Die Wortwahl aus dem Testdurchlauf ist vereinheitlicht und in der Wortliste festgehalten (194).
+- Damit ist der ganze Fehlerbericht aus Prompt 178 abgearbeitet, in 16 Prompts.
+
+**Gelernt:** Bei der Wortwahl entscheidet Lioba, wo es mehrere gute Wörter gibt. Was die Wortliste schon festlegt, setzt Claude direkt um.

@@ -62,7 +62,7 @@ function masseKnopfSetzen(s){ const k=$("masseKnopf"); if(!k) return; if(!s){ k.
   k.hidden=false; k.setAttribute("aria-pressed",String(an));
   // Prompt 141: Buchstaben wie an den Maßlinien (Breite, Tiefe, Höhe) statt eines Pfeils
   k.textContent=an?"Maße ausblenden":`B ${r(s.x)} · T ${r(s.y)} · H ${r(s.z)} mm`;
-  k.title=an?"Maßlinien ausblenden":"Maßlinien am Bauteil zeigen"; }
+  k.title=an?"Maßlinien ausblenden":"Maßlinien am Bauteil zeigen – B Breite, T Tiefe, H Höhe, von vorne gesehen"; }   // Prompt 194
 $("masseKnopf")?.addEventListener("click",()=>{ masseAn=!masseSichtbar(); if(masse) for(const m of masse) m.lin.visible=masseSichtbar(); masseKnopfSetzen(masse&&masse.s); draw(); });
 schmal.addEventListener("change",()=>{ if(masseAn===null&&masse){ for(const m of masse) m.lin.visible=masseSichtbar(); masseKnopfSetzen(masse.s); } });
 function masseSetzen(box){
@@ -162,7 +162,10 @@ function show(model,mesh,textMesh,ueberTri){
     group.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--wall")).multiplyScalar(0.93),roughness:0.95}))); }
   box.getCenter(center); radius=box.getSize(new THREE.Vector3()).length()/2; fitBox=box.clone();
   // Maße aus dem Modell (genau wie eingegeben), nicht aus dem Vorschau-Netz, das durch das Raster minimal kleiner ist
-  masseSetzen(nurGegenstand?null:new THREE.Box3(new THREE.Vector3(b[0],b[2],b[4]),new THREE.Vector3(b[1],b[3],b[5])));
+  /* Prompt 194: Box und Deckel sind zwei Teile – Maßlinien und Anzeige zeigen nur die Box (der Deckel liegt rechts daneben),
+     statt beide zusammenzuzählen („B 410 mm“). */
+  const nurBox=model.box&&model.box.lid&&!model.unterteilt&&(model.teile||[]).length>1&&model.dims;
+  masseSetzen(nurGegenstand?null:new THREE.Box3(new THREE.Vector3(b[0],b[2],b[4]),new THREE.Vector3(nurBox?b[0]+model.dims[0]:b[1],b[3],b[5])));
   draw();
 }
 
