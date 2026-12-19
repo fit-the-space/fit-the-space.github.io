@@ -5908,3 +5908,25 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Dateien:** css/style.css, js/chat/chat.js, index.html, docs/designpruefung.md, Versionsnummer 204
 
 **Commit-Nachricht:** Prompt 204: Chatfenster mit Begrüßung
+
+
+## Prompt 205 – „Neu beginnen“ zurück in die Leiste, Chat kompakt (19.12.2026)
+
+**Prompt:**
+> Ich hätte gerne auf dem Handy den Neubeginn-Button wieder zurück in der unteren Zeile. Und ich würde doch gerne Variante A beim Chat hier nehmen im Desktop.
+
+**Entscheidung:** Zwei Entscheidungen aus Prompt 202 und 204 hat Lioba nach dem Ansehen geändert.
+
+**Was sich geändert hat:**
+- **Handy, untere Leiste:** „Neu beginnen“ steht wieder unten links, kurz „+ Neu“ mit Plus statt Kreuz. In der Schrittliste steht es nicht mehr doppelt, „So geht’s“ bleibt dort. Damit alle Knöpfe 44 px breit bleiben, steht „Zurück“ auf Handys bis 380 px Breite als Pfeil; bis 340 px entfällt das Plus.
+- **Laptop, Chat:** Solange nichts geschrieben ist, ist nur das Eingabefeld zu sehen. Mit der ersten Nachricht wird das Fenster 388 px hoch. Die Begrüßung aus Prompt 204 ist wieder weg.
+
+**Fehler unterwegs:** Auf dem kleinsten Handy (320 px) ragte „Weiter“ zuerst 13 px über den Rand, vor dem Hochladen behoben.
+
+**Getestet:** Handy 320, 360, 375 und 390 px, Laptop 1280 × 800 hell und 900 × 800 dunkel; Neu beginnen mit Nachfrage, Schrittliste, Chat leer und mit acht Testnachrichten; keine Fehler in der Konsole. Nicht getestet: echtes Handy, Safari, echte Anfrage an den KI-Dienst.
+
+**Bild:** 205-leiste-und-chat.png
+
+**Dateien:** css/style.css, js/chat/chat.js, js/ui/schritte.js, index.html, docs/wortliste.md, docs/designpruefung.md, Versionsnummer 205
+
+**Commit-Nachricht:** Prompt 205: Neu beginnen zurück in die Leiste, Chat kompakt

@@ -27,11 +27,11 @@ function schrittWechseln(id){
   if(id==="export"||vorher==="export"||id==="wunsch") planCamera();
   renderAll(); window.scrollTo({top:0,behavior:"smooth"});
 }
-/* Prompt 202: Am Handy stehen „Neu beginnen“ und „So geht’s“ unter den Schritten in der aufgeklappten Liste statt in der unteren
-   Leiste. Sie lösen die Knöpfe der Leiste aus, die am Handy ausgeblendet sind (style.css, bis 680 px). */
+/* Prompt 202: Am Handy steht „So geht’s“ unter den Schritten in der aufgeklappten Liste statt in der unteren Leiste. Es löst den
+   Knopf der Leiste aus, der am Handy ausgeblendet ist (style.css, bis 680 px). „Neu beginnen“ ist seit Prompt 205 wieder unten. */
 function listeMehr(){
   const d=document.createElement("div"); d.className="liste-mehr";
-  for(const [id,name,bild] of [["neuBeginnen","Neu beginnen",`fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/>`],["soGehts","So geht’s",`fill="currentColor"><path d="M7 4.5v15l12-7.5z"/>`]]){
+  for(const [id,name,bild] of [["soGehts","So geht’s",`fill="currentColor"><path d="M7 4.5v15l12-7.5z"/>`]]){
     const b=document.createElement("button"); b.type="button"; b.title=$(id).title;
     b.innerHTML=`<svg class="sym" viewBox="0 0 24 24" aria-hidden="true" ${bild}</svg>${name}`;
     b.addEventListener("click",()=>{ $("schrittMobil").open=false; $(id).click(); }); d.appendChild(b); }
