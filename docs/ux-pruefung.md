@@ -9,7 +9,7 @@ Was die App tut (Maße, Texte, Antworten), ist gemessen.
 **Aufgaben:** 1 Boxen für eine Schublade · 2 Halter für eine Fernbedienung · 3 Schild mit Text · 4 eigene STL strecken · 5 dasselbe per Chat ·
 6 zu große Box bemerken, speichern, neu beginnen.
 
-**Chat:** elf kurze Sätze gingen über die veröffentlichte Seite an den KI-Dienst, ohne persönliche Daten. Antworten können jedes Mal anders ausfallen.
+**Chat:** 13 kurze Sätze gingen über die veröffentlichte Seite an den KI-Dienst, ohne persönliche Daten. Antworten können jedes Mal anders ausfallen.
 
 **Nicht geprüft:** echtes Handy und Safari, Foto mit echtem Bild, Modellsuche, Konto, Kamera-Ansicht, Adapter, Leiste und Fuß, Vorlesefunktion.
 
