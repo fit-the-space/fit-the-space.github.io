@@ -6055,3 +6055,25 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Dateien:** docs/ux-pruefung.md (neu)
 
 **Commit-Nachricht:** Prompt 210: UX-Prüfung, Probelauf
+
+
+## Prompt 211 – Chat-Fehler und Köcher-Beschriftung behoben (19.12.2026)
+
+**Prompt:**
+> Ja, Chat-Fehler und Köcher-Beschriftung beheben
+
+**Was sich geändert hat:**
+- Nennt man im Chat zwei oder drei Maße eines Gegenstands („5 cm breit und 2 cm dick“), baut die App daraus einen Köcher nach Maß. Die KI verlangte dafür bisher eine STL. Ein fehlendes Maß nennt die Antwort als angenommen. Wer Scan, STL, Foto oder „in seiner Form“ schreibt, bekommt weiter den Halter in der Form des Gegenstands.
+- Auf „Ich habe keine STL“ gelten die Maße aus einer früheren Nachricht.
+- Die App vergleicht den Bauplan vor und nach der Antwort. Hat sich nichts geändert, steht das da, und „In den Bauplan übernommen“ fällt weg.
+- Beim Köcher steht über den Feldern jetzt „Maße des Gegenstands“ statt „Maße des Bauteils“.
+
+**Beim Testen gefunden und behoben:** Bei einem 180 mm hohen Gegenstand blieb die Schale des neuen Köchers 170 mm hoch. Auf „Kannst du ihn höher machen?“ wäre die falsche Erfolgsmeldung noch stehen geblieben.
+
+**Geprüft:** 14 nachgestellte Chat-Antworten und 12 Schreibweisen für Maße, ohne Konsolenfehler. Mit der echten KI gingen 11 Anfragen hinaus, 4 wurden beantwortet, alle 4 richtig. Die übrigen fielen aus, weil der Vermittler beide KI-Anbieter nach einem Fehler kurz pausiert hatte (Cloudflare 15 Minuten wegen eines Limits). „Etwas höher“ beim Köcher ist deshalb nur nachgestellt geprüft.
+
+**Betroffene Dateien:** js/chat/chat.js, js/halterungen/koecher.js, index.html und Testseiten (Version 211), docs/ux-pruefung.md
+
+**Screenshot:** prompt-log-bilder/211-halter-nach-mass.png, 211-ehrliche-antwort.png (vorher: 210-ux-chat.png)
+
+**Commit-Nachricht:** Prompt 211: Chat-Fehler und Köcher-Beschriftung behoben

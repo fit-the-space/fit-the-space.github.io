@@ -139,9 +139,60 @@ function faecherNachrechnen(text,erg){
   v.fx=fx; v.fy=fy; erg.uebernommen=true;
   if(f.n&&fx>1&&fy>1) erg.abweichungen.push(`${f.n} Fächer: ${fx} längs × ${fy} quer`);
 }
+/* Prompt 211: Maße eines Gegenstands aus dem Text lesen: „5 cm breit und 2 cm dick“, „Breite 5 cm, Höhe 18 cm“, „5 x 2 x 18 cm“
+   → {B,T,H} in mm für den Köcher (Gegenstand steht aufrecht: Länge = Höhe). Jede Zahl gilt nur einmal. Unter zwei Maßen: null. */
+function gegenstandMasse(t){ t=String(t||""); const m={}, zahl=x=>parseFloat(x.replace(",","."));
+  const Z=[...t.matchAll(/(\d{1,4}(?:[.,]\d+)?)\s*(mm|cm)?(?![\d])/gi)].map(x=>({n:zahl(x[1]),u:(x[2]||"").toLowerCase(),a:x.index,e:x.index+x[0].trimEnd().length}));
+  Z.forEach((z,i)=>{ const u=z.u||(Z.slice(i).find(y=>y.u)||{}).u||(/\bcm\b/i.test(t)?"cm":"mm"); z.mm=Math.round(z.n*(u==="cm"?10:1)*10)/10; });
+  for(const w of t.matchAll(/(breit|dick|tief|lang|läng|hoch|hoh|höh)[a-zäöü]*/gi)){ const art={breit:"b",dick:"d",tief:"d",lang:"l",läng:"l",hoch:"h",hoh:"h",höh:"h"}[w[1].toLowerCase()], ende=w.index+w[0].length;
+    const davor=()=>Z.find(z=>!z.weg&&z.e<=w.index&&/^\s*$/.test(t.slice(z.e,w.index))), danach=()=>Z.find(z=>!z.weg&&z.a>=ende&&/^\s*(?:ist|sind|beträgt|von|etwa|ca\.?|[:=])?\s*(?:etwa|ca\.?)?\s*$/i.test(t.slice(ende,z.a)));
+    const z=/^[A-ZÄÖÜ]/.test(w[0])?danach()||davor():davor()||danach(); if(z&&m[art]==null){ z.weg=true; m[art]=z.mm; } }
+  const o={}; if(m.b!=null) o.B=m.b; if(m.d!=null) o.T=m.d; else if(m.l!=null&&m.h!=null) o.T=m.h; if(m.l!=null||m.h!=null) o.H=m.l??m.h;
+  if(Object.keys(o).length>=2) return o;
+  const drei=masseAusText(t); if(drei){ const [T,B,H]=[...drei].sort((a,b)=>a-b); return {B,T,H}; }
+  const zwei=/(\d{1,4}(?:[.,]\d+)?)\s*(?:mm|cm)?\s*[x×]\s*(\d{1,4}(?:[.,]\d+)?)\s*(mm|cm)?/i.exec(t);
+  if(zwei){ const f=(zwei[3]||"").toLowerCase()==="cm"?10:1, a=zahl(zwei[1])*f, b=zahl(zwei[2])*f; return {B:Math.max(a,b),T:Math.min(a,b)}; }
+  return null; }
+/* Prompt 211: „Halter für meine Fernbedienung, 5 cm breit und 2 cm dick“. Das Sprachmodell wählt dafür fast immer den Halter in der
+   Form des Gegenstands, der eine STL braucht, und vergisst die Maße. Nennt der Text zwei oder drei Maße und ist kein Gegenstand
+   geladen, wird daraus ein Köcher nach Maß. Wer Scan, STL, Foto oder „in seiner Form“ schreibt, bekommt weiter den Halter in seiner Form.
+   „Ich habe keine STL“: Dann gelten die Maße aus einer früheren eigenen Nachricht. Liefert {masse} oder null. */
+const FORM_RE=/scan|stl|foto|umriss|passgenau|(?:in|nach)\s+(?:seiner|ihrer|der|deren)\s+(?:genauen\s+)?form/i;
+function halterNachMass(d,ort,text){
+  const kv=d.kette, gl=(kv&&kv.glieder)||[], g=grundVon(state.kette), hat=id=>gl.some(x=>x.id===id);
+  if(!(hat("formhalter")||(hat("koecher")&&(kv.lage==="gegenstand"||hat("gegenstueck"))))||gegenstaende(state.kette).some(e=>NETZE.has(e.id))) return null;
+  const ohne=verneint(text,FORM_RE)||/nur mit (?:den )?maßen|ohne (?:scan|stl|foto)/i.test(text);
+  if((FORM_RE.test(text)&&!ohne)||/akku|bohrmaschine/i.test(text)) return null;
+  let masse=gegenstandMasse(text);
+  if(!masse&&ohne) for(const m of state.chat.filter(m=>m.von==="du").reverse()) if((masse=gegenstandMasse(m.text))) break;
+  const bleibt=ort==="anpassen"&&g&&g.b==="koecher"&&lageVon(state.kette)!=="gegenstand";   // Köcher nach Maß nicht gegen das Beispiel mit der Tasse tauschen
+  if(!masse&&!bleibt) return null;
+  kv.lage="mass"; kv.eingaben=(kv.eingaben||[]).filter(e=>e.art!=="netz"); d.fehlt=(d.fehlt||[]).filter(f=>f!=="netz"); d.suchbegriff="";
+  kv.glieder=gl.filter(x=>!["gegenstueck","lose","fach","einlegen"].includes(x.id)).map(x=>x.id==="formhalter"?{id:"koecher",werte:[]}:x);
+  return {masse}; }
+function halterMasseSetzen(h,d,erg){ if(!h||!h.masse||erg.abgelehnt) return; const g=grundVon(state.kette); if(!g||g.b!=="koecher") return;
+  werteSetzen({id:"koecher",werte:Object.entries(h.masse).map(([name,zahl])=>({name,zahl,text:""}))},erg);
+  const v=state.v[state.type]; if(h.masse.H!=null) v.hs=v.H;   // Die Schale ist so hoch wie der Gegenstand (Standard des Köchers)
+  const N={B:"breit",T:"tief",H:"hoch"}, da=Object.keys(N).filter(k=>h.masse[k]!=null), fehlt=Object.keys(N).filter(k=>h.masse[k]==null);
+  d.antwort=`Hier ist ein Köcher für deinen Gegenstand: ${da.map(k=>`${mmDE(v[k])} mm ${N[k]}`).join(", ")}. Etwas Spiel und die Wand kommen außen dazu.`
+    +(fehlt.length?` ${{B:"Die Breite",T:"Die Tiefe",H:"Die Höhe"}[fehlt[0]]} von ${mmDE(v[fehlt[0]])} mm ist angenommen. Trag bei „Maße“ die richtige ein.`:""); }
+/* Prompt 211: Der Chat schreibt manchmal „Der Halter ist jetzt höher“, obwohl sein Vorschlag nichts ändert. Deshalb vergleicht die App
+   den Bauplan vorher und nachher. Ist er gleich, steht das da; die Behauptung fällt weg. Antworten auf Fragen und Rückfragen bleiben. */
+const bauplanStand=()=>{ const k=state.kette, v=state.v[state.type]||{};
+  return JSON.stringify([state.type,k.lage,k.anzahl||1,k.eingaben.map(e=>[e.art,e.rolle,e.name]),k.glieder.map(x=>[x.op||x.b,Object.entries(x.p||{}).sort()]),Object.keys(v).filter(s=>s[0]!=="_"&&s!=="teile").sort().map(s=>[s,v[s]])]); };
+const FRAGE_RE=/\?|^\s*(?:wie|was|warum|wieso|welche[rsnm]?|wo|wann|wer|kann|kannst|geht|gibt|ist|sind|passt)\b/i;
+const BEHAUPTET_RE=/\b(?:jetzt|nun|geändert|angepasst|vergrößert|verkleinert|erhöht|hinzugefügt|entfernt|passe|mache|ändere|füge)(?![a-zäöü])/i;
+function ehrlichAntworten(d,erg,text,vorher,hatGlieder){
+  if(erg.abgelehnt||erg.anzahlNeu||bauplanStand()!==vorher) return; erg.unveraendert=true;
+  const behauptet=BEHAUPTET_RE.test(d.antwort||"");
+  if(((FRAGE_RE.test(text)||/\?/.test(d.antwort||""))&&!(hatGlieder&&behauptet))||(d.grenzen||[]).length||(erg.weggelassen||[]).length||!(hatGlieder||behauptet)) return;
+  const g=grundVon(state.kette), beispiel=g&&g.b==="formhalter"&&!gegenstaende(state.kette).some(e=>NETZE.has(e.id));
+  d.antwort=beispiel?"Das ändert hier noch nichts: Du siehst nur ein Beispiel mit einer Tasse. Lade zuerst deinen Gegenstand als Scan oder STL – oder schreib mir, wie breit, dick und hoch er ist."
+    :"Am Bauplan hat sich nichts geändert. Schreib es genauer, z. B. mit einem Maß („80 mm hoch“), oder stell es oben selbst ein."; }
 function antwortVerarbeiten(d,ort,text){
   d.grenzen=(d.grenzen||[]).filter(g=>!GRENZEN_APP_PRUEFT.includes(g.grenze));
   const such=suchwunsch(d,ort); if(such) return such;
+  const vorher=bauplanStand(), hatGlieder=!!((d.kette||{}).glieder||[]).length, halter=halterNachMass(d,ort,text);
   const schild=schildVorbereiten(d), leer=!((d.kette||{}).glieder||[]).length;
   const erg=vorschlagUebernehmen(d);
   // Bei einem leeren Vorschlag (nur Antwort) hat vorschlagUebernehmen nichts gesichert – dann sichert der Abgleich selbst
@@ -151,13 +202,15 @@ function antwortVerarbeiten(d,ort,text){
   // Bauraum passen, gelten wie gewünscht; eine Bauraum-Behauptung in der Antwort wird nur stehen gelassen, wenn das Teil wirklich nicht passt.
   if(!erg.abgelehnt) bauraumNachrechnen(text,d,erg);
   if(!erg.abgelehnt) faecherNachrechnen(text,erg);
+  halterMasseSetzen(halter,d,erg);
+  if(ort==="anpassen"||BEHAUPTET_RE.test(d.antwort||"")) ehrlichAntworten(d,erg,text,vorher,hatGlieder);
   // Prompt 109: Hat die App die Stückzahl selbst gesetzt, das Sprachmodell aber nachgefragt („Möchtest du 4 Boxen …?“): keine Rückfrage stehen lassen
   if(erg.anzahlNeu&&/\?/.test(d.antwort||"")){ const g=grundVon(state.kette), name=g&&KAT_B[g.b]?KAT_B[g.b].name:"Bauteil";
     d.antwort=`Gern: ${ketteAnzahl(state.kette)} × ${name}, alle gleich. Die Stückzahl kannst du unter „Ergebnis“ ändern.`; }
   if(schild&&erg.uebernommen&&/\b(Scan|STL|Netz|Modell|Datei)/i.test(d.antwort||"")){ const t=state.v.wandplatte.text;
     d.antwort=`Hier ist dein Schild${t&&t!==SCHILD_TEXT?` mit „${t}“`:""}. Text, Größe und Schrift kannst du im Schritt Anpassen ändern.`; }
   return {von:"app",ort,text:d.antwort,anbieter:d.anbieter,modell:d.modell,grenzen:d.grenzen||[],fehlt:d.fehlt||[],suchbegriff:d.suchbegriff||"",
-    uebernommen:erg.uebernommen,abgelehnt:erg.abgelehnt,anzahlNeu:!!erg.anzahlNeu,abweichungen:erg.abweichungen,weggelassen:erg.weggelassen||[],versuche:d.versuche};   // versuche: nur für Test und Protokoll, nicht angezeigt
+    uebernommen:erg.uebernommen,unveraendert:!!erg.unveraendert,ohneStl:(grundVon(state.kette)||{}).b==="formhalter",abgelehnt:erg.abgelehnt,anzahlNeu:!!erg.anzahlNeu,abweichungen:erg.abweichungen,weggelassen:erg.weggelassen||[],versuche:d.versuche};   // versuche: nur für Test und Protokoll, nicht angezeigt
 }
 
 /* ---------- Vorschlag übernehmen oder ablehnen ---------- */
@@ -345,11 +398,11 @@ function blaseApp(m,wo="wunsch"){
     k.addEventListener("click",()=>sucheAusChat(m.suchbegriff)); b.appendChild(k); }
   if(m.gesucht){ const s=document.createElement("p"); s.className="chat-status"; s.textContent=`✓ Die Treffer stehen ${ortEingaben}. Ein Klick lädt das Modell.`; b.appendChild(s); }
   if(m.fehlt&&m.fehlt.includes("netz")&&m.uebernommen){ const s=document.createElement("p"); s.className="chat-status";
-    s.textContent=`Dafür fehlt noch ein Scan oder eine STL. Du lädst sie ${ortEingaben}.`; b.appendChild(s); }
+    s.textContent=`Dafür fehlt noch ein Scan oder eine STL. Du lädst sie ${ortEingaben}.${m.ohneStl?" Ohne geht es auch: Schreib, wie breit, dick und hoch der Gegenstand ist.":""}`; b.appendChild(s); }
   if(m.fehlt&&m.fehlt.includes("querschnitt")&&m.uebernommen){ const s=document.createElement("p"); s.className="chat-status";
     s.textContent=`Lade ${ortEingaben} die Scans der beiden Anschlüsse (STL) – oder trag die gemessenen Maße ein.`; b.appendChild(s); }
   if(m.uebernommen){ const s=document.createElement("p"); s.className="chat-status";
-    s.textContent=hier?"✓ In den Bauplan übernommen. Oben bei „Eingaben“ und den Bauschritten kannst du alles selbst weiter ändern."
+    if(m.unveraendert) s.hidden=true; else s.textContent=hier?"✓ In den Bauplan übernommen. Oben bei „Eingaben“ und den Bauschritten kannst du alles selbst weiter ändern."
       :m.gesprungen?"✓ In den Bauplan übernommen. Im Schritt Anpassen änderst du Maße und Zusätze."
       :"✓ In den Bauplan übernommen. Weiter geht es unten mit „Weiter“ – oder ändere ihn mit „Bearbeiten“."; b.appendChild(s);
     for(const a of m.abweichungen||[]){ const z=document.createElement("p"); z.className="chat-status"; z.textContent="Abweichung: "+a; b.appendChild(z); } }
