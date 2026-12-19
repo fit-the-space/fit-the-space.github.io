@@ -6453,3 +6453,28 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Screenshot:** prompt-log-bilder/226-nachher.png, prompt-log-bilder/226-farbvarianten.png
 
 **Commit-Nachricht:** Prompt 226: Ausschnitt und Fingermulde ausblenden
+
+## Prompt 227 – Fingermulde in Gelb (19.12.2026)
+
+**Prompt:**
+> Gelb einbauen
+
+**Was sich geändert hat:**
+- Entscheidung für Variante A aus Prompt 226: Die Fingermulde ist in der 3D-Ansicht und in der Legende gelb statt blau, im selben Gelb wie im Logobild.
+- Sie ist etwas kräftiger als vorher, damit sie auf dem schwarzen Gegenstand gut zu sehen ist.
+
+**Geprüft:** Laptop, 390 und 320 Pixel breit, hell und dunkel. Kein echtes Handy.
+
+**Betroffene Dateien:** css/style.css, js/ui/vorschau3d.js, js/katalog/katalog.js, index.html und Testseiten (Version 227)
+
+**Screenshot:** vorher prompt-log-bilder/223-nachher.png, nachher prompt-log-bilder/227-nachher.png
+
+**Commit-Nachricht:** Prompt 227: Fingermulde in Gelb
+
+### Etappe: Ausschneiden und Fingermulde (Prompts 221–227, 19.12.2026)
+
+**Ziel:** Beim Ausschneiden und Einlegen soll man sehen und steuern können, was weggeschnitten wird.
+**Ergebnis:** Ausschnitt und Fingermulde sind als durchsichtige Form zu sehen und lassen sich ausblenden. Die Fingermulde liegt an der Kante des Gegenstands und ist in Lage und Größe einstellbar, die Größe der Bohrung steht direkt beim Loch.
+**Schlüssel-Prompt:** Nr. 223 – deckte auf, dass die Fingermulde bei vielen Formen neben dem Gegenstand lag.
+**Schwierigkeiten:** Kanten zu dominant (222), Form ragte zu wenig heraus (225), Blau passte nicht zum Farbkonzept (227).
+**Präsentationstauglich:** ja, Vergleich 223 und 227 sowie die Farbvarianten aus 226.

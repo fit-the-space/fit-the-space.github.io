@@ -198,10 +198,10 @@ function schnittZeigen(schnitte){
   const flaeche=op=>new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:op,depthWrite:false,depthTest:false}), hell=!finger&&farbe.r>0.4;
   const toenen=G=>{ const n=G.getAttribute("normal"), c=new Float32Array(n.count*3); for(let i=0;i<n.count;i++){ const l=0.55*Math.max(0,n.getZ(i))+0.28*Math.abs(n.getX(i)), f=farbe.clone(); if(hell) f.multiplyScalar(0.55+0.8*l); else f.lerp(new THREE.Color(0xffffff),0.3*l); f.toArray(c,3*i); } G.setAttribute("color",new THREE.BufferAttribute(c,3)); return G; };
   const beispiel=finger?[]:group.children.filter(o=>o.userData.beispiel); for(const o of beispiel) o.visible=false; if(beispiel.length) $("legendGhost").hidden=true;
-  // Fingermulden (Prompt 223): untere Halbkugel mit Deckfläche, unten flach auf dem Boden der Mulde; blau, weil der Gegenstand dunkel ist
+  // Fingermulden (Prompt 223): untere Halbkugel mit Deckfläche, unten flach auf dem Boden der Mulde; gelb wie im Logobild (Prompt 227), weil der Gegenstand dunkel ist
   if(finger) for(const g of S){ const x=(g.x0+g.x1)/2+g.mx, y=(g.y0+g.y1)/2+g.my, K=new THREE.SphereGeometry(g.r,40,20,0,2*Math.PI,Math.PI/2,Math.PI/2); K.rotateX(Math.PI/2);
-    const wand=G=>{ const p=G.getAttribute("position"); for(let i=0;i<p.count;i++) p.setXYZ(i,Math.min(g.x1,Math.max(g.x0,p.getX(i))),Math.min(g.y1,Math.max(g.y0,p.getY(i))),Math.max(g.z0,p.getZ(i))); return G; }; K.translate(x,y,g.z1); wand(K).computeVertexNormals(); dazu(new THREE.Mesh(toenen(K),flaeche(0.4)),4);
-    const D=new THREE.CircleGeometry(g.r,40); D.translate(x,y,g.z1+0.1); wand(D); dazu(new THREE.Mesh(toenen(D),flaeche(0.45)),5); }
+    const wand=G=>{ const p=G.getAttribute("position"); for(let i=0;i<p.count;i++) p.setXYZ(i,Math.min(g.x1,Math.max(g.x0,p.getX(i))),Math.min(g.y1,Math.max(g.y0,p.getY(i))),Math.max(g.z0,p.getZ(i))); return G; }; K.translate(x,y,g.z1); wand(K).computeVertexNormals(); dazu(new THREE.Mesh(toenen(K),flaeche(0.7)),4);
+    const D=new THREE.CircleGeometry(g.r,40); D.translate(x,y,g.z1+0.1); wand(D); dazu(new THREE.Mesh(toenen(D),flaeche(0.7)),5); }
   /* Prompt 225: Die Form ragt deutlich aus dem Bauteil heraus (im Verhältnis zur Ansicht, sonst übersieht man es) – die Bohrung auf beiden
      Seiten, Mulde und Kanal nur an den offenen Seiten. Der Boden einer Mulde bleibt genau. Zwischen unterteilten Schalen nur wenig. */
   else for(const g0 of S){ const g={...g0}, weit=Math.max(6,radius*(g0.rund?0.4:0.2)), raus=(p,v)=>{ const k=p+(v<0?"0":"1"), rand=v<0?Math.min(...S.map(q=>q[k])):Math.max(...S.map(q=>q[k])); g[k]+=v*(Math.abs(g0[k]-rand)<0.01?weit:3); };
@@ -214,7 +214,7 @@ function schnittZeigen(schnitte){
       for(const [cx,cy,n] of ecken){ if(n===undefined){ P.push(new THREE.Vector2(cx,cy)); continue; } for(let i=0;i<=5;i++){ const q=(n+i/5)*Math.PI/2; P.push(new THREE.Vector2(cx+r*Math.cos(q),cy+r*Math.sin(q))); } }
       const G=new THREE.ExtrudeGeometry(new THREE.Shape(P),{depth:t,bevelEnabled:false}); G.translate(0,0,-t/2); legen(G);
       dazu(new THREE.Mesh(toenen(G),flaeche(0.5)),4); } }
-  $("legendSchnittText").textContent=finger?"Fingermulde":"Ausschnitt"; $("legendSchnitt").style.setProperty("--ton",finger?"var(--finger)":"inherit"); $("legendSchnittPunkt").style.background=`color-mix(in srgb,var(${ton}) 60%,var(--bed))`; $("schnittHinweis").hidden=finger||!S.every(g=>g.nichts);
+  $("legendSchnittText").textContent=finger?"Fingermulde":"Ausschnitt"; $("legendSchnitt").style.setProperty("--ton",finger?"var(--finger)":"transparent"); $("legendSchnittPunkt").style.background=`color-mix(in srgb,var(${ton}) ${finger?90:60}%,var(--bed))`; $("schnittHinweis").hidden=finger||!S.every(g=>g.nichts);
   schnittSchalten(); draw();
 }
 
