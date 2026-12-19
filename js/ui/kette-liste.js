@@ -30,14 +30,17 @@ document.addEventListener("click",ev=>{ const box=$("ketteAnpassen"); if(!box||!
   const el=ev.target.closest("[data-anker]")||(ev.target.closest(".katalog")&&box.querySelector('[data-anker="bauschritt-neu"]'));
   kettenAnker=el?{key:el.dataset.anker,top:el.getBoundingClientRect().top,bis:performance.now()+1500}:null; },true);
 for(const ev of ["wheel","touchmove","keydown"]) document.addEventListener(ev,e=>{ if(ev!=="keydown"||/^(Arrow|Page|Home|End|\s)/.test(e.key)&&!(e.target&&e.target.matches&&e.target.matches("input,textarea,select"))) kettenAnker=null; },{capture:true,passive:true});
-function kettenAnkerHalten(){ const a=kettenAnker; if(!a) return; if(performance.now()>a.bis){ kettenAnker=null; return; }
+function kettenAnkerHalten(){ const a=kettenAnker; if(state.schritt!=="anpassen") $("ketteAnpassen").style.paddingBottom=""; if(!a) return; if(performance.now()>a.bis){ kettenAnker=null; return; }
   const box=$("ketteAnpassen"), el=box&&box.querySelector(`[data-anker="${CSS.escape(a.key)}"]`); if(!el) return;
-  const d=el.getBoundingClientRect().top-a.top; if(Math.abs(d)>1) window.scrollBy({top:d,behavior:"instant"}); }
+  if(breit.matches) box.style.paddingBottom="";
+  const d=el.getBoundingClientRect().top-a.top; if(Math.abs(d)>1) window.scrollBy({top:d,behavior:"instant"});
+  // Prompt 229: Wird die Spalte unten kürzer, reicht die Seite nicht mehr – dann unten Platz lassen, statt die Zeile wegrutschen zu lassen
+  const rest=el.getBoundingClientRect().top-a.top; if(breit.matches&&rest>1){ box.style.paddingBottom=Math.ceil(rest)+"px"; window.scrollBy({top:rest,behavior:"instant"}); } }
 /* Prompt 224: Ein neuer Bauschritt klappt über dem Knopf „+ Bauschritt hinzufügen“ auf. Weil der Knopf an seinem Platz blieb, lag der
    neue Bauschritt oberhalb des Bildschirms, am Handy hinter der Vorschau. Jetzt steht seine Zeile danach oben im sichtbaren Bereich. */
-function neuenBauschrittZeigen(){
+function neuenBauschrittZeigen(oben){
   const id=state.kette.wahl, el=id&&$("ketteAnpassen").querySelector(`[data-anker="${CSS.escape(id)}"]`); if(!el) return;
-  const rand=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||20, ist=el.getBoundingClientRect().top, top=ist>=rand&&ist<=innerHeight*0.45?ist:rand;
+  const rand=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||20, ist=el.getBoundingClientRect().top, top=breit.matches&&oben!=null?Math.min(Math.max(oben,rand),innerHeight*0.45):ist>=rand&&ist<=innerHeight*0.45?ist:rand;   // am Computer dort, wo der Knopf stand
   kettenAnker={key:id,top,bis:performance.now()+1500}; kettenAnkerHalten(); }
 /* Prompt 218: Tastatur. Beim Neuzeichnen verschwand der Knopf, auf dem man stand (z. B. „+“ bei der Stückzahl), und Tab fing wieder
    ganz oben an. fokusMerken hält fest, wo man stand; danach steht man wieder dort oder auf dem nächstliegenden Knopf. */
@@ -55,6 +58,7 @@ function fokusSetzen(box,{id,key,katalog,wort,gleiche,bis},name,knoepfe){ if(doc
     if(!z&&katalog) z=box.querySelector('[data-anker="bauschritt-neu"]');
     if(z){ if(!genau) z._wunsch={id,key,katalog,wort,gleiche,bis}; z.focus({preventScroll:true}); } }
 function renderKette(){
+  klappAbgleichen();   // Prompt 229
   normteilAbgleichen();   // Normteil kommt mit einer Bohrung in die Kette und geht ohne sie wieder
   { const kurz=$("ketteKurz"); if(kurz){ kurz.innerHTML=""; if(state.schritt==="wunsch") ketteKurzZeichnen(kurz); } }
   for(const [id,voll] of [["ketteWunsch",false],["ketteAnpassen",true]]){
@@ -177,7 +181,7 @@ function ketteTitelNachfuehren(){
     if(voll&&e.b==="befestigung") text=text.replace(/^Befestigung/,"Befestigungsart wählen");
     const nr=(t.textContent.match(/^\d+\. /)||[""])[0], neu=nr+text; if(t.textContent!==neu) t.textContent=neu; } }
 function gliedZeile(e,nr,voll,pk){
-  const li=document.createElement("li"), istEingabe=!!e.art, k=state.kette, gewaehlt=voll&&k.wahl===e.id;
+  const li=document.createElement("li"), istEingabe=!!e.art, k=state.kette, gewaehlt=voll&&(istEingabe?k.wahl===e.id:gliedOffen(e));
   li.className="glied-wrap"+(gewaehlt?" offen":""); li.dataset.anker=e.id;   // Prompt 175: bleibt beim Neuzeichnen an seinem Platz
   const b=document.createElement("button"); b.type="button"; b.className="glied"+(gewaehlt?" gewaehlt":"")+(typeof chatNeu!=="undefined"&&chatNeu.has(e.id)?" neu":"");
   const fehler=pk.fehler.filter(f=>f.id===e.id); if(fehler.length) b.classList.add("bad");
@@ -191,11 +195,12 @@ function gliedZeile(e,nr,voll,pk){
   // Prompt 142: Pfeil wie bei den Eingabe-Karten – zeigt, dass sich die Zeile aufklappen lässt
   if(voll){ const p=document.createElement("i"); p.className="pfeil"; p.setAttribute("aria-hidden","true"); p.textContent=gewaehlt?"▾":"▸"; b.appendChild(p); }
   b.addEventListener("click",()=>{ if(!voll){ state.schritt="anpassen"; k.wahl=e.id; renderAll(); return; }
-    k.wahl=gewaehlt?null:e.id; renderKette(); });
+    if(breit.matches) klappen(e,!gewaehlt); else k.wahl=gewaehlt?null:e.id; renderKette(); });
   li.appendChild(b);
   for(const f of fehler) li.appendChild(grenzeKasten(f));
   if(gewaehlt){
     const body=document.createElement("div"); body.className="glied-body";
+    body.addEventListener("pointerdown",()=>{ if(breit.matches&&state.kette.wahl!==e.id){ state.kette.wahl=klappWahl=e.id; schnittPruefen(); } });   // Prompt 229: der zuletzt benutzte zeigt sich in der Vorschau
     if(!istEingabe){
       const akt=document.createElement("div"); akt.className="glied-aktionen";
       const L=k.glieder, i=L.indexOf(e);
@@ -237,7 +242,7 @@ function zusatzSchalter(){
   for(const [id,Z] of Object.entries(KAT_B)){ if(Z.art!=="zusatz"||!Z.bereit||Z.pflicht||!Z.nurFuer.includes(g.b)) continue;
     const an=hatZusatz(k,id), b=document.createElement("button"); b.type="button"; b.className="chip"; b.setAttribute("aria-pressed",String(an)); b.title=Z.hint;
     b.innerHTML=symbol(id); const s=document.createElement("span"); s.textContent=(an?"✓ ":"")+Z.name; b.appendChild(s);
-    b.addEventListener("click",()=>{ const wahl=k.wahl; if(an) gliedEntfernen(k.glieder.find(x=>x.b===id).id); else zusatzHinzufuegen(id); k.wahl=wahl;
+    b.addEventListener("click",()=>{ const wahl=k.wahl; if(an) gliedEntfernen(k.glieder.find(x=>x.b===id).id); else zusatzHinzufuegen(id); k.wahl=klappWahl=wahl; { const z=k.glieder.find(x=>x.b===id); if(z&&!an) klapp.set(z.id,false); }
       // Prompt 196: Eine neue Beschriftung braucht einen Text – den Bauschritt gleich öffnen und zum Textfeld führen
       const neu=!an&&id==="beschriftung"&&k.glieder.find(x=>x.b===id); if(neu) k.wahl=neu.id;
       renderAll();
@@ -275,8 +280,8 @@ function katalogZeichnen(){
     for(const [id,E,art] of liste){ const b=document.createElement("button"); b.type="button"; b.className="chip"; b.title=E.hint||"";
       b.innerHTML=symbol(id); const t=document.createElement("span"); t.textContent=E.name; b.appendChild(t);
       /* Prompt 170: Fuß am Modell wie früher „Fuß darunter“ in der Modell-Karte: Modell bleibt aufrecht wie in der Datei (Prompt 96) */
-      b.addEventListener("click",()=>{ katalogOffen=false; if(art==="op"&&id==="vereinigen"&&netzModell) fussUnterModell(); else if(art==="op") opHinzufuegen(id); else if(art==="grund") grundWaehlen(id); else zusatzHinzufuegen(id);
-        if(art!=="grund") neuenBauschrittZeigen(); });
+      b.addEventListener("click",()=>{ const platz=kettenAnker&&kettenAnker.top; katalogOffen=false; if(art==="op"&&id==="vereinigen"&&netzModell) fussUnterModell(); else if(art==="op") opHinzufuegen(id); else if(art==="grund") grundWaehlen(id); else zusatzHinzufuegen(id);
+        if(art!=="grund") neuenBauschrittZeigen(platz); });
       w.appendChild(b); }
     box.appendChild(w); }
   if(leer){ const p=document.createElement("p"); p.className="hint"; p.textContent="Für dieses Teil gibt es im Moment keine weiteren Bauschritte."; box.appendChild(p); }

@@ -18,7 +18,8 @@ function verlaufMerken(sofort){
   if(sofort) tun(); else verlauf.timer=setTimeout(tun,500);
 }
 function verlaufLaden(s){
-  const o=JSON.parse(s); state.kette=o.kette; state.type=o.type; state.v[o.type]=o.v; state.page=bereichVon(o.type);
+  const o=JSON.parse(s); state.kette=o.kette; klappWahl=state.kette.wahl;   /* Prompt 229: Rückgängig klappt nichts auf */
+  state.type=o.type; state.v[o.type]=o.v; state.page=bereichVon(o.type);
   if(o.plan){ const B=state.plan.box, W=state.plan.halterung;
     Object.assign(B,{items:o.plan.box.items,L:o.plan.box.L,B:o.plan.box.B,H:o.plan.box.H,gleich:o.plan.box.gleich}); W.items=o.plan.wand.items; W.dims=o.plan.wand.dims;
     for(const P of [B,W]){ const n=Math.max(0,...P.items.map(i=>Math.max(i.id||0,i.so||0))); if(!(P.n>=n)) P.n=n;

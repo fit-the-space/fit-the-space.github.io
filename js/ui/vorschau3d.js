@@ -183,7 +183,7 @@ function show(model,mesh,textMesh,ueberTri){
    schwarz (im Dunkelmodus hell) und durch das Bauteil hindurch. Der durchscheinende Beispiel-Gegenstand verschwindet solange. */
 // Wird der Bauschritt auf- oder zugeklappt, zeichnet die Vorschau neu (aufgerufen von renderKette)
 let schnittOffen=null;
-function schnittPruefen(){ const k=state.kette, x=k.glieder.find(g=>g.id===k.wahl), neu=state.schritt==="anpassen"&&x&&["abziehen","einlegen"].includes(x.op)?x.id:null; if(neu!==schnittOffen){ schnittOffen=neu; schnittAus=false; schedule(); } }
+function schnittPruefen(){ const x=offenesGlied(g=>g.op==="abziehen"||g.op==="einlegen"), neu=state.schritt==="anpassen"&&x?x.id:null; if(neu!==schnittOffen){ schnittOffen=neu; schnittAus=false; schedule(); } }
 /* Prompt 226: Ausschnitt oder Fingermulde ausblenden, um sich das fertige Loch anzusehen. Beim Öffnen eines Bauschritts ist die Form
    immer zu sehen; ausgeblendet bleibt sie, solange er offen ist – auch beim Verstellen der Regler. */
 let schnittAus=false;
@@ -191,7 +191,7 @@ function schnittSchalten(){ const k=$("schnittKnopf"), w=$("legendSchnittText").
   $("legendSchnitt").hidden=schnittAus; k.hidden=false; const tun=schnittAus?"einblenden":"ausblenden"; k.textContent=matchMedia("(max-width:374px)").matches?tun[0].toUpperCase()+tun.slice(1):`${w} ${tun}`; k.setAttribute("aria-label",`${w} ${tun}`);   /* kleinstes Handy: kurz, sonst verdeckt der Knopf das Teil */ k.setAttribute("aria-pressed",String(!schnittAus)); }
 $("schnittKnopf")?.addEventListener("click",()=>{ schnittAus=!schnittAus; schnittSchalten(); draw(); });
 function schnittZeigen(schnitte){
-  const k=state.kette, x=k.glieder.find(g=>g.id===k.wahl), finger=x&&x.op==="einlegen", S=state.schritt==="anpassen"&&x&&(finger||x.op==="abziehen")?(schnitte||[]).filter(g=>g.id===x.id):[];
+  const x=offenesGlied(g=>g.op==="abziehen"||g.op==="einlegen"), finger=x&&x.op==="einlegen", S=state.schritt==="anpassen"&&x&&(finger||x.op==="abziehen")?(schnitte||[]).filter(g=>g.id===x.id):[];
   if(!renderer||!S.length) return;
   const ton=finger?"--finger":"--ghost", farbe=new THREE.Color(cssColor(ton)), dazu=(o,n)=>{ o.renderOrder=n; o.userData.schnitt=true; group.add(o); };
   /* Prompt 222: ohne Kantenlinien. Damit die Form räumlich bleibt, ist jede Seite je nach Richtung etwas heller oder dunkler. */

@@ -6496,3 +6496,22 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Screenshot:** prompt-log-bilder/228-nachher.png
 
 **Commit-Nachricht:** Prompt 228: Auswahl zum Einlegen bleibt stehen
+
+## Prompt 229 – Am Laptop klappt nur auf, was man anklickt (19.12.2026)
+
+**Prompt:**
+> Außerdem habe ich immer noch ein Problem mit diesen Boxen. Jetzt haben wir es ja so geregelt aufgrund der Bildschirmgröße, ich rede jetzt hier vom Desktop, dass die Boxen ein- und aufgeklappt werden. Aber wenn ich jetzt zum Beispiel auf Bauteil auswählen gehe, klappt sich oben die Box aus, weil ich da Auswahlmöglichkeiten habe. Aber unten der Teil, wo ich das Bauteil auswählen will, ist nicht mehr im Bild. Und es springt halt immer von oben nach unten dadurch. Und ich finde es wirklich als Anwender sehr ungünstig. Ich rede jetzt, wie gesagt, nur von dem Desktop.
+
+**Ursache (gemessen, 1280 × 800):** In der linken Spalte war immer nur ein Teil offen. Klappte man unten einen Bauschritt zu, gingen oben „Maße“ und „Gegenstand“ von selbst wieder auf (rund 580 px), und umgekehrt. Prompt 175 hatte nur die angeklickte Zeile festgehalten, nicht das Auf- und Zuklappen selbst.
+
+**Was sich geändert hat (nur am Computer):**
+- Auf und zu klappt nur noch, was man selbst anklickt; mehrere Karten und Bauschritte dürfen gleichzeitig offen sein.
+- Die angeklickte Zeile bleibt genau an ihrer Stelle. Ein neuer Bauschritt erscheint dort, wo der Knopf „+ Bauschritt hinzufügen“ stand.
+- Sind „Einlegen“ und „Ausschneiden“ gleichzeitig offen, zeigt die Vorschau die Form des zuletzt benutzten.
+- Am Handy bleibt alles wie bisher.
+
+**Geprüft:** vorher und nachher die Lage jeder Zeile nach jedem Klick gemessen: Box mit und ohne Gegenstand, Zusätze, Bauschritt hinzufügen, geladene STL, Rückgängig, Export und zurück, Neu beginnen; Handygröße 390 × 844 unverändert. Keine doppelten Feld-Nummern, keine Skriptfehler.
+
+**Betroffene Dateien:** js/ui/eingaben.js, js/ui/kette-liste.js, js/ui/vorschau3d.js, js/operationen/operationen.js, js/kette/verlauf.js, index.html und Testseiten (Version 229)
+
+**Commit-Nachricht:** Prompt 229: Am Laptop klappt nur auf, was man anklickt

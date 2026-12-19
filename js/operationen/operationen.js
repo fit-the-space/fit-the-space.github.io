@@ -661,7 +661,7 @@ function netzSdfOps(nd,m,sdf,info,schluessel){
 }
 /* Bohrung auswählen: aktiv, solange im Schritt Anpassen das Glied „Bohrung vergrößern“ aufgeklappt ist */
 // Bohrungen anklicken: bei „Bohrung vergrößern“ und bei „Grundformen finden“ (nur wenn das Netz das Bauteil ist)
-function bohrungGlied(){ const k=state.kette; const x=k.glieder.find(g=>g.id===k.wahl); return state.schritt==="anpassen"&&x&&(x.op==="bohrung"||x.op==="aussparung"||(x.op==="grundformen"&&lageVon(k)==="modell"))?x:null; }
+function bohrungGlied(){ const k=state.kette; return state.schritt==="anpassen"?offenesGlied(x=>x.op==="bohrung"||x.op==="aussparung"||(x.op==="grundformen"&&lageVon(k)==="modell")):null; }
 function bohrungWaehlen(){ return !!bohrungGlied(); }
 function vorschauKlick(P){
   const x=bohrungGlied(), nd=netzDaten(netzEingabe(state.kette)); if(!x||!nd) return;

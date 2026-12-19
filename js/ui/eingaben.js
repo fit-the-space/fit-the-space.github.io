@@ -5,12 +5,30 @@
    nur eins offen: Öffnet man eine Operation, klappen die Karten zu; ein Netz, das noch nicht geladen ist, bleibt offen. */
 let netzMeldung="";
 const eingabeZu=new Set();
+/* Prompt 229: Am Computer klappt nur auf oder zu, was man selbst anklickt; mehrere Karten und Bauschritte dürfen offen sein. Vorher war
+   immer nur eins offen: Beim Zuklappen unten gingen oben „Maße“ und „Gegenstand“ wieder auf, und alles verschob sich. Am Handy
+   bleibt es bei einem offenen Teil. klapp merkt sich je Karte und Bauschritt, ob er offen ist; ein neuer Teil öffnet sich selbst. */
+const breit=matchMedia("(min-width:821px)"), klapp=new Map(); let klappWahl=null;
+const klappId=e=>e.art==="masse"?"masse":e.id;   // die Maße-Karte bekommt beim Wechsel der Art eine neue Nummer
+eingabeZu.clear=()=>{ Set.prototype.clear.call(eingabeZu); klapp.clear(); klappWahl=null; };
+function klappAbgleichen(){
+  const k=state.kette, alle=[...k.eingaben,...k.glieder], op=k.glieder.some(x=>x.id===k.wahl), da=new Set(alle.map(klappId)), viele=gegenstaende(k).length>1;
+  for(const id of [...klapp.keys()]) if(!da.has(id)) klapp.delete(id);
+  for(const e of alle) if(!klapp.has(klappId(e))) klapp.set(klappId(e),e.id===k.wahl||!!e.art&&!op&&!eingabeZu.has(e.id)&&!(viele&&e.rolle==="gegenstand"));
+  if(k.wahl!==klappWahl){ klappWahl=k.wahl; const e=alle.find(x=>x.id===k.wahl); if(e) klapp.set(klappId(e),true); } }
+function klappen(e,auf){ const k=state.kette; klapp.set(klappId(e),auf); k.wahl=klappWahl=auf?e.id:k.wahl===e.id?null:k.wahl; }
+const gliedOffen=x=>breit.matches?klapp.get(x.id)===true:state.kette.wahl===x.id;
+// Offener Bauschritt, der etwas in der Vorschau zeigt oder dort Klicks annimmt; sind mehrere offen, zählt der zuletzt benutzte
+function offenesGlied(passt){ const L=state.kette.glieder.filter(x=>gliedOffen(x)&&passt(x)); return L.find(x=>x.id===state.kette.wahl)||L[L.length-1]||null; }
+breit.addEventListener("change",()=>renderKette());
 function eingabeOffen(e){ const k=state.kette; if(e.art==="netz"&&!NETZE.has(e.id)) return true;
+  if(breit.matches) return klapp.get(klappId(e))===true;   // Prompt 229
   // Prompt 146: mehrere Gegenstände in einer Box – nur der, an dem man gerade arbeitet, ist offen (die Liste bleibt kurz)
   if(e.art==="netz"&&e.rolle==="gegenstand"&&gegenstaende(k).length>1) return k.wahl===e.id;
   const opGewaehlt=k.glieder.some(x=>x.id===k.wahl);
   return k.wahl===e.id||(!opGewaehlt&&!eingabeZu.has(e.id)); }
 function eingabeUmschalten(e){ const k=state.kette;
+  if(breit.matches){ klappen(e,!eingabeOffen(e)); renderKette(); return; }
   if(eingabeOffen(e)){ eingabeZu.add(e.id); if(k.wahl===e.id) k.wahl=null; } else { eingabeZu.delete(e.id); k.wahl=e.id; }
   renderKette(); }
 function eingabeTitel(e,g){ return e.art==="netz"?netzWort(e):e.art==="normteil"?"Normteil · Schraube":e.art==="querschnitt"?`Querschnitt ${e.seite.toUpperCase()} · ${e.seite==="a"?"unten":"oben"}`:KATALOG.eingaben[e.art].name+(g?` · ${KAT_B[g.b].name}`:""); }
