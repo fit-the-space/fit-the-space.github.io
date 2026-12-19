@@ -6816,3 +6816,29 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 **Screenshot:** prompt-log-bilder/242-schraubendreher-liegt.png
 
 **Commit-Nachricht:** Prompt 242: Dreiecke, Rechenzeit und Schraubendreher
+
+## Prompt 243 – Zweite UX- und Designprüfung (19.12.2026)
+
+**Prompt:**
+> Bitte mach nach dem Ende der Prüfung auch nochmal eine komplette UX- und Designprüfung. Wir haben ja jetzt doch nochmal einiges geändert.
+
+**Was sich geändert hat:**
+- An der App nichts, es wurde nur geprüft: 22 Ansichten auf vier Bildschirmen, dazu die wichtigsten Wege von der neuen Box bis zum Speichern.
+- Ergebnis: 20 Punkte, davon stören 6 stark. Am auffälligsten sind fleckig beleuchtete Modelle, lange Dateinamen unter dem ✕ und ein alter Hinweis, der nach „Neu beginnen“ stehen bleibt.
+- 13 Punkte lassen sich direkt beheben, für 7 werden vorher Varianten gezeigt.
+
+**Nicht geprüft:** echtes Handy, Safari, Vorlesefunktion, Kamera-Ansicht, Foto-Erkennung mit echtem Foto, Bereich nach dem Anmelden, Adapter.
+
+**Betroffene Dateien:** docs/designpruefung-2.md (neu)
+
+**Screenshot:** prompt-log-bilder/243-ux-funde.png, prompt-log-bilder/243-ux-funde-2.png
+
+**Commit-Nachricht:** Prompt 243: Zweite UX- und Designprüfung
+
+### Etappe: Zweite große Prüfung (Prompts 240–243, 19.12.2026)
+
+**Ziel:** Nach vielen Änderungen noch einmal prüfen, ob die gedruckten Teile passen und ob die App gut zu bedienen ist.
+**Ergebnis:** Alle 8 mechanischen Befunde sind bearbeitet: Mulden haben das eingestellte Spiel, Haken und Hüllen sind geschlossen, das Speichern blockiert die Seite nicht mehr. Für Bedienung und Design liegt eine Liste mit 20 Punkten vor.
+**Schlüssel-Prompt:** Nr. 240 – „auf Herz und Nieren prüfen“ deckte auf, dass Mulden stellenweise über 1 mm zu eng waren. In der Vorschau war das nicht zu sehen.
+**Schwierigkeiten:** Die erste Reparatur der Zapfen erzeugte an einem anderen Teil einen neuen Zapfen und musste nachgebessert werden. Sehr große Boxen brauchen weiter 12 bis 15 Sekunden.
+**Präsentationstauglich:** ja, z. B. Gabel in der Mulde (241) und Schraubendreher stehend und liegend (242)
