@@ -56,5 +56,5 @@ function buildLeiste(p){
   // Flächen für die Beschriftung: vorne auf der Rückwand unter der Leiste (neben den Schraublöchern) oder auf der Vorderkante
   const schilder={vorne:{ax:"y",dir:1,p:P,t:P,u0:(Hg>4?2+P:0)+2,u1:W-(Hg>4?2+P:0)-2,z0:2,z1:z0-2,avoid:holes.map(([x,z])=>({u0:x-sc.dk/2-1.5,u1:x+sc.dk/2+1.5,z0:z-sc.dk/2-1.5,z1:z+sc.dk/2+1.5}))},
     kante:{ax:"y",dir:1,p:Dp,t:3,u0:8,u1:W-8,z0:z0+0.8,z1:Hp-0.8}};
-  return mountApply({f,bb:[0,W,0,Dp,0,Hp],dims:[W,Dp,Hp],scad:S.join("\n"),ghost,dir:"Rückwand unten",warn,screw:plan,arm:wd,schilder,beam:{Wsec:W*th*th/6+(Hg>4?2*P*Hg*Hg/6:0),name:"Die Leiste",tipp:"Stärke oder Plattenhöhe erhöhen oder den Wandabstand verringern."}},mountParts(p,0,W,Hp,P,warn,wd));
+  return mountApply({f,bb:[0,W,0,Dp,0,Hp],dims:[W,Dp,Hp],scad:S.join("\n"),ghost,dir:"Rückwand unten",warn,screw:plan,arm:wd,schilder,beam:{Wsec:W*th*th/6+(Hg>4?2*P*Hg*Hg/6:0),name:"Die Leiste",tipp:"Stärke oder Plattenhöhe erhöhen oder den Wandabstand verringern."}},mountParts(p,0,W,Hp,P,warn,wd,true));
 }

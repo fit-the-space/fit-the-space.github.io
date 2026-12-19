@@ -17,11 +17,13 @@ const TUER_SCHRAUBE=3.5;  // mm, Senkkopfschraube von oben in die Türkante
 
 /* Haken-Teile als Quader [x0,x1,y0,y1,z0,z1] für eine Rückwand von x0 bis x1, Oberkante bei top, Dicke wall.
    Jeder Haken ragt 0,5 mm in die Rückwand hinein, damit er fest verbunden ist und das Netz geschlossen bleibt.
-   arm: Abstand des Bauteils von der Wand in mm (für die Anzahl der SKÅDIS-Haken) */
-function mountParts(p,x0,x1,top,wall,warn,arm=0){
+   arm: Abstand des Bauteils von der Wand in mm (für die Anzahl der SKÅDIS-Haken)
+   kopf (Prompt 219): Das Teil hat oben eine große ebene Fläche (Konsole, Leiste) und wird damit nach unten gedruckt. Die Haken
+   sitzen dann bündig mit ihr und liegen auf dem Druckbett auf – so braucht nichts Stützmaterial. */
+function mountParts(p,x0,x1,top,wall,warn,arm=0,kopf=false){
   const parts=[], W=x1-x0, xm=(x0+x1)/2;
   // hx, zt: Lage der SKÅDIS-Haken; doorTop: Höhe der Türoberkante (für die Anordnung an Lochplatte bzw. Tür)
-  parts.info={kind:p.mount||"schrauben", width:W, t:p.hookT, hooks:0, zFix:top, pin:false, hx:[]};
+  parts.info={kind:p.mount||"schrauben", width:W, t:p.hookT, hooks:0, kopf, zFix:top, pin:false, hx:[]};
   if(p.mount==="tuer"){
     // Die Oberkante der Halterung läuft bündig als Brücke über die Tür weiter, das Bein greift hinter die Tür; 0,8 mm Luft zur Tür
     const d=p.door, c=0.8, sc=p.doorScrews?screwSpec({sd:TUER_SCHRAUBE}):null;
@@ -36,7 +38,7 @@ function mountParts(p,x0,x1,top,wall,warn,arm=0){
       parts.cutInfo=`${xs.length} × Senkkopfschraube ${mmDE(TUER_SCHRAUBE)} mm von oben in die Türkante bei x = ${xs.map(f2).join(", ")}, y = ${f2(yc)}`; }
   } else if(p.mount==="skadis"){
     // Zunge 4,4 mm breit, 5 mm hoch, geht durch den Schlitz; dahinter ein Haken 8 mm nach unten. Alles zusammen 13 mm hoch, passt also durch den 15-mm-Schlitz
-    const tw=4.4, deep=SKADIS.board+0.6, zt=top-4, hook=(x,tip)=>{ parts.push([x-tw/2,x+tw/2,-deep,0.5,zt-5,zt]);
+    const tw=4.4, deep=SKADIS.board+0.6, zt=kopf?top:top-4, hook=(x,tip)=>{ parts.push([x-tw/2,x+tw/2,-deep,0.5,zt-5,zt]);
       if(tip){ parts.push([x-tw/2,x+tw/2,-deep-3,-deep+0.5,zt-13,zt]); parts.info.hooks++; parts.info.hx.push(x); } };
     parts.info.zFix=zt; parts.info.zt=zt;
     if(zt-13<0) warn.push("Die Rückwand ist für einen SKÅDIS-Haken zu niedrig. Halterung höher machen.");
@@ -60,7 +62,8 @@ function mountApply(m,parts){
   for(const b of parts){ m.bb[2]=Math.min(m.bb[2],b[2]); m.bb[5]=Math.max(m.bb[5],b[5]); }
   m.dims=[m.bb[1]-m.bb[0],m.bb[3]-m.bb[2],m.bb[5]-m.bb[4]];
   m.scad+="\n// Haken zum Aufhängen\n"+parts.map(b=>`translate([${f2(b[0])}, ${f2(b[2])}, ${f2(b[4])}]) cube([${f2(b[1]-b[0])}, ${f2(b[3]-b[2])}, ${f2(b[5]-b[4])}]);`).join("\n")+(parts.cutInfo?`\n// ${parts.cutInfo}`:"");
+  if(parts.info.kopf){ m.dir="Oberseite unten"; return m; }
   if(m.dir!=="Boden unten") m.dir="Seitlich liegend";
-  m.warn.push("Beim Drucken unter dem Haken Stützmaterial verwenden.");
+  if(!(m.dir==="Seitlich liegend"&&parts.info.kind==="tuer")) m.warn.push("Beim Drucken unter dem Haken Stützmaterial verwenden.");   // Türhaken auf der Seite: überall gleiches Profil, nichts hängt über
   return m;
 }

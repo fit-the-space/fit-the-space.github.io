@@ -90,7 +90,7 @@ function bedAlert(model,alerts){
       `Box und Deckel werden einzeln gedruckt. ${s.name[0].toUpperCase()+s.name.slice(1)} braucht beim Drucken (${model.dir}) eine Fläche von ${mmDE(a)} × ${mmDE(b)} mm und ist ${mmDE(c)} mm hoch${beide?", der Deckel ist ebenfalls zu groß":""}. Dein Drucker ist auf ${mmDE(L)} × ${mmDE(B)} mm und ${mmDE(Hd)} mm Höhe eingestellt. Kleiner machen, in Teilen drucken oder unter „Laufende Prüfung“ deinen Drucker wählen.`});
     return; }
   model.bettStuecke=null;
-  const [dx,dy,dz]=model.printDims||model.dims, [a,b,c]=model.dir==="Boden unten"?[dx,dy,dz]:model.dir==="Rückwand unten"?[dx,dz,dy]:[dy,dz,dx], {x:L,y:B,z:Hd}=state.bed;
+  const [dx,dy,dz]=model.printDims||model.dims, [a,b,c]=model.dir==="Boden unten"||model.dir==="Oberseite unten"?[dx,dy,dz]:model.dir==="Rückwand unten"?[dx,dz,dy]:[dy,dz,dx], {x:L,y:B,z:Hd}=state.bed;
   const flaeche=(a<=L&&b<=B)||(a<=B&&b<=L), hoehe=c<=Hd;
   if(!flaeche||!hoehe) alerts.push({id:"bett",kurz:bettKurz(flaeche,hoehe), lang:
     `Beim Drucken (${model.dir}) braucht ${model.box?(model.box.lid?"die Box mit Deckel":"die Box"):"die Halterung"} eine Fläche von ${mmDE(a)} × ${mmDE(b)} mm und ist ${mmDE(c)} mm hoch. Dein Drucker ist auf ${mmDE(L)} × ${mmDE(B)} mm und ${mmDE(Hd)} mm Höhe eingestellt. Kleiner machen, in Teilen drucken oder unter „Laufende Prüfung“ deinen Drucker wählen.`});

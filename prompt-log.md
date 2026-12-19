@@ -6274,3 +6274,29 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Screenshot:** prompt-log-bilder/218-laptop.png, 218-handy.png
 
 **Commit-Nachricht:** Prompt 218: 16 mittlere Befunde behoben
+
+## Prompt 219 – Konsole und Leiste ohne Stützen drucken (19.12.2026)
+
+**Prompt:**
+> Ich habe noch eine kleine Sache, die mir gerade aufgefallen ist. Bei dem Teil oder bei dieser Teilegruppe gibt es immer das Problem, dass gesagt wird, man müsste Stützstruktur nutzen. Das hat mich sehr gewundert, denn man kann es ja auf die große Fläche legen und dann braucht man keine Stützstruktur. Als ich dann das Teil exportieren wollte, habe ich gesehen, dass das Programm es auf die Seite legt.
+
+(Mit Screenshot aus dem Export: Konsole mit Türhaken, auf der Seite stehend.)
+
+**Ursache:** Sobald ein Wandteil Haken für Tür oder SKÅDIS hatte, legte die App es fest auf die Seite. Dort hängt die obere Stütze der Konsole frei in der Luft.
+
+**Was sich geändert hat:**
+- Konsole und Leiste mit Haken liegen im Export mit der großen Oberseite auf dem Druckbett. Gemessener Überhang bei der Konsole mit Türhaken: vorher rund 5300 mm², jetzt 0.
+- Die SKÅDIS-Haken sitzen bei beiden 4 mm höher, bündig mit der Oberseite, damit sie beim Drucken aufliegen.
+- Der Hinweis auf Stützmaterial erscheint bei diesen Teilen nicht mehr, auch nicht beim Schild mit Türhaken, das seitlich ohne Stützen geht.
+
+**Fehler beim Testen, behoben:** Zuerst hielt die Prüfung die Auflagefläche selbst für einen Überhang (ein Name war im Code doppelt vergeben). Eine zunächst eingebaute Kürzung der Tragkraft wurde wieder entfernt, weil der Köcher in derselben Schichtrichtung gedruckt wird und ohne Kürzung rechnet.
+
+**Geprüft:** Konsole, Leiste, Schild und Köcher mit Haken, dazu Konsole mit Schrauben, Box, Adapter und Ansicht an der Tür. Die gespeicherten STL-Dateien wurden vermessen. Kein echter Probedruck.
+
+**Grenzen:** Schild mit SKÅDIS-Haken und Köcher mit Türhaken brauchen weiter Stützen unter dem Haken. Die Tragkraft der Haken ist geschätzt, in der neuen Lage liegen die Schichten quer zum Hakenbein.
+
+**Betroffene Dateien:** js/halterungen/befestigung.js, js/halterungen/konsole.js, js/halterungen/leiste.js, js/halterungen/empfehlung.js, js/export/druckbett.js, js/ui/pruefung.js, docs/wortliste.md, index.html und Testseiten (Version 219)
+
+**Screenshot:** prompt-log-bilder/219-vorher.webp, 219-nachher.png
+
+**Commit-Nachricht:** Prompt 219: Konsole und Leiste ohne Stützen drucken

@@ -9,15 +9,15 @@
    (für die Vorschau) und die Zahl der kleinen Stellen. */
 const UEBERHANG_KLEIN=10, UEBERHANG_SCHMAL=2.5;
 function ueberhang(mesh,model,h){
-  const dir=model.dir==="Boden unten"?[0,0,-1]:model.dir==="Rückwand unten"?[0,-1,0]:[-1,0,0];
+  const dir=model.dir==="Boden unten"?[0,0,-1]:model.dir==="Rückwand unten"?[0,-1,0]:model.dir==="Oberseite unten"?[0,0,1]:[-1,0,0];
   // Am Druckbett liegt die Unterkante; das Rechenraster rundet sie leicht ab, deshalb erst ab 1,5 Rasterweiten zählen
-  const ax=dir.findIndex(x=>x!==0), [u,w]=[0,1,2].filter(i=>i!==ax), b=model.bb, bett=b[2*ax]+Math.max(0.3,1.5*(h||0)), c=Math.cos(KATALOG.ueberhangWinkel*Math.PI/180)+0.02;
+  const ax=dir.findIndex(x=>x!==0), [u,w]=[0,1,2].filter(i=>i!==ax), b=model.bb, hoch=-dir[ax], unten=hoch>0?b[2*ax]:-b[2*ax+1], bett=unten+Math.max(0.3,1.5*(h||0)), c=Math.cos(KATALOG.ueberhangWinkel*Math.PI/180)+0.02;
   const p=mesh.pos, t=mesh.idx, tri=[], fl=[];
   for(let q=0;q<t.length;q+=3){ const A=3*t[q],B=3*t[q+1],C=3*t[q+2];
     const ux=p[B]-p[A],uy=p[B+1]-p[A+1],uz=p[B+2]-p[A+2],vx=p[C]-p[A],vy=p[C+1]-p[A+1],vz=p[C+2]-p[A+2];
     const nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx, L=Math.hypot(nx,ny,nz); if(L<1e-9) continue;
     const d=(nx*dir[0]+ny*dir[1]+nz*dir[2])/L; if(d<=c) continue;
-    const m=Math.min(p[A+ax],p[B+ax],p[C+ax]); if(m<bett) continue;
+    const m=Math.min(hoch*p[A+ax],hoch*p[B+ax],hoch*p[C+ax]); if(m<bett) continue;
     tri.push(q/3); fl.push(L/2*d); }   // Fläche von unten gesehen
   // Stellen: Dreiecke, die einen Eckpunkt teilen, gehören zusammen (Union-Find über die Eckpunkte)
   const eltern=new Map(), finde=x=>{ let r=x; while(eltern.get(r)!==r) r=eltern.get(r); while(eltern.get(x)!==r){ const n=eltern.get(x); eltern.set(x,r); x=n; } return r; };
@@ -31,7 +31,7 @@ function ueberhang(mesh,model,h){
   const randLaenge=s=>{ const n=new Map(); for(const k of s.tri) for(let j=0;j<3;j++){ const a=t[3*k+j], c2=t[3*k+(j+1)%3], key=a<c2?a+","+c2:c2+","+a; n.set(key,(n.get(key)||0)+1); }
     let L=0; for(const [key,z] of n) if(z===1){ const [a,c2]=key.split(",").map(Number); L+=Math.hypot(p[3*a+u]-p[3*c2+u],p[3*a+w]-p[3*c2+w]); } return L; };
   const gross=[], klein=[];
-  for(const s of stellen.values()){ const e={flaeche:s.flaeche, hoehe:s.min[ax]-b[2*ax], breite:s.max[u]-s.min[u], tiefe:s.max[w]-s.min[w], tri:s.tri};
+  for(const s of stellen.values()){ const e={flaeche:s.flaeche, hoehe:(hoch>0?s.min[ax]:-s.max[ax])-unten, breite:s.max[u]-s.min[u], tiefe:s.max[w]-s.min[w], tri:s.tri};
     const rl=randLaenge(s), schmal=rl>0&&2*s.flaeche/rl<=UEBERHANG_SCHMAL;
     (e.breite<=UEBERHANG_KLEIN&&e.tiefe<=UEBERHANG_KLEIN||e.flaeche<2||schmal?klein:gross).push(e); }
   gross.sort((x,y)=>y.flaeche-x.flaeche);

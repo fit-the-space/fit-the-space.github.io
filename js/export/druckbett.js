@@ -6,7 +6,7 @@ const BETT_ABSTAND=5, BETT_RAND=5;   // mm zwischen den Teilen und zum Rand (Pla
 // Netz so drehen, dass die Druckseite unten liegt: {w,d,h} und drehen(netz) → Netz mit der Ecke bei 0,0,0.
 // drehen gilt auch für die Beschriftung, sie bleibt an ihrem Platz auf dem Teil.
 function druckNetz(mesh,dir){
-  const dreh=dir==="Rückwand unten"?(x,y,z)=>[x,-z,y]:dir==="Seitlich liegend"?(x,y,z)=>[y,z,x]:(x,y,z)=>[x,y,z];
+  const dreh=dir==="Rückwand unten"?(x,y,z)=>[x,-z,y]:dir==="Seitlich liegend"?(x,y,z)=>[y,z,x]:dir==="Oberseite unten"?(x,y,z)=>[x,-y,-z]:(x,y,z)=>[x,y,z];
   const min=[1e9,1e9,1e9], max=[-1e9,-1e9,-1e9], p=mesh.pos;
   for(let i=0;i<p.length;i+=3){ const q=dreh(p[i],p[i+1],p[i+2]); for(let a=0;a<3;a++){ if(q[a]<min[a]) min[a]=q[a]; if(q[a]>max[a]) max[a]=q[a]; } }
   const drehen=m=>{ const o=new Float32Array(m.pos.length); for(let i=0;i<o.length;i+=3){ const q=dreh(m.pos[i],m.pos[i+1],m.pos[i+2]); for(let a=0;a<3;a++) o[i+a]=q[a]-min[a]; } return {pos:o,idx:m.idx}; };
