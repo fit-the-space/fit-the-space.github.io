@@ -46,6 +46,7 @@ function ketteAnwenden(std){
 function grundWaehlen(b,h="du"){
   const k=state.kette, B=KAT_B[b], alt=grundVon(k);
   if(!B||!B.bereit||B.art!=="grundkoerper") return;
+  if((!alt||alt.b!==b)&&typeof druckerZu==="function") druckerZu();   // Prompt 186
   const g={id:"g"+(++k.n),b,h};
   if(alt) k.glieder[k.glieder.indexOf(alt)]=g; else k.glieder.unshift(g);
   k.glieder=k.glieder.filter(x=>x===g||!KG(x)||!KG(x).nurFuer||KG(x).nurFuer.includes(b));

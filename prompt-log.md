@@ -5216,3 +5216,43 @@ Der Vermittler bleibt unverändert, ein neues Hochladen zu Cloudflare ist nicht 
 **Dateien:** js/kette/kette.js, index.html, manifest.webmanifest, tests/umriss-test.html, tests/vermittler-test.html (v=185), prompt-log.md
 
 **Commit-Nachricht:** Prompt 185: „von dir“ bei selbst gewählten Grundkörpern
+
+## Prompt 186 – Druckerliste geht von selbst zu (19.12.2026)
+
+**Prompts:**
+> Ja, Punkt 10
+
+(Punkt 10 aus dem Fehlerbericht von Prompt 178: Die Druckerliste bleibt beim Wechsel des Bauteils offen und schiebt die Warnung „Größer als das Druckbett“ aus dem Bild, z. B. Leiste 204 mm auf dem A1 mini.)
+
+**Ursache:** Die Liste ging nur über „Fertig“ wieder zu. Sie ist lang (alle Vorlagen nach Hersteller) und steht direkt über der Laufenden Prüfung.
+
+**Änderung:**
+- js/ui/drucker.js: Es gibt die neue Funktion druckerZu. Ein Klick auf einen Drucker in der Liste wählt ihn und schließt die Liste.
+- js/kette/kette.js (grundWaehlen) und js/ui/schritte.js (schrittWechseln): Ein anderer Grundkörper oder ein anderer Schritt schließt die Liste ebenfalls.
+- Bei „Eigene Maße eingeben“ bleibt die Liste offen, solange man tippt.
+
+**Geprüft:**
+- Laptop 1280 × 800 hell: Leiste, Liste offen.
+  - Wahl „A1 mini“ schließt die Liste.
+  - Wieder geöffnet, dann Konsole gewählt: zu.
+  - Wieder geöffnet, dann Schritt Export: zu.
+  - Leiste 204 mm: Die Warnung „Größer als das Druckbett“ steht direkt unter der Druckerzeile.
+- Handy 390 × 844 dunkel: echtes Antippen von „Ender-3 V3 SE“ schließt die Liste, die Prüfung mit 220 mm Bauraum steht gleich darunter (204 mm passt), kein seitliches Scrollen.
+- Keine Fehler in der Konsole.
+
+**Bilder:** 186-warnung-sichtbar-laptop.jpg, 186-liste-zu-nach-wahl-handy-dunkel.jpg
+
+**Dateien:** js/ui/drucker.js, js/kette/kette.js, js/ui/schritte.js, index.html, manifest.webmanifest, tests/umriss-test.html, tests/vermittler-test.html (v=186), prompt-log.md
+
+**Commit-Nachricht:** Prompt 186: Druckerliste geht von selbst zu
+
+### Etappen-Zusammenfassung Prompts 184–186: Anzeige im Bauplan
+
+**Behoben:**
+- Der Titel eines Bauschritts zeigt beim Tippen den Text (184).
+- Bei selbst gewählten Grundkörpern steht „von dir“ statt „vom Chat“ (185).
+- Die Druckerliste geht nach der Wahl, beim Wechsel des Grundkörpers und beim Wechsel des Schritts von selbst zu, die Warnung zum Druckbett bleibt sichtbar (186).
+
+**Gelernt:** Mehrere Fehler kamen von Zuständen, die von einer früheren Wahl übrig blieben: die Karte „Maße“ vom Chat, die offene Liste. Beim Wechsel muss die App sie bewusst zurücksetzen.
+
+**Offen aus dem Bericht:** Punkte 11–17 und die Wortwahl. Am Handy verdeckt das stehende Ansichtsfenster Zeilen im Bauplan (zu Punkt 15).

@@ -25,7 +25,7 @@ function renderDrucker(){
     b.setAttribute("aria-pressed",String(an)); b.className="drucker-eintrag";
     const n=document.createElement("span"); n.className="drucker-n"; n.textContent=name;
     const m=document.createElement("span"); m.className="drucker-m"; m.textContent=`${mmDE(d.x)} × ${mmDE(d.y)} × ${mmDE(d.z)} mm`;
-    b.append(n,m); b.addEventListener("click",()=>druckerSetzen({id:d.id})); li.appendChild(b);
+    b.append(n,m); b.addEventListener("click",()=>{ druckerSetzen({id:d.id}); druckerZu(); }); li.appendChild(b);
     if(loeschbar){ const x=document.createElement("button"); x.type="button"; x.className="drucker-weg"; x.textContent="Löschen"; x.setAttribute("aria-label",`${d.name} löschen`);
       x.addEventListener("click",()=>{ drucker.eigene=drucker.eigene.filter(e=>e!==d); if(drucker.gewaehlt&&drucker.gewaehlt.id===d.id) drucker.gewaehlt=null; druckerSetzen(drucker.gewaehlt); });
       li.appendChild(x); }
@@ -62,4 +62,8 @@ function renderDrucker(){
   f.addEventListener("submit",e=>{ e.preventDefault(); const name=n.value.trim()||"Mein Drucker", d={id:"eigen-"+Date.now(),name,...state.bed}; drucker.eigene.push(d); druckerSetzen({id:d.id}); });
   f.append(n,s); eigenBox.appendChild(f);
 }
+/* Prompt 186: Die Liste ist lang und schob die Warnung „Größer als das Druckbett“ aus dem Bild. Sie geht deshalb auch zu, wenn
+   ein Drucker gewählt ist, ein anderer Grundkörper kommt oder der Schritt wechselt (aus grundWaehlen und schrittWechseln).
+   Danach steht die Prüfung mit dem neuen Bauraum wieder im Blick. */
+function druckerZu(){ if(!drucker.offen) return; drucker.offen=false; renderDrucker(); }
 for(const b of document.querySelectorAll(".drucker-aendern")) b.addEventListener("click",()=>{ drucker.offen=!drucker.offen; renderDrucker(); if(drucker.offen) $("druckerWahl").scrollIntoView({block:"nearest",behavior:"smooth"}); });

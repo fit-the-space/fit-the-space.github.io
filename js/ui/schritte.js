@@ -16,7 +16,7 @@ const GEMERKT=[]; let zuletztGemerkt="";   // Name für die Zeile im Schritt Wun
 const schrittErreichbar=id=>id==="wunsch"||!!grundVon(state.kette)||!!netzEingabe(state.kette)||id==="export"&&GEMERKT.length>0;
 function schrittWechseln(id){
   if(!schrittErreichbar(id)||id===state.schritt) return;
-  const vorher=state.schritt; state.schritt=id; $("schrittMobil").open=false;
+  const vorher=state.schritt; state.schritt=id; $("schrittMobil").open=false; if(typeof druckerZu==="function") druckerZu();   // Prompt 186
   // Anordnung gibt es nur in Anpassen; im Export ist sie ausgeblendet und beim Zurückgehen wieder da (planAn)
   if(id==="wunsch") plan().on=false;
   if(id==="export") $("status").textContent="";
