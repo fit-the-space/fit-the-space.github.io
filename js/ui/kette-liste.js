@@ -193,7 +193,7 @@ function gliedZeile(e,nr,voll,pk){
   const txt=document.createElement("span"); txt.className="glied-text"; txt.textContent=(nr?nr+". ":"")+text; b.appendChild(txt);
   const h=document.createElement("span"); h.className="herkunft "+e.h; h.textContent=HERKUNFT[e.h]||""; b.appendChild(h);
   // Prompt 142: Pfeil wie bei den Eingabe-Karten – zeigt, dass sich die Zeile aufklappen lässt
-  if(voll){ const p=document.createElement("i"); p.className="pfeil"; p.setAttribute("aria-hidden","true"); p.textContent=gewaehlt?"▾":"▸"; b.appendChild(p); }
+  if(voll){ const p=document.createElement("i"); p.className="pfeil "+(gewaehlt?"unten":"rechts"); p.setAttribute("aria-hidden","true"); b.appendChild(p); }
   b.addEventListener("click",()=>{ if(!voll){ state.schritt="anpassen"; k.wahl=e.id; renderAll(); return; }
     if(breit.matches) klappen(e,!gewaehlt); else k.wahl=gewaehlt?null:e.id; renderKette(); });
   li.appendChild(b);

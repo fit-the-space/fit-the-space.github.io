@@ -802,3 +802,22 @@ body:not([data-schritt="wunsch"]) .wrap>header .kopf-netz{--nb:270px;top:50%;bot
 }
 @media (max-width:400px){ body:not([data-schritt="wunsch"]) .wrap>header{gap:8px} body:not([data-schritt="wunsch"]) .wrap>header h1{font-size:15px} body:not([data-schritt="wunsch"]) .wrap>header .schritt-mobil summary{font-size:10.5px;padding:12px} }
 @media (max-width:360px){ body:not([data-schritt="wunsch"]) .wrap>header h1{font-size:12.5px;padding:.7em .6em .75em} body:not([data-schritt="wunsch"]) .wrap>header .schritt-mobil summary{font-size:10px;padding:13px 10px} }
+
+/* ---------- Pfeile (Prompt 230): eigene Zeichnung statt Schriftzeichen, die in dieser Schrift winzig sind ----------
+   rechts/unten = auf- und zuklappen, weiter = führt zum nächsten Schritt. Größe nur hier ändern. */
+:root{--p-rechts:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round' d='M9 4.5 16.5 12 9 19.5'/%3E%3C/svg%3E");--p-unten:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round' d='M4.5 8.5 12 16 19.5 8.5'/%3E%3C/svg%3E");--p-weiter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round' d='M3.5 12H20M13 5l7 7-7 7'/%3E%3C/svg%3E");--p-gr:18px;--p-weiter-gr:24px}
+.pfeil{flex:none;display:inline-grid;place-items:center}
+.pfeil::before,.info summary::after,.pruef-gut summary::after,.schritt-mobil summary::after{content:"";flex:none;display:inline-block;width:var(--p-gr);height:var(--p-gr);background:currentColor;-webkit-mask:var(--p-rechts) center/contain no-repeat;mask:var(--p-rechts) center/contain no-repeat}
+.pfeil.unten::before,.info[open] summary::after,.pruef-gut[open] summary::after,.schritt-mobil summary::after{-webkit-mask-image:var(--p-unten);mask-image:var(--p-unten)}
+.pfeil.weiter::before{width:var(--p-weiter-gr);height:var(--p-weiter-gr);-webkit-mask-image:var(--p-weiter);mask-image:var(--p-weiter)}
+.glied .pfeil,button.karte-kopf .pfeil{color:var(--ink)}
+.info summary::after,.pruef-gut summary::after{width:15px;height:15px;color:var(--ink)}
+.schritt-mobil summary::after{width:14px;height:14px;margin-left:7px;vertical-align:-2px} .schritt-mobil[open] summary::after{transform:rotate(180deg)}
+.alert summary::after{content:"Details";padding-right:21px;min-height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23111' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round' d='M9 4.5 16.5 12 9 19.5'/%3E%3C/svg%3E") right center/16px no-repeat}
+.alert[open] summary::after{content:"";background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23111' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round' d='M4.5 8.5 12 16 19.5 8.5'/%3E%3C/svg%3E")} .mass-alert:not([open]) summary::after{content:""}
+/* Pfeile in Boxen stehen immer ganz rechts, auch bei „Details“ und „Standfläche“ */
+.karte-kopf-reihe{display:flex;align-items:center;gap:8px;cursor:pointer} .karte-kopf-reihe>button.karte-kopf{flex:1;min-width:0;width:auto}
+.eingabe-karte .info summary,.glied-body .info summary,.pruef-gut summary{display:flex} .eingabe-karte .info summary::after,.glied-body .info summary::after,.pruef-gut summary::after{margin-left:auto}
+.stand-block summary,.konto-neu summary{display:flex;align-items:center;gap:8px;list-style:none} .stand-block summary::-webkit-details-marker,.konto-neu summary::-webkit-details-marker{display:none}
+.stand-block summary::after,.konto-neu summary::after{content:"";flex:none;margin-left:auto;width:15px;height:15px;background:currentColor;-webkit-mask:var(--p-rechts) center/contain no-repeat;mask:var(--p-rechts) center/contain no-repeat}
+.stand-block[open] summary::after,.konto-neu[open] summary::after{-webkit-mask-image:var(--p-unten);mask-image:var(--p-unten)}

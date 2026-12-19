@@ -144,12 +144,18 @@ function masseAutomatisch(c,g){
 function karteKopf(e,titel,info){
   const fest=e.art==="netz"&&!NETZE.has(e.id), offen=eingabeOffen(e);
   const h=document.createElement(fest?"div":"button"); h.className="karte-kopf"; h.innerHTML=symbol(e.art);
-  if(!fest){ h.type="button"; h.setAttribute("aria-expanded",String(offen)); h.addEventListener("click",()=>eingabeUmschalten(e)); }
+  if(!fest){ h.type="button"; h.setAttribute("aria-expanded",String(offen)); }
   const t=document.createElement("b"); t.textContent=titel; h.appendChild(t);
   const hk=document.createElement("span"); hk.className="herkunft "+e.h; hk.textContent=HERKUNFT[e.h]||""; h.appendChild(hk);
-  if(!fest){ const p=document.createElement("i"); p.className="pfeil"; p.setAttribute("aria-hidden","true"); p.textContent=offen?"▾":"▸"; h.appendChild(p); }
-  if(!info) return h;
-  const w=document.createElement("div"); w.className="karte-kopf-info"; w.append(...mitInfo(h,titel,info,"karte-"+titel)); return w;
+  if(!fest){ const p=document.createElement("i"); p.className="pfeil "+(offen?"unten":"rechts"); p.setAttribute("aria-hidden","true"); h.appendChild(p); }
+  const um=()=>eingabeUmschalten(e);
+  if(!info){ if(!fest) h.addEventListener("click",um); return h; }
+  const w=document.createElement("div"); w.className="karte-kopf-info";
+  /* Prompt 230: Der Pfeil steht immer ganz rechts, offen wie zu. Das „i“ kommt gleich nach dem Titel, nicht neben den Pfeil.
+     Die ganze Zeile klappt auf und zu, nur das „i“ nicht. */
+  if(!fest){ const z=document.createElement("div"), [ib,ip]=infoKnopf(titel,info,"karte-"+titel); z.className="karte-kopf-reihe"; z.append(h,ib,hk,h.querySelector(".pfeil"));
+    z.addEventListener("click",ev=>{ if(!ev.target.closest(".info-knopf")) um(); }); w.append(z,ip); return w; }
+  w.append(...mitInfo(h,titel,info,"karte-"+titel)); return w;
 }
 function segment(label,optionen,wert,on,info){
   const w=document.createElement("div"); w.style.cssText="display:flex;flex-direction:column;gap:4px";

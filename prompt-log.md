@@ -6515,3 +6515,24 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Betroffene Dateien:** js/ui/eingaben.js, js/ui/kette-liste.js, js/ui/vorschau3d.js, js/operationen/operationen.js, js/kette/verlauf.js, index.html und Testseiten (Version 229)
 
 **Commit-Nachricht:** Prompt 229: Am Laptop klappt nur auf, was man anklickt
+
+## Prompt 230 – Größere Pfeile, immer ganz rechts (19.12.2026)
+
+**Prompt:**
+> Eine Sache, die ich auch noch nicht so gut finde, ist die Pfeilart zum Aufklappen und zum Weitergehen. Diese Pfeile sind unheimlich klein. Ich weiß nicht, ob sie zu diesem Stil der Schrift gehören, aber sie sind halt im Verhältnis so klein, dass man kaum erkennen kann, was sie machen. Könnte man da nicht eine etwas größere Pfeilart wählen? Sowohl für den Weiterpfeil, wenn man ein STL lädt, als auch für dieses Drop-Down-File, wenn man ein Column aufklappt.
+
+**Entscheidung:** Drei Varianten gezeigt (A volle Pfeile, B Winkel, C im Kreis):
+> B kannst du von mir aus nehmen. Wichtig wäre nur, dass neben den Pfeilen in den Boxen halt kein Info-Button ist, sondern die Pfeile müssten immer an der äußersten rechten Seite sein. Und nicht die Position verlieren.
+
+**Was sich geändert hat:**
+- Die Pfeile waren Schriftzeichen und in dieser Schrift winzig. Jetzt sind sie gezeichnet, größer und kräftiger: Winkel = auf- und zuklappen, langer Pfeil = führt weiter.
+- In den Boxen steht der Pfeil immer ganz rechts, offen wie zu. Vorher schob das „i“ ihn beim Öffnen nach links. Das „i“ steht jetzt vor „von dir“.
+- Auch „Standfläche“, „Details zum Gegenstand“ und die Laufende Prüfung haben den Pfeil ganz rechts.
+
+**Geprüft:** Abstand jedes Pfeils zum rechten Rand offen und zu gemessen (gleich), Klick auf Pfeil und „i“, 1280, 390 und 320 px, hell und dunkel, keine Skriptfehler.
+
+**Betroffene Dateien:** css/style.css, js/ui/eingaben.js, js/ui/kette-liste.js, js/ui/schritte.js, index.html und Testseiten (Version 230)
+
+**Screenshot:** prompt-log-bilder/230-varianten.png, prompt-log-bilder/230-nachher.png
+
+**Commit-Nachricht:** Prompt 230: Größere Pfeile, immer ganz rechts

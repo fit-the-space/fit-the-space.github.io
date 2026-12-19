@@ -192,7 +192,7 @@ function renderStart(){
     const w=document.createElement("div"); w.className="lage-karte"+(offen?" offen":"");
     const b=document.createElement("button"); b.type="button"; b.className="lage"; b.setAttribute("aria-pressed",String(gewaehlt)); b.setAttribute("aria-expanded",String(offen));
     b.innerHTML=symbol(L.sym); const s=document.createElement("span"); const h=document.createElement("b"); h.textContent=L.name; const p=document.createElement("small"); p.textContent=L.text; s.append(h,p); b.appendChild(s);
-    const pfeil=document.createElement("i"); pfeil.className="pfeil"; pfeil.setAttribute("aria-hidden","true"); pfeil.textContent=L.id==="modell"?"→":offen?"▾":"▸"; b.appendChild(pfeil);
+    const pfeil=document.createElement("i"); pfeil.className="pfeil "+(L.id==="modell"?"weiter":offen?"unten":"rechts"); pfeil.setAttribute("aria-hidden","true"); b.appendChild(pfeil);
     /* Prompt 158: Ein zweiter Klick auf die offene Karte klappt sie zu (die Wahl bleibt), ein weiterer wieder auf */
     b.addEventListener("click",()=>{ if(gewaehlt&&L.id!=="modell"){ startZu=!startZu; renderStart(); } else lageWaehlen(L.id); }); w.appendChild(b);
     if(offen&&L.id==="mass"){ const zeilen=document.createElement("div"); zeilen.className="grund-zeilen";
@@ -206,7 +206,7 @@ function renderStart(){
     box.appendChild(w); }
   // Prompt 118: Handy-Kamera als Eingang
   const fw=document.createElement("div"), fb=document.createElement("button"); fw.className="lage-karte"; fb.type="button"; fb.className="lage"; fb.id="fotoStart";
-  fb.innerHTML=symbol("kamera")+'<span><b>Gegenstand fotografieren</b><small>Auf einem Blatt Papier – wird zu Halterung, Box oder Einlage für die Schublade</small></span><i class="pfeil" aria-hidden="true">→</i>';
+  fb.innerHTML=symbol("kamera")+'<span><b>Gegenstand fotografieren</b><small>Auf einem Blatt Papier – wird zu Halterung, Box oder Einlage für die Schublade</small></span><i class="pfeil weiter" aria-hidden="true"></i>';
   fb.addEventListener("click",()=>fotoOeffnen()); fw.appendChild(fb); box.appendChild(fw);
 }
 // Kurzliste „Was kann Fit the Space?“ aus dem Katalog
