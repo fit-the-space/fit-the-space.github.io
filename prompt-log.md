@@ -5464,3 +5464,33 @@ Der Vermittler bleibt unverändert, ein neues Hochladen zu Cloudflare ist nicht 
 - Am Handy rechnet scroll-padding die mitlaufende Vorschau und die Fußleiste ein. Das hilft an vielen Stellen auf einmal.
 
 **Offen aus dem Bericht:** Punkt 17 und die Wortwahl.
+
+## Prompt 193 – „Neu beginnen“ fragt auch bei einem Bauplan nach (19.12.2026)
+
+**Prompts:**
+> Ja, Punkt 17
+
+(Punkt 17 aus dem Fehlerbericht von Prompt 178: „Neu beginnen“ fragt nicht nach. Die App fragte bisher nur, wenn Teile angeordnet oder gemerkt waren.)
+
+**Ursache:** Ein Bauplan allein wurde ohne Frage geleert, weil „Rückgängig“ ihn zurückholt. Ein Fehlklick auf den Knopf unten links leerte aber trotzdem den Bauplan und den Chat-Verlauf. Eine geladene Datei (Scan oder STL) holt „Rückgängig“ nicht zurück.
+
+**Änderung:** js/ui/schritte.js, neuBeginnen:
+- Steht etwas im Bauplan, fragt die App jetzt immer: „Neu beginnen? Der Bauplan wird geleert. Mit „Rückgängig“ holst du ihn zurück.“
+- Ist eine Datei geladen, kommt dazu: „Eine geladene Datei (Scan oder STL) musst du danach neu laden.“
+- Mit Teilen in der Anordnung oder gemerkten Bauteilen bleibt die bisherige Frage, ergänzt um den Satz zur Datei.
+- Ein leerer Bauplan geht ohne Frage.
+
+**Geprüft:** Die Frage des Browsers lässt sich nicht fotografieren. Deshalb wurde ihr Text im Test mitgeschrieben, keine Bilder.
+- Laptop 1280 × 800, Klick auf „Neu beginnen“:
+  - Leerer Bauplan: keine Frage.
+  - Box: Frage. „Abbrechen“ lässt die Box stehen. „OK“ leert und geht zu Wunsch. „Rückgängig“ holt die Box zurück.
+  - Fuß mit winkel.stl: Frage mit dem Satz zur Datei.
+  - Gemerktes Bauteil: bisherige Frage. Nach „OK“ sind Dateien und gemerkte Bauteile weg.
+- Handy 390 × 844 dunkel, echtes Antippen von „Neu“ bei einer Schale: Frage, „Abbrechen“ lässt die Schale stehen.
+- Keine Fehler in der Konsole.
+
+**Dateien:** js/ui/schritte.js, index.html, manifest.webmanifest, tests/umriss-test.html, tests/vermittler-test.html (v=193), prompt-log.md
+
+**Commit-Nachricht:** Prompt 193: Neu beginnen fragt auch bei einem Bauplan nach
+
+Damit sind alle 17 Punkte des Fehlerberichts aus Prompt 178 bearbeitet (Prompts 179–193). Offen bleiben die Punkte zur Wortwahl.

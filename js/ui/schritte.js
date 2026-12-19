@@ -200,7 +200,12 @@ function renderStart(){
 function neuBeginnen(){
   const n=state.plan.box.items.length+state.plan.halterung.items.length, m=GEMERKT.reduce((s,t)=>s+t.anzahl,0);
   const weg=[n?(n===1?"das Teil in der Anordnung":`alle ${n} Teile in der Anordnung`):"",m?(m===1?"das gemerkte Bauteil":`alle ${m} gemerkten Bauteile`):""].filter(Boolean).join(" und ");
-  if(weg&&!confirm(`Neu beginnen? Der Bauplan wird geleert und ${weg} entfernt. Der Bauplan lässt sich mit „Rückgängig“ zurückholen, ${n&&m?"Anordnung und gemerkte Bauteile":n?"die Anordnung":"gemerkte Bauteile"} nicht.`)) return;
+  /* Prompt 193: Auch ein Bauplan allein ist Arbeit – die App fragt jetzt immer, sobald etwas darin steht. Geladene Dateien
+     gehen mit; „Rückgängig“ holt den Bauplan, aber nicht die Datei zurück. Ein leerer Bauplan geht ohne Frage. */
+  const k=state.kette, netze=NETZE.size, voll=k.eingaben.length||k.glieder.length;
+  const datei=netze?` ${netze===1?"Eine geladene Datei (Scan oder STL) musst":"Geladene Dateien (Scan oder STL) musst"} du danach neu laden.`:"";
+  if(weg&&!confirm(`Neu beginnen? Der Bauplan wird geleert und ${weg} entfernt. Der Bauplan lässt sich mit „Rückgängig“ zurückholen, ${n&&m?"Anordnung und gemerkte Bauteile":n?"die Anordnung":"gemerkte Bauteile"} nicht.${datei}`)) return;
+  if(!weg&&voll&&!confirm(`Neu beginnen? Der Bauplan wird geleert. Mit „Rückgängig“ holst du ihn zurück.${datei}`)) return;
   GEMERKT.length=0; zuletztGemerkt="";
   // Geladene Netze aus dem Speicher löschen (auch die Vorschau-Geometrie)
   for(const d of NETZE.values()){ for(const g of [d.geo,d.erg&&d.erg.d&&d.erg.d.geo]) if(g) g.dispose(); }
