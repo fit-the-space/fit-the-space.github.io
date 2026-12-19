@@ -84,7 +84,15 @@ function zusatzHinzufuegen(b,h="du"){
 function gliedEntfernen(id){
   const k=state.kette, g=k.glieder.find(x=>x.id===id); if(!g) return;
   if(KG(g)&&KG(g).pflicht&&grundVon(k)){ ketteMeldung=`Ein Halter braucht immer eine Befestigung. Ändere sie statt sie zu entfernen.`; renderAll(); return; }
-  k.glieder=k.glieder.filter(x=>x!==g); if(k.wahl===id) k.wahl=null; ketteMeldung="";
+  /* Prompt 183: Der Grundkörper ist das ganze Bauteil – nur nach Nachfrage entfernen. Zusätze, die ohne ihn nichts tun
+     (Deckel, Stapelrand … an einer Box), gehen mit; was auch an einer geladenen STL geht, bleibt. Rückgängig holt alles zurück. */
+  let weg=[g];
+  if(KAT_B[g.b]&&KAT_B[g.b].art==="grundkoerper"){
+    const netz=netzEingabe(k), mit=k.glieder.filter(x=>x!==g&&x.b&&KAT_B[x.b]&&KAT_B[x.b].art!=="grundkoerper"&&!(KAT_B[x.b].auchNetz&&netz));
+    const namen=mit.map(x=>KAT_B[x.b].name), liste=namen.length>1?namen.slice(0,-1).join(", ")+" und "+namen.slice(-1):namen[0];
+    if(typeof confirm==="function"&&!confirm(`${KAT_B[g.b].name} entfernen? Dann ist kein Bauteil mehr da${namen.length?`, ${liste} ${namen.length>1?"fallen":"fällt"} mit weg`:""}. Mit „Rückgängig“ holst du alles zurück.`)) return;
+    verlaufMerken(true); weg=[g,...mit]; }
+  k.glieder=k.glieder.filter(x=>!weg.includes(x)); if(weg.some(x=>x.id===k.wahl)) k.wahl=null; ketteMeldung="";
   ketteAnwenden();
 }
 /* Prompt 138: Wann die Reihenfolge das Ergebnis ändert. Grundkörper und Zusätze (Befestigung, Beschriftung …) schalten nur

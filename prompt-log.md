@@ -5126,3 +5126,46 @@ Der Vermittler bleibt unverändert, ein neues Hochladen zu Cloudflare ist nicht 
 **Dateien:** js/chat/chat.js, index.html, manifest.webmanifest, tests/umriss-test.html, tests/vermittler-test.html (v=182), prompt-log.md
 
 **Commit-Nachricht:** Prompt 182: „3 Fächer“ sind 3 Fächer
+
+## Prompt 183 – Grundkörper nur nach Nachfrage entfernen (19.12.2026)
+
+**Prompts:**
+> Ja, Punkt 6
+
+(Punkt 6 aus dem Fehlerbericht von Prompt 178: Das „✕“ am Grundkörper löscht ohne Nachfrage.)
+
+**Ursache:** „Entfernen“ am Grundkörper nahm die Box sofort heraus. Danach war kein Bauteil mehr da („Noch kein Bauteil …“). Deckel und Stapelrand standen aber weiter im Bauplan, ohne Box. Nur „Rückgängig“ half.
+
+**Änderung:**
+- js/kette/kette.js, gliedEntfernen: Beim Grundkörper fragt die App jetzt nach, wie bei „Neu beginnen“. Der Text lautet z. B. „Box entfernen? Dann ist kein Bauteil mehr da, Deckel und Stapelrand fallen mit weg. Mit „Rückgängig“ holst du alles zurück.“
+- Nach „OK“ gehen die Zusätze, die ohne Grundkörper nichts tun, mit weg (z. B. die Befestigung am Köcher). Was auch an einer geladenen STL funktioniert, bleibt.
+- Zusätze und Bauschritte gehen weiterhin ohne Nachfrage weg, weil dabei nur ein kleiner Teil fehlt.
+
+**Geprüft:**
+- Laptop: Box mit Deckel und Stapelrand.
+  - „Abbrechen“ lässt alles stehen.
+  - Nach „OK“ ist der Bauplan leer.
+  - „Rückgängig“ holt Box, Deckel, Stapelrand und die Länge 180 mm zurück.
+- Deckel allein entfernen: ohne Frage.
+- Köcher: Die Frage nennt die Befestigung, und sie fällt mit weg.
+- Handy 390 × 844 dunkel: echter Klick auf „✕“ zeigt die Frage, „Abbrechen“ lässt alles stehen, kein seitliches Scrollen.
+- Keine Fehler in der Konsole.
+
+**Bilder:** keine. Die Nachfrage ist das eingebaute Fenster des Browsers, und das lässt sich im Vorschau-Browser nicht abfotografieren.
+
+**Dateien:** js/kette/kette.js, index.html, manifest.webmanifest, tests/umriss-test.html, tests/vermittler-test.html (v=183), prompt-log.md
+
+**Commit-Nachricht:** Prompt 183: Grundkörper nur nach Nachfrage entfernen
+
+### Etappen-Zusammenfassung Prompts 181–183: Fehlerbericht, Punkte 4 bis 6
+
+**Was jetzt geht:**
+- Geladene STL und gemerkte Bauteile überstehen das Neuladen (181). Sie werden nur auf dem Gerät gesichert, gemerkte Teile als Rezept, das beim Start nachgerechnet wird.
+- „3 Fächer“ ergibt 3 Fächer statt 3 × 3, die App liest die Zahl selbst aus dem Text (182).
+- Der Grundkörper geht nur nach Nachfrage weg und nimmt seine Zusätze mit (183).
+
+**Gelernt:**
+- Beim Sprachmodell lohnt es sich, Zahlen aus dem Text selbst nachzurechnen, statt mehr Regeln in den Systemtext zu schreiben.
+- Deutsche Anführungszeichen in Commit-Nachrichten brechen die Befehlszeile. Die Nachricht deshalb aus einer Datei übergeben.
+
+**Offen aus dem Bericht:** Punkte 7–17 und die Wortwahl.
