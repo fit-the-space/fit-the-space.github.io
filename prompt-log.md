@@ -6478,3 +6478,21 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Schlüssel-Prompt:** Nr. 223 – deckte auf, dass die Fingermulde bei vielen Formen neben dem Gegenstand lag.
 **Schwierigkeiten:** Kanten zu dominant (222), Form ragte zu wenig heraus (225), Blau passte nicht zum Farbkonzept (227).
 **Präsentationstauglich:** ja, Vergleich 223 und 227 sowie die Farbvarianten aus 226.
+
+## Prompt 228 – Auswahl zum Einlegen bleibt stehen (19.12.2026)
+
+**Prompt:**
+> Wenn ich unten auf das Kreuz drücke, ist oben bei der Auswahl in der Box die Möglichkeit, den Gegenstand einzulegen, wieder weg. Ich kann verstehen, dass die Einlegeoption weggeht, wenn ich auf das Kreuz drücke. Ich kann aber nicht verstehen, dass oben bei dem Auswahlfenster die Option Einlegen weggeht, wenn das schwarze eingelegte Bauteil da bleibt.
+
+**Was sich geändert hat:**
+- Fehler behoben: „Wie liegt der Gegenstand darin?“ (In einer Mulde, Lose im Fach) bleibt in der Karte „Maße“ stehen, solange der Gegenstand da ist. Nach dem Kreuz ist nichts markiert, ein Tipp legt ihn wieder ein.
+- Eine Zeile erklärt den Zustand: „Nichts gewählt: Die Box bleibt leer, der Gegenstand ist nur zur Ansicht da.“
+- Beim Köcher blieb „In einer Mulde“ markiert, obwohl die Mulde entfernt war; auch das stimmt jetzt.
+
+**Geprüft:** Box und Köcher: entfernen, jede Art wieder wählen, Rückgängig; Box ohne Gegenstand unverändert; Laptop hell, Handygröße dunkel. Kein echtes Handy.
+
+**Betroffene Dateien:** js/ui/eingaben.js, index.html und Testseiten (Version 228)
+
+**Screenshot:** prompt-log-bilder/228-nachher.png
+
+**Commit-Nachricht:** Prompt 228: Auswahl zum Einlegen bleibt stehen

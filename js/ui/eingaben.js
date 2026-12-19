@@ -73,6 +73,9 @@ function kisteArtWaehlen(art){
   if(art==="gegenstueck"){ const G=gegenstaende(k); if(G.length>1){ k.eingaben=k.eingaben.filter(e=>!G.slice(1).includes(e)); ketteMeldung="In der Mulde steht nur ein Gegenstand – die weiteren sind herausgenommen. „Rückgängig“ holt sie zurück."; } }
   renderAll(); verlaufMerken();
 }
+/* Prompt 228: Wird der Bauschritt (Einlegen, Mulde am Boden) mit ✕ entfernt, bleibt der Gegenstand da. Dann bleibt auch die Wahl oben
+   stehen, nur ohne Markierung, und eine Zeile sagt, dass der Gegenstand gerade nur zur Ansicht zu sehen ist. */
+function ohneWahlZeile(wort){ const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=`Nichts gewählt: ${wort} bleibt leer, der Gegenstand ist nur zur Ansicht da.`; return p; }
 /* Prompt 171: Der Halter um den Gegenstand (Formhalter) hat kein eigenes Bild mehr unter „Neu bauen“, sondern ist die dritte Art
    des Köchers: „In seiner Form“. Wählt man sie, wird der Grundkörper zum Formhalter; die Gegenstände bleiben. Zurück genauso. */
 const KOECHER_HINWEIS={
@@ -80,7 +83,7 @@ const KOECHER_HINWEIS={
   lose:"Ein offener Köcher ohne Mulde, so groß wie der Gegenstand plus Luft – zum Hineinstellen und Herausnehmen, auch für mehrere Stücke, z. B. Kochlöffel oder Pinsel. Jeder weitere Gegenstand bekommt ein eigenes Fach mit Trennwand. Anzahl und Abstand beim jeweiligen Gegenstand, Luft und Höhe hier.",
   form:"Eine Hülle genau in der Form des Gegenstands auf einer Rückwand, nur so hoch wie eingestellt – gut für unförmige Dinge wie einen Akkuschrauber. Mehrere verschiedene Gegenstände stehen nebeneinander, jeder in seiner Hülle. Höhe, Spiel und Abstand stellst du unten bei den Bauschritten ein."};
 function koecherArtSegment(wert){
-  const s=segment("Wie steht der Gegenstand darin?",[["gegenstueck","In einer Mulde"],["lose","Lose im Köcher"],["form","In seiner Form"]],wert,koecherArtWaehlen,KOECHER_HINWEIS[wert]);
+  const s=segment("Wie steht der Gegenstand darin?",[["gegenstueck","In einer Mulde"],["lose","Lose im Köcher"],["form","In seiner Form"]],wert,koecherArtWaehlen,KOECHER_HINWEIS[wert]||"In einer Mulde: Der Gegenstand steht passgenau in einer Mulde am Boden. Lose im Köcher: ein offener Köcher mit etwas Luft, auch für mehrere Stücke. In seiner Form: eine Hülle genau in der Form des Gegenstands.");
   s.dataset.anker="koecherart"; return s; }   // Prompt 175: die Wahl bleibt beim Umschalten an ihrem Platz
 function koecherArtWaehlen(art){
   const k=state.kette, g=grundVon(k), y=window.scrollY, bleib=()=>{ window.scrollTo({top:y,behavior:"instant"}); kettenAnkerHalten(); };   // Prompt 172/175: nicht springen
@@ -93,17 +96,18 @@ function masseAutomatisch(c,g){
   const k=state.kette, v=state.v[state.type]; if(!g||lageVon(k)!=="gegenstand") return false;
   const n=x=>mmDE(Math.round(x));
   if(g.b==="fuss"){ const p=document.createElement("p"); p.className="netz-kurz"; p.textContent=gegenstaende(k).some(e=>NETZE.has(e.id))?`Automatisch aus dem Gegenstand plus Rand: ${n(v.L)} × ${n(v.B)} mm`:"Die Maße kommen automatisch aus dem Gegenstand (plus Rand, im Schritt Anpassen einstellbar)."; c.appendChild(p); return true; }
-  if(g.b==="koecher"){ const lose=k.glieder.find(x=>x.op==="lose");   // Prompt 148: Mulde am Boden oder lose
-    c.appendChild(koecherArtSegment(lose?"lose":"gegenstueck"));
+  if(g.b==="koecher"){ const lose=k.glieder.find(x=>x.op==="lose"), mulde=k.glieder.some(x=>x.op==="gegenstueck");   // Prompt 148: Mulde am Boden oder lose
+    c.appendChild(koecherArtSegment(lose?"lose":mulde?"gegenstueck":"")); if(!lose&&!mulde) c.appendChild(ohneWahlZeile("Der Köcher"));
     const p=document.createElement("p"); p.className="netz-kurz"; const masse=`${n(v.B+2*v.s+2*v.t)} × ${n(v.T+2*v.s+2*v.t)} × ${n(v.t+v.hs)} mm`;
     p.textContent=gegenstaende(k).some(e=>NETZE.has(e.id))?(lose?`Automatisch: ${masse}`:`Automatisch aus dem Gegenstand: ${n(v.B)} × ${n(v.T)} × ${n(v.H)} mm`):"Die Maße kommen automatisch aus dem Gegenstand."; c.appendChild(p);
     if(lose){ const f=document.createElement("div"); f.className="fach-felder"; opFelderZeichnen(f,lose,d=>d.karte&&d.typ==="range"); c.appendChild(f); }
     return true; }
   if(g.b!=="box") return false;
   // Prompt 144: Mulde (Inlay, die Kiste wird aufgefüllt) oder Fach (leere Box, die Stücke liegen lose darin)
-  const fach=k.glieder.find(x=>x.op==="fach");
-  if(fach||k.glieder.some(x=>x.op==="einlegen")) c.appendChild(segment("Wie liegt der Gegenstand darin?",[["einlegen","In einer Mulde"],["fach","Lose im Fach"]],fach?"fach":"einlegen",kisteArtWaehlen,
-    fach?"Eine leere Box, so groß wie der Gegenstand plus Luft – für mehrere gleiche Stücke, z. B. Gabeln. Jeder weitere Gegenstand bekommt ein eigenes Fach mit Trennwand, z. B. Gabeln, Messer und Löffel. Anzahl und wie die Stücke liegen stellst du beim jeweiligen Gegenstand ein, die Luft hier.":"Die Box wird aufgefüllt, jeder Gegenstand liegt passgenau in seiner Mulde – gut für Spiele oder empfindliche Teile."));
+  const fach=k.glieder.find(x=>x.op==="fach"), mulde=k.glieder.some(x=>x.op==="einlegen");
+  c.appendChild(segment("Wie liegt der Gegenstand darin?",[["einlegen","In einer Mulde"],["fach","Lose im Fach"]],fach?"fach":mulde?"einlegen":"",kisteArtWaehlen,
+    fach?"Eine leere Box, so groß wie der Gegenstand plus Luft – für mehrere gleiche Stücke, z. B. Gabeln. Jeder weitere Gegenstand bekommt ein eigenes Fach mit Trennwand, z. B. Gabeln, Messer und Löffel. Anzahl und wie die Stücke liegen stellst du beim jeweiligen Gegenstand ein, die Luft hier.":"In einer Mulde: Die Box wird aufgefüllt, jeder Gegenstand liegt passgenau in seiner Mulde – gut für Spiele oder empfindliche Teile."+(mulde?"":" Lose im Fach: eine leere Box, so groß wie der Gegenstand plus Luft.")));
+  if(!fach&&!mulde) c.appendChild(ohneWahlZeile("Die Box"));
   if(fach){ const wf=opWerte(fach);   // Prompt 145: passend oder eigene Maße (z. B. Innenmaß der Schublade)
     c.appendChild(segment("Größe der Box",[["auto","Passend zu den Gegenständen"],["eigen","Eigene Maße"]],wf.groesse,val=>{ fach.p=fach.p||{}; fach.p.groesse=val; fach.h="du"; renderAll(); },
       wf.groesse!=="eigen"?"Die Box wächst mit den Gegenständen. Für eine Schublade „Eigene Maße“ wählen.":"Die Fächer teilen sich die Breite; was übrig ist, bekommen sie gleichmäßig dazu. Was nicht passt, meldet die Prüfung."));
