@@ -38,9 +38,9 @@ Wichtig = man kommt nicht ans Ziel oder bekommt ein falsches Ergebnis. Mittel = 
 | 9 | mittel, **behoben (Prompt 214)** | Export: Den Unterschied zwischen STL und 3MF und was nach dem Speichern kommt, erklärt nur ein langer Text ganz unten. | Ein „i“ neben STL/3MF und nach dem Speichern ein Satz: „Öffne die Datei jetzt in deinem Slicer.“ |
 | 10 | mittel, **behoben (Prompt 214)** | Konsole: Die Felder heißen „Griffbreite“ und „Schlitztiefe“. Dass das graue Beispiel ein Akkuschrauber ist und was man messen soll, steht nicht dabei. | Kurzer Satz über den Feldern, Beispiel benennen. |
 | 11 | mittel, **behoben (Prompt 214)** | Ist der Chat nicht erreichbar, ist das Feld leer, und es gibt nur „Ohne Chat weiter“. Man muss den Wunsch neu tippen. | Knopf „Nochmal versuchen“. |
-| 12 | klein | Als Beispiel für den Wunsch gibt es nur „stapelbare Box 20 × 15 cm“. Man ahnt nicht, dass auch Schild oder Halter gehen. | Zwei bis drei Beispiele zum Antippen. |
-| 13 | klein | Wer nur „Neu bauen“ aufklappt, kann danach „Rückgängig“ drücken. Das klappt bloß das Menü zu. | Aufklappen nicht als Schritt zählen. |
-| 14 | klein | Unter jeder Chat-Antwort steht „über Cloudflare Workers AI · llama-3.3-70b-instruct-fp8-fast“. | Hinter das „i“ beim KI-Hinweis. |
+| 12 | klein, **behoben (Prompt 215)** | Als Beispiel für den Wunsch gibt es nur „stapelbare Box 20 × 15 cm“. Man ahnt nicht, dass auch Schild oder Halter gehen. | Zwei bis drei Beispiele zum Antippen. |
+| 13 | klein, **behoben (Prompt 215)** | Wer nur „Neu bauen“ aufklappt, kann danach „Rückgängig“ drücken. Das klappt bloß das Menü zu. | Aufklappen nicht als Schritt zählen. |
+| 14 | klein, **behoben (Prompt 215)** | Unter jeder Chat-Antwort steht „über Cloudflare Workers AI · llama-3.3-70b-instruct-fp8-fast“. | Hinter das „i“ beim KI-Hinweis. |
 
 **Empfohlene Reihenfolge:** zuerst 1 bis 5, dann 6 bis 11, zum Schluss 12 bis 14. Danach der Test mit drei bis fünf Menschen.
 

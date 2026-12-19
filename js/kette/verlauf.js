@@ -6,9 +6,13 @@
 const verlauf={zurueck:[],vor:[],letzter:null,timer:null};
 const planStand=()=>{ const B=state.plan.box, W=state.plan.halterung; return {box:{items:B.items,L:B.L,B:B.B,H:B.H,gleich:B.gleich}, wand:{items:W.items,dims:W.dims}}; };
 const schnappschuss=()=>JSON.stringify({kette:state.kette,type:state.type,v:state.v[state.type],plan:planStand()});
+// Prompt 215: „Neu bauen“ nur aufklappen ändert am leeren Bauplan bloß den Weg (lage) – das ist kein Schritt für „Rückgängig“
+function nurAufgeklappt(a,b){ if(!a) return false; const A=JSON.parse(a), B=JSON.parse(b); if(B.kette.eingaben.length||B.kette.glieder.length) return false;
+  A.kette.lage=B.kette.lage=null; return JSON.stringify(A)===JSON.stringify(B); }
 function verlaufMerken(sofort){
   clearTimeout(verlauf.timer); if(typeof sicherungLaeuft!=="undefined"&&sicherungLaeuft) return;   // Prompt 181: Wiederherstellen ist kein Schritt
   const tun=()=>{ const s=schnappschuss(); if(s===verlauf.letzter) return;
+    if(nurAufgeklappt(verlauf.letzter,s)){ verlauf.letzter=s; return; }
     if(verlauf.letzter) verlauf.zurueck.push(verlauf.letzter); if(verlauf.zurueck.length>50) verlauf.zurueck.shift();
     verlauf.letzter=s; verlauf.vor=[]; verlaufKnoepfe(); };
   if(sofort) tun(); else verlauf.timer=setTimeout(tun,500);

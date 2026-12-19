@@ -429,7 +429,6 @@ function blaseApp(m,wo="wunsch"){
     k.addEventListener("click",()=>{ if(state.schritt!=="wunsch") schrittWechseln("wunsch"); const s=$("startChips"); if(s){ s.scrollIntoView({behavior:"smooth",block:"center"}); const c=s.querySelector(".lage"); if(c) c.focus(); } });
     z.appendChild(k); b.appendChild(z); }
   for(const g of (m.grenzen||[]).filter(g=>!GRENZEN_APP_PRUEFT.includes(g.grenze))) b.appendChild(grenzeKasten(grenzeAusChat(g)));
-  if(m.anbieter){ const s=document.createElement("small"); s.className="chat-anbieter"; s.textContent=`über ${m.anbieter}${m.modell?" · "+m.modell:""}`; b.appendChild(s); }
   return b;
 }
 function blaseDu(m){ const b=document.createElement("div"); b.className="blase du"; b.textContent=m.text; return b; }
@@ -448,6 +447,9 @@ function renderChat(){
   if(klein){ klein.innerHTML=""; const L=state.chat, i=L.map((m,j)=>m.von==="du"&&(m.ort==="anpassen"||(L[j+1]&&L[j+1].gesprungen))).lastIndexOf(true);
     if(i>=0){ for(const m of L.slice(i,i+2)) klein.appendChild(m.von==="du"?blaseDu(m):blaseApp(m,"anpassen")); if(chatWartet&&i===L.length-1) klein.appendChild(blaseWarten()); } }
   for(const f of document.querySelectorAll(".chat-eingabe .senden")) f.disabled=chatWartet;
+  // Prompt 215: Welche KI geantwortet hat, steht nicht mehr unter jeder Antwort, sondern hinter „Text geht an einen KI-Dienst“
+  const ki=[...state.chat].reverse().find(m=>m.anbieter);
+  for(const p of document.querySelectorAll(".ki-modell")){ p.hidden=!ki; p.textContent=ki?`Die letzte Antwort kam von ${ki.anbieter}${ki.modell?` (Modell ${ki.modell})`:""}.`:""; }
   // Bei neuer Nachricht ans Ende scrollen
   const n=state.chat.length+(chatWartet?1:0);
   if(n!==chatAnzahl){ chatAnzahl=n; const v=$("chatVerlauf"); if(v&&v.scrollHeight>v.clientHeight) v.scrollTop=v.scrollHeight; }

@@ -355,7 +355,7 @@ label.num.ueber-bauraum .inp::after{color:#111}
 .blase .grenze{margin-top:8px;background:var(--bg)}
 .blase .chat-status{margin-top:6px;font-size:12px}
 .blase .chat-such{margin-top:6px;font-size:13px}
-.chat-anbieter{display:block;margin-top:6px;font-size:11px;color:var(--muted)}
+.ki-modell{overflow-wrap:anywhere}
 .blase.ausfall{border:0;padding:0;background:none;max-width:100%}
 .chat-status + .chat-ausfall{margin-top:8px}
 .chat-ausfall{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
@@ -410,7 +410,7 @@ html{scroll-padding-bottom:84px}
 .chat-fenster.leer .chat-rahmen{display:none}
 .chat-eingabe.gross{align-items:flex-end}
 .chat-eingabe.gross textarea{font-size:16px;min-height:64px;border-radius:var(--ecke-gross);padding:12px 16px}
-@media (min-width:821px){ .chat-fenster.leer textarea{min-height:92px} }
+.chat-fenster.leer textarea{min-height:98px}   /* Platz für drei Beispiele (Prompt 215) */
 .chat-eingabe.gross .senden{width:48px;height:48px;font-size:18px}
 .blase .chat-status.weg{border-left:4px solid var(--alert-line);padding-left:8px}
 .chat-weiter{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}

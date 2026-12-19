@@ -6164,3 +6164,37 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Screenshot:** prompt-log-bilder/214-kasten-konsole.png, 214-export-chat.png, 214-handy.png
 
 **Commit-Nachricht:** Prompt 214: Sechs mittlere Punkte der UX-Prüfung
+
+## Prompt 215 – Drei kleine Punkte der User-Experience-Prüfung (19.12.2026)
+
+**Prompt:**
+> Ja, umsetzen
+
+(Antwort auf die Frage, ob Claude auch die drei kleinen Punkte umsetzen und veröffentlichen soll, Nr. 12–14 in docs/ux-pruefung.md.)
+
+**Was sich geändert hat:**
+- **Beispiele:** Im leeren Wunschfeld stehen drei Beispiele statt einem: „z. B. Box 20 × 15 cm, Halter für Tasse, Schild „Büro““.
+- **Rückgängig:** Wer „Neu bauen“ nur aufklappt, hat damit noch keinen Schritt gemacht. „Rückgängig“ bleibt grau, bis wirklich etwas gebaut ist.
+- **KI-Modell:** Der Name steht nicht mehr unter jeder Chat-Antwort, sondern hinter „Text geht an einen KI-Dienst“.
+
+**Entscheidung:** Der Bericht schlug Beispiele zum Antippen vor. Solche Knöpfe hatte Lioba in Prompt 93 entfernen lassen und in Prompt 205 nicht gewählt. Deshalb stehen die Beispiele nur grau im Feld.
+
+**Fehler beim Testen, behoben:** Der erste Beispieltext war auf dem kleinsten Handy abgeschnitten. Er ist jetzt kürzer und das leere Feld etwas höher.
+
+**Geprüft:** Wunschfeld und Chat auf 1280 × 800, 390 × 844 und 320 × 568; Aufklappen, Bauen, Rückgängig und Wiederholen am Laptop und am Handy; hell und dunkel gemischt. Keine Konsolenfehler.
+
+**Grenzen:** Die Chat-Antwort war im Test nachgestellt.
+
+**Betroffene Dateien:** index.html, js/chat/chat.js, js/kette/verlauf.js, css/style.css, docs/ux-pruefung.md, Testseiten (Version 215)
+
+**Screenshot:** prompt-log-bilder/215-beispiele.png, 215-ki-hinweis.png
+
+**Commit-Nachricht:** Prompt 215: Drei kleine Punkte der UX-Prüfung
+
+### Etappe: User-Experience-Prüfung, mittlere und kleine Punkte (Prompts 214–215, 19.12.2026)
+
+**Ziel:** Die übrigen neun Befunde der Prüfung beheben.
+**Ergebnis:** Alle 14 Befunde sind bearbeitet. Die App sagt jetzt an Ort und Stelle, warum etwas nicht passt und wie es weitergeht.
+**Schlüssel-Prompt:** Nr. 214 – sechs Verbesserungen an Kasten, Chat, Export und Konsole.
+**Schwierigkeiten:** Ein Vorschlag aus dem Bericht widersprach einer früheren Entscheidung von Lioba und wurde angepasst.
+**Präsentationstauglich:** ja, 214-export-chat.png zeigt den Druckbett-Hinweis mit „Unterteilen“.
