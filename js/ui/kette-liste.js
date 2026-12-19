@@ -124,6 +124,17 @@ function grenzeKasten(f){
   return d;
 }
 
+/* Prompt 184: Beim Tippen (z. B. Text der Beschriftung) wird die Liste nicht neu gezeichnet, damit das Feld den Fokus behält.
+   Die Titel der Zeilen („Beschriftung · „Schrauben M4““, „Deckel · Steckdeckel“) werden deshalb nach jeder Änderung nur
+   im Text nachgeführt (aus update in main.js). */
+function ketteTitelNachfuehren(){
+  const k=state.kette;
+  for(const li of document.querySelectorAll("li.glied-wrap[data-anker]")){
+    const e=[...k.eingaben,...k.glieder].find(x=>x.id===li.dataset.anker), t=li.querySelector(":scope > .glied .glied-text"); if(!e||!t) continue;
+    const b=li.querySelector(":scope > .glied"), voll=b&&b.querySelector(".pfeil");
+    let text; try{ text=gliedText(e); }catch(err){ continue; }
+    if(voll&&e.b==="befestigung") text=text.replace(/^Befestigung/,"Befestigungsart wählen");
+    const nr=(t.textContent.match(/^\d+\. /)||[""])[0], neu=nr+text; if(t.textContent!==neu) t.textContent=neu; } }
 function gliedZeile(e,nr,voll,pk){
   const li=document.createElement("li"), istEingabe=!!e.art, k=state.kette, gewaehlt=voll&&k.wahl===e.id;
   li.className="glied-wrap"+(gewaehlt?" offen":""); li.dataset.anker=e.id;   // Prompt 175: bleibt beim Neuzeichnen an seinem Platz

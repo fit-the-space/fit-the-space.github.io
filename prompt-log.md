@@ -5169,3 +5169,28 @@ Der Vermittler bleibt unverändert, ein neues Hochladen zu Cloudflare ist nicht 
 - Deutsche Anführungszeichen in Commit-Nachrichten brechen die Befehlszeile. Die Nachricht deshalb aus einer Datei übergeben.
 
 **Offen aus dem Bericht:** Punkte 7–17 und die Wortwahl.
+
+## Prompt 184 – Titel der Bauschritte beim Tippen nachführen (19.12.2026)
+
+**Prompts:**
+> Ja, Punkt 7
+
+(Punkt 7 aus dem Fehlerbericht von Prompt 178: Der Titel „Beschriftung · noch ohne Text“ bleibt stehen, auch wenn schon „Schrauben M4“ eingetippt ist.)
+
+**Ursache:** Beim Tippen zeichnet die App die Liste der Bauschritte absichtlich nicht neu, sonst verliert das Textfeld nach jedem Buchstaben den Fokus. Dadurch blieb aber auch der Titel der Zeile auf dem alten Stand, bis etwas anderes die Liste neu zeichnete.
+
+**Änderung:** In js/ui/kette-liste.js gibt es die neue Funktion ketteTitelNachfuehren, aufgerufen aus update() in js/main.js. Nach jeder Änderung tauscht sie nur den Text der Titelzeilen aus (Nummer bleibt). Die Felder bleiben unberührt. Das gilt für alle Zeilen, z. B. auch die Deckelart.
+
+**Geprüft:**
+- Laptop 1280 × 800 hell, echtes Tippen: „Schrauben M4“ steht sofort im Titel, das Feld behält den Fokus.
+- Feld leeren → wieder „noch ohne Text“.
+- Handy 390 × 844 dunkel: „Kabel“ getippt, Titel „2. Beschriftung · „Kabel““, kein seitliches Scrollen.
+- Keine Fehler in der Konsole.
+
+**Nebenbei gesehen:** Am Handy verdeckt das Ansichtsfenster, das beim Scrollen oben stehen bleibt, die Titelzeile, solange man im Textfeld ist. Das gehört zu Punkt 15 des Berichts und bleibt dort.
+
+**Bilder:** 184-titel-beim-tippen-laptop.jpg
+
+**Dateien:** js/ui/kette-liste.js, js/main.js, index.html, manifest.webmanifest, tests/umriss-test.html, tests/vermittler-test.html (v=184), prompt-log.md
+
+**Commit-Nachricht:** Prompt 184: Titel der Bauschritte beim Tippen nachführen
