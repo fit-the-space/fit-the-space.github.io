@@ -27,11 +27,27 @@ function resize(){ if(!renderer)return; const w=bed.clientWidth,h=bed.clientHeig
 const schmal=matchMedia("(max-width:820px)");
 function freiraum(){ const o=schmal.matches?$("viewMode").offsetHeight:0, u=$("zeigen").offsetHeight; return [o?o+12:0,u?u+(schmal.matches?10:14):0]; }
 // Abstand so, dass auch hohe oder breite Halterungen ganz ins Bild passen
+/* Prompt 187: fitBox = Quader des gezeigten Teils (aus show/showNetz; in Anordnung und Druckbett null). Die Kugel um das Teil
+   reicht bei hohen, schmalen Teilen in einem flachen Fenster nicht (Köcher bei offener Druckerliste: oben am Rand, Maßzahlen
+   übereinander). Deshalb werden zusätzlich die acht Ecken abgebildet: Liegt eine näher als VORSCHAU_RAND px am Rand – oben stehen
+   Hinweis und Legende, unten „Maße ausblenden“ –, geht die Kamera zurück. Teile, die schon passen, bleiben wie bisher. */
+let fitBox=null;
+const VORSCHAU_RAND={oben:34,unten:40,seite:16};
+function kameraSetzen(r){ camera.position.set(center.x+r*Math.sin(view.phi)*Math.sin(view.theta), center.y-r*Math.sin(view.phi)*Math.cos(view.theta), center.z+r*Math.cos(view.phi));
+  camera.lookAt(center); camera.updateMatrixWorld(); }
 function draw(){ if(!renderer)return; const w=bed.clientWidth, h=bed.clientHeight, [oben,unten]=freiraum(), frei=Math.max(h/2,h-oben-unten); if(!w||!h) return;
   if(oben||unten) camera.setViewOffset(w,h,0,(unten-oben)/2,w,h); else if(camera.view&&camera.view.enabled) camera.clearViewOffset();
-  const r=radius/Math.sin(camera.fov*Math.PI/360)*1.1*view.zoom*h/frei;
-  camera.position.set(center.x+r*Math.sin(view.phi)*Math.sin(view.theta), center.y-r*Math.sin(view.phi)*Math.cos(view.theta), center.z+r*Math.cos(view.phi));
-  camera.lookAt(center); renderer.render(scene,camera); masseZeichnen(); }
+  let r=radius/Math.sin(camera.fov*Math.PI/360)*1.1*view.zoom*h/frei;
+  kameraSetzen(r);
+  if(fitBox&&!fitBox.isEmpty()&&view.zoom>=1){ const a=fitBox.min, b=fitBox.max, ecken=[0,1,2,3,4,5,6,7].map(i=>new THREE.Vector3(i&1?b.x:a.x,i&2?b.y:a.y,i&4?b.z:a.z));
+    const ro=Math.max(oben,VORSCHAU_RAND.oben), ru=Math.max(unten,VORSCHAU_RAND.unten), rs=VORSCHAU_RAND.seite;
+    for(let n=0;n<6;n++){ let f=1;
+      for(const e of ecken){ const v=e.clone().project(camera), x=(v.x+1)/2*w, y=(1-v.y)/2*h, cx=w/2, cy=h/2;
+        // Wie weit liegt die Ecke über den erlaubten Bereich hinaus (als Faktor vom Bildmittelpunkt aus)?
+        if(x<rs) f=Math.max(f,(cx-x)/(cx-rs)); if(x>w-rs) f=Math.max(f,(x-cx)/(w-rs-cx));
+        if(y<ro) f=Math.max(f,(cy-y)/Math.max(1,cy-ro)); if(y>h-ru) f=Math.max(f,(y-cy)/Math.max(1,h-ru-cy)); }
+      if(f<=1.001) break; r*=Math.min(f,2)*1.01; kameraSetzen(r); } }
+  renderer.render(scene,camera); masseZeichnen(); }
 
 /* Prompt 92: Grundmaße am Bauteil – Breite (x), Tiefe (y), Höhe (z) als Linien neben dem umgebenden Quader, die Zahl als
    kleines Schild in der Mitte der Linie. Die Schilder sind HTML über der Vorschau und wandern bei jedem draw() mit.
@@ -77,8 +93,8 @@ function masseZeichnen(){ if(!masse) return; const w=bed.clientWidth, h=bed.clie
     const bw=m.el.offsetWidth/2+5, bh=m.el.offsetHeight/2+4; let dx=x-mx, dy=y-my; const d=Math.hypot(dx,dy)||1; dx/=d; dy/=d;
     for(let n=0;n<80&&[[x,y],[x-bw,y-bh],[x+bw,y-bh],[x-bw,y+bh],[x+bw,y+bh]].some(([px,py])=>innen(px,py));n++){ x+=dx*4; y+=dy*4; }
     L.push({el:m.el,x:klemme(x,bw,w-bw),y:klemme(y,oben+bh,h-unten-bh),bw,bh}); }
-  // Liegen zwei Schilder übereinander, rückt das obere nach oben
-  L.sort((p,q)=>q.y-p.y); L.forEach((p,i)=>{ for(const q of L.slice(0,i)) if(Math.abs(p.x-q.x)<p.bw+q.bw-6&&q.y-p.y<p.bh+q.bh-5) p.y=q.y-(p.bh+q.bh-5); p.el.style.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%)`; }); }
+  // Liegen zwei Schilder übereinander, rückt das obere nach oben (Prompt 187: mit etwas Luft statt sich berührend)
+  L.sort((p,q)=>q.y-p.y); L.forEach((p,i)=>{ for(const q of L.slice(0,i)) if(Math.abs(p.x-q.x)<p.bw+q.bw&&q.y-p.y<p.bh+q.bh) p.y=q.y-(p.bh+q.bh); p.el.style.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%)`; }); }
 function ghostMesh(gs,mat){
   const out=[];
   for(const g of gs){ let geo;
@@ -144,7 +160,7 @@ function show(model,mesh,textMesh,ueberTri){
   // Stück Wand hinter Haltern zum Anschrauben (Prompt 60); von hinten unsichtbar, damit die Rückseite zu sehen bleibt
   if(model.wand){ const s=box.getSize(new THREE.Vector3()), c=box.getCenter(new THREE.Vector3()), r=Math.max(s.x,s.z)*0.22+12, g=new THREE.PlaneGeometry(s.x+2*r,s.z+2*r); g.rotateX(-Math.PI/2); g.translate(c.x,b[2]-0.3,c.z);
     group.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--wall")).multiplyScalar(0.93),roughness:0.95}))); }
-  box.getCenter(center); radius=box.getSize(new THREE.Vector3()).length()/2;
+  box.getCenter(center); radius=box.getSize(new THREE.Vector3()).length()/2; fitBox=box.clone();
   // Maße aus dem Modell (genau wie eingegeben), nicht aus dem Vorschau-Netz, das durch das Raster minimal kleiner ist
   masseSetzen(nurGegenstand?null:new THREE.Box3(new THREE.Vector3(b[0],b[2],b[4]),new THREE.Vector3(b[1],b[3],b[5])));
   draw();
@@ -164,7 +180,7 @@ function showNetz(d,bauteil,ueberTri,ebene){
   const b=d.bb, size=Math.max(b[1],b[3])*1.8, div=Math.max(4,Math.round(size/10));
   const grid=new THREE.GridHelper(div*10,div,new THREE.Color(cssColor("--grid")),new THREE.Color(cssColor("--grid")));
   grid.rotation.x=Math.PI/2; grid.position.set(b[1]/2,b[3]/2,-0.1); group.add(grid);
-  const box=new THREE.Box3().setFromObject(o); box.getCenter(center); radius=box.getSize(new THREE.Vector3()).length()/2;
+  const box=new THREE.Box3().setFromObject(o); box.getCenter(center); radius=box.getSize(new THREE.Vector3()).length()/2; fitBox=box.clone();
   // Schnittebene beim Strecken: halbdurchsichtige Fläche in Akzentfarbe mit Rahmen
   if(ebene){ const s=box.getSize(new THREE.Vector3()), mx=Math.max(s.x,s.y,s.z)*0.75+10, g=new THREE.PlaneGeometry(mx,mx);
     if(ebene.ax===0) g.rotateY(Math.PI/2); else if(ebene.ax===1) g.rotateX(Math.PI/2);
@@ -203,11 +219,11 @@ function showPlan(sp){
         slotTex&&slotTex.tex.dispose(); slotTex={key,tex:new THREE.CanvasTexture(cv)}; }
       const tex=slotTex.tex, g=new THREE.PlaneGeometry(sp.W,sp.H); g.rotateX(Math.PI/2); g.rotateZ(Math.PI); g.translate(sp.W/2,0.05,sp.H/2);
       group.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:tex,roughness:0.95}))); }
-    center.set(sp.W/2,depth/2,sp.H/2); radius=Math.hypot(sp.W,sp.H,depth)/2; }
+    center.set(sp.W/2,depth/2,sp.H/2); radius=Math.hypot(sp.W,sp.H,depth)/2; fitBox=null; }
   else { const t=8, glas=new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--wall")),transparent:true,opacity:0.35,depthWrite:false,roughness:0.9});
     slab(-t,sp.L+t,-t,sp.B+t,-t,0,wall);
     slab(-t,0,-t,sp.B+t,0,sp.H,glas); slab(sp.L,sp.L+t,-t,sp.B+t,0,sp.H,glas); slab(0,sp.L,sp.B,sp.B+t,0,sp.H,glas); slab(0,sp.L,-t,0,0,sp.H,glas);
-    center.set(sp.L/2,sp.B/2,sp.H/3); radius=Math.hypot(sp.L,sp.B,sp.H)/2; }
+    center.set(sp.L/2,sp.B/2,sp.H/3); radius=Math.hypot(sp.L,sp.B,sp.H)/2; fitBox=null; }
   draw();
 }
 
@@ -225,7 +241,7 @@ function showBetten(betten,bett){
     for(const t of teile){ const o=new THREE.Mesh(meshGeo(t.mesh),mat(t.gross?cssColor("--alert-bg"):farbe)); o.position.x=dx; o.userData.key=t.key; o.userData.farbe=o.material.color.clone(); group.add(o);
       if(t.text){ const x=new THREE.Mesh(meshGeo(t.text),mat(state.format==="3mf"?state.farben.text:cssColor("--ink"))); x.position.x=dx; group.add(x); }
       o.geometry.computeBoundingBox(); h=Math.max(h,o.geometry.boundingBox.max.z); } });
-  const B=betten.length*(bett.x+luecke)-luecke; center.set(B/2,bett.y/2,h/3); radius=Math.hypot(B,bett.y,h)/2*0.85; draw();
+  const B=betten.length*(bett.x+luecke)-luecke; center.set(B/2,bett.y/2,h/3); radius=Math.hypot(B,bett.y,h)/2*0.85; fitBox=null; draw();
 }
 
 // Bauteil aus der Liste auf dem Druckbett hervorheben: alle anderen werden grau (key = null: alle wieder normal)

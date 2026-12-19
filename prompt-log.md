@@ -5256,3 +5256,35 @@ Der Vermittler bleibt unverändert, ein neues Hochladen zu Cloudflare ist nicht 
 **Gelernt:** Mehrere Fehler kamen von Zuständen, die von einer früheren Wahl übrig blieben: die Karte „Maße“ vom Chat, die offene Liste. Beim Wechsel muss die App sie bewusst zurücksetzen.
 
 **Offen aus dem Bericht:** Punkte 11–17 und die Wortwahl. Am Handy verdeckt das stehende Ansichtsfenster Zeilen im Bauplan (zu Punkt 15).
+
+## Prompt 187 – Hohe Teile ganz im Ansichtsfenster (19.12.2026)
+
+**Prompts:**
+> Ja, Punkt 11
+
+(Punkt 11 aus dem Fehlerbericht von Prompt 178: Der Köcher ist im Ansichtsfenster am Laptop oben abgeschnitten, die Maßzahlen „B 50,8“ und „T 28,9“ liegen übereinander.)
+
+**Nachgestellt:** Bei geschlossener Druckerliste war der Köcher (170 mm und 270 mm) ganz zu sehen. Im Testdurchlauf war aber die Druckerliste offen. Dadurch war das Ansichtsfenster nur 260 px hoch. Der Köcher stieß oben an den Rand, unten kamen die Maßzahlen dem Knopf „Maße ausblenden“ nahe und berührten sich fast.
+
+**Ursache:** Die Kamera rechnet ihren Abstand nur über eine Kugel um das Teil, mit 10 % Rand. Bei einem hohen, schmalen Teil ist die Kugel kaum größer als die halbe Höhe, also bleibt fast kein Rand. Oben liegen zusätzlich der Hinweis „Ziehen zum Drehen“ und die Legende, unten der Knopf. Beim Ausweichen durften sich zwei Maßzahlen um 5 px überlappen.
+
+**Änderung:**
+- js/ui/vorschau3d.js, draw():
+  - Zusätzlich zur Kugel werden die acht Ecken des Teils abgebildet. Liegt eine oben näher als 34 px, unten näher als 40 px oder seitlich näher als 16 px am Rand, geht die Kamera zurück.
+  - Das gilt nur für das einzelne Teil (fitBox aus show und showNetz), nicht für Anordnung und Druckbett.
+  - Teile, die schon passen, sehen aus wie vorher. Beim Hineinzoomen bleibt das eigene Zoomen frei.
+- js/ui/vorschau3d.js, masseZeichnen: Zwei Maßzahlen, die übereinanderliegen würden, halten jetzt Abstand, statt sich zu berühren.
+
+**Geprüft:**
+- Laptop 1280 × 800 hell, Druckerliste offen (Fenster 260 px hoch): Der Köcher hat oben Abstand. „B 50,8 mm“ und „T 28,9 mm“ stehen mit 8 px Abstand übereinander, über dem Knopf.
+- Box bei geschlossener Liste wie vorher. Im Export (Druckbett) unverändert.
+- Handy 390 × 844 dunkel: Köcher 270 mm ganz im Bild, kein seitliches Scrollen.
+- Keine Fehler in der Konsole.
+
+**Fehler unterwegs:** Den Namen RAND gab es schon in einer anderen Datei. Die Vorschau lud deshalb gar nicht (leeres Fenster, Fehler in der Konsole). Umbenannt in VORSCHAU_RAND, danach lief alles.
+
+**Bilder:** 187-vorher-koecher-am-rand-laptop.jpg (aus dem Testdurchlauf von Prompt 178), 187-koecher-ganz-im-bild-laptop.png
+
+**Dateien:** js/ui/vorschau3d.js, index.html, manifest.webmanifest, tests/umriss-test.html, tests/vermittler-test.html (v=187), prompt-log.md
+
+**Commit-Nachricht:** Prompt 187: Hohe Teile ganz im Ansichtsfenster
