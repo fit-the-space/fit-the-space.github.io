@@ -110,10 +110,10 @@ function gliedEntfernen(id){
    und Deckel), wirken dagegen der Reihe nach. Nur wenn mindestens zwei davon in der Kette stehen, gibt es ↑ ↓. */
 function reihenfolgeWichtig(k){
   const ne=netzEingabe(k), netzModell=!!(ne&&ne.rolle==="modell");
-  return k.glieder.filter(x=>x.op&&x.op!=="grundformen"||netzModell&&(x.b==="stapelrand"||x.b==="deckel")).length>=2;
+  return k.glieder.filter(x=>x.op&&x.op!=="grundformen"&&!SAMMEL_OPS.includes(x.op)||netzModell&&(x.b==="stapelrand"||x.b==="deckel")).length>=2;
 }
 function gliedVerschieben(id,d){
-  const L=state.kette.glieder, i=L.findIndex(x=>x.id===id), j=i+d; if(i<0||j<0||j>=L.length) return;
+  const L=state.kette.glieder, i=L.findIndex(x=>x.id===id); let j=i+d; while(L[j]&&SAMMEL_OPS.includes(L[j].op)) j+=d; if(i<0||j<0||j>=L.length) return;
   [L[i],L[j]]=[L[j],L[i]]; renderAll(); verlaufMerken();
 }
 

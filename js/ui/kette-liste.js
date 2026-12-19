@@ -121,10 +121,7 @@ function ketteZeichnen(box,voll){
   /* Prompt 189: Beim Weg „Modell ändern“ (z. B. „Fuß“ im Schritt Wunsch) stehen gewählte Bauschritte erst nach dem Laden als
      Zeile mit Reglern da – vorher nur als Hinweis, denn ohne Modell lässt sich nichts einstellen (wie der gesperrte Knopf, Prompt 177). */
   const mne0=!g&&netzEingabe(k), wartet=voll&&mne0&&mne0.rolle==="modell"&&!NETZE.has(mne0.id);
-  // Prompt 196: ebenso „Einlegen“ bei der Box für einen Gegenstand, solange noch kein Gegenstand geladen ist
-  const ohneGeg=lageVon(k)==="gegenstand"&&!gegenstaende(k).some(e=>NETZE.has(e.id));
-  k.glieder.filter(x=>x.op!=="fach"&&x.op!=="lose").forEach((x,i)=>{
-    if(!wartet&&ohneGeg&&SAMMEL_OPS.includes(x.op)){ const li=document.createElement("li"); li.className="glied fehlt"; li.textContent=`${(KG(x)||{}).name||"Einlegen"} · kommt dazu, sobald der Gegenstand geladen ist`; lo.appendChild(li); return; }
+  k.glieder.filter(x=>!SAMMEL_OPS.includes(x.op)).forEach((x,i)=>{   // Prompt 232: auch Einlegen und Mulde am Boden stehen beim Gegenstand
     if(!wartet){ lo.appendChild(gliedZeile(x,i+1,voll,pk)); return; }
     const li=document.createElement("li"); li.className="glied fehlt"; let t; try{ t=gliedText(x); }catch(err){ t=(KG(x)||{}).name||"Bauschritt"; }
     li.textContent=`${t} · kommt dazu, sobald das Modell geladen ist`; lo.appendChild(li); });
@@ -188,6 +185,7 @@ function grenzeKasten(f){
    Die Titel der Zeilen („Beschriftung · „Schrauben M4““, „Deckel · Steckdeckel“) werden deshalb nach jeder Änderung nur
    im Text nachgeführt (aus update in main.js). */
 function ketteTitelNachfuehren(){
+  masseNachfuehren();   // Prompt 232
   const k=state.kette;
   for(const li of document.querySelectorAll("li.glied-wrap[data-anker]")){
     const e=[...k.eingaben,...k.glieder].find(x=>x.id===li.dataset.anker), t=li.querySelector(":scope > .glied .glied-text"); if(!e||!t) continue;
@@ -218,7 +216,7 @@ function gliedZeile(e,nr,voll,pk){
     body.addEventListener("pointerdown",()=>{ if(breit.matches&&state.kette.wahl!==e.id){ state.kette.wahl=klappWahl=e.id; schnittPruefen(); } });   // Prompt 229: der zuletzt benutzte zeigt sich in der Vorschau
     if(!istEingabe){
       const akt=document.createElement("div"); akt.className="glied-aktionen";
-      const L=k.glieder, i=L.indexOf(e);
+      const L=k.glieder.filter(x=>!SAMMEL_OPS.includes(x.op)), i=L.indexOf(e);
       const knopf=(t,label,on,aus)=>{ const x=document.createElement("button"); x.type="button"; x.className="btn small icon"; x.textContent=t; x.setAttribute("aria-label",label); x.title=label; x.disabled=!!aus; x.addEventListener("click",on); akt.appendChild(x); };
       if(reihenfolgeWichtig(k)){   // Prompt 138: Pfeile nur, wenn die Reihenfolge etwas ändert
         knopf("↑","Nach oben",()=>gliedVerschieben(e.id,-1),i<=0);

@@ -6566,3 +6566,37 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Screenshot:** prompt-log-bilder/231-nachher.png
 
 **Commit-Nachricht:** Prompt 231: Auswahl beim Gegenstand, kein Sprung beim Hineinlegen
+
+## Prompt 232 – Alle Werkzeuge beim Gegenstand, Maße bleiben oben stehen (19.12.2026)
+
+**Prompt:**
+> Ich finde das nicht richtig. Ich denke, wenn ein Gegenstand in ein Bauteil gelegt wird, sollten darunter auch die Tools erscheinen, die dafür nötig sind, damit zu arbeiten. Von mir aus können ja oben die Maße wie im Original drin stehen bleiben. Und die ändern sich dann halt eventuell mit der Auswahl, die unten genutzt wurde. So ist es total voneinander unabhängig und super schwer zu verstehen, finde ich.
+
+**Entscheidung nach dem Entwurf:**
+> Ja.
+
+**Fehler davor:** Prompt 231 hatte nur „Wie liegt der Gegenstand darin?“ verlegt. „Größe der Box“ blieb oben und die Einstellungen zum Einlegen unten bei den Bauschritten. Damit war die Arbeit am Gegenstand auf drei Stellen verteilt.
+
+**Was sich geändert hat:**
+- Oben bei „Maße“ stehen Länge, Breite und Höhe immer, auch mit Gegenstand. Sie laufen mit, wenn man unten etwas ändert.
+- Trägt man oben selbst etwas ein, gilt „Eigene Maße“; „Passend zum Gegenstand“ rechnet wieder neu.
+- In der Box „Gegenstand“ steht alles zum Arbeiten: wie er liegt, Größe der Box, Rand, Spiel, Einlegetiefe, Boden, Anzahl und Fingermulde. Bei mehreren Gegenständen steht beim ersten, was für alle gilt.
+- Die Bauschritte „Einlegen“ und „Mulde am Boden“ entfallen unten. Beim Köcher kommen die Maße immer aus dem Gegenstand und sind oben nur zum Ablesen.
+
+**Geprüft:** Felder oben gegen das berechnete Modell verglichen (nach Laden, Regler, Eintippen, Zurückschalten, Rückgängig, Export und zurück), ein und zwei Gegenstände, Mulde und Fach, Köcher in allen drei Arten, 1280, 390 und 320 px, hell und dunkel, keine Skriptfehler.
+
+**Offen:** Nach „Gegenstand entfernen“ steht man am kleinsten Handy am Seitenende. „In seiner Form“ beim Köcher hat weiterhin keine Box „Maße“.
+
+**Betroffene Dateien:** js/ui/eingaben.js, js/ui/kette-liste.js, js/kette/kette.js, index.html und Testseiten (Version 232)
+
+**Screenshot:** prompt-log-bilder/232-nachher.png
+
+**Commit-Nachricht:** Prompt 232: Alle Werkzeuge beim Gegenstand, Maße bleiben oben stehen
+
+### Etappe: Ruhige linke Spalte (Prompts 228–232, 19.12.2026)
+
+**Ziel:** Was man anklickt, bleibt im Blick, und Zusammengehöriges steht beisammen.
+**Ergebnis:** Am Computer klappt nur auf, was man anklickt; Pfeile sind größer und immer rechts; alle Werkzeuge zum Gegenstand stehen in seiner Box.
+**Schlüssel-Prompt:** Nr. 232 – Lioba hat die Aufteilung selbst neu gedacht, statt nur das Springen beheben zu lassen.
+**Schwierigkeiten:** Zwei Anläufe haben nur Symptome behoben (229 das Klappen, 231 eine einzelne Auswahl). Erst der Umbau in 232 löste die Ursache.
+**Präsentationstauglich:** ja, mit 231-nachher.png und 232-nachher.png als Vergleich
