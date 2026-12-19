@@ -77,6 +77,7 @@ function update(){
   if(state.schritt==="export"&&exportAnsicht()){ speichern(); verlaufMerken(); return; }   // im Export immer das Druckbett
   if(planAn()){ if(!model.plan&&!planCache.has(planKey(state.type,v))) planCache.set(planKey(state.type,v),{bb:model.bb,mesh,mount:model.mount,textMesh}); drawPlan(); }
   else show(model,mesh,textMesh,model.ueberhang&&model.ueberhang.stellen.length?model.ueberhang.tri:null);
+  if(!planAn()) schnittZeigen(model.schnitte);   // Prompt 221
   planLabels(); stueckzahlZeigen(); if(typeof ketteTitelNachfuehren==="function") ketteTitelNachfuehren();   // Prompt 184
   speichern(); verlaufMerken();
 }
@@ -123,6 +124,7 @@ function netzAnzeigen(ne,nd){
   const anzeige=nd.erg?(nd.erg.d||(nd.erg.d={netz:erg.alle,bb:erg.bb})):nd;
   showNetz(anzeige,bauteil,bauteil&&model.ueberhang&&model.ueberhang.stellen.length?model.ueberhang.tri:null,ebene);
   if(offen&&gew.op==="aussparung") aussparungZeigen(gew);
+  if(bauteil) schnittZeigen(erg.info.schnitte);   // Prompt 221
   speichern(); verlaufMerken();
 }
 

@@ -31,6 +31,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Halterung** | Oberbegriff für alles, was an Wand, SKÅDIS-Platte oder Tür hängt | – |
 | **Dicker oder dünner** | Bauschritt: alle Wände gleichmäßig dicker oder dünner, z. B. für mehr Spiel (Prompt 173) | Versetzen |
 | **Loch oder Mulde ausschneiden** | Bauschritt: Bohrung, Mulde oder Kanal aus dem Teil schneiden; im Bauplan kurz „Ausschneiden · …“ (Prompt 173) | Abziehen |
+| **Ausschnitt** | Legende der Vorschau: der dunkle Körper, der gerade weggeschnitten wird; trifft er nichts, steht in der Vorschau „Schneidet das Bauteil nicht“ (Prompt 221) | Schnittkörper |
 | **Halter** | eine bestimmte Halterung, z. B. „Halter um den Gegenstand“ (Formhalter) | – |
 | **In seiner Form** | dritte Art im Köcher mit Gegenstand (neben „In einer Mulde“ und „Lose im Köcher“): Hülle in der Form des Gegenstands auf einer Rückwand; im Bauplan heißt der Grundkörper dann „Halter um den Gegenstand“ (Prompt 171) | Formhalter (nur intern) |
 | **Maße** | Zahlen in mm („Maße · Box“, „Eigene Maße“) | – |

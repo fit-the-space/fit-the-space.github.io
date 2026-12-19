@@ -125,7 +125,7 @@ function ghostMesh(gs,mat){
   return out;
 }
 // Alte Darstellung entfernen; Netze aus dem Zwischenspeicher der Anordnung (keep) bleiben erhalten
-function clearGroup(){ licht.intensity=0.65; masse=null; masseKnopfSetzen(null); /* Prompt 176: kein altes Maß ohne Bauteil */ if(masseEbene) masseEbene.innerHTML=""; { const t=$("masseText"); if(t) t.textContent=""; } while(group.children.length){const c=group.children.pop(); if(!c.userData.keep) c.geometry&&c.geometry.dispose(); c.material&&c.material.dispose();} }
+function clearGroup(){ $("legendSchnitt").hidden=$("schnittHinweis").hidden=true; licht.intensity=0.65; masse=null; masseKnopfSetzen(null); /* Prompt 176: kein altes Maß ohne Bauteil */ if(masseEbene) masseEbene.innerHTML=""; { const t=$("masseText"); if(t) t.textContent=""; } while(group.children.length){const c=group.children.pop(); if(!c.userData.keep) c.geometry&&c.geometry.dispose(); c.material&&c.material.dispose();} }
 function meshGeo(mesh){ const geo=new THREE.BufferGeometry(); geo.setAttribute("position",new THREE.BufferAttribute(mesh.pos,3)); geo.setIndex(new THREE.BufferAttribute(mesh.idx,1)); geo.computeVertexNormals(); return geo; }
 /* Fit the Space: Liegt ein geladener Gegenstand im Bauteil (z. B. im Kasten), wählt der Umschalter auf der Vorschau,
    was zu sehen ist: beides (Bauteil durchscheinend), nur das Bauteil oder nur der Gegenstand. */
@@ -159,7 +159,7 @@ function show(model,mesh,textMesh,ueberTri){
   const gmat=new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--ghost")),transparent:true,opacity:0.4,depthWrite:false,roughness:0.8});
   // Geladener Gegenstand: kräftig grau, damit er im Bauteil gut zu sehen ist
   const nmat=new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--ghost")),roughness:0.7,metalness:0.02});
-  for(const g of model.ghost) ghostMesh([g],g.k==="netz"||g.fest?nmat:gmat).forEach(m=>{ if(g.k==="netz") m.visible=!nurBauteil; group.add(m); });
+  for(const g of model.ghost) ghostMesh([g],g.k==="netz"||g.fest?nmat:gmat).forEach(m=>{ if(g.k==="netz") m.visible=!nurBauteil; else if(!g.fest) m.userData.beispiel=true; group.add(m); });
   if(textObj) textObj.visible=!nurGegenstand;
   const b=model.bb, size=Math.max(b[1],b[3])*1.8, div=Math.max(4,Math.round(size/10));
   const grid=new THREE.GridHelper(div*10,div,new THREE.Color(cssColor("--grid")),new THREE.Color(cssColor("--grid")));
@@ -176,6 +176,30 @@ function show(model,mesh,textMesh,ueberTri){
      statt beide zusammenzuzählen („B 410 mm“). */
   const nurBox=model.box&&model.box.lid&&!model.unterteilt&&(model.teile||[]).length>1&&model.dims;
   masseSetzen(nurGegenstand?null:new THREE.Box3(new THREE.Vector3(b[0],b[2],b[4]),new THREE.Vector3(nurBox?b[0]+model.dims[0]:b[1],b[3],b[5])),!!nurBox);
+  draw();
+}
+
+/* Prompt 221 (Variante A): Solange „Loch oder Mulde ausschneiden“ aufgeklappt ist, sieht man, was weggeschnitten wird: durchsichtig
+   schwarz (im Dunkelmodus hell) und durch das Bauteil hindurch. Der durchscheinende Beispiel-Gegenstand verschwindet solange. */
+// Wird der Bauschritt auf- oder zugeklappt, zeichnet die Vorschau neu (aufgerufen von renderKette)
+let schnittOffen=null;
+function schnittPruefen(){ const k=state.kette, x=k.glieder.find(g=>g.id===k.wahl), neu=state.schritt==="anpassen"&&x&&x.op==="abziehen"?x.id:null; if(neu!==schnittOffen){ schnittOffen=neu; schedule(); } }
+function schnittZeigen(schnitte){
+  const k=state.kette, x=k.glieder.find(g=>g.id===k.wahl), S=state.schritt==="anpassen"&&x&&x.op==="abziehen"?(schnitte||[]).filter(g=>g.id===x.id):[];
+  if(!renderer||!S.length) return;
+  const farbe=new THREE.Color(cssColor("--ghost")), linie=new THREE.LineBasicMaterial({color:farbe,depthTest:false}), dazu=(o,n)=>{ o.renderOrder=n; group.add(o); };
+  const flaeche=op=>new THREE.MeshBasicMaterial({color:farbe,transparent:true,opacity:op,depthWrite:false,depthTest:false});
+  const beispiel=group.children.filter(o=>o.userData.beispiel); for(const o of beispiel) o.visible=false; if(beispiel.length) $("legendGhost").hidden=true;
+  for(const g of S){ const oben=g.achse==="z", u=g.x1-g.x0, w=oben?g.y1-g.y0:g.z1-g.z0, t=oben?g.z1-g.z0:g.y1-g.y0, mitte=[(g.x0+g.x1)/2,(g.y0+g.y1)/2,(g.z0+g.z1)/2];
+    const legen=G=>{ if(!oben) G.rotateX(Math.PI/2); G.translate(...mitte); return G; };   // gebaut entlang z, bei „vorne“ nach y gekippt
+    if(g.rund){ /* Bohrungen sind klein: etwas über das Teil hinaus zeigen und beide Ränder kräftig zeichnen */
+      const r=u/2, l=t+Math.max(4,radius*0.08), dick=Math.max(0.25,radius/180), Z=new THREE.CylinderGeometry(r,r,l,40); Z.rotateX(Math.PI/2); dazu(new THREE.Mesh(legen(Z),flaeche(0.5)),4);
+      for(const e of [-1,1]){ const T=new THREE.TorusGeometry(r,dick,8,40); T.translate(0,0,e*l/2); dazu(new THREE.Mesh(legen(T),flaeche(0.9)),5); } }
+    else { const r=Math.min(g.r,u/2,w/2), a=u/2, b=w/2, P=[], ecken=r>0.05?[[a-r,b-r,0],[r-a,b-r,1],[r-a,r-b,2],[a-r,r-b,3]]:[[a,b],[-a,b],[-a,-b],[a,-b]];
+      for(const [cx,cy,n] of ecken){ if(n===undefined){ P.push(new THREE.Vector2(cx,cy)); continue; } for(let i=0;i<=5;i++){ const q=(n+i/5)*Math.PI/2; P.push(new THREE.Vector2(cx+r*Math.cos(q),cy+r*Math.sin(q))); } }
+      const G=new THREE.ExtrudeGeometry(new THREE.Shape(P),{depth:t,bevelEnabled:false}); G.translate(0,0,-t/2); legen(G);
+      dazu(new THREE.Mesh(G,flaeche(0.42)),4); dazu(new THREE.LineSegments(new THREE.EdgesGeometry(G,40),linie),5); } }
+  $("legendSchnitt").hidden=false; $("schnittHinweis").hidden=!S.every(g=>g.nichts);
   draw();
 }
 

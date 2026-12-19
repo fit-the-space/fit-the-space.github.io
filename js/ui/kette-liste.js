@@ -56,7 +56,7 @@ function renderKette(){
     const sichtbar=voll?state.schritt==="anpassen":state.schritt==="wunsch";
     const fokus=fokusMerken(box); box.innerHTML=""; if(sichtbar) ketteZeichnen(box,voll); if(fokus) fokus();
   }
-  massWarnung(); kettenAnkerHalten();
+  massWarnung(); kettenAnkerHalten(); schnittPruefen();   // Prompt 221
 }
 function ketteZeichnen(box,voll){
   const k=state.kette, pk=pruefeKette(k), g=grundVon(k);

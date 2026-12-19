@@ -244,6 +244,22 @@ function grundformenErkennen(m,nd,x){
 /* ---------- Abziehen, Versetzen, Spiegeln (Prompt 30) ----------
    Abziehen: Schnittkörper relativ zur Begrenzung bb des Teils; „vorne“ ist die Seite mit dem größten y (wie bei der Beschriftung).
    Liefert {f} (negativ = im Schnittkörper), bei der Bohrung zusätzlich Durchmesser, Punkt und Achse für die Randprüfung. */
+/* Prompt 221: Den Ausschnitt in der Vorschau zeigen. Quader {x0…z1} zum Zeichnen, r = Eckenradius, achse = Schnittrichtung; bei der
+   Bohrung rund = true. nichts: Der Ausschnitt trifft das Bauteil nirgends (f0 = Teil vor dem Schneiden). */
+function schnittBild(id,w,bb,f0,ak){
+  const [x0,x1,y0,y1,z0,z1]=bb, oben=w.richtung!=="vorne", L=x1-x0, px=(x0+x1)/2+w.x/100*L, q=oben?(y0+y1)/2+w.y/100*(y1-y0):(z0+z1)/2+w.y/100*(z1-z0);
+  const rund=w.form==="bohrung", kanal=w.form==="kanal", mx=kanal?(x0+x1)/2:px, hl=rund?ak.dn/2:kanal?L/2+1:w.laenge/2, hb=rund?ak.dn/2:w.breite/2;
+  const a=oben?z0:y0, b=oben?z1:y1, t0=rund?a-1:b-w.tiefe, t1=b+1;
+  const K=oben?{x0:mx-hl,x1:mx+hl,y0:q-hb,y1:q+hb,z0:t0,z1:t1}:{x0:mx-hl,x1:mx+hl,y0:t0,y1:t1,z0:q-hb,z1:q+hb};
+  return {id,rund,achse:oben?"z":"y",r:rund||kanal?0:Math.min(2,hb),...K,nichts:!trifft(f0,ak.f,K)};
+}
+/* Gibt es einen Punkt, der im Teil und im Ausschnitt liegt? Beide Funktionen sind Abstände: Ist der größere Wert in der Mitte einer
+   Zelle größer als ihr halber Durchmesser, kann darin nichts liegen. Sonst wird die Zelle geteilt, bis 0,3 mm. */
+function trifft(f0,fs,K){ let n=0;
+  const suche=(x,y,z,a,b,c)=>{ const r=Math.hypot(a,b,c), d=Math.max(f0(x,y,z),fs(x,y,z)); if(d<-0.02) return true; if(d>r||r<0.3||++n>30000) return false;
+    const g=Math.max(a,b,c); if(a===g){ a/=2; return suche(x-a,y,z,a,b,c)||suche(x+a,y,z,a,b,c); } if(b===g){ b/=2; return suche(x,y-b,z,a,b,c)||suche(x,y+b,z,a,b,c); } c/=2; return suche(x,y,z-c,a,b,c)||suche(x,y,z+c,a,b,c); };
+  return suche((K.x0+K.x1)/2,(K.y0+K.y1)/2,(K.z0+K.z1)/2,(K.x1-K.x0)/2,(K.y1-K.y0)/2,(K.z1-K.z0)/2)||n>30000; }
+const schnittRuecken=(g,dx,dy=0,dz=0)=>({...g,x0:g.x0+dx,x1:g.x1+dx,y0:g.y0+dy,y1:g.y1+dy,z0:g.z0+dz,z1:g.z1+dz});
 function abziehKoerper(w,bb){
   const [x0,x1,y0,y1,z0,z1]=bb, L=x1-x0, B=y1-y0, H=z1-z0, oben=w.richtung!=="vorne";
   const px=(x0+x1)/2+w.x/100*L, q=oben?(y0+y1)/2+w.y/100*B:(z0+z1)/2+w.y/100*H;
@@ -253,7 +269,9 @@ function abziehKoerper(w,bb){
   const kanal=w.form==="kanal", lang=kanal?L+2:w.laenge, mx=kanal?(x0+x1)/2:px, br=w.breite, rr=kanal?0:Math.min(2,br/2);
   return {f:oben?(x,y,z)=>ext(rr2(x,y,mx,q,lang/2,br/2,rr),z,z1-w.tiefe,z1+1):(x,y,z)=>ext(rr2(x,z,mx,q,lang/2,br/2,rr),y,y1-w.tiefe,y1+1)};
 }
-function abziehInfo(w,ak,f0,info){
+function abziehInfo(w,ak,f0,info,nichts){
+  if(nichts){ const n=({bohrung:"Die Bohrung",mulde:"Die Mulde",kanal:"Der Kanal"})[w.form];
+    info.push([false,`${n} schneidet das Bauteil nicht`,`${n} liegt dort, wo kein Material ist – in der Vorschau dunkel zu sehen. Mit den Reglern verschieben${w.form==="bohrung"?"":", tiefer machen"} oder „Von“ umstellen.`]); return; }
   if(w.form!=="bohrung"){ info.push([true,w.form==="kanal"?`Kanal ${mmDE(w.breite)} mm breit, ${mmDE(w.tiefe)} mm tief von ${w.richtung}`:`Mulde ${mmDE(w.laenge)} × ${mmDE(w.breite)} mm, ${mmDE(w.tiefe)} mm tief von ${w.richtung}`]); return; }
   // Randabstand (Abnahme F16): Achse ↔ Außenfläche mindestens 1,5 × Durchmesser, sonst kann das Teil dort ausbrechen
   const rand=randAbstand(f0,ak.punkt,ak.achse,ak.dn/2), achsAbstand=rand+ak.dn/2, norm=normVon(state.kette);
@@ -263,6 +281,7 @@ function abziehInfo(w,ak,f0,info){
 // Ganzes Modell (alle Teile, Beschriftung, Platzhalter) verschieben bzw. spiegeln
 function modellVerschieben(model,d){
   const um=f=>(x,y,z)=>f(x-d,y-d,z-d), bbV=b=>b.map(v=>v+d);
+  if(model.schnitte) model.schnitte=model.schnitte.map(g=>schnittRuecken(g,d,d,d));
   model.f=um(model.f); model.bb=bbV(model.bb); if(model.teile) model.teile=model.teile.map(t=>({...t,f:um(t.f),bb:bbV(t.bb)}));
   for(const k of ["text","textPreview"]) if(model[k]) model[k]={...model[k],f:um(model[k].f),cut:model[k].cut&&um(model[k].cut),bb:bbV(model[k].bb)};
   model.ghost=(model.ghost||[]).map(g=>{ const o={...g}; for(const s of ["x","y","z","z0","z1","cx","cy","x0","x1","y0","y1"]) if(typeof o[s]==="number") o[s]+=d; return o; });
@@ -274,6 +293,7 @@ function modellSpiegeln(model,achse){
   for(const k of ["text","textPreview"]) if(model[k]){ const t=model[k], b=t.bb, lo=achse==="y"?b[2]:b[0], hi=achse==="y"?b[3]:b[1], dv=s-lo-hi;
     model[k]={...t,cut:null,dir:t.achse===achse?-t.dir:t.dir,f:achse==="y"?(x,y,z)=>t.f(x,y-dv,z):(x,y,z)=>t.f(x-dv,y,z),bb:achse==="y"?[b[0],b[1],b[2]+dv,b[3]+dv,b[4],b[5]]:[b[0]+dv,b[1]+dv,...b.slice(2)]}; }
   const ks=achse==="y"?["y","cy"]:["x","cx"], paar=achse==="y"?["y0","y1"]:["x0","x1"];
+  const u=paar[0], o1=paar[1]; if(model.schnitte) model.schnitte=model.schnitte.map(g=>({...g,[u]:s-g[o1],[o1]:s-g[u]}));
   model.ghost=(model.ghost||[]).map(g=>{ const o={...g}; for(const k of ks) if(typeof o[k]==="number") o[k]=s-o[k];
     if(typeof o[paar[0]]==="number"){ const a=o[paar[0]]; o[paar[0]]=s-o[paar[1]]; o[paar[1]]=s-a; } return o; });
 }
@@ -286,10 +306,12 @@ function modellOps(model,v,glieder,ne,nd,vor){
     // Prompt 218: Lage je Teil messen, nicht über Box und danebenliegenden Deckel zusammen – „Mitte“ lag sonst zwischen beiden.
     // Unterteilt: jede Schale bekommt den Ausschnitt, Deckel nie.
     if(x.op==="abziehen"){ const T0=model.teile?model.teile[0]:model, ak=abziehKoerper(w,T0.bb), f0=T0.f;
+      const bilder=(model.teile||[T0]).filter((t,i)=>i===0||model.unterteilt&&!t.deckel).map(t=>schnittBild(x.id,w,t.bb,t.f,abziehKoerper(w,t.bb)));
+      model.schnitte=[...(model.schnitte||[]),...bilder];
       const raus=(f,cut)=>(a,b,c)=>Math.max(f(a,b,c),-cut(a,b,c));
       if(model.teile){ model.teile=model.teile.map((t,i)=>i===0||model.unterteilt&&!t.deckel?{...t,f:raus(t.f,abziehKoerper(w,t.bb).f)}:t); const T=model.teile; model.f=(a,b,c)=>Math.min(...T.map(t=>t.f(a,b,c))); }
       else model.f=raus(f0,ak.f);
-      abziehInfo(w,ak,f0,info); }
+      abziehInfo(w,ak,f0,info,bilder.every(g=>g.nichts)); }
     if(x.op==="versetzen"){ const d=w.betrag; if(!d) continue;
       const fa=model.f; model.f=(a,b,c)=>fa(a,b,c)-d; if(model.teile) model.teile=model.teile.map(t=>{ const g=t.f; return {...t,f:(a,b,c)=>g(a,b,c)-d,bb:t.bb.map((v,i)=>v+(i%2?Math.max(d,0):-Math.max(d,0)))}; });
       model.bb=model.bb.map((v,i)=>v+(i%2?Math.max(d,0):-Math.max(d,0)));
@@ -346,6 +368,8 @@ function modellOps(model,v,glieder,ne,nd,vor){
         const vorher=model.gegenstueck?[]:glieder.slice(0,glieder.indexOf(x)).filter(y=>y.op==="abziehen"||y.op==="versetzen"&&opWerte(y).betrag);
         if(vorher.length) info.push([false,`Unterteilt ohne „${KATALOG.operationen[vorher[0].op].name}“`,"Die Schalen werden neu gebaut, der Bauschritt davor geht dabei verloren. Den Bauschritt entfernen und nach „Unterteilen“ neu hinzufügen, dann gilt er für jede Schale."]);
         model.text=null; model.textPreview=null;
+        // Prompt 221: Mit Inlay bleibt der Ausschnitt und wird mit den Kacheln auseinandergerückt, sonst geht er verloren
+        model.schnitte=model.gegenstueck?(model.schnitte||[]).flatMap(g=>{ const aus=[]; for(let i=0;i<nx;i++) for(let j=0;j<ny;j++){ const X=i*(lx+fuge), Y=j*(ly+fuge), k={...g,x0:Math.max(g.x0,X),x1:Math.min(g.x1,X+lx),y0:Math.max(g.y0,Y),y1:Math.min(g.y1,Y+ly)}; if(k.x1>k.x0&&k.y1>k.y0) aus.push(schnittRuecken(k,i*8,j*8)); } return aus; }):[];
         info.push([true,`Unterteilt in ${nx} × ${ny} = ${nx*ny} Teile zu je ${mmDE(Math.round(lx))} × ${mmDE(Math.round(ly))} mm${teile.some(t=>t.deckel)?", jedes mit eigenem Deckel":""} – jedes passt einzeln in den Bauraum, zusammen füllen sie ${mmDE(L)} × ${mmDE(B)} mm`]); }
     }
   }
@@ -558,7 +582,7 @@ function netzSdfOps(nd,m,sdf,info,schluessel){
         f=(X,Y,Z)=>{ let v=Math.min(g(X,Y,Z),box3(X,Y,Z,...pl)); for(const [hx,hz] of loch) v=Math.max(v,-screw(X,Y,Z,hx,hz,pl[2]-1,pl[3]+0.1,pl[3],sc.hole,sc.depth)); return v; };
         bb[2]=Math.min(bb[2],pl[2]); bb[0]=Math.min(bb[0],pl[0]); bb[1]=Math.max(bb[1],pl[1]); bb[5]=Math.max(bb[5],pl[5]);
         info.push(loch.length?[true,`Wandplatte dahinter: ${mmDE(d)} mm stark, 2 Senklöcher für 4-mm-Schrauben links und rechts`]:[false,"Wandplatte ohne Schraublöcher",`Für Schraublöcher den Überstand auf mindestens 12 mm stellen (jetzt ${mmDE(r)} mm).`]); } }
-    if(x.op==="abziehen"){ const ak=abziehKoerper(w,bb), g=f; f=(X,Y,Z)=>Math.max(g(X,Y,Z),-ak.f(X,Y,Z)); abziehInfo(w,ak,g,info); }
+    if(x.op==="abziehen"){ const ak=abziehKoerper(w,bb), g=f; bild=schnittBild(x.id,w,bb,g,ak); (info.schnitte=info.schnitte||[]).push(bild); f=(X,Y,Z)=>Math.max(g(X,Y,Z),-ak.f(X,Y,Z)); abziehInfo(w,ak,g,info,bild.nichts); }
     if(x.op==="versetzen"){ const d=w.betrag, g=f; f=(X,Y,Z)=>g(X,Y,Z)-d; if(d>0) bb=bb.map((v,i)=>v+(i%2?d:-d));
       info.push([true,`${d>0?"Dicker":"Dünner"} um ${d>0?"+":""}${mmDE(d)} mm – ${d>0?"Wände dicker, Öffnungen enger":"Wände dünner, Öffnungen weiter"}`]);
       // Prompt 198: Kommt der Schritt nach „Aussparung ändern“ oder „Bohrung vergrößern“, stimmt deren eingestelltes Maß am Ende nicht mehr

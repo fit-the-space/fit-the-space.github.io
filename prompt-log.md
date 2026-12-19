@@ -6331,3 +6331,29 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Schlüssel-Prompt:** Nr. 216 – der Klicktest fand Fehler, die in den einzelnen Prüfungen davor nicht auffielen.
 **Schwierigkeiten:** Die falsche Drucklage fand nicht der Gesamttest, sondern Lioba beim Benutzen. Einige Korrekturen brachten neue kleine Fehler mit, die erst das Nachtesten zeigte.
 **Präsentationstauglich:** ja, Vorher-nachher-Bild aus Prompt 219
+
+## Prompt 221 – Sichtbar machen, was weggeschnitten wird (19.12.2026)
+
+**Prompt:**
+> Ich habe noch eine Sache. Es gibt den Befehl Loch und Mulde ausschneiden. Der Befehl schneidet dann das Loch oder die Mulde, je nachdem, wo man den Regler hinsschiebt. Was ich schwer finde daran ist, man sieht nicht, was man wegschneidet. Man sieht nur das Ergebnis. Wenn es irgendwo im Raum ist und nicht das Bauteil schneidet, dann sieht man das nicht. Kann man das sichtbar machen, das Teil, was weggeschnitten wird? Also zum Beispiel in durchsichtig schwarz oder in einer anderen Form.
+
+**Entscheidung:** Drei Entwürfe am echten Bauteil gezeigt (A durchsichtig schwarz, B gestrichelter Umriss, C Bauteil durchsichtig).
+
+**Prompt:**
+> Durchsichtig schwarz
+
+**Was sich geändert hat:**
+- Solange „Loch oder Mulde ausschneiden“ aufgeklappt ist, zeigt die Vorschau den Ausschnitt durchsichtig schwarz (im Dunkelmodus hell). Er wandert mit den Reglern mit.
+- Trifft er kein Material, steht in der Vorschau „Schneidet das Bauteil nicht“, dazu ein gelber Hinweis in der Laufenden Prüfung.
+- Der graue Beispiel-Gegenstand ist solange ausgeblendet. Bohrungen haben kräftige Ränder und ragen in der Vorschau etwas heraus.
+- „Was abziehen“ heißt jetzt „Was ausschneiden“.
+
+**Fehler beim Testen, behoben:** Der Ausschnitt blieb nach dem Zuklappen stehen, und der Hinweis in der Legende war am Handy abgeschnitten.
+
+**Geprüft:** Alle sieben Grundkörper, geladene STL, unterteilte, gespiegelte und dickere Teile, Laptop, 900, 390 und 320 Pixel, hell und dunkel, ohne Fehler. Kein echtes Handy.
+
+**Betroffene Dateien:** js/operationen/operationen.js, js/ui/vorschau3d.js, js/ui/kette-liste.js, js/main.js, js/katalog/katalog.js, css/style.css, index.html, docs/wortliste.md
+
+**Screenshot:** prompt-log-bilder/221-entwuerfe.png, 221-nachher.png
+
+**Commit-Nachricht:** Prompt 221: Ausschnitt in der Vorschau sichtbar machen
