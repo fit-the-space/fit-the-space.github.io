@@ -7021,3 +7021,28 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 **Schlüssel-Prompt:** Nr. 248 – Liobas Frage, ob man das „i“ immer braucht, führte dazu, dass es bei den meisten Bauschritten wegfiel.
 **Schwierigkeiten:** Größere Schrift braucht Platz. Am kleinsten Handy ragte der Schritt-Knopf über den Rand, und ein Wort wurde abgeschnitten.
 **Präsentationstauglich:** ja, 248 und 249 haben gute Vorher-nachher-Bilder.
+
+## Prompt 251 – Schritt-Knopf am Handy flacher, Logo größer (19.12.2026)
+
+**Prompts:**
+> Was mir am Handy nicht sehr gut gefällt, ist der Button Schritte oben. Der ist jetzt teilweise größer als fit the space und die Umrandung ist halt super groß. Ich weiß nicht, also ich finde, im Verhältnis sieht das echt nicht schön aus.
+
+> b
+
+(Antwort auf drei gezeigte Varianten: A nur Text, B dünner Rahmen, C nur die Zahl)
+
+**Was sich geändert hat:**
+- Der Schritt-Knopf ist flach mit dünnem Rahmen und normaler Schrift statt schwarz, dick umrandet und in Großbuchstaben. Das gilt auch in Schritt 1.
+- Das Logo ist in „Anpassen“ und „Export“ größer und steht wieder im Vordergrund.
+- Die Fläche zum Antippen ist höher als der sichtbare Knopf (46 statt 31 Pixel), damit man ihn gut trifft.
+- Auch auf den schmalsten Handys steht wieder „2/3 · Anpassen“, die Kürzung aus Prompt 250 ist nicht mehr nötig.
+
+**Fehler unterwegs:** Durch die größere Schrift aus Prompt 250 war der Knopf breiter und höher als das Logo geworden. Beim Einbau rutschte der kleine Pfeil bei offener Liste nach oben, das ist behoben.
+
+**Geprüft:** Handy mit 320, 360, 375, 390 und 412 Pixel Breite, Tablet mit 768 Pixel, Laptop 1280 × 800 (dort unverändert), am Handy hell und dunkel: Wunsch, Anpassen, Export, Liste öffnen und Schritt wechseln. Nichts läuft über, Konsole ohne Fehler.
+
+**Betroffene Dateien:** css/style.css, js/ui/schritte.js, Versionsnummer 251
+
+**Screenshots:** prompt-log-bilder/251-kopf-varianten.png (vorher und Entwürfe), prompt-log-bilder/251-kopf-fertig.png
+
+**Commit-Nachricht:** Prompt 251: Schritt-Knopf am Handy flacher, Logo größer
