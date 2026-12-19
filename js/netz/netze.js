@@ -81,6 +81,7 @@ async function netzLaden(e,datei,melde,faktor=1){
    (längste Seite senkrecht), sonst auf seiner größten ebenen Fläche. Nicht gespeichert, sondern jedes Mal aus der Kette gelesen. */
 function lageArtVon(e){ if(e.rolle!=="gegenstand") return false; const k=state.kette, g=grundVon(k); if(!g||lageVon(k)!=="gegenstand") return false;
   if(g.b==="box"&&k.glieder.some(x=>x.op==="fach")) return "liegend";
+  if(g.b==="box"&&k.glieder.some(x=>x.op==="einlegen")) return "mulde";   // Prompt 242: lange, schmale Teile legen statt stellen
   if(g.b==="koecher") return k.glieder.some(x=>x.op==="lose")?"stecken":"stehend";   // Prompt 149: lose mit dem dünnen Ende nach unten
   if(g.b==="formhalter") return "aufrecht";   // Prompt 172: In seiner Form – aufrecht auf einer ebenen Fläche
   return false; }

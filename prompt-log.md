@@ -6796,3 +6796,23 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 **Screenshot:** prompt-log-bilder/241-gabel-mulde.png
 
 **Commit-Nachricht:** Prompt 241: Mulden passen, Haken, Rückgängig und Zapfen repariert
+
+## Prompt 242 – Dreiecke, Rechenzeit und Schraubendreher (19.12.2026)
+
+**Prompt:**
+> Ja, beheben
+
+(Antwort auf die Frage, ob auch die drei kleinen Punkte aus Prompt 240 behoben werden sollen.)
+
+**Was sich geändert hat:**
+- In den Druckdateien zeigt kein Dreieck mehr in die falsche Richtung.
+- Große Boxen rechnen schneller, und die Seite bleibt beim Speichern bedienbar. Gespeichert wird, was beim Klick da war, auch wenn man währenddessen weiterbaut.
+- Schraubendreher liegen in der Mulde flach (Box 21 mm hoch statt 110 mm). Über „Standfläche“ lassen sie sich weiter hinstellen.
+
+**Ehrlich festgehalten:** Sehr große Boxen brauchen weiter 12 bis 15 Sekunden bis zur Druckdatei.
+
+**Betroffene Dateien:** js/geometrie/netz.js, js/ui/export.js, js/export/vereinfachen-worker.js (neu), js/netz/netze.js, js/netz/ausrichten.js, Eingaben-Karte, docs/mechanikpruefung.md, Versionsnummer 242
+
+**Screenshot:** prompt-log-bilder/242-schraubendreher-liegt.png
+
+**Commit-Nachricht:** Prompt 242: Dreiecke, Rechenzeit und Schraubendreher

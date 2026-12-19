@@ -29,6 +29,11 @@ function drehen(m,R){ const p=m.pos; for(let i=0;i<p.length;i+=3){ const x=p[i],
 const matMal=(A,B)=>[0,1,2].map(i=>[0,1,2].map(j=>A[i][0]*B[0][j]+A[i][1]*B[1][j]+A[i][2]*B[2][j]));
 // liegend (Prompt 144, Fach): so hinlegen, dass das Teil möglichst flach ist (z. B. Schraubendreher auf der Seite statt auf dem Griff)
 function ausrichten(m,aufrecht=false,stand=null,liegend=false){
+  // Prompt 242 (Mulde in der Box): wie sonst auf die größte ebene Fläche, aber nicht hochkant. Ist das Teil dann mehr als 2,5-mal so hoch
+  // wie breit (Schraubendreher auf dem Griff), liegt es stattdessen flach; gelegt: für den Text bei „Standfläche“.
+  if(liegend==="mulde"){ liegend=false; if(!aufrecht&&!stand){ const p0=Array.from(m.pos), r=ausrichten(m), b=netzBox(m);
+    if(b[5]-b[4]<=2.5*Math.max(b[1]-b[0],b[3]-b[2])) return r; for(let i=0;i<p0.length;i++) m.pos[i]=p0[i];
+    return {...ausrichten(m,false,null,"liegend"),gelegt:true}; } }
   // Prompt 196: Ohne sichere ebene Auflage (Löffel, Gabel …) nicht auf die Spitze stellen, sondern so flach wie möglich hinlegen.
   // Die App fragt trotzdem nach („Steht das Teil richtig?“), deshalb bleibt unsicher gesetzt.
   if(!aufrecht&&!stand&&!liegend){ const p0=Array.from(m.pos), r=ausrichten(m,false,null,"pruefen");

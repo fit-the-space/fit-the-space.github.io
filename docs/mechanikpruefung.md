@@ -31,7 +31,25 @@ kein echtes Handy und keinen Test im Slicer.
 | 4 | Passt die App die Maße selbst an, zählt das nicht mehr als eigener Schritt. | Box und Köcher: zurück bis zum Anfang; Box: auch wieder vor |
 | 5 | Innen und außen werden an scharfen Kanten richtig bestimmt, einzelne Ausreißer korrigiert. | „Dicker“ an 35 Modellen: kein Zapfen. Fünf Bauschritte an vier Modellen: geschlossen, keine Hohlräume |
 
-Nr. 6 bis 8 sind noch offen.
+## Behoben mit Prompt 242 (App-Version 242)
+
+| Nr. | Was geändert wurde | Nachgemessen |
+|---|---|---|
+| 6 | Die Richtung jedes Dreiecks folgt jetzt direkt aus innen und außen. | 190 Teile in Druckqualität: alle geschlossen, kein Dreieck falsch herum |
+| 7 | Gerechnet wird nur nahe der Oberfläche, das Vereinfachen läuft im Hintergrund, gleiche Stücke werden einmal gerechnet. | Siehe Zeiten unten. Form gegen die alte Rechnung verglichen, im Browser 180 Netze: kein Unterschied |
+| 8 | Lange, schmale Gegenstände liegen in der Mulde der Box, statt zu stehen. | 16 Gegenstände der Datenbank: nur die beiden Schraubendreher liegen anders als vorher |
+
+| Box | Druckdatei vorher | Druckdatei jetzt | Seite steht höchstens still |
+|---|---|---|---|
+| 250 × 200 × 100 mm | 7,7 s | 3,8 s | 0,5 s |
+| 400 × 400 × 300 mm | 19 s | 15 s | 2,8 s |
+| 300 × 300 × 200 mm, 1 mm Wand | 23 s (Vorschau 6 s) | 12 s (Vorschau 1,8 s) | 2,9 s |
+| In vier gleiche Stücke unterteilt | 29 s | 2 s (andere Maße: 400 × 300 × 80 mm) | 0,3 s |
+
+Die Zeiten sind nur ungefähr vergleichbar, weil nebenher andere Prüfungen liefen.
+
+**Bleibt so:** Beim Adapter ist die Außenkante am Anschlagring bis 0,9 mm kleiner als angezeigt. Vermutlich wird dort nur die schräge Kante
+abgerundet. Die Steckenden sind davon nach der Formel nicht betroffen, einzeln nachgemessen wurden sie nicht.
 
 ## Das klappt gut
 

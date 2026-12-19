@@ -103,17 +103,31 @@ const gramm=t=>filamentUse(teilNetz(t).vol,teilNetz(t).area,teilInfo(t).rec);
 // Feines Netz für die Datei: {mesh, text}, schon in Druckrichtung gedreht (lage); Raster wie in der Vorschau bestimmen, dann fein rechnen
 function lizenzMeta(e){ if(!e||e.lizenz==="eigen") return {}; const L=(LIZENZEN.find(x=>x[0]===e.lizenz)||[0,""])[1]; return {license:L, designer:e.urheber||""}; }
 const lizenzKopf=meta=>["FIT THE SPACE",meta.license&&"Lizenz "+meta.license,meta.designer&&"Modell von "+meta.designer].filter(Boolean).join(" | ");
-function feinesNetz(t){
-  const m=teilInfo(t).model; let mesh=t.netzTeil, text=null;
-  if(!mesh){ const x=t.modellTeil||(m.teile&&m.teile[0])||m, bb=x.bb, h=vorschauRaster({...m,bb},t.v), tx=!t.modellTeil||t.mitText?m.text:null;
+function feinesNetz(t){ const R=feinesRoh(t); return feinesFertig(t,R.mesh&&simplifyMesh(R.mesh,0.01),R.text&&simplifyMesh(R.text,0.005)); }
+function feinesRoh(t){
+  const m=teilInfo(t).model; let mesh=null, text=null; if(t.netzTeil) return {mesh,text};
+  { const x=t.modellTeil||(m.teile&&m.teile[0])||m, bb=x.bb, h=vorschauRaster({...m,bb},t.v), tx=!t.modellTeil||t.mitText?m.text:null;
     const area=meshStats(polygonize(x.f,bb,h)).area, v=(bb[1]-bb[0]+2)*(bb[3]-bb[2]+2)*(bb[5]-bb[4]+2);
     const hE=Math.max(Math.cbrt(v/30e6),Math.min(h, Math.max(0.4, Math.sqrt(2*area/400000)), m.schnitt?Math.max(0.4,m.schnitt/16):1e9, m.minWand?Math.max(0.3,m.minWand*0.45):1e9));
-    mesh=simplifyMesh(snapToSurface(polygonize(x.f,bb,hE),x.f),0.01);
-    if(tx) text=simplifyMesh(snapToSurface(polygonize(tx.f,tx.bb,Math.max(0.08,Math.min(0.15,tx.th/50))),tx.f),0.005); }
+    mesh=snapToSurface(polygonize(x.f,bb,hE),x.f);
+    if(tx) text=snapToSurface(polygonize(tx.f,tx.bb,Math.max(0.08,Math.min(0.15,tx.th/50))),tx.f); }
+  return {mesh,text}; }
+function feinesFertig(t,mesh,text){ const m=teilInfo(t).model; mesh=t.netzTeil||mesh;
   if(!mesh.idx.length) throw Object.assign(new Error("nichts"),{teil:teilTitel(t)});   // Prompt 217: keine leere Datei speichern
   const lage=druckNetz(mesh,m.dir);
   return {mesh:lage.drehen(mesh),text:text&&lage.drehen(text),lage};
 }
+/* Prompt 242: Das Vereinfachen großer Netze dauert am längsten. Es läuft im Hintergrund (vereinfachen-worker.js), damit die Seite
+   bedienbar bleibt; kleine Netze und Browser ohne Worker rechnen wie bisher direkt. */
+function vereinfachtFern(mesh,tol){
+  if(!mesh||mesh.idx.length<150000) return Promise.resolve(mesh&&simplifyMesh(mesh,tol));
+  return new Promise(ok=>{ let w; const direkt=()=>{ if(w) w.terminate(); ok(simplifyMesh(mesh,tol)); };
+    try{ w=new Worker("js/export/vereinfachen-worker.js?v=242"); }catch(e){ direkt(); return; }
+    w.onmessage=e=>{ w.terminate(); ok(e.data); }; w.onerror=direkt; w.postMessage({mesh,tol}); });
+}
+async function feinesNetzFern(t){ const R=feinesRoh(t), [mesh,text]=await Promise.all([vereinfachtFern(R.mesh,0.01),vereinfachtFern(R.text,0.005)]); return feinesFertig(t,mesh,text); }
+// Was gespeichert wird, steht beim Klick fest – auch wenn man währenddessen weiterbaut
+const festhalten=t=>{ const f={...t,info:teilInfo(t),v:clone(t.v),eingabe:t.eingabe&&{...t.eingabe}}; teilNetz(t); return f; };
 // Datei aus Objekten [{name,mesh,color,gruppe}]: 3MF behält sie getrennt, STL macht ein Netz daraus
 function dateiAus(name,obj,meta){
   const fmt=state.format==="3mf"?"3mf":"stl";
@@ -122,19 +136,26 @@ function dateiAus(name,obj,meta){
 }
 const farbeVon=k=>state.farben[k].toUpperCase();
 const pause=()=>new Promise(r=>setTimeout(r,30));
-async function teilDatei(t,st){
+async function teilDatei(t,st){ t=festhalten(t);
   st.textContent=`${teilTitel(t)} wird berechnet …`; await pause();
-  const F=feinesNetz(t), name="fit-the-space-"+umlaute([teilTitel(t).replace(/„.*?“/g,""),teilMasse(t).map(x=>Math.round(x)).join("x")].join("-"))+(t.anzahl>1?`-${t.anzahl}x`:"");
+  const F=await feinesNetzFern(t), name="fit-the-space-"+umlaute([teilTitel(t).replace(/„.*?“/g,""),teilMasse(t).map(x=>Math.round(x)).join("x")].join("-"))+(t.anzahl>1?`-${t.anzahl}x`:"");
   return dateiAus(name,[{name:teilTitel(t),mesh:F.mesh,color:farbeVon("teil")},...(F.text?[{name:"Beschriftung",mesh:F.text,color:farbeVon("text")}]:[])],t.netz?lizenzMeta(t.eingabe):{});
 }
 // Druckbetten: alle Bauteile, jedes so oft, wie es gebraucht wird: [{teile:[{t,x,y,w,d,rot}], gross}]
 const exportBetten=teile=>bettenPacken(teile.flatMap(t=>Array(t.anzahl).fill(druckMass(t))),state.bed);
 const stueckzahl=teile=>teile.reduce((s,t)=>s+t.anzahl,0);
+// Prompt 242: Eine unterteilte Box besteht oft aus gleichen Stücken. Ist das Vorschau-Netz gleich, reicht eine feine Rechnung für alle.
+function gleichesStueck(a,b){ if(!a.modellTeil||!b.modellTeil||a.basis!==b.basis||!a.stueck||!b.stueck||a.mitText||b.mitText) return false;
+  const A=teilNetz(a), B=teilNetz(b), p=A.mesh, q=B.mesh; if(p.pos.length!==q.pos.length||p.idx.length!==q.idx.length) return false;
+  const x=A.lage.drehen(p).pos, y=B.lage.drehen(q).pos; for(let i=0;i<x.length;i++) if(Math.abs(x[i]-y[i])>1e-3) return false;
+  for(let i=0;i<p.idx.length;i++) if(p.idx[i]!==q.idx[i]) return false; return true; }
 async function dateienErzeugen(st){
-  const teile=exportTeile(); if(!teile.length) throw new Error("leer");
+  const teile=exportTeile().map(festhalten); if(!teile.length) throw new Error("leer");
   if(stueckzahl(teile)===1) return [await teilDatei(teile[0],st)];
-  const betten=exportBetten(teile), fein=new Map(), out=[];
-  for(const [i,t] of teile.entries()){ st.textContent=`Bauteil ${i+1} von ${teile.length} wird berechnet …`; await pause(); fein.set(t.key,feinesNetz(t)); }
+  const betten=exportBetten(teile), fein=new Map(), out=[], laufend=[];
+  for(const [i,t] of teile.entries()){ st.textContent=`Bauteil ${i+1} von ${teile.length} wird berechnet …`; await pause(); const g=teile.slice(0,i).find(x=>gleichesStueck(x,t)); if(g){ fein.set(t.key,fein.get(g.key)); continue; }
+    if(laufend.length>2) await laufend.shift(); const F=feinesNetzFern(t); F.catch(()=>{}); laufend.push(F); fein.set(t.key,F); }   // höchstens drei zugleich
+  for(const [k,F] of fein) fein.set(k,await F);
   const mitL=teile.find(t=>t.netz&&t.eingabe.lizenz!=="eigen"), meta=mitL?lizenzMeta(mitL.eingabe):{};
   for(const [i,b] of betten.entries()){ st.textContent=betten.length>1?`Druckbett ${i+1} von ${betten.length} wird zusammengestellt …`:"Druckbett wird zusammengestellt …"; await pause();
     const obj=b.teile.flatMap((p,j)=>{ const F=fein.get(p.t.key);
@@ -151,7 +172,9 @@ const statusZeigen=()=>requestAnimationFrame(()=>{ const s=$("status"); if(s.tex
 const groesse=f=>`${(f.size/1e3).toLocaleString("de-DE",{maximumFractionDigits:0})} kB`;
 const zipName=d=>`fit-the-space-${d.length}-druckbetten.zip`;
 const nichtsText=e=>`Nicht gespeichert: Von „${e.teil}“ bleibt nichts übrig. Zurück zu „Anpassen“, den Betrag bei „Dicker oder dünner“ verkleinern oder den letzten Bauschritt entfernen.`;
+let speichertGerade=false;   // Prompt 242: Die Seite bleibt beim Rechnen bedienbar – ein zweites Speichern wartet
 async function speichernKlick(btn,t){
+  if(speichertGerade) return; speichertGerade=true;
   const st=$("status"); btn.disabled=true;
   try{ const d=t?[await teilDatei(t,st)]:await dateienErzeugen(st);
     const weiter=t=>st.append(document.createElement("br"),t);   // Prompt 214: wie es nach dem Speichern weitergeht
@@ -159,7 +182,7 @@ async function speichernKlick(btn,t){
     else { const z=await zip(d), name=zipName(d); saveFile(name,z); st.textContent=`Gespeichert: ${name} (${groesse(z)})`; weiter("So geht es weiter: Entpacke die ZIP-Datei und öffne die Dateien nacheinander im Slicer, dem Programm deines 3D-Druckers (z. B. Bambu Studio, PrusaSlicer oder Cura)."); }
     if(t){ exportFertig.add(t.key); renderFormat(); } }
   catch(e){ const n=e&&e.message==="nichts"; if(!n&&!(e&&e.message==="leer")) console.error(e); st.textContent=n?nichtsText(e):e&&e.message==="leer"?"Noch kein Bauteil zum Speichern.":"Speichern ist hier nicht möglich."; }
-  finally{ btn.disabled=false; statusZeigen(); }
+  finally{ speichertGerade=false; btn.disabled=false; statusZeigen(); }
 }
 $("dl").addEventListener("click",()=>speichernKlick($("dl")));
 $("merken").addEventListener("click",bauteilMerken);
