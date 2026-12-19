@@ -151,13 +151,16 @@ function karteKopf(e,titel,info){
   const hk=document.createElement("span"); hk.className="herkunft "+e.h; hk.textContent=HERKUNFT[e.h]||""; h.appendChild(hk);
   if(!fest){ const p=document.createElement("i"); p.className="pfeil "+(offen?"unten":"rechts"); p.setAttribute("aria-hidden","true"); h.appendChild(p); }
   const um=()=>eingabeUmschalten(e);
-  if(!info){ if(!fest) h.addEventListener("click",um); return h; }
+  // Prompt 236: ✕ zum Herausnehmen, zugeklappt wie offen; der Pfeil bleibt ganz rechts
+  const weg=e.art==="netz"&&e.rolle==="gegenstand"?document.createElement("button"):null;
+  if(weg){ weg.type="button"; weg.className="karte-weg"; weg.textContent="✕"; weg.title="Gegenstand entfernen"; weg.setAttribute("aria-label","Gegenstand entfernen"); weg.addEventListener("click",()=>netzEntfernen(e)); }
+  if(!info&&!weg){ if(!fest) h.addEventListener("click",um); return h; }
   const w=document.createElement("div"); w.className="karte-kopf-info";
   /* Prompt 230: Der Pfeil steht immer ganz rechts, offen wie zu. Das „i“ kommt gleich nach dem Titel, nicht neben den Pfeil.
      Die ganze Zeile klappt auf und zu, nur das „i“ nicht. */
-  if(!fest){ const z=document.createElement("div"), [ib,ip]=infoKnopf(titel,info,"karte-"+titel); z.className="karte-kopf-reihe"; z.append(h,ib,hk,h.querySelector(".pfeil"));
-    z.addEventListener("click",ev=>{ if(!ev.target.closest(".info-knopf")) um(); }); w.append(z,ip); return w; }
-  w.append(...mitInfo(h,titel,info,"karte-"+titel)); return w;
+  if(!fest){ const z=document.createElement("div"), [ib,ip]=info?infoKnopf(titel,info,"karte-"+titel):[]; z.className="karte-kopf-reihe"; z.append(...[h,ib,hk,weg,h.querySelector(".pfeil")].filter(Boolean));
+    z.addEventListener("click",ev=>{ if(!ev.target.closest(".info-knopf,.karte-weg")) um(); }); w.append(...[z,ip].filter(Boolean)); return w; }
+  const zeile=mitInfo(h,titel,info,"karte-"+titel); if(weg) zeile[0].appendChild(weg); w.append(...zeile); return w;
 }
 function segment(label,optionen,wert,on,info){
   const w=document.createElement("div"); w.style.cssText="display:flex;flex-direction:column;gap:4px";
@@ -211,6 +214,14 @@ function standBlock(e,d){
   w.appendChild(ch);
   return w;
 }
+/* Prompt 236: Gegenstand wieder herausnehmen. War es der letzte, ist alles wie vor dem Hineinlegen: dasselbe Bauteil mit den Maßen von
+   vorher (k.vorher, siehe vorherMerken), und die Karte „Maße“ ist offen. Vorher blieben die Maße vom Gegenstand stehen. */
+function netzEntfernen(e){ const k=state.kette, g=grundVon(k), V=k.vorher; k.eingaben=k.eingaben.filter(y=>y!==e);
+  if(g&&!gegenstaende(k).length&&(e.rolle==="gegenstand")){ ohneGegenstand(k);
+    const b=V?V.b:g.b==="formhalter"?"koecher":g.b; if(b!==g.b) grundWaehlen(b);   // Prompt 233: „In seiner Form“ wird wieder ein Köcher
+    const v=state.v[state.type], alt=V?V.v:{...DEFAULTS[state.type],...(KAT_B[b].std||{})}; for(const m of KAT_B[b].masse||[]) if(alt[m]!==undefined) v[m]=alt[m];
+    const M=k.eingaben.find(y=>y.art==="masse"); if(M){ k.wahl=klappWahl=M.id; klapp.set("masse",true); eingabeZu.delete(M.id); } }
+  if(!grundVon(k)&&!k.eingaben.length) state.schritt="wunsch"; renderAll(); nachEntfernenZeigen(); }
 function netzKarte(e){
   const d=netzDaten(e), g=grundVon(state.kette), c=document.createElement("div"); c.className="eingabe-karte netz-karte";
   c.appendChild(karteKopf(e,e.umriss?"Gegenstand vom Foto":netzWort(e)+(d?` · ${d.name}`:""),d?"":(KONFIG.datenbankUrl?"Die Datei bleibt in deinem Browser. Hochgeladen wird sie nur, wenn du das Teil selbst in deinem Konto speicherst.":"Die Datei bleibt in deinem Browser und wird nicht hochgeladen.")+" Große Scans werden auf höchstens 100.000 Dreiecke ausgedünnt."));
@@ -278,12 +289,9 @@ function netzKarte(e){
     det.appendChild(ul); if(!e.umriss) c.appendChild(det);
   }  const akt=document.createElement("div"); akt.className="field-btn";
   if(d){ const r=document.createElement("button"); r.type="button"; r.className="btn small"; r.textContent=e.umriss?"Neues Foto":"Ersetzen"; r.addEventListener("click",()=>e.umriss?fotoOeffnen(e):inp.click()); akt.appendChild(r); }
-  const x=document.createElement("button"); x.type="button"; x.className="btn small"; x.textContent=e.rolle==="modell"?"Modell entfernen":"Gegenstand entfernen";
-  x.addEventListener("click",()=>{ const k=state.kette, g=grundVon(k); k.eingaben=k.eingaben.filter(y=>y!==e);
-    // Letzter Gegenstand weg: Box, Köcher, Fuß wieder „nach Maß“ (Mulde und Gegenstück fallen weg)
-    if(g&&lageVon(k)==="gegenstand"&&!gegenstaende(k).length){ ohneGegenstand(k); if(g.b==="formhalter") grundWaehlen("koecher"); }   // Prompt 233: „In seiner Form“ ohne Gegenstand ist wieder ein Köcher nach Maß (vorher fehlte der Knopf zum Hineinlegen)
-    if(!grundVon(k)&&!k.eingaben.length) state.schritt="wunsch"; renderAll(); nachEntfernenZeigen(); });
+  // Prompt 236: Der Gegenstand hat sein ✕ oben in der Karte (karteKopf), hier unten steht der Knopf nur noch beim Modell
+  const x=document.createElement("button"); x.type="button"; x.className="btn small"; x.textContent="Modell entfernen"; x.addEventListener("click",()=>netzEntfernen(e));
   // Prompt 189: Ohne geladenes Modell gibt es nichts zu entfernen (zurück geht es über „Wunsch“ oder „Neu beginnen“)
-  if(d||e.rolle!=="modell") akt.appendChild(x); if(akt.children.length) c.appendChild(akt);
+  if(d&&e.rolle==="modell") akt.appendChild(x); if(akt.children.length) c.appendChild(akt);
   return c;
 }

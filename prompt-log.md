@@ -6667,3 +6667,22 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 **Screenshot:** prompt-log-bilder/235-spielteile.png
 
 **Commit-Nachricht:** Prompt 235: Spielkarten, Spielfiguren und Würfel für die Datenbank
+
+## Prompt 236 – ✕ oben am Gegenstand, ursprüngliche Maße kommen zurück (19.12.2026)
+
+**Prompt:**
+> Es muss bei dem Gegenstand in das Fach legen, egal bei welchem Bauteil, noch die Option geben, dass es ein X oben ist, dass man das rückgängig machen kann, sonst kann man oben die Maße nicht mehr eingeben, also das Original, wenn man sich zum Beispiel verklickt hat.
+
+**Was sich geändert hat:**
+- Die Karte „Gegenstand“ hat oben ein ✕, offen wie zugeklappt und auch, solange noch keine Datei geladen ist. Der Pfeil bleibt ganz rechts. Der Knopf „Gegenstand entfernen“ unten in der Karte ist dafür weg.
+- Nach dem Klick ist alles wie vor dem Hineinlegen: dasselbe Bauteil mit den eigenen Maßen, und „Maße“ ist offen.
+
+**Fehler behoben:** Bisher blieben beim Entfernen die Maße vom Gegenstand stehen (z. B. 97 × 81 mm statt der eigenen 160 × 110 mm).
+
+**Geprüft:** Box, Schale, Köcher, Konsole und Leiste ohne Datei; Box und Köcher „In seiner Form“ mit Datei; zwei Gegenstände; Rückgängig; 1280, 390 und 320 px, hell und dunkel, keine Skriptfehler.
+
+**Betroffene Dateien:** js/ui/eingaben.js, js/ui/schritte.js, js/…/netze.js, css/style.css, index.html und Testseiten (Version 236)
+
+**Screenshot:** prompt-log-bilder/236-nachher.png
+
+**Commit-Nachricht:** Prompt 236: ✕ oben am Gegenstand, ursprüngliche Maße kommen zurück

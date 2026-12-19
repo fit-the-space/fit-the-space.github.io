@@ -135,7 +135,7 @@ function fussEntfernen(){
 const fussAn=k=>lageVon(k)==="modell"&&k.glieder.some(x=>x.op==="vereinigen"&&opWerte(x).mit==="fuss");
 const halteartVon=k=>{ const g=grundVon(k); return g&&HALTEARTEN.find(h=>h.grund===g.b)||null; };
 function halteartWaehlen(id){
-  const H=HALTEARTEN.find(h=>h.id===id), k=state.kette, hier=state.schritt==="anpassen"; k.lage="gegenstand";
+  const H=HALTEARTEN.find(h=>h.id===id), k=state.kette, hier=state.schritt==="anpassen"; if(!hier&&k.vorher&&k.vorher.b!==H.grund) delete k.vorher; vorherMerken(k); k.lage="gegenstand";
   grundWaehlen(H.grund);
   k.glieder=k.glieder.filter(x=>!x.op||x.op===H.op||!["einlegen","gegenstueck","fach","lose"].includes(x.op)&&!opBraucht(x,["netzModell"]));   // Prompt 88
   if(!gegenstaende(k).length){ const e=netzHinzufuegen("gegenstand"); e.rolle="gegenstand"; }
@@ -159,7 +159,10 @@ function lageWaehlen(id){
 // Zurück zu „nach Maß“: Netze und die Glieder, die nur mit Gegenstand Sinn haben, aus der Kette nehmen
 // Prompt 88: auch alles, was ein Netz braucht (Fuß darunter, Strecken …) – sonst bleiben sie von „Modell ändern“ hängen
 const opBraucht=(x,was)=>{ const O=x.op&&KATALOG.operationen[x.op]; return !!O&&(O.braucht||[]).some(b=>was.includes(b)); };
-function ohneGegenstand(k){ k.lage="mass"; k.eingaben=k.eingaben.filter(e=>e.art!=="netz");
+// Prompt 236: Bauteil und Werte von vor dem Hineinlegen, damit ✕ am Gegenstand sie zurückholt
+function vorherMerken(k){ const g=grundVon(k); if(k.vorher||!g||g.b==="formhalter"||lageVon(k)!=="mass") return;
+  k.vorher={b:g.b,v:Object.fromEntries((KAT_B[g.b].masse||[]).map(m=>[m,state.v[state.type][m]]))}; }
+function ohneGegenstand(k){ k.lage="mass"; delete k.vorher; k.eingaben=k.eingaben.filter(e=>e.art!=="netz");
   k.glieder=k.glieder.filter(x=>!["einlegen","gegenstueck","fach","lose"].includes(x.op)&&!opBraucht(x,["netz","netzModell","netzGegenstand"])); }
 /* Knopf unter „Neu bauen“. Ist schon ein Gegenstand geladen und passt er zum neuen Grundkörper (Box, Köcher, Fuß),
    bleibt er drin; sonst geht es ohne Gegenstand weiter. Der Formhalter bringt immer einen Gegenstand mit. */

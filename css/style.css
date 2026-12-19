@@ -821,6 +821,10 @@ body:not([data-schritt="wunsch"]) .wrap>header .kopf-netz{--nb:270px;top:50%;bot
 .stand-block summary,.konto-neu summary{display:flex;align-items:center;gap:8px;list-style:none} .stand-block summary::-webkit-details-marker,.konto-neu summary::-webkit-details-marker{display:none}
 .stand-block summary::after,.konto-neu summary::after{content:"";flex:none;margin-left:auto;width:15px;height:15px;background:currentColor;-webkit-mask:var(--p-rechts) center/contain no-repeat;mask:var(--p-rechts) center/contain no-repeat}
 .stand-block[open] summary::after,.konto-neu[open] summary::after{-webkit-mask-image:var(--p-unten);mask-image:var(--p-unten)}
+/* Prompt 236: ✕ im Kopf der Karte „Gegenstand“ */
+.karte-weg{position:relative;flex:none;width:28px;height:28px;padding:0;border:1.5px solid var(--line);border-radius:50%;background:var(--bg);color:var(--ink);font:700 13px/1 var(--body);cursor:pointer}
+.karte-weg:hover{background:var(--soft)}
+.karte-weg::after{content:"";position:absolute;inset:-8px -5px}
 /* Prompt 233: lange Wörter („Nebeneinander“) passen am kleinsten Handy in den Schalter */
 @media (max-width:374px){ .seg.lang{grid-auto-columns:auto} .seg.lang button{font-size:12px;padding-inline:3px} }
 .inp input:disabled{opacity:.75;cursor:default}
