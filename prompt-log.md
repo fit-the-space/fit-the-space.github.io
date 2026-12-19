@@ -5317,3 +5317,43 @@ Der Vermittler bleibt unverändert, ein neues Hochladen zu Cloudflare ist nicht 
 **Dateien:** js/export/druckbett.js, index.html, manifest.webmanifest, tests/umriss-test.html, tests/vermittler-test.html (v=188), prompt-log.md
 
 **Commit-Nachricht:** Prompt 188: Hohe Teile auf dem Druckbett nach hinten
+
+## Prompt 189 – Fuß: Bauschritt und „Modell entfernen“ erst nach dem Laden (19.12.2026)
+
+**Prompts:**
+> Ja, Punkt 13
+
+(Punkt 13 aus dem Fehlerbericht von Prompt 178: Beim „Fuß“ erscheint „Modell entfernen“, bevor ein Modell geladen ist; auch der Bauschritt „Fuß darunter“ steht schon da, obwohl nach Prompt 177 die Bauschritte erst nach dem Laden kommen sollen.)
+
+**Ursache:**
+- „Fuß“ im Schritt Wunsch legt sofort die Modell-Karte und den Bauschritt „Fuß darunter“ an. Prompt 177 hatte nur den Knopf „+ Bauschritt hinzufügen“ gesperrt. Schon gewählte Bauschritte erschienen weiter als aufklappbare Zeile.
+- „Modell entfernen“ stand immer in der Modell-Karte, auch leer.
+
+**Änderung:**
+- js/ui/kette-liste.js: Solange das Modell fehlt, stehen gewählte Bauschritte nur als grauer Hinweis da: „Fuß darunter · kommt dazu, sobald das Modell geladen ist“. Nach dem Laden erscheinen sie als normale Zeile mit Reglern.
+- js/ui/eingaben.js: „Modell entfernen“ erscheint erst, wenn ein Modell geladen ist. Bei einem Gegenstand bleibt „Gegenstand entfernen“ wie bisher.
+
+**Geprüft:**
+- Laptop 1280 × 800 hell, echter Klick auf „Fuß“ bei Neu bauen: Hinweis statt Zeile, kein „Modell entfernen“.
+- winkel.stl geladen: Die Zeile „1. Fuß darunter“ und „Modell entfernen“ sind da.
+- Handy 390 × 844 dunkel: Hinweis gut lesbar, kein seitliches Scrollen.
+- Keine neuen Fehler in der Konsole (nur alte Meldungen vom fehlerhaften Laden in Prompt 187).
+
+**Bilder:** 189-fuss-wartet-auf-modell-laptop.jpg, 189-fuss-nach-dem-laden-laptop.jpg
+
+**Dateien:** js/ui/kette-liste.js, js/ui/eingaben.js, index.html, manifest.webmanifest, tests/umriss-test.html, tests/vermittler-test.html (v=189), prompt-log.md
+
+**Commit-Nachricht:** Prompt 189: Fuß – Bauschritt und Modell entfernen erst nach dem Laden
+
+### Etappen-Zusammenfassung Prompts 187–189: Vorschau und Export
+
+**Behoben:**
+- Hohe Teile stehen ganz im Ansichtsfenster, die Maßzahlen halten Abstand (187).
+- Auf dem Druckbett stehen hohe Teile hinten rechts, kleine bleiben sichtbar (188).
+- Beim Fuß erscheinen Bauschritt und „Modell entfernen“ erst nach dem Laden (189).
+
+**Gelernt:**
+- Ein neuer Name im globalen Bereich kann mit einem gleichen Namen in einer anderen Datei zusammenstoßen und die ganze Vorschau lahmlegen (RAND). Nach jeder Änderung die Konsole prüfen.
+- Fehler aus dem Testdurchlauf lassen sich manchmal nur im selben Zustand nachstellen (offene Druckerliste).
+
+**Offen aus dem Bericht:** Punkte 14–17 und die Wortwahl.

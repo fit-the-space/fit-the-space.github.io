@@ -78,7 +78,12 @@ function ketteZeichnen(box,voll){
   const lo=liste();
   if(!k.glieder.length&&!voll){ const li=document.createElement("li"); li.className="glied fehlt"; li.textContent="Noch leer – wähle links, womit du anfangen möchtest"; lo.appendChild(li); }
   // Prompt 146: Das Fach hat keinen eigenen Bauschritt mehr – seine Einstellungen stehen in den Karten „Maße“ und bei jedem Gegenstand
-  k.glieder.filter(x=>x.op!=="fach"&&x.op!=="lose").forEach((x,i)=>lo.appendChild(gliedZeile(x,i+1,voll,pk)));
+  /* Prompt 189: Beim Weg „Modell ändern“ (z. B. „Fuß“ im Schritt Wunsch) stehen gewählte Bauschritte erst nach dem Laden als
+     Zeile mit Reglern da – vorher nur als Hinweis, denn ohne Modell lässt sich nichts einstellen (wie der gesperrte Knopf, Prompt 177). */
+  const mne0=!g&&netzEingabe(k), wartet=voll&&mne0&&mne0.rolle==="modell"&&!NETZE.has(mne0.id);
+  k.glieder.filter(x=>x.op!=="fach"&&x.op!=="lose").forEach((x,i)=>{ if(!wartet){ lo.appendChild(gliedZeile(x,i+1,voll,pk)); return; }
+    const li=document.createElement("li"); li.className="glied fehlt"; let t; try{ t=gliedText(x); }catch(err){ t=(KG(x)||{}).name||"Bauschritt"; }
+    li.textContent=`${t} · kommt dazu, sobald das Modell geladen ist`; lo.appendChild(li); });
   /* Prompt 173: Der Knopf steht dort, wo der neue Bauschritt erscheint – am Ende der Bauschritte, die Auswahl klappt darunter auf.
      Vorher stand „+ Ergänzen“ oben neben „Bauplan“, die Bauschritte unten: Man sah nicht, dass beides zusammengehört. */
   /* Prompt 176: Beim Weg „Modell ändern“ erst die STL laden – vorher weiß die App nicht, was zum Modell passt (ein Deckel für ein

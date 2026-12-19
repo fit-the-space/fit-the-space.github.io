@@ -249,6 +249,7 @@ function netzKarte(e){
     // Letzter Gegenstand weg: Box, Köcher, Fuß wieder „nach Maß“ (Mulde und Gegenstück fallen weg)
     if(g&&g.b!=="formhalter"&&lageVon(k)==="gegenstand"&&!gegenstaende(k).length) ohneGegenstand(k);
     if(!grundVon(k)&&!k.eingaben.length) state.schritt="wunsch"; renderAll(); });
-  akt.appendChild(x); c.appendChild(akt);
+  // Prompt 189: Ohne geladenes Modell gibt es nichts zu entfernen (zurück geht es über „Wunsch“ oder „Neu beginnen“)
+  if(d||e.rolle!=="modell") akt.appendChild(x); if(akt.children.length) c.appendChild(akt);
   return c;
 }
