@@ -5288,3 +5288,32 @@ Der Vermittler bleibt unverändert, ein neues Hochladen zu Cloudflare ist nicht 
 **Dateien:** js/ui/vorschau3d.js, index.html, manifest.webmanifest, tests/umriss-test.html, tests/vermittler-test.html (v=187), prompt-log.md
 
 **Commit-Nachricht:** Prompt 187: Hohe Teile ganz im Ansichtsfenster
+
+## Prompt 188 – Hohe Teile auf dem Druckbett nach hinten (19.12.2026)
+
+**Prompts:**
+> Ja, Punkt 12
+
+(Punkt 12 aus dem Fehlerbericht von Prompt 178: Beim Export mit 2 Bauteilen liegt der Winkel hinter der Box und ist erst nach dem Drehen der Ansicht zu sehen.)
+
+**Ursache:** Das Packen legt das größte Teil zuerst nach vorne links. Weitere Teile kommen daneben oder in eine Reihe dahinter. Die Vorschau schaut von vorne links, eine hohe Box verdeckt deshalb kleine Teile hinter und rechts neben sich.
+
+**Änderung:** js/export/druckbett.js, bettenPacken:
+- Nach dem Packen prüft die App je Druckbett, ob die höheren Teile vorne bzw. links stehen.
+- Wenn ja, spiegelt sie die Lage von vorne nach hinten bzw. von links nach rechts. Hohe Teile stehen dann hinten rechts, niedrige vorne links.
+- Abstände, Rand und Drehung bleiben gleich; gedruckt wird genauso. Es gilt auch für die Datei „Ganzes Druckbett“.
+
+**Geprüft:**
+- Laptop 1280 × 800 hell, gemerkte Box 160 × 110 × 80 und winkel.stl auf dem Ender-3 V3 SE (220 × 220 mm):
+  - Vorher stand der Winkel rechts hinter der Box, halb verdeckt.
+  - Jetzt steht er vorne links, ganz zu sehen.
+  - Auf 120 mm gestreckt liegt er gedreht vorne neben der Box.
+- Packfunktion direkt auf 180 × 180 mm mit Box, Winkel 150 mm und kleinem Teil: Die Box steht hinten, die anderen davor, nichts überlappt.
+- Handy 390 × 844 dunkel: Winkel vorne links sichtbar, kein seitliches Scrollen.
+- Keine Fehler in der Konsole.
+
+**Bilder:** 188-vorher-winkel-verdeckt-laptop.jpg, 188-winkel-vorne-laptop.jpg
+
+**Dateien:** js/export/druckbett.js, index.html, manifest.webmanifest, tests/umriss-test.html, tests/vermittler-test.html (v=188), prompt-log.md
+
+**Commit-Nachricht:** Prompt 188: Hohe Teile auf dem Druckbett nach hinten
