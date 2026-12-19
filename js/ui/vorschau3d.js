@@ -125,7 +125,7 @@ function ghostMesh(gs,mat){
   return out;
 }
 // Alte Darstellung entfernen; Netze aus dem Zwischenspeicher der Anordnung (keep) bleiben erhalten
-function clearGroup(){ $("legendSchnitt").hidden=$("schnittHinweis").hidden=true; licht.intensity=0.65; masse=null; masseKnopfSetzen(null); /* Prompt 176: kein altes Maß ohne Bauteil */ if(masseEbene) masseEbene.innerHTML=""; { const t=$("masseText"); if(t) t.textContent=""; } while(group.children.length){const c=group.children.pop(); if(!c.userData.keep) c.geometry&&c.geometry.dispose(); c.material&&c.material.dispose();} }
+function clearGroup(){ $("legendSchnitt").hidden=$("schnittHinweis").hidden=$("schnittKnopf").hidden=true; licht.intensity=0.65; masse=null; masseKnopfSetzen(null); /* Prompt 176: kein altes Maß ohne Bauteil */ if(masseEbene) masseEbene.innerHTML=""; { const t=$("masseText"); if(t) t.textContent=""; } while(group.children.length){const c=group.children.pop(); if(!c.userData.keep) c.geometry&&c.geometry.dispose(); c.material&&c.material.dispose();} }
 function meshGeo(mesh){ const geo=new THREE.BufferGeometry(); geo.setAttribute("position",new THREE.BufferAttribute(mesh.pos,3)); geo.setIndex(new THREE.BufferAttribute(mesh.idx,1)); geo.computeVertexNormals(); return geo; }
 /* Fit the Space: Liegt ein geladener Gegenstand im Bauteil (z. B. im Kasten), wählt der Umschalter auf der Vorschau,
    was zu sehen ist: beides (Bauteil durchscheinend), nur das Bauteil oder nur der Gegenstand. */
@@ -183,11 +183,17 @@ function show(model,mesh,textMesh,ueberTri){
    schwarz (im Dunkelmodus hell) und durch das Bauteil hindurch. Der durchscheinende Beispiel-Gegenstand verschwindet solange. */
 // Wird der Bauschritt auf- oder zugeklappt, zeichnet die Vorschau neu (aufgerufen von renderKette)
 let schnittOffen=null;
-function schnittPruefen(){ const k=state.kette, x=k.glieder.find(g=>g.id===k.wahl), neu=state.schritt==="anpassen"&&x&&["abziehen","einlegen"].includes(x.op)?x.id:null; if(neu!==schnittOffen){ schnittOffen=neu; schedule(); } }
+function schnittPruefen(){ const k=state.kette, x=k.glieder.find(g=>g.id===k.wahl), neu=state.schritt==="anpassen"&&x&&["abziehen","einlegen"].includes(x.op)?x.id:null; if(neu!==schnittOffen){ schnittOffen=neu; schnittAus=false; schedule(); } }
+/* Prompt 226: Ausschnitt oder Fingermulde ausblenden, um sich das fertige Loch anzusehen. Beim Öffnen eines Bauschritts ist die Form
+   immer zu sehen; ausgeblendet bleibt sie, solange er offen ist – auch beim Verstellen der Regler. */
+let schnittAus=false;
+function schnittSchalten(){ const k=$("schnittKnopf"), w=$("legendSchnittText").textContent; for(const o of group.children) if(o.userData.schnitt) o.visible=!schnittAus;
+  $("legendSchnitt").hidden=schnittAus; k.hidden=false; const tun=schnittAus?"einblenden":"ausblenden"; k.textContent=matchMedia("(max-width:374px)").matches?tun[0].toUpperCase()+tun.slice(1):`${w} ${tun}`; k.setAttribute("aria-label",`${w} ${tun}`);   /* kleinstes Handy: kurz, sonst verdeckt der Knopf das Teil */ k.setAttribute("aria-pressed",String(!schnittAus)); }
+$("schnittKnopf")?.addEventListener("click",()=>{ schnittAus=!schnittAus; schnittSchalten(); draw(); });
 function schnittZeigen(schnitte){
   const k=state.kette, x=k.glieder.find(g=>g.id===k.wahl), finger=x&&x.op==="einlegen", S=state.schritt==="anpassen"&&x&&(finger||x.op==="abziehen")?(schnitte||[]).filter(g=>g.id===x.id):[];
   if(!renderer||!S.length) return;
-  const ton=finger?"--finger":"--ghost", farbe=new THREE.Color(cssColor(ton)), dazu=(o,n)=>{ o.renderOrder=n; group.add(o); };
+  const ton=finger?"--finger":"--ghost", farbe=new THREE.Color(cssColor(ton)), dazu=(o,n)=>{ o.renderOrder=n; o.userData.schnitt=true; group.add(o); };
   /* Prompt 222: ohne Kantenlinien. Damit die Form räumlich bleibt, ist jede Seite je nach Richtung etwas heller oder dunkler. */
   const flaeche=op=>new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:op,depthWrite:false,depthTest:false}), hell=!finger&&farbe.r>0.4;
   const toenen=G=>{ const n=G.getAttribute("normal"), c=new Float32Array(n.count*3); for(let i=0;i<n.count;i++){ const l=0.55*Math.max(0,n.getZ(i))+0.28*Math.abs(n.getX(i)), f=farbe.clone(); if(hell) f.multiplyScalar(0.55+0.8*l); else f.lerp(new THREE.Color(0xffffff),0.3*l); f.toArray(c,3*i); } G.setAttribute("color",new THREE.BufferAttribute(c,3)); return G; };
@@ -208,8 +214,8 @@ function schnittZeigen(schnitte){
       for(const [cx,cy,n] of ecken){ if(n===undefined){ P.push(new THREE.Vector2(cx,cy)); continue; } for(let i=0;i<=5;i++){ const q=(n+i/5)*Math.PI/2; P.push(new THREE.Vector2(cx+r*Math.cos(q),cy+r*Math.sin(q))); } }
       const G=new THREE.ExtrudeGeometry(new THREE.Shape(P),{depth:t,bevelEnabled:false}); G.translate(0,0,-t/2); legen(G);
       dazu(new THREE.Mesh(toenen(G),flaeche(0.5)),4); } }
-  $("legendSchnitt").hidden=false; $("legendSchnittText").textContent=finger?"Fingermulde":"Ausschnitt"; $("legendSchnitt").style.setProperty("--ton",finger?"var(--finger)":"inherit"); $("legendSchnittPunkt").style.background=`color-mix(in srgb,var(${ton}) 60%,var(--bed))`; $("schnittHinweis").hidden=finger||!S.every(g=>g.nichts);
-  draw();
+  $("legendSchnittText").textContent=finger?"Fingermulde":"Ausschnitt"; $("legendSchnitt").style.setProperty("--ton",finger?"var(--finger)":"inherit"); $("legendSchnittPunkt").style.background=`color-mix(in srgb,var(${ton}) 60%,var(--bed))`; $("schnittHinweis").hidden=finger||!S.every(g=>g.nichts);
+  schnittSchalten(); draw();
 }
 
 /* Fit the Space: ein geladenes Netz allein zeigen – grün, wenn es das Bauteil ist, grau als Gegenstand.

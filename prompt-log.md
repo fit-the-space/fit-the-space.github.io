@@ -6435,3 +6435,21 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Screenshot:** vorher prompt-log-bilder/224-nachher.png, nachher prompt-log-bilder/225-nachher.png
 
 **Commit-Nachricht:** Prompt 225: Ausschnitt ragt weiter heraus
+
+## Prompt 226 – Ausschnitt und Fingermulde ausblenden (19.12.2026)
+
+**Prompt:**
+> Und sowohl bei Fingermulde als auch bei Mulde generell und Bohrung müsste es die Option geben, im Bildschirm, also im 3D-Bildschirm, dass man das wieder ausschalten kann. Zuerst soll es auf jeden Fall angeschaltet sein, aber damit man sich das Loch oder die Mulde anschauen kann, muss man das Objekt wieder ausschalten können. Und die Fingermulde sollte eine andere Farbe haben. Blau passt überhaupt nicht in dieses Farbkonzept.
+
+**Was sich geändert hat:**
+- In der 3D-Ansicht gibt es den Knopf „Ausschnitt ausblenden“, beim Einlegen „Fingermulde ausblenden“. Danach sieht man das fertige Loch; derselbe Knopf blendet die Form wieder ein.
+- Beim Öffnen des Bauschritts ist die Form immer eingeblendet. Ausgeblendet bleibt sie auch beim Verstellen der Regler.
+- Farbe der Fingermulde: vier Varianten gezeigt (Gelb, Weiß, Hellgrün, Orange), die Wahl steht noch aus; bis dahin bleibt Blau.
+
+**Geprüft:** Bohrung, Mulde, Kanal und Fingermulde, Bauschritt zu und wieder auf, Regler, Export; Laptop, 900, 390 und 320 Pixel breit, hell und dunkel. Kein echtes Handy.
+
+**Betroffene Dateien:** js/ui/vorschau3d.js, index.html, css/style.css, docs/wortliste.md, Testseiten (Version 226)
+
+**Screenshot:** prompt-log-bilder/226-nachher.png, prompt-log-bilder/226-farbvarianten.png
+
+**Commit-Nachricht:** Prompt 226: Ausschnitt und Fingermulde ausblenden
