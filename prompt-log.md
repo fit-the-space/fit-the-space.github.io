@@ -5194,3 +5194,25 @@ Der Vermittler bleibt unverändert, ein neues Hochladen zu Cloudflare ist nicht 
 **Dateien:** js/ui/kette-liste.js, js/main.js, index.html, manifest.webmanifest, tests/umriss-test.html, tests/vermittler-test.html (v=184), prompt-log.md
 
 **Commit-Nachricht:** Prompt 184: Titel der Bauschritte beim Tippen nachführen
+
+## Prompt 185 – „von dir“ bei selbst gewählten Grundkörpern (19.12.2026)
+
+**Prompts:**
+> Ja, Punkt 8
+
+(Punkt 8 aus dem Fehlerbericht von Prompt 178: Köcher, Konsole, Leiste und Schild selbst gewählt, trotzdem steht bei „Maße“ „vom Chat“; beim Adapter richtig „von dir“.)
+
+**Ursache:** Die Karte „Maße“ wird nur einmal angelegt. Wählt man danach selbst einen anderen Grundkörper, bleibt sie mit ihrer alten Herkunft stehen. Im Testdurchlauf kam vorher die Schale vom Chat, deshalb hieß es bei den Haltern weiter „vom Chat“. Der Adapter bekommt eigene Karten (Querschnitt A und B), dort stimmte es.
+
+**Änderung:** js/kette/kette.js, grundWaehlen: Bleibt die Karte „Maße“ beim Wechsel zu einem anderen Grundkörper stehen, bekommt sie die Herkunft dessen, der gewählt hat. Wählt man denselben Grundkörper noch einmal, ändert sich nichts.
+
+**Geprüft:**
+- Laptop 1280 × 800 hell: Schale per echtem Chat („Eine flache Schale für Schmuck“), danach Köcher selbst gewählt. Maße, Köcher und Befestigung stehen auf „von dir“.
+- Handy 390 × 844 dunkel: Schale vom Chat, danach Konsole selbst gewählt. Alle drei Zeilen stehen auf „von dir“, kein seitliches Scrollen.
+- Keine Fehler in der Konsole.
+
+**Bilder:** 185-koecher-von-dir-laptop.jpg
+
+**Dateien:** js/kette/kette.js, index.html, manifest.webmanifest, tests/umriss-test.html, tests/vermittler-test.html (v=185), prompt-log.md
+
+**Commit-Nachricht:** Prompt 185: „von dir“ bei selbst gewählten Grundkörpern

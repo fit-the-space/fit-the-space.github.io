@@ -51,7 +51,9 @@ function grundWaehlen(b,h="du"){
   k.glieder=k.glieder.filter(x=>x===g||!KG(x)||!KG(x).nurFuer||KG(x).nurFuer.includes(b));
   for(const [zb,Z] of Object.entries(KAT_B)) if(Z.pflicht&&Z.nurFuer.includes(b)&&!hatZusatz(k,zb)) k.glieder.push({id:"g"+(++k.n),b:zb,h});
   // Maße nur, wenn der Grundkörper welche hat (der Halter um den Gegenstand nimmt sie aus dem Netz)
-  if(B.masse&&B.masse.length){ if(!k.eingaben.some(e=>e.art==="masse")) k.eingaben.push({id:"e"+(++k.n),art:"masse",h}); }
+  // Prompt 185: Bleibt die Karte „Maße“ beim Wechsel zu einem anderen Grundkörper stehen, gehört sie jetzt zu dem, der gewählt hat
+  // (vorher stand beim selbst gewählten Köcher noch „vom Chat“ von der Schale davor)
+  if(B.masse&&B.masse.length){ const m=k.eingaben.find(e=>e.art==="masse"); if(!m) k.eingaben.push({id:"e"+(++k.n),art:"masse",h}); else if(!alt||alt.b!==b) m.h=h; }
   else k.eingaben=k.eingaben.filter(e=>e.art!=="masse");
   // Übergang: zwei Querschnitte (A unten, B oben) als Eingaben
   if(B.querschnitte){ for(const s of Object.keys(B.querschnitte)) if(!k.eingaben.some(e=>e.art==="querschnitt"&&e.seite===s)) k.eingaben.push({id:"e"+(++k.n),art:"querschnitt",seite:s,h}); }
