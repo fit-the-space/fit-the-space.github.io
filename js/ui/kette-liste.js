@@ -177,8 +177,6 @@ function gliedZeile(e,nr,voll,pk){
       body.appendChild(akt);
       if(KG(e)&&KG(e).hint){ const [ib,ip]=infoKnopf(KG(e).name,KG(e).hint+(e.b==="stapelrand"&&!felderVon(e).length&&!gliedParams(e)?" Beides ist fest eingestellt, damit gleich große Boxen sicher ineinander greifen.":""),"glied-"+(e.op||e.b)); akt.appendChild(ib); body.appendChild(ip); }
     } else if(e.art==="normteil") body.appendChild(normteilFelder(e));
-    // Zusätze stehen schon auf der Maße-Karte darüber; nur ohne sie (z. B. Halter um den Gegenstand) hier
-    if(!istEingabe&&!e.op&&KAT_B[e.b].art==="grundkoerper"&&!k.eingaben.some(x=>x.art==="masse")) body.appendChild(zusatzSchalter());
     if(e.op||(!istEingabe&&gliedParams(e))){ const ob=document.createElement("div"); ob.className="felder"; opFelderZeichnen(ob,e); body.appendChild(ob); }
     // Bohrung vergrößern: Liste der angeklickten Bohrungen, jede mit ✕
     if(e.op==="bohrung"||e.op==="grundformen"){ const L=(e.p&&e.p.bohrungen)||[]; e.p=e.p||{};
@@ -196,17 +194,18 @@ function gliedZeile(e,nr,voll,pk){
   return li;
 }
 
-/* Zusätze direkt am Grundkörper ein- und ausschalten (z. B. „Stapelbar“), ohne den Katalog zu öffnen.
-   Schaltet das Glied in der Kette ein oder aus – gleiche Wirkung wie „+ Operation“ bzw. „✕“. */
-const SCHALTER_NAME={stapelrand:"Stapelbar (Stapelrand)",deckel:"Mit Deckel",beschriftung:"Beschriftung"};
+/* Zusätze auf der Maße-Karte ein- und ausschalten; schaltet das Glied in der Kette ein oder aus.
+   Prompt 206: Zusätze stehen nur noch hier, mit denselben Namen wie bei den Bauschritten. Unter „+ Bauschritt hinzufügen“ gibt es sie
+   nur, wenn keine Maße-Karte da ist (geladenes Modell, Normteil). */
+const zusatzBeiMassen=k=>!!grundVon(k)&&k.eingaben.some(x=>x.art==="masse");
 function zusatzSchalter(){
   const k=state.kette, g=grundVon(k), w=document.createElement("div"); w.className="zusatz-schalter"; if(!g) return w;
   if(!Object.values(KAT_B).some(Z=>Z.art==="zusatz"&&Z.bereit&&!Z.pflicht&&(Z.nurFuer||[]).includes(g.b))) return w;   // z. B. Übergang: keine Zusätze
-  const t=document.createElement("span"); t.className="seg-label"; t.textContent="Zusätze"; w.append(...mitInfo(t,"Zusätze",BOX_GRUND.includes(g.b)?"Stapelbar: Ein Fuß unten greift in die Box darunter. Nur so lassen sich Boxen später im Kasten stapeln.":""));
+  const t=document.createElement("span"); t.className="seg-label"; t.textContent="Zusätze"; w.append(...mitInfo(t,"Zusätze",BOX_GRUND.includes(g.b)?"Stapelrand: Ein Fuß unten greift in die Box darunter. Nur so lassen sich Boxen später im Kasten stapeln.":""));
   const chips=document.createElement("div"); chips.className="chips";
   for(const [id,Z] of Object.entries(KAT_B)){ if(Z.art!=="zusatz"||!Z.bereit||Z.pflicht||!Z.nurFuer.includes(g.b)) continue;
     const an=hatZusatz(k,id), b=document.createElement("button"); b.type="button"; b.className="chip"; b.setAttribute("aria-pressed",String(an)); b.title=Z.hint;
-    b.innerHTML=symbol(id); const s=document.createElement("span"); s.textContent=(an?"✓ ":"")+(SCHALTER_NAME[id]||Z.name); b.appendChild(s);
+    b.innerHTML=symbol(id); const s=document.createElement("span"); s.textContent=(an?"✓ ":"")+Z.name; b.appendChild(s);
     b.addEventListener("click",()=>{ const wahl=k.wahl; if(an) gliedEntfernen(k.glieder.find(x=>x.b===id).id); else zusatzHinzufuegen(id); k.wahl=wahl;
       // Prompt 196: Eine neue Beschriftung braucht einen Text – den Bauschritt gleich öffnen und zum Textfeld führen
       const neu=!an&&id==="beschriftung"&&k.glieder.find(x=>x.b===id); if(neu) k.wahl=neu.id;
@@ -233,7 +232,7 @@ function katalogZeichnen(){
   if(!g&&!netzEingabe(k)) gruppen.push(["Grundkörper wählen",LAGE_GRUND.mass.filter(id=>KAT_B[id].bereit).map(id=>[id,KAT_B[id],"grund"])]);
   const zus=Object.entries(KAT_B).filter(([id,Z])=>Z.art==="zusatz"&&Z.bereit&&!Z.pflicht&&!hatZusatz(k,id)&&
     (g?Z.nurFuer&&Z.nurFuer.includes(g.b):netzModell&&Z.auchNetz&&netzPasst(id).ok));
-  gruppen.push(["Zusätze",zus.map(([id,Z])=>[id,Z,"zusatz"])]);
+  const oben=zusatzBeiMassen(k); if(!oben) gruppen.push(["Zusätze",zus.map(([id,Z])=>[id,Z,"zusatz"])]);
   const ops=Object.entries(KATALOG.operationen).filter(([id,O])=>O.bereit&&!O.erzeugt&&!opMoeglich(id)&&!k.glieder.some(x=>x.op===id)&&!["einlegen","gegenstueck","fach","lose","grundformen"].includes(id));
   // Prompt 173: „Grundformen finden“ ändert das Teil nicht (zeigt nur, was erkannt wird) – kein Bauschritt zum Hinzufügen
   gruppen.push(["Bauschritte",ops.map(([id,O])=>[id,O,"op"])]);   /* Prompt 157: wie die Überschrift in der Liste */
@@ -248,7 +247,8 @@ function katalogZeichnen(){
       b.addEventListener("click",()=>{ katalogOffen=false; if(art==="op"&&id==="vereinigen"&&netzModell) fussUnterModell(); else if(art==="op") opHinzufuegen(id); else if(art==="grund") grundWaehlen(id); else zusatzHinzufuegen(id); });
       w.appendChild(b); }
     box.appendChild(w); }
-  if(leer){ const p=document.createElement("p"); p.className="hint"; p.textContent="Für dieses Teil gibt es im Moment keine weiteren Ergänzungen."; box.appendChild(p); }
+  if(leer){ const p=document.createElement("p"); p.className="hint"; p.textContent="Für dieses Teil gibt es im Moment keine weiteren Bauschritte."; box.appendChild(p); }
+  if(oben&&zus.length){ const N=zus.map(([,Z])=>Z.name), p=document.createElement("p"); p.className="hint"; p.textContent=`${N.length>1?N.slice(0,-1).join(", ")+" und "+N[N.length-1]+" stehen":N[0]+" steht"} oben bei „Maße“.`; box.appendChild(p); }
   /* Prompt 170: Warum etwas bei diesem Modell fehlt (vorher in der Modell-Karte), zugeklappt */
   const E=netzModell&&(netzDaten(netzEingabe(k))||{}).einordnung;
   if(E){ const nicht=["stapelrand","deckel","strecken","aussparung","bohrung"].filter(id=>E[id]&&!E[id].ok&&!k.glieder.some(x=>x.op===id||x.b===id));

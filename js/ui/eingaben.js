@@ -39,7 +39,7 @@ function eingabenZeichnen(box){
     if(g&&g.b==="wandplatte"&&hatZusatz(k,"beschriftung")){ const f=document.createElement("div"); f.className="felder"; felderZeichnen(f,felderAus(["text"])); c.appendChild(f); }   // Schild: Text gleich hier ändern (Prompt 65)
     if(!auto){ const f=document.createElement("div"); f.className="felder"; felderZeichnen(f,felderVon(e)); c.appendChild(f); }
     if(qs&&state.v[state.type][e.seite+"Form"]==="scan") c.appendChild(scanBlock(e.seite));   // Querschnitt aus dem Scan
-    // Zusätze wie „Stapelbar“ schon hier festlegen (nicht erst in der Anordnung)
+    // Zusätze (Deckel, Stapelrand, Beschriftung) stehen nur hier (Prompt 206)
     c.appendChild(zusatzSchalter()); c.append(...grenzen);
     box.appendChild(c);
   }

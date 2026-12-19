@@ -17,7 +17,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Eingaben** | Gruppe im Bauplan: Maße, Gegenstand, Modell, Querschnitt, Normteil | – |
 | **Bauschritt** | ein Eintrag im Bauplan, der das Teil formt (Grundkörper, Zusatz, Unterteilen, Mulde …); Gruppe „Bauschritte“; neue über „+ Bauschritt hinzufügen“ am Ende der Gruppe (ohne Grundkörper: „+ Grundkörper wählen“) | Arbeitsschritt, Operation, Glied, Baustein, „+ Ergänzen“ |
 | **Grundkörper** | die Grundform: Box, Schale, Köcher, Konsole, Leiste, Schild, Adapter, Fuß | – |
-| **Zusatz** | was zum Grundkörper dazukommt: Deckel, Stapelbar (Stapelrand), Befestigung, Beschriftung | Baustein |
+| **Zusatz** | was zum Grundkörper dazukommt: Deckel, Stapelrand, Befestigung, Beschriftung; Knöpfe nur bei „Maße“, ohne Maße-Karte unter „+ Bauschritt hinzufügen“ (Prompt 206) | Baustein |
 | **Box** | das gedruckte Behältnis („In einer Box einlegen“, „Größe der Box“) | Kiste (für das gedruckte Teil) |
 | **Kasten** | der Ort, in dem Boxen stehen („Im Kasten“) | – |
 | **Schublade, Kiste, Regalfach** | nur als echte Orte, als Beispiel („z. B. einer Schublade, Kiste oder eines Regalfachs“) | für das gedruckte Teil |

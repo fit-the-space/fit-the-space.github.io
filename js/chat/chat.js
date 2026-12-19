@@ -193,7 +193,7 @@ function vorschlagUebernehmen(d){
   { const v=state.v[state.type], o=JSON.parse(vorher), vo=o.v[o.type]||{};
     if(v&&v.stack&&hatZusatz(state.kette,"deckel")&&(v.lid==="steck"||ketteHinweis)){ v.lid=v.lid==="steck"?"einlege":v.lid;
       const warSteck=o.kette.glieder.some(x=>x.b==="deckel")&&!vo.stack&&vo.lid==="steck";
-      ketteHinweis=warSteck?"Stapelbar geht nicht mit einem Steckdeckel. Der Deckel ist jetzt ein Einlegedeckel, ein Schiebedeckel geht auch. „Rückgängig“ holt den Steckdeckel zurück.":"Stapelbar geht nicht mit einem Steckdeckel. Der Deckel ist deshalb ein Einlegedeckel, ein Schiebedeckel geht auch."; } }
+      ketteHinweis=warSteck?"Ein Stapelrand geht nicht mit einem Steckdeckel. Der Deckel ist jetzt ein Einlegedeckel, ein Schiebedeckel geht auch. „Rückgängig“ holt den Steckdeckel zurück.":"Ein Stapelrand geht nicht mit einem Steckdeckel. Der Deckel ist deshalb ein Einlegedeckel, ein Schiebedeckel geht auch."; } }
   // Adapter mit Scans: Fehlt der Querschnitt, kommen die Anschlüsse aus dem Scan (Laden im Schritt Anpassen)
   if((d.fehlt||[]).includes("querschnitt")&&state.type==="adapter"){ const v=state.v.adapter; for(const s of ["a","b"]) if(!v[s+"Scan"]) v[s+"Form"]="scan"; }
   // Neu übernommene Glieder kurz grün umrandet (bei reduzierter Bewegung bis zur nächsten Aktion)

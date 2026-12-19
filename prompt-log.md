@@ -5930,3 +5930,26 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Dateien:** css/style.css, js/chat/chat.js, js/ui/schritte.js, index.html, docs/wortliste.md, docs/designpruefung.md, Versionsnummer 205
 
 **Commit-Nachricht:** Prompt 205: Neu beginnen zurück in die Leiste, Chat kompakt
+
+
+## Prompt 206 – Zusätze nur noch an einer Stelle (19.12.2026)
+
+**Prompts:**
+> Ja, Varianten für die doppelten Zusätze zeigen
+
+> a
+
+**Entscheidung:** Drei Varianten standen zur Wahl (A: nur bei „Maße“, B: nur unter „+ Bauschritt hinzufügen“, C: eigener Abschnitt „Zusätze“). Lioba hat A gewählt. Das setzt die Regel aus Prompt 170 („nur einmal“) auch hier um.
+
+**Was sich geändert hat** (Punkt 4 der Designprüfung):
+- Deckel, Stapelrand und Beschriftung stehen nur noch bei „Maße“. Unter „+ Bauschritt hinzufügen“ sagt eine Zeile, dass sie dort zu finden sind.
+- Die Namen sind überall gleich: „Deckel“ statt „Mit Deckel“, „Stapelrand“ statt „Stapelbar (Stapelrand)“. Auch die Hinweise beim Stapeln im Kasten verweisen jetzt auf „Maße“.
+- Bei einem geladenen Modell gibt es keine Maße-Karte, dort bleiben die Zusätze unter „+ Bauschritt hinzufügen“.
+
+**Getestet:** Box, Schale, Köcher, Konsole, Leiste, Schild und Adapter; eine geladene offene Box und ein voller Würfel als STL (beim Würfel gibt es keinen Deckel); Deckel und Stapelrand ein- und ausschalten, Beschriftung hinzufügen; Laptop hell, Handy 390 × 844 dunkel; keine Fehler in der Konsole. Nicht getestet: echtes Handy, Safari.
+
+**Bilder:** 206-zusaetze-varianten.png, 206-zusaetze.png
+
+**Dateien:** js/ui/kette-liste.js, js/ui/eingaben.js, js/ui/anordnung.js, js/kette/kette.js, js/chat/chat.js, js/boxen/deckelbox.js, docs/wortliste.md, docs/designpruefung.md, Versionsnummer 206
+
+**Commit-Nachricht:** Prompt 206: Zusätze nur noch bei Maße

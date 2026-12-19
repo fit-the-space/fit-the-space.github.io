@@ -44,7 +44,7 @@ function ketteAnwenden(std){
   // Steckdeckel ist nicht stapelbar (Regel aus Fill the Space). Prompt 190: nicht mehr still umstellen, sondern sagen, was passiert ist
   // Prompt 196: Nur wenn gerade „Stapelbar“ zu einem vorhandenen Steckdeckel kam, holt „Rückgängig“ den Steckdeckel zurück
   if(v.stack&&v.lid==="steck"){ v.lid="einlege"; if(hatZusatz(k,"deckel")){ const neuDeckel=(k.glieder.find(x=>x.id===k.wahl)||{}).b!=="stapelrand";
-    ketteHinweis=neuDeckel?"Stapelbar geht nicht mit einem Steckdeckel. Der Deckel ist deshalb ein Einlegedeckel, ein Schiebedeckel geht auch.":"Stapelbar geht nicht mit einem Steckdeckel. Der Deckel ist jetzt ein Einlegedeckel, ein Schiebedeckel geht auch. „Rückgängig“ holt den Steckdeckel zurück."; } }
+    ketteHinweis=neuDeckel?"Ein Stapelrand geht nicht mit einem Steckdeckel. Der Deckel ist deshalb ein Einlegedeckel, ein Schiebedeckel geht auch.":"Ein Stapelrand geht nicht mit einem Steckdeckel. Der Deckel ist jetzt ein Einlegedeckel, ein Schiebedeckel geht auch. „Rückgängig“ holt den Steckdeckel zurück."; } }
   renderAll();
 }
 
