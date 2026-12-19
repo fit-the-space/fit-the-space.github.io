@@ -33,11 +33,20 @@ function zahlHinweisZeigen(){
 // Für alle Zahlenfelder: beim Tippen Hinweis weg, beim Verlassen (change) prüfen; uebernehmen(wert) setzt den korrigierten Wert
 /* Prompt 192: bau = Maß, das auf das Druckbett muss. Wird es auf die Feldgrenze gesetzt (z. B. 400 mm) und ist auch das zu groß
    für den Drucker, klang „Höchstens 400 mm“ wie erlaubt – direkt neben „Länge zu groß: max. 220 mm“. Dann ein Satz, der beides sagt. */
+/* Prompt 217: Beim Tippen zeichnet die App die Felder manchmal neu (Grenzen der Regler hängen von den Maßen ab). Dabei stand im Feld
+   plötzlich das Minimum, und die nächste Ziffer hängte sich daran: aus „150“ wurde 300 oder 400. tippFeld merkt sich, was gerade getippt
+   ist, und setzt genau das wieder ein. Unter dem Minimum rechnet die App erst beim Verlassen. basis: Regler (z. B. Eckenradius), die
+   ein Zwischenstand wie „15“ kleiner machen würde, bekommen mit der nächsten Ziffer ihren Wert zurück. */
+let tippFeld=null, felderNeu=false;   // {id, roh, basis}
+function tippMerken(i,v){ const T=HALTERUNGEN[state.type], R=T?T.fields.filter(f=>f.c==="range"&&typeof f.min==="function"):[];
+  if(!tippFeld||tippFeld.id!==i.id) tippFeld={id:i.id,basis:{...v}}; else for(const f of R){ const fk=f.follow==="@wand"?T.wall:f.follow, b=tippFeld.basis; if(!(fk&&b[f.k]===b[fk])) v[f.k]=b[f.k]; }
+  tippFeld.roh=i.value; }
 function zahlFeld(i,{alt,min,max,u="mm",ganz=false,uebernehmen,bau=null}){
   i.addEventListener("input",()=>{ if(zahlHinweis&&zahlHinweis.id===i.id){ zahlHinweis=null; zahlHinweisZeigen(); } });
-  i.addEventListener("change",()=>{ const k=zahlKorrigiert(i.value,alt(),min,max,u,ganz), g=bau&&bauGrenze(bau);
+  const fertig=()=>{ if(felderNeu) return; tippFeld=null; const k=zahlKorrigiert(i.value,alt(),min,max,u,ganz), g=bau&&bauGrenze(bau);
     if(k.grund&&g&&k.wert===max&&max>g) k.grund=`Mehr als ${zahlText(max,u)} rechnet die App nicht – auf ${zahlText(max,u)} gesetzt. Für deinen Drucker ist auch das zu groß, siehe gelben Hinweis.`;
-    i.value=String(Math.round(k.wert*10)/10); zahlHinweisSetzen(i,k.grund); uebernehmen(k.wert); });
+    i.value=String(Math.round(k.wert*10)/10); zahlHinweisSetzen(i,k.grund); uebernehmen(k.wert); };
+  i.addEventListener("change",fertig); i.addEventListener("blur",()=>{ if(tippFeld&&tippFeld.id===i.id) fertig(); });   // nach dem Neuzeichnen meldet der Browser kein change
   i.addEventListener("keydown",ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); i.blur(); } });
 }
 function felderZeichnen(box,felder){
@@ -92,9 +101,9 @@ function felderZeichnen(box,felder){
     if(f.row){ if(f.show&&!f.show(v)) continue; if(f.l){ const h=document.createElement("span"); h.className="seg-label"; h.textContent=typeof f.l==="function"?f.l(v):f.l; box.appendChild(h); }
       const r=document.createElement("div"); r.className="nums"+(f.row.filter(c=>!c.show||c.show(v)).length===2?" two":"");
       f.row.forEach(c=>{ if(c.show&&!c.show(v)) return; const l=document.createElement("label"); l.className="num"; const u=c.u??"mm"; l.textContent=c.lab?c.lab(v):c.l;
-        const i=document.createElement("input"); i.type="number"; i.id=`f-${state.type}-${c.k}`; i.min=c.min; i.max=c.max; i.step=c.step||0.5; i.value=v[c.k]; i.inputMode="decimal";
+        const i=document.createElement("input"); i.type="number"; i.id=`f-${state.type}-${c.k}`; i.min=c.min; i.max=c.max; i.step=c.step||0.5; i.value=tippFeld&&tippFeld.id===i.id?tippFeld.roh:v[c.k]; i.inputMode="decimal";
         const ganz=u===""&&c.step===1;   /* Anzahlen (Fächer, Löcher) nur ganz */
-        i.addEventListener("input",()=>{ const x=parseFloat(i.value); if(isFinite(x)&&x>0){ const y=Math.min(c.max,Math.max(c.min,x)); v[c.k]=ganz?Math.round(y):y; feldGeaendert(c.k); schedule(); } });
+        i.addEventListener("input",()=>{ const x=parseFloat(i.value); if(isFinite(x)&&x>=c.min){ tippMerken(i,v); const y=Math.min(c.max,x); v[c.k]=ganz?Math.round(y):y; feldGeaendert(c.k); schedule(); } });
         zahlFeld(i,{alt:()=>v[c.k],min:c.min,max:c.max,u,ganz,bau:c.k,uebernehmen:w=>{ if(v[c.k]!==w){ v[c.k]=w; feldGeaendert(c.k); schedule(); } }});
         const w=document.createElement("span"); w.className="inp"; if(u) w.dataset.u=u; w.appendChild(i); l.appendChild(w); r.appendChild(l);
         if(bauGrenze(c.k)!=null) l.dataset.mass=c.k; });
@@ -126,8 +135,8 @@ function massWarnung(){
 // Felder neu zeichnen, ohne den Fokus zu verlieren (beim Tippen in Feldern)
 function renderFields(){
   const focus=document.activeElement&&document.activeElement.id&&document.activeElement.closest(".panel")?document.activeElement.id:null;
-  renderKette();   // zeichnet auch die Eingaben-Karten (Prompt 40)
-  if(focus&&$(focus)) $(focus).focus();
+  felderNeu=true; try{ renderKette(); }finally{ felderNeu=false; }   // zeichnet auch die Eingaben-Karten (Prompt 40)
+  if(focus&&$(focus)) $(focus).focus(); else tippFeld=null;
   zahlHinweisZeigen();
 }
 function renderAll(){

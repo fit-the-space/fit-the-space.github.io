@@ -3,6 +3,8 @@
    Antwort des Vermittlers → Kette probeweise aufbauen → pruefeKette → übernehmen (Herkunft „vom Chat“) oder ablehnen mit
    Nennung des Glieds; dann ist alles wie vorher. Grenzen stehen in der Blase und am Glied der Kette.
    state.chat = [{von:"du"|"app", text, ort, …}] – bleibt nur im Browser. */
+let chatNr=0;   // Prompt 217: Nummer der laufenden Anfrage; nach „Neu beginnen“ zählt eine alte Antwort nicht mehr
+function chatAbbrechen(){ chatNr++; chatWartet=false; }
 let chatWartet=false, chatNeu=new Set(), chatNeuUhr=null, chatAnzahl=-1;
 const CHAT_MAX=30;
 const AUSFALL_TEXT="Der Chat ist gerade nicht erreichbar. Du kannst den Bauplan selbst zusammenstellen.";
@@ -15,8 +17,9 @@ function chatSenden(ort,feld){
   // Verlauf: die letzten Texte vor diesem Wunsch (ohne Ausfall-Hinweise)
   const verlauf=state.chat.filter(m=>!m.ausfall&&m.text).slice(-KONFIG.verlaufMax).map(m=>({von:m.von,text:m.text}));
   state.chat.push({von:"du",text,ort}); feld.value=""; feldHoehe(feld); chatWartet=true; renderChat(); speichern();
+  const nr=++chatNr;
   vermittlerFragen(text,verlauf,ort).then(r=>{
-    chatWartet=false;
+    if(nr!==chatNr) return; chatWartet=false;
     // Prompt 179: Im Schritt Anpassen ist der Text eine Änderung am bestehenden Bauplan (siehe ketteAufbauen)
     if(r.ok&&ort==="anpassen") r.d._aenderung={text,textZahlen:zahlenAus(text),alteZahlen:zahlenAus(verlauf.map(m=>m.text).join(" "))};
     const m=r.ok?antwortVerarbeiten(r.d,ort,text):{von:"app",ort,ausfall:r.art==="ausfall",text:r.art==="ausfall"?AUSFALL_TEXT:r.text,versuche:r.versuche};
@@ -30,10 +33,11 @@ function chatSenden(ort,feld){
     state.chat.push(m); if(state.chat.length>CHAT_MAX) state.chat=state.chat.slice(-CHAT_MAX);
     /* Prompt 191: Die Antwort muss man sehen – sie sagt, was übernommen wurde und was nicht ging. Bisher landete sie am Handy
        unter der Fußleiste (nach dem Sprung wurde zum Bauplan gescrollt, die Antwort stand weit darunter). Jetzt wird sie ins
-       Bild geholt; scroll-padding in style.css hält sie frei von Vorschau und Fußleiste. Am Computer bleibt der Sprung oben. */
+       Bild geholt; scroll-padding in style.css hält sie frei von Vorschau und Fußleiste. Seit Prompt 217 auch am Computer: Dort lag
+       sie nach dem Sprung ebenfalls unter dem Bildrand. */
     const antwortZeigen=()=>setTimeout(()=>{ const b=[...document.querySelectorAll(".chat-log .blase.app, .blase.app")].filter(x=>x.offsetParent).pop(); if(!b) return;
       b.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); },60);
-    if(springen){ schrittWechseln("anpassen"); if(matchMedia("(max-width: 820px)").matches) antwortZeigen(); }
+    if(springen){ schrittWechseln("anpassen"); antwortZeigen(); }
     else { renderAll(); antwortZeigen(); } speichern();
   });
 }
@@ -65,7 +69,7 @@ const verneint=(t,re)=>new RegExp(`\\b(ohne|keine?n?|nicht)\\s+(\\S+\\s+){0,2}\\
 const ZAHLWORT={ein:1,eine:1,einen:1,zwei:2,drei:3,vier:4,"fünf":5,sechs:6,sieben:7,acht:8,neun:9,zehn:10,elf:11,"zwölf":12};
 /* Prompt 105: auch „3 bauteile“, „3 teile“, „drei Behälter“; eine Zahl allein („3“) gilt ebenfalls als Stückzahl */
 const ZAHL_RE="(\\d{1,2}|eine?n?|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf)";
-const STUECK_RE=new RegExp(`(?:^|[^\\d,.])${ZAHL_RE}\\s*(?:[x×](?!\\s*\\d)|stücke?\\b|stk\\b|exemplare?\\b|(?:bau)?teile?\\b|kisten?\\b|kästen\\b|boxe?n?\\b|schalen?\\b|behälter\\b|halter\\b|schilder\\b|davon\\b|mal\\s+(?:drucken|bauen|haben)\\b)`,"i");
+const STUECK_RE=new RegExp(`(?:^|[^\\d,.a-zäöüß])(?<![x×]\\s{0,3})${ZAHL_RE}\\s*(?:(?:(?!fäch)[a-zäöüß]{3,}(?:e|en|er|es)\\s+){0,2}|)(?:[x×](?!\\s*\\d)|stücke?\\b|stk\\b|exemplare?\\b|(?:bau)?teile?\\b|kisten?\\b|kästen\\b|boxe?n?\\b|schalen?\\b|behälter\\b|halter\\b|schilder\\b|davon\\b|mal\\s+(?:drucken|bauen|haben)\\b)`,"i");
 const zahlVon=w=>{ w=w.toLowerCase(); const n=ZAHLWORT[w]||parseInt(w,10); return n>=1&&n<=KETTE_ANZAHL_MAX?n:0; };
 function stueckzahlAusText(t){
   t=String(t||""); const allein=t.match(/^\s*(\d{1,2})\s*[.!]?\s*$/); if(allein) return zahlVon(allein[1]);
@@ -73,9 +77,10 @@ function stueckzahlAusText(t){
   const kurz=new RegExp(`^\\s*(?:bau|mach|druck|gib)\\w*\\s+(?:mir\\s+)?(?:noch\\s+|bitte\\s+)?${ZAHL_RE}\\s*(?:bitte)?\\s*[.!]?\\s*$`,"i").exec(t); if(kurz) return zahlVon(kurz[1]);
   // „in 4 Teile unterteilen“ oder „4 Fächer“ ist keine Stückzahl
   const unterteilt=/unterteil|aufteil|fach|fäch|trenn/i.test(t);
-  for(const m of t.matchAll(new RegExp(STUECK_RE.source,"gi"))){ if(unterteilt&&/teil/i.test(m[0])) continue; return zahlVon(m[1]); }
+  for(const m of t.matchAll(new RegExp(STUECK_RE.source,"gi"))){ if(unterteilt&&/teil/i.test(m[0])) continue; if(/^ein/i.test(m[1])&&/(?:boxen|kisten|kästen|schalen|teile|stücke)$/i.test(m[0])) continue; return zahlVon(m[1]); }   // Prompt 217: „eine Reihe Boxen“ ist nicht eine Box
   // Prompt 107: Zahl hinter dem Wort – „anzahl der boxen 3“, „Stückzahl: 4“, „kisten 3“ (nicht „Kisten 40 mm“)
-  const nach=new RegExp(`\\b(?:anzahl|stückzahl|menge|stück|stk|boxen|kisten|kästen|bauteile|teile|schalen|exemplare)\\b[^\\d]{0,20}?${ZAHL_RE}\\b(?!\\s*(?:mm|cm|m\\b|x|×|%|grad))`,"i").exec(t);
+  const nach=new RegExp(`\\b(?:anzahl|stückzahl|menge|stück|stk|boxen|kisten|kästen|bauteile|teile|schalen|exemplare)\\b[^\\d]{0,20}?(?<![a-zäöüß])${ZAHL_RE}\\b(?!\\s*(?:mm|cm|m\\b|x|×|%|grad))`,"i").exec(t);
+  if(nach&&/^ein/i.test(nach[1])&&!/anzahl|stückzahl|menge/i.test(nach[0])) return 0;   // Prompt 217: „Boxen für meine (eine) Schublade“ ist keine Stückzahl
   if(nach&&!(unterteilt&&/teile/i.test(nach[0]))) return zahlVon(nach[1]);
   return 0; }
 /* Prompt 105: Was die Antwort des Chats verspricht („Sie sind stapelbar“, „3 Kisten“), muss auch gebaut werden. Die Stückzahl aus
@@ -200,10 +205,44 @@ function chatZuGross(){ const k=state.kette; if(!grundVon(k)||k.glieder.some(x=>
 function nochmalSenden(m){ const i=state.chat.indexOf(m), du=state.chat[i-1]; if(chatWartet||!du||du.von!=="du") return;
   const feld=$(m.ort==="anpassen"?"chatFeldAnpassen":"chatFeldWunsch"), getippt=feld.value; state.chat.splice(i-1,2);
   feld.value=du.text; chatSenden(m.ort,feld); feld.value=getippt; feldHoehe(feld); }
+/* Prompt 217: „4 Boxen für meine Schublade 40 × 30 × 6 cm“: Das Sprachmodell nahm das Maß der Schublade als Maß der Box. Die App liest
+   das Maß der Schublade selbst: {L,B,H?,rest}; rest ist der Text ohne dieses Maß (darin kann noch das Maß der Box stehen). */
+function schubladeAusText(t){ t=String(t||""); const S=/schublade|schubfach|regalfach/i.exec(t); if(!S) return null; const z="(\\d{1,4}(?:[.,]\\d+)?)", e=S.index+S[0].length;
+  const M=[...t.matchAll(new RegExp(`${z}\\s*(mm|cm)?\\s*[x×]\\s*${z}\\s*(mm|cm)?(?:\\s*[x×]\\s*${z}\\s*(mm|cm)?)?`,"gi"))];
+  const nach=M.find(m=>m.index>=e&&m.index-e<45&&!/box|schale|kiste|behälter/i.test(t.slice(e,m.index))), vor=M.find(m=>m.index<S.index&&/^\s*(?:große[nr]?\s*)?$/i.test(t.slice(m.index+m[0].length,S.index))), m=nach||vor;
+  if(m){ const f=/cm/i.test([m[2],m[4],m[6]].join(""))?10:1, n=x=>parseFloat(x.replace(",","."))*f, o={L:n(m[1]),B:n(m[3])}; if(m[5]) o.H=n(m[5]);
+    const h=!m[5]&&/(\d{1,3}(?:[.,]\d+)?)\s*(mm|cm)\s*hoch|höhe\s*(?:ist|von|:)?\s*(\d{1,3}(?:[.,]\d+)?)\s*(mm|cm)/i.exec(t.slice(m.index+m[0].length)); if(h) o.H=parseFloat((h[1]||h[3]).replace(",","."))*(/cm/i.test(h[2]||h[4])?10:1);
+    return o.L>=50&&o.B>=50?{...o,rest:t.slice(0,m.index)+" "+t.slice(m.index+m[0].length)}:null; }
+  const danach=t.slice(e), g=/box|schale|kiste|behälter/i.test(danach)?null:gegenstandMasse(danach);
+  return g&&g.B>=50&&g.T>=50?{L:g.B,B:g.T,H:g.H,rest:t.slice(0,e)}:null; }
+// Kasten auf die Schublade stellen, Boxen gleichmäßig aufteilen (mit etwas Luft) und – wenn der Kasten leer ist – gleich hineinlegen
+function schubladeFuellen(S,d,erg,ort,text){ const k=state.kette, g=grundVon(k), v=state.v[state.type]; if(!S||erg.abgelehnt||!g||!["box","schale"].includes(g.b)||!v||state.page!=="box") return;
+  const P=state.plan.box, gr=(x,a,b)=>Math.min(b,Math.max(a,x)), KL=gr(S.L,50,5000), KB=gr(S.B,50,5000), KH=S.H?gr(S.H,10,5000):0, luft=PLAN_ART.box.gap||0;
+  const eigen=/\d\s*(?:mm|cm)?\s*[x×]\s*\d/.test(S.rest), mehrere=/\b(?:boxen|kisten|kästen|schalen|behälter)\b/i.test(text); let n=stueckzahlAusText(S.rest)||(ort==="anpassen"?ketteAnzahl(k):0), a=1, b=1;
+  if(!eigen){ if(!n&&mehrere){ a=Math.ceil(KL/200); b=Math.ceil(KB/200); n=a*b; }
+    else if(n>1){ let best=null; for(let i=1;i<=n;i++){ if(n%i) continue; const w=KL/i, h=KB/(n/i), r=Math.max(w,h)/Math.min(w,h); if(!best||r<best.r-1e-9) best={i,r}; } a=best.i; b=n/a; }
+    const masse={L:Math.floor((KL-luft*(a+1))/a)-1,B:Math.floor((KB-luft*(b+1))/b)-1}; if(KH) masse.H=KH-1;
+    werteSetzen({id:g.b,werte:Object.entries(masse).map(([name,zahl])=>({name,zahl,text:""}))},erg); }
+  // Das Sprachmodell teilt manchmal zusätzlich jede Box („Unterteilen 2 × 2“ oder Fächer): Aus 4 Boxen würden 16 Stücke
+  if(!eigen&&n>1){ if(!/unterteil/i.test(text)) k.glieder=k.glieder.filter(x=>!(x.op==="unterteilen"&&x.h==="chat")); if(g.b==="box"&&!/fach|fäch/i.test(text)&&"fx" in v){ v.fx=1; v.fy=1; } }
+  n=Math.min(KETTE_ANZAHL_MAX,n||1); k.anzahl=n; P.L=KL; P.B=KB; if(KH) P.H=KH; shownArt=null; erg.uebernommen=true;
+  const leer=!P.items.length; if(leer){ P.edit=null; P.on=true; planCamera(); kettenTeileHinzufuegen(n);
+    if(matchMedia("(max-width: 820px)").matches){ P.on=false; P.sel=null; planCamera(); } }   // am Handy verdeckt der Kasten den Chat: dort bleibt das Einzelteil offen, damit man die Antwort sieht
+  const name=n>1?(g.b==="schale"?"Schalen":"Boxen"):(g.b==="schale"?"Schale":"Box");
+  d.antwort=`Der Kasten hat jetzt die Maße deiner Schublade: ${[KL,KB,...(KH?[KH]:[])].map(x=>mmDE(x)).join(" × ")} mm. ${leer?`Darin ${n>1?"stehen":"steht"}`:"Dafür habe ich gebaut:"} ${n>1?n:"eine"} ${name} mit ${n>1?"je ":""}${[v.L,v.B,v.H].map(x=>mmDE(x)).join(" × ")} mm${!eigen&&n>1?`, aufgeteilt ${a} × ${b}`:""}.${KH?"":` Die Höhe der Schublade kenne ich nicht, trag sie beim Kasten ein.`}`; }
+/* Prompt 217: „Adapter 40 auf 50 mm“: Stehen die Durchmesser im Text (oder im Vorschlag), sind es zwei Kreise mit Maßfeld – nicht
+   „Aus dem Scan“. Wer Scan oder STL schreibt, bekommt weiter den Scan. */
+function adapterVorbereiten(d,text){ const gl=((d.kette||{}).glieder||[]).find(x=>x.id==="uebergang"); if(!gl||/scan|stl/i.test(text)) return null;
+  const wert=n=>{ const w=(gl.werte||[]).find(w=>w.name===n); return w&&typeof w.zahl==="number"&&w.zahl>0?w.zahl:0; }, p=/eckig|rechteck|langloch|oval|\d\s*[x×]\s*\d/i.test(text)?null:/(\d{1,3}(?:[.,]\d+)?)\s*(mm|cm)?[^\d]{0,25}?(?:\b(?:auf|zu|und|nach|an)\b|[\/→-])[^\d]{0,25}?(\d{1,3}(?:[.,]\d+)?)\s*(mm|cm)?/i.exec(text);
+  const f=p&&/cm/i.test([p[2],p[4]].join(""))?10:1, o=p?{a:parseFloat(p[1].replace(",","."))*f,b:parseFloat(p[3].replace(",","."))*f}:wert("aB")&&wert("bB")?{a:wert("aB"),b:wert("bB")}:null; if(!o) return null;
+  d.fehlt=(d.fehlt||[]).filter(x=>x!=="querschnitt"); return {...o,ausText:!!p}; }
+function adapterSetzen(A,d,erg){ if(!A||erg.abgelehnt||state.type!=="adapter") return; const v=state.v.adapter; for(const s of ["a","b"]) if(v[s+"Form"]==="scan"&&!v[s+"Scan"]) v[s+"Form"]="kreis";
+  if(A.ausText&&!((v.aB===A.a&&v.bB===A.b)||(v.aB===A.b&&v.bB===A.a))) werteSetzen({id:"uebergang",werte:[{name:"aB",zahl:A.a,text:""},{name:"bB",zahl:A.b,text:""}]},erg);
+  if(/scan|stl|datei/i.test(d.antwort||"")) d.antwort=`Hier ist dein Adapter: unten ${mmDE(v.aB)} mm, oben ${mmDE(v.bB)} mm Durchmesser. Ob er außen drüber oder innen hinein steckt, stellst du im Schritt Anpassen ein.`; }
 function antwortVerarbeiten(d,ort,text){
   d.grenzen=(d.grenzen||[]).filter(g=>!GRENZEN_APP_PRUEFT.includes(g.grenze));
   const such=suchwunsch(d,ort); if(such) return such;
-  const vorher=bauplanStand(), hatGlieder=!!((d.kette||{}).glieder||[]).length, halter=halterNachMass(d,ort,text);
+  const vorher=bauplanStand(), hatGlieder=!!((d.kette||{}).glieder||[]).length, halter=halterNachMass(d,ort,text), adapter=adapterVorbereiten(d,text), schublade=schubladeAusText(text);
   const schild=schildVorbereiten(d), leer=!((d.kette||{}).glieder||[]).length;
   const erg=vorschlagUebernehmen(d);
   // Bei einem leeren Vorschlag (nur Antwort) hat vorschlagUebernehmen nichts gesichert – dann sichert der Abgleich selbst
@@ -211,7 +250,8 @@ function antwortVerarbeiten(d,ort,text){
   // Prompt 110: Das Sprachmodell rechnet manchmal alle Stücke zusammen und verkleinert dann die Maße („Vier Boxen mit 49 × 49 × 49 mm
   // passen nicht in den Bauraum … auf 49 × 49 × 40 mm begrenzt“). Jedes Stück wird einzeln gedruckt: genannte Maße, die in den
   // Bauraum passen, gelten wie gewünscht; eine Bauraum-Behauptung in der Antwort wird nur stehen gelassen, wenn das Teil wirklich nicht passt.
-  if(!erg.abgelehnt) bauraumNachrechnen(text,d,erg);
+  if(!erg.abgelehnt) bauraumNachrechnen(schublade?schublade.rest:text,d,erg);
+  adapterSetzen(adapter,d,erg);
   if(!erg.abgelehnt) faecherNachrechnen(text,erg);
   halterMasseSetzen(halter,d,erg);
   if(ort==="anpassen"||BEHAUPTET_RE.test(d.antwort||"")) ehrlichAntworten(d,erg,text,vorher,hatGlieder);
@@ -220,6 +260,7 @@ function antwortVerarbeiten(d,ort,text){
     d.antwort=`Gern: ${ketteAnzahl(state.kette)} × ${name}, alle gleich. Die Stückzahl kannst du unter „Ergebnis“ ändern.`; }
   if(schild&&erg.uebernommen&&/\b(Scan|STL|Netz|Modell|Datei)/i.test(d.antwort||"")){ const t=state.v.wandplatte.text;
     d.antwort=`Hier ist dein Schild${t&&t!==SCHILD_TEXT?` mit „${t}“`:""}. Text, Größe und Schrift kannst du im Schritt Anpassen ändern.`; }
+  if(hatGlieder||ort==="anpassen") schubladeFuellen(schublade,d,erg,ort,text);
   return {von:"app",ort,text:d.antwort,anbieter:d.anbieter,modell:d.modell,grenzen:d.grenzen||[],fehlt:d.fehlt||[],suchbegriff:d.suchbegriff||"",
     uebernommen:erg.uebernommen,zuGross:erg.uebernommen&&!erg.unveraendert?chatZuGross():"",unveraendert:!!erg.unveraendert,ohneStl:(grundVon(state.kette)||{}).b==="formhalter",abgelehnt:erg.abgelehnt,anzahlNeu:!!erg.anzahlNeu,abweichungen:erg.abweichungen,weggelassen:erg.weggelassen||[],versuche:d.versuche};   // versuche: nur für Test und Protokoll, nicht angezeigt
 }

@@ -89,7 +89,10 @@ function zeigePruefung(model,mesh,v,extra){
   const pk=pruefeKette(state.kette); for(const f of pk.fehler) zeilen.push([false,f.text,f.alternative,knopfKette(f)]);
   // Ergebnisse der Operationen (Strecken, Gegenstück, Unterteilen, Rand) – dort, wo sie auftreten
   for(const z of (extra||[])) zeilen.push(z);
-  if(model){
+  // Prompt 217: Es ist nichts mehr da (z. B. „Dicker oder dünner“ auf −3 bei dünnen Wänden) – dann gilt keine der anderen Prüfungen
+  const nichts=!!(model&&mesh&&!mesh.idx.length), zuDuenn=state.kette.glieder.find(x=>x.op==="versetzen"&&(opWerte(x).betrag||0)<0);
+  if(nichts) zeilen.push([false,"Vom Bauteil bleibt nichts übrig","Ein Bauschritt nimmt alles Material weg. Einen kleineren Betrag wählen oder den Bauschritt entfernen. So lässt sich das Bauteil nicht speichern.",zuDuenn?["„Dicker oder dünner“ auf 0 mm",()=>{ zuDuenn.p={...(zuDuenn.p||{}),betrag:0}; zuDuenn.h="du"; behoben(); }]:null]);
+  if(model&&!nichts){
     const wand=Math.min(...[v.t,v.tb,v.P].filter(x=>typeof x==="number"))+2*(model.versetzt||0);   // Versetzen: Wände um 2 × Betrag dicker bzw. dünner
     // Netz: am Abstandsfeld gemessen (5-%-Wert der dünnsten Stellen)
     if(model.istNetz&&model.restWand<KATALOG.wandMin);   // steht schon als Warnung am Arbeitsschritt „Aussparung ändern“

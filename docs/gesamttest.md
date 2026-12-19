@@ -22,14 +22,14 @@ Chat und Wege, Design und Bedienbarkeit. Danach hat Claude die wichtigsten Funde
 
 | Nr. | Schwere | Befund | Nachgestellt | Stelle |
 |---|---|---|---|---|
-| 1 | schwer | Maßfelder bei Köcher und Schild: „150“ in normalem Tempo tippen. Das Feld springt nach der ersten Ziffer auf das Minimum, die nächsten hängen sich an. Ergebnis 300 oder 400 mm statt 150. | ja | js/ui/formular.js:97, js/main.js:42 |
-| 2 | schwer | „Dicker oder dünner“ auf −3: Das Bauteil verschwindet ganz. Gespeichert wird eine leere STL (84 Byte), die App meldet „Gespeichert“. | ja | js/operationen/operationen.js:290–297, js/ui/export.js:150 |
-| 3 | schwer | Chat: „Boxen für meine Schublade 40 × 30 × 6 cm“ übernimmt das Maß der Schublade als Maß der Box. Der Kasten bleibt bei 500 × 400 × 200. Zweimal mit der echten KI. | teilweise | js/chat/chat.js:109–118 |
-| 4 | schwer | Chat: „meine Schublade“ wird als „eine“ gelesen, also Stückzahl 1. Aus drei Boxen wird eine (gemeldet nur als „Abweichung“). | ja | js/chat/chat.js:68 und 78 |
-| 5 | schwer | Chat: „Adapter 40 auf 50 mm“ stellt beide Anschlüsse auf „Aus dem Scan“, es gibt kein Feld für den Durchmesser. | ja | js/chat/chat.js:262 |
-| 6 | schwer | Chat am Laptop: Nach dem Sprung zu Anpassen liegt die Antwort unter dem sichtbaren Bereich. | ja | js/chat/chat.js:36 |
-| 7 | schwer | Chat: „Neu beginnen“, während die Antwort noch kommt. Die alte Antwort baut danach trotzdem ein Teil. | ja | js/chat/chat.js:18–38 |
-| 8 | schwer | Dunkelmodus: „Ohne Chat weiter“ und „Unterteilen“ sind fast weiß auf Gelb (Kontrast 1,22 zu 1). „Unterteilen“ kam erst mit Prompt 214 dazu. | ja | css/style.css:113, 361 |
+| 1 | schwer, **behoben (Prompt 217)** | Maßfelder bei Köcher und Schild: „150“ in normalem Tempo tippen. Das Feld springt nach der ersten Ziffer auf das Minimum, die nächsten hängen sich an. Ergebnis 300 oder 400 mm statt 150. | ja | js/ui/formular.js:97, js/main.js:42 |
+| 2 | schwer, **behoben (Prompt 217)** | „Dicker oder dünner“ auf −3: Das Bauteil verschwindet ganz. Gespeichert wird eine leere STL (84 Byte), die App meldet „Gespeichert“. | ja | js/operationen/operationen.js:290–297, js/ui/export.js:150 |
+| 3 | schwer, **behoben (Prompt 217)** | Chat: „Boxen für meine Schublade 40 × 30 × 6 cm“ übernimmt das Maß der Schublade als Maß der Box. Der Kasten bleibt bei 500 × 400 × 200. Zweimal mit der echten KI. | teilweise | js/chat/chat.js:109–118 |
+| 4 | schwer, **behoben (Prompt 217)** | Chat: „meine Schublade“ wird als „eine“ gelesen, also Stückzahl 1. Aus drei Boxen wird eine (gemeldet nur als „Abweichung“). | ja | js/chat/chat.js:68 und 78 |
+| 5 | schwer, **behoben (Prompt 217)** | Chat: „Adapter 40 auf 50 mm“ stellt beide Anschlüsse auf „Aus dem Scan“, es gibt kein Feld für den Durchmesser. | ja | js/chat/chat.js:262 |
+| 6 | schwer, **behoben (Prompt 217)** | Chat am Laptop: Nach dem Sprung zu Anpassen liegt die Antwort unter dem sichtbaren Bereich. | ja | js/chat/chat.js:36 |
+| 7 | schwer, **behoben (Prompt 217)** | Chat: „Neu beginnen“, während die Antwort noch kommt. Die alte Antwort baut danach trotzdem ein Teil. | ja | js/chat/chat.js:18–38 |
+| 8 | schwer, **behoben (Prompt 217)** | Dunkelmodus: „Ohne Chat weiter“ und „Unterteilen“ sind fast weiß auf Gelb (Kontrast 1,22 zu 1). „Unterteilen“ kam erst mit Prompt 214 dazu. | ja | css/style.css:113, 361 |
 | 9 | mittel | Box mit Deckel, dann „Loch oder Mulde ausschneiden“: In der Mitte entsteht kein Loch. | ja | js/operationen/operationen.js:286 |
 | 10 | mittel | Box mit Deckel, dann „Unterteilen“: Die Deckelteile stehen im Export mit den Maßen der Box. | ja | js/operationen/operationen.js:330, js/ui/export.js:30 |
 | 11 | mittel | Box mit Beschriftung, dann „Dicker“: Die Schrift verschwindet in der Wand, ohne Hinweis. | ja | js/operationen/operationen.js:291 |

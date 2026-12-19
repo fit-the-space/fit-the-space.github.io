@@ -47,7 +47,7 @@ function gemerktEintrag(t,nr,anzahl){
   const vorschau=t.kette&&!t.modellTeil&&!t.netzTeil?{mesh:current.mesh,text:current.textMesh}:null;
   return {...t,key:"merk"+nr+":"+t.key,basisKey:t.key,kette:false,gemerkt:true,info:teilInfo(t),titel:teilTitel(t),v:clone(t.v),
     eingabe:t.eingabe&&{...t.eingabe},dims:teilMasse(t),anzahl,nrn:[],neu:false,vorschau,sicher:{rezept:nr,basisKey:t.key}}; }
-function bauteilMerken(){
+function bauteilMerken(){ chatAbbrechen();
   const teile=merkbar(); if(!teile.length) return;
   const nr=Date.now().toString(36);
   if(typeof GEMERKT_REZEPTE!=="undefined") GEMERKT_REZEPTE.set(nr,clone({kette:state.kette,type:state.type,v:state.v[state.type],plan:state.plan}));
@@ -110,6 +110,7 @@ function feinesNetz(t){
     const hE=Math.max(Math.cbrt(v/30e6),Math.min(h, Math.max(0.4, Math.sqrt(2*area/400000)), m.schnitt?Math.max(0.4,m.schnitt/16):1e9, m.minWand?Math.max(0.3,m.minWand*0.45):1e9));
     mesh=simplifyMesh(snapToSurface(polygonize(x.f,bb,hE),x.f),0.01);
     if(tx) text=simplifyMesh(snapToSurface(polygonize(tx.f,tx.bb,Math.max(0.08,Math.min(0.15,tx.th/50))),tx.f),0.005); }
+  if(!mesh.idx.length) throw Object.assign(new Error("nichts"),{teil:teilTitel(t)});   // Prompt 217: keine leere Datei speichern
   const lage=druckNetz(mesh,m.dir);
   return {mesh:lage.drehen(mesh),text:text&&lage.drehen(text),lage};
 }
@@ -147,6 +148,7 @@ async function zip(dateien){
 }
 const groesse=f=>`${(f.size/1e3).toLocaleString("de-DE",{maximumFractionDigits:0})} kB`;
 const zipName=d=>`fit-the-space-${d.length}-druckbetten.zip`;
+const nichtsText=e=>`Nicht gespeichert: Von „${e.teil}“ bleibt nichts übrig. Zurück zu „Anpassen“, den Betrag bei „Dicker oder dünner“ verkleinern oder den letzten Bauschritt entfernen.`;
 async function speichernKlick(btn,t){
   const st=$("status"); btn.disabled=true;
   try{ const d=t?[await teilDatei(t,st)]:await dateienErzeugen(st);
@@ -154,7 +156,7 @@ async function speichernKlick(btn,t){
     if(d.length===1){ saveFile(d[0].name,d[0].file); st.textContent=`Gespeichert: ${d[0].name} (${groesse(d[0].file)})`; weiter("So geht es weiter: Öffne die Datei im Slicer, dem Programm deines 3D-Druckers (z. B. Bambu Studio, PrusaSlicer oder Cura)."); }
     else { const z=await zip(d), name=zipName(d); saveFile(name,z); st.textContent=`Gespeichert: ${name} (${groesse(z)})`; weiter("So geht es weiter: Entpacke die ZIP-Datei und öffne die Dateien nacheinander im Slicer, dem Programm deines 3D-Druckers (z. B. Bambu Studio, PrusaSlicer oder Cura)."); }
     if(t){ exportFertig.add(t.key); renderFormat(); } }
-  catch(e){ if(!(e&&e.message==="leer")) console.error(e); st.textContent=e&&e.message==="leer"?"Noch kein Bauteil zum Speichern.":"Speichern ist hier nicht möglich."; }
+  catch(e){ const n=e&&e.message==="nichts"; if(!n&&!(e&&e.message==="leer")) console.error(e); st.textContent=n?nichtsText(e):e&&e.message==="leer"?"Noch kein Bauteil zum Speichern.":"Speichern ist hier nicht möglich."; }
   finally{ btn.disabled=false; }
 }
 $("dl").addEventListener("click",()=>speichernKlick($("dl")));
@@ -168,7 +170,7 @@ $("teilen").addEventListener("click",async()=>{
     if(!geht){ if(d.length===1) saveFile(d[0].name,d[0].file); else saveFile(zipName(d),await zip(d));
       st.textContent="Dieser Browser kann 3D-Dateien nicht an andere Apps weitergeben (am Computer meist nicht möglich, am Handy meist schon). Die Datei wurde stattdessen gespeichert."; return; }
     await navigator.share({files,title:d.length===1?d[0].name:"Fit the Space"}); st.textContent=`Weitergegeben: ${d.map(x=>x.name).join(", ")}`; }
-  catch(e){ st.textContent=e&&e.name==="AbortError"?"Teilen abgebrochen.":e&&e.message==="leer"?"Noch kein Bauteil zum Teilen.":"Teilen hat nicht geklappt – bitte „Speichern“ nehmen."; }
+  catch(e){ st.textContent=e&&e.message==="nichts"?nichtsText(e):e&&e.name==="AbortError"?"Teilen abgebrochen.":e&&e.message==="leer"?"Noch kein Bauteil zum Teilen.":"Teilen hat nicht geklappt – bitte „Speichern“ nehmen."; }
   finally{ btn.disabled=false; }
 });
 
@@ -222,7 +224,7 @@ function exportAnsicht(){
   const r=teile.map(t=>teilInfo(t).rec).sort((x,y)=>y.walls-x.walls||y.infill-x.infill)[0]; $("outRec").textContent=r.text; $("outRecInfo").textContent=teile.length>1?"Für alle zusammen: die stärkste Empfehlung der Bauteile.":r.detail;
   // Prompt 196: Was an der Wand oder im Kasten nicht passt (z. B. Überlappung), steht auch hier
   const planW=["halterung","box"].flatMap(s=>planWarnungen(s)).map(t=>[false,t,"Zurück zu „Anpassen“ und dort an der Wand bzw. im Kasten verschieben oder ändern."]);
-  zeigePruefung(null,null,{},[...planW,...gross.map(t=>[false,`${teilTitel(t)}: ${grossText(t)}`,"Das Bauteil liegt allein auf einem Druckbett und ragt darüber hinaus. In Schritt 2 kleiner machen oder einen größeren Drucker wählen."]),
+  zeigePruefung(null,null,{},[...planW,...teile.filter(t=>!teilNetz(t).mesh.idx.length).map(t=>[false,`${teilTitel(t)}: Davon bleibt nichts übrig`,"Ein Bauschritt nimmt alles Material weg. Zurück zu „Anpassen“ und einen kleineren Betrag wählen oder den Bauschritt entfernen."]),...gross.map(t=>[false,`${teilTitel(t)}: ${grossText(t)}`,"Das Bauteil liegt allein auf einem Druckbett und ragt darüber hinaus. In Schritt 2 kleiner machen oder einen größeren Drucker wählen."]),
     ...(rb?[[true,`${rest} ${rest>1?"Bauteile":"Bauteil"} auf ${rb} Druckbett${rb>1?"en":""}${rest>1?`, mindestens ${BETT_ABSTAND} mm Abstand`:""}`,"",rb>1?`Passt auf ${rb} Druckbetten`:"Passt auf ein Druckbett"]]:[])]);
   return true;
 }

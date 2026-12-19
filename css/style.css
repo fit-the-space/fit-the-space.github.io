@@ -360,6 +360,7 @@ label.num.ueber-bauraum .inp::after{color:#111}
 .chat-status + .chat-ausfall{margin-top:8px}
 .chat-ausfall{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .chat-ausfall p{margin:0;font-size:13px;color:#111}
+.alert .btn:not(.primary){color:#111;border-color:#111}   /* Prompt 217: im dunklen Modus hell auf Gelb, unlesbar */
 .blase.warten .punkte{display:inline-flex;gap:5px;padding:4px 0}
 .blase.warten .punkte span{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:chatPunkt 1s infinite}
 .blase.warten .punkte span:nth-child(2){animation-delay:.15s}

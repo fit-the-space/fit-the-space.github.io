@@ -6215,3 +6215,32 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Screenshot:** prompt-log-bilder/216-funde.png
 
 **Commit-Nachricht:** Prompt 216: Unabhängiger Gesamttest
+
+## Prompt 217 – Die acht schweren Fehler aus dem Gesamttest (19.12.2026)
+
+**Prompt:**
+> Ja, beheben
+
+(Antwort auf die Frage, ob Claude die acht schweren Fehler beheben und veröffentlichen soll, Nr. 1–8 in docs/gesamttest.md.)
+
+**Was sich geändert hat:**
+- **Maße tippen:** „150“ bleibt auch bei langsamem Tippen 150. Unter dem Minimum rechnet die App erst, wenn man das Feld verlässt.
+- **Leere Datei:** Bleibt vom Bauteil nichts übrig, sagt die Laufende Prüfung das, mit einem Knopf zum Zurücksetzen. Gespeichert wird dann nichts.
+- **Schublade im Chat:** Die App liest das Maß der Schublade selbst, stellt den Kasten darauf ein, teilt die Boxen gleichmäßig auf und legt sie hinein.
+- **Stückzahl:** „meine Schublade“ gilt nicht mehr als „eine“. „4 gleiche Boxen“ wird als 4 gelesen.
+- **Adapter im Chat:** Genannte Durchmesser ergeben zwei Kreise mit Maßfeld. Wer Scans erwähnt, bekommt weiter „Aus dem Scan“.
+- **Antwort am Laptop:** Sie wird nach dem Sprung zu Anpassen ins Bild geholt.
+- **„Neu beginnen“ beim Warten:** Die alte Antwort wird verworfen, ein neuer Wunsch geht sofort.
+- **Dunkelmodus:** Knöpfe auf Gelb haben dunkle Schrift.
+
+**Fehler beim Testen, behoben:** Die echte KI teilte zusätzlich jede Box, aus 4 wären 16 Stücke geworden. Am Handy verdeckte der Kasten die Chat-Antwort, dort bleibt jetzt das Einzelteil offen.
+
+**Geprüft:** Nachgestellt: 23 Sätze, Tippen bei Box, Köcher, Schild und Konsole, Rückgängig, Export, Laptop und Handy. Echte KI: 4 Wünsche richtig beantwortet, 3 weitere Anfragen trafen auf eine Pause des Dienstes. Keine Konsolenfehler.
+
+**Grenzen:** Ohne Zahl („Boxen für meine Schublade“) wählt die App Boxen bis etwa 20 cm Kantenlänge. Die 30 mittleren und kleinen Befunde sind noch offen.
+
+**Betroffene Dateien:** js/chat/chat.js, js/ui/formular.js, js/ui/pruefung.js, js/ui/export.js, js/ui/schritte.js, css/style.css, docs/gesamttest.md, index.html und Testseiten (Version 217)
+
+**Screenshot:** prompt-log-bilder/217-schublade-adapter.png, 217-leer-dunkel.png
+
+**Commit-Nachricht:** Prompt 217: Acht schwere Fehler behoben
