@@ -5979,3 +5979,29 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Dateien:** js/ui/anordnung.js, js/ui/kette-liste.js, js/main.js, js/chat/chat.js, docs/wortliste.md, docs/designpruefung.md, Versionsnummer 207
 
 **Commit-Nachricht:** Prompt 207: Stückzahl zeigt die echte Anzahl im Kasten
+
+
+## Prompt 208 – Film am Handy oben, Auswahl darunter (19.12.2026)
+
+**Prompts:**
+> Ja, Varianten zeigen
+
+> Ich würde Variante C nehmen, aber bei der Queransicht würde ich nichts ändern.
+
+**Entscheidung:** Drei Varianten standen zur Wahl (A: größere Filmbilder und größerer Text, B: Liste aller Szenen, C: Film oben, „Alle Filme“ darunter). Lioba hat C gewählt. Den Vorschlag für das Handy quer (Film links, Text und Knöpfe rechts) hat Lioba abgelehnt, dort bleibt alles wie vorher. Die Auswahl in zwei Reihen aus Prompt 203 bleibt, steht jetzt aber unter dem Film.
+
+**Was sich geändert hat** (Punkt 15 der Designprüfung):
+- Am Handy hochkant steht der Film ganz oben, darunter Text und Szenenbalken, dann „Alle Filme“ mit größeren Bildern. Der leere Platz ist viel kleiner.
+- Die Auswahl springt beim Abspielen nicht, auch wenn ein Text länger ist.
+
+**Fehler beim Testen, vor dem Push behoben:** Auf 320 × 568 war die untere Reihe angeschnitten, und bei vierzeiligen Texten sprang die Auswahl um 21 px.
+
+**Getestet:** alle 37 Szenen der sechs Filme auf 320 × 568, 360 × 640, 390 × 690, 390 × 844 (dunkel), 430 × 932 und 768 × 1024; nichts verdeckt, kein Scrollen nötig; Filmwechsel, Szene antippen, Pause und „Los geht’s“; Handy quer und Laptop geöffnet, Aufbau wie vorher; keine Fehler in der Konsole. Nicht getestet: echtes Handy, Safari.
+
+**Bekannt:** Am Handy quer liegen die Szenenbalken weiter hinter der Knopfleiste (bewusst nicht geändert).
+
+**Bilder:** 208-film-varianten.png, 208-film-quer.png (nicht umgesetzt), 208-film.png
+
+**Dateien:** css/startbild.css, index.html, docs/wortliste.md, docs/designpruefung.md, Versionsnummer 208
+
+**Commit-Nachricht:** Prompt 208: Film am Handy oben, Auswahl darunter
