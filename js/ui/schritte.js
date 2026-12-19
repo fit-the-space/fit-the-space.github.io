@@ -102,7 +102,8 @@ function fussUnterModell(){
   netzAlsBauteil(); ketteMeldung="";
   if(!k.glieder.some(x=>x.op==="vereinigen")) k.glieder.push({id:"g"+(++k.n),op:"vereinigen",h:"du",p:{mit:"fuss"}});
   const x=k.glieder.find(x=>x.op==="vereinigen"); x.p={...(x.p||{}),mit:"fuss"};
-  const e=netzEingabe(k); k.wahl=e.id; eingabeZu.clear(); state.schritt="anpassen"; renderAll(); window.scrollTo({top:0,behavior:"smooth"});
+  // Prompt 198: Ist die STL schon geladen (Bauschritt hinzugefügt), den neuen Schritt öffnen wie alle anderen; sonst die Modell-Karte
+  const e=netzEingabe(k), geladen=NETZE.has(e.id); k.wahl=geladen?x.id:e.id; eingabeZu.clear(); state.schritt="anpassen"; renderAll(); if(!geladen) window.scrollTo({top:0,behavior:"smooth"});
   // Aufrecht wie in der Datei (Ausrichten würde eine hohe Figur flach hinlegen); ein schon geladenes Netz neu aufbereiten
   const war=!!e.aufrecht; e.aufrecht=true; const d=NETZE.get(e.id);
   if(d&&d.basis){ if(!war) renderAll(); }   // Prompt 96: aufrecht neu hinstellen ohne neues Laden (standAbgleichen)

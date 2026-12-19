@@ -65,15 +65,15 @@ function aussparungAnwenden(f,A,h){
   if(A.T) for(const [x,y] of [[0,0],[.25,.25],[-.25,.25],[.25,-.25],[-.25,-.25]]) if(q(x*A.nL,y*A.nB)<-.5) rest=Math.min(rest,gehe(s=>welt(x*A.nL,y*A.nB,uO?bo+s:bu-s),1));
   return {f:g,rest}; }
 
-const aussparungMass=(A,neu)=>{ const n=v=>mmDE(Math.round(v*10)/10), [l,b,t]=neu?[A.nL,A.nB,A.nT]:[A.L,A.B,A.T]; return (A.rund&&Math.abs(l-b)<.05?`Ø ${n(l)}`:`${n(l)} × ${n(b)}`)+(A.T?`, ${n(t)} tief`:""); };
+const aussparungMass=(A,neu)=>{ const n=v=>mmDE(Math.round(v*10)/10), [l,b,t]=neu?[A.nL,A.nB,A.nT]:[A.L,A.B,A.T]; return (A.rund&&Math.abs(l-b)<.05?`Ø ${n(l)} mm`:`${n(l)} × ${n(b)} mm`)+(A.T?`, ${n(t)} mm tief`:""); };   // Prompt 198: Einheit an jedem Maß („48 × 12 mm, 3,9 mm tief“)
 const aussparungGeaendert=A=>Math.abs(A.nL-A.L)+Math.abs(A.nB-A.B)+Math.abs(A.nT-A.T)>.01;
 // Woran man erkennt, dass das Modell noch dasselbe ist und gleich liegt (gedreht, skaliert, gestreckt, andere Datei)
 const netzMarke=m=>[m.idx.length/3,...netzBox(m).map(v=>Math.round(v*10)/10),...[0,1,2].map(i=>Math.round(m.pos[i]*10)/10)].map(v=>v||0).join("|");
 function aussparungenRechnen(f,m,x,h,info){ const marke=netzMarke(m); const L=(x.p&&x.p.aussparungen)||[];
   if(!L.length) info.push([true,"Aussparung ändern: In der Vorschau in die Aussparung klicken"]);
   L.forEach((A,i)=>{ if(A.netz!==marke){ info.push([false,`Aussparung ${i+1} passt nicht mehr zum Modell`,"Das Modell wurde gedreht, gestreckt, in der Größe geändert oder ausgetauscht. Aussparung mit ✕ entfernen und neu antippen."]); return; }
-    if(!aussparungGeaendert(A)){ info.push([true,`Aussparung ${i+1}: ${aussparungMass(A)} mm, unverändert`]); return; }
-    const r=aussparungAnwenden(f,A,h); f=r.f; info.restWand=Math.min(info.restWand==null?8:info.restWand,r.rest); const was=`Aussparung ${i+1}: ${aussparungMass(A)} → ${aussparungMass(A,true)} mm`;
+    if(!aussparungGeaendert(A)){ info.push([true,`Aussparung ${i+1}: ${aussparungMass(A)}, unverändert`]); return; }
+    const r=aussparungAnwenden(f,A,h); f=r.f; info.restWand=Math.min(info.restWand==null?8:info.restWand,r.rest); const was=`Aussparung ${i+1}: ${aussparungMass(A)} → ${aussparungMass(A,true)}`;
     info.push(r.rest<=0?[false,`Aussparung ${i+1} bricht durch die Wand`,`${was}. Daneben ist nicht genug Material. Kleiner machen oder das Modell zuerst mit „Strecken“ verlängern.`]
       :r.rest<KATALOG.wandMin?[false,`Aussparung ${i+1}: Wand daneben nur etwa ${mmDE(Math.round(r.rest*10)/10)} mm`,`${was}. Mindestens ${mmDE(KATALOG.wandMin)} mm sollten stehen bleiben. Etwas kleiner machen oder das Modell zuerst mit „Strecken“ verlängern.`]
       :[true,`${was}${r.rest<8?`, dünnste Wand daneben etwa ${mmDE(Math.round(r.rest*10)/10)} mm`:""}`]); });
@@ -88,7 +88,7 @@ function aussparungKlick(x,nd,P){ const mesh=nd.erg&&nd.erg.vorSdf||nd.netz; x.p
   A.netz=netzMarke(mesh); verlaufMerken(true); L.push(A); x.h="du"; ketteMeldung=""; nd.ergKey=null; renderAll(); verlaufMerken(); }
 function aussparungFelder(x){ const L=(x.p&&x.p.aussparungen)||[], w=document.createElement("div"); w.className="aussparungen";
   if(!L.length){ const p=document.createElement("p"); p.className="hint"; p.textContent="Tipp in der Vorschau auf die Innenwand oder den Boden der Aussparung. Sie muss ringsum gerade Wände haben."; w.appendChild(p); return w; }
-  L.forEach((A,i)=>{ const k=document.createElement("div"); k.className="aussparung"; const kopf=document.createElement("div"), t=document.createElement("b"), weg=document.createElement("button"); kopf.className="aussparung-kopf"; t.textContent=`Aussparung ${i+1} · war ${aussparungMass(A)} mm`;
+  L.forEach((A,i)=>{ const k=document.createElement("div"); k.className="aussparung"; const kopf=document.createElement("div"), t=document.createElement("b"), weg=document.createElement("button"); kopf.className="aussparung-kopf"; t.textContent=`Aussparung ${i+1} · war ${aussparungMass(A)}`;
     weg.type="button"; weg.className="chip"; weg.textContent="✕"; weg.setAttribute("aria-label",`Aussparung ${i+1} zurücksetzen und entfernen`); weg.addEventListener("click",()=>{ verlaufMerken(true); L.splice(i,1); renderAll(); verlaufMerken(); }); kopf.append(t,weg);
     const setze=neu=>{ verlaufMerken(true); Object.assign(A,neu); x.h="du"; renderAll(); verlaufMerken(); }, gr=(v,alt)=>Math.round(Math.max(Math.max(1,alt*.2),Math.min(alt+200,v))*10)/10;
     /* Prompt 157: Grenzen wie gr() (ein Fünftel bis 200 mm mehr als vorher), Korrektur mit Hinweis */

@@ -199,7 +199,9 @@ function renderFormat(){
       x.addEventListener("click",()=>gemerktEntfernen(t)); li.classList.add("mit-weg"); li.appendChild(x); }
     ul.appendChild(li); }
   if(fokus){ const el=[...ul.querySelectorAll("button")].find(x=>x.dataset.key===fokus); el&&el.focus({preventScroll:true}); }
-  if(!teile.length){ const li=document.createElement("li"); li.className="datei"; li.textContent=current&&current.model&&current.model.beispiel?"Noch kein Bauteil – erst in Schritt 2 die STL laden.":"Noch kein Bauteil – erst einen Grundkörper wählen."; ul.appendChild(li); }
+  // Prompt 198: Ist der Weg gewählt, fehlt aber die STL (z. B. Fuß an ein Modell), das sagen – nicht „Grundkörper wählen“
+  const ne=netzEingabe(state.kette), ohneStl=ne&&ne.rolle==="modell"&&!netzDaten(ne);
+  if(!teile.length){ const li=document.createElement("li"); li.className="datei"; li.textContent=ohneStl||current&&current.model&&current.model.beispiel?"Noch kein Bauteil – erst in Schritt 2 die STL laden.":"Noch kein Bauteil – erst einen Grundkörper wählen."; ul.appendChild(li); }
 }
 for(const b of document.querySelectorAll("#fmt button")) b.addEventListener("click",()=>{ state.format=b.dataset.fmt; schedule(); });
 for(const [id,k] of [["farbeTeil","teil"],["farbeText","text"]]){ const i=$(id); i.value=state.farben[k];
@@ -208,7 +210,7 @@ $("teileInfo").replaceWith(...mitInfo($("teileTitel"),"Deine Bauteile","Ein Klic
 
 /* Vorschau und Kennzahlen im Schritt Export: immer die gefüllten Druckbetten. false = kein Bauteil da (z. B. nur ein Gegenstand) */
 function exportAnsicht(){
-  const teile=exportTeile(); if(!teile.length) return false;
+  const teile=exportTeile(); if(!teile.length){ werteLeeren(); return false; }   // Prompt 198
   const betten=exportBetten(teile), gross=teile.filter(zuGross), n=stueckzahl(teile), b=state.bed, rest=n-stueckzahl(gross), rb=betten.filter(p=>!p.gross).length;
   showBetten(betten.map(p=>p.teile.map(q=>{ const N=teilNetz(q.t), leg=m=>aufsBett(N.lage.drehen(m),N.lage,q); return {key:q.t.key,mesh:leg(N.mesh),text:N.text&&leg(N.text),gross:p.gross}; })),b);
   let g=0,m=0; for(const t of teile){ const u=gramm(t); g+=u.g*t.anzahl; m+=u.m*t.anzahl; }

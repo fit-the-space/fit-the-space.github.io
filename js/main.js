@@ -16,12 +16,14 @@ function werteZeigen(model,rec,st){
   $("outGInfo").textContent=`${use.m.toLocaleString("de-DE",{maximumFractionDigits:1})} m ${rec.mat.kurz}`;
   $("outDir").textContent=model.dir;
 }
+// Prompt 198: Ohne Bauteil keine Zahlen vom vorigen Bauteil stehen lassen
+function werteLeeren(){ for(const id of ["outDim","outG","outDir","outRec"]) $(id).textContent="–"; $("outGInfo").textContent=$("outRecInfo").textContent=""; }
 function update(){
   const ne=netzEingabe(state.kette), nd=netzDaten(ne), ohneGrund=!grundVon(state.kette), leer=ohneGrund&&!nd;
   $("leer").hidden=!leer; $("tag").hidden=leer;
   // Prompt 176: Beim Weg „Modell ändern“ fehlt kein Grundkörper, sondern die STL
   if(leer) $("leer").textContent=ne&&ne.rolle==="modell"?"Noch kein Modell. Lade die STL bei „Modell“.":"Noch kein Bauteil. Wähle im Schritt Wunsch einen Grundkörper."; document.body.classList.toggle("ohne-grund",ohneGrund);
-  if(leer){ current=null; if(renderer){ clearGroup(); draw(); } zeigePruefung(null,null,{}); renderFormat();
+  if(leer){ current=null; werteLeeren(); if(renderer){ clearGroup(); draw(); } zeigePruefung(null,null,{}); renderFormat();
     if(state.schritt==="export"&&GEMERKT.length){ $("leer").hidden=true; exportAnsicht(); }   // nur gemerkte Bauteile (Prompt 89)
     speichern(); verlaufMerken(); return; }
   if(ohneGrund){ netzAnzeigen(ne,nd); return; }

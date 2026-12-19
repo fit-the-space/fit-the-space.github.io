@@ -133,8 +133,11 @@ function teilLaden(t){ kontoTun(`„${t.name}“ wird geladen …`,async()=>{
   /* Prompt 196: Ein Teil aus „Gegenstände“ ist kein Modell zum Ändern, sondern etwas zum Hineinlegen oder Halten. Steht schon
      ein Bauteil für einen Gegenstand im Bauplan (Box, Köcher, Halter …), kommt er dazu; sonst wird eine Box für ihn angelegt. */
   let e; state.projekt=null;
-  if(t.kategorie==="Gegenstände"){ const k=state.kette, g=grundVon(k), H=g&&HALTEARTEN.find(h=>h.grund===g.b);
-    if(!(g&&lageVon(k)==="gegenstand")){ if(!H) state.kette=ketteLeer(); halteartWaehlen(H?H.id:"kiste"); }
+  /* Prompt 198: wie die Karte unter „Eingaben“ – Box und Köcher legen ihn hinein, Konsole, Leiste und Halter halten ihn
+     (vorher wurde aus einer Konsole eine Box). Nur ohne passenden Grundkörper (keiner, Adapter, Schild, Fuß) eine neue Box. */
+  if(t.kategorie==="Gegenstände"){ const k=state.kette, g=grundVon(k), H=g&&HALTEARTEN.find(h=>h.grund===g.b&&g.b!=="formhalter");
+    const halten=g&&!H&&!(KAT_B[g.b].querschnitte||["wandplatte","fuss"].includes(g.b));
+    if(!(g&&lageVon(k)==="gegenstand")&&!halten){ if(!H) state.kette=ketteLeer(); halteartWaehlen(H?H.id:"kiste"); }
     const kk=state.kette; e=gegenstaende(kk).find(x=>!NETZE.has(x.id)&&!x.name)||netzHinzufuegen("gegenstand","du",true); e.rolle="gegenstand"; kk.wahl=e.id; }
   else { state.kette.eingaben=state.kette.eingaben.filter(e=>e.art!=="netz"); e=netzAlsBauteil(); }
   await netzLaden(e,new File([b],t.name.replace(/[\\/:*?"<>|]/g,"")+".stl"),kontoMelden);

@@ -55,7 +55,7 @@ function opText(x){ const O=KATALOG.operationen[x.op]; if(!O) return x.op; const
   // Prompt 196: Bohrungen, die schon größer als die Schraube sind, bleiben – dann nicht „auf M4“ schreiben
   if(x.op==="bohrung"){ const L=(x.p&&x.p.bohrungen)||[], norm=normVon(state.kette), dn=KATALOG.normteile[norm]||4.5, kl=L.filter(B=>B.r*2<dn).length, gr=L.length-kl;
     return `Bohrung vergrößern · ${!L.length?"noch keine gewählt":[kl?`${kl} × auf ${norm}`:"",gr?`${gr} × schon groß genug`:""].filter(Boolean).join(", ")}`; }
-  if(x.op==="aussparung"){ const L=(x.p&&x.p.aussparungen)||[]; return `Aussparung ändern · ${!L.length?"noch keine gewählt":L.length>1?L.length+" Stellen":aussparungMass(L[0])+(aussparungGeaendert(L[0])?" → "+aussparungMass(L[0],true):"")+" mm"}`; }
+  if(x.op==="aussparung"){ const L=(x.p&&x.p.aussparungen)||[]; return `Aussparung ändern · ${!L.length?"noch keine gewählt":L.length>1?L.length+" Stellen":aussparungMass(L[0])+(aussparungGeaendert(L[0])?" → "+aussparungMass(L[0],true):"")}`; }
   if(x.op==="abziehen") return `Ausschneiden · ${({bohrung:`Bohrung ${normVon(state.kette)}`,mulde:`Mulde ${n(w.laenge)} × ${n(w.breite)} × ${n(w.tiefe)} mm`,kanal:`Kanal ${n(w.breite)} mm breit, ${n(w.tiefe)} mm tief`})[w.form]} von ${w.richtung}`;
   if(x.op==="versetzen") return `Dicker oder dünner · ${w.betrag>0?"+":""}${n(w.betrag)} mm`;
   if(x.op==="grundformen"){ const b=((x.p&&x.p.bohrungen)||[]).length; return `Grundformen finden · Auflage, Rand, Schnittebene${b?`, ${b} Bohrung${b>1?"en":""}`:""}`; }
@@ -76,7 +76,8 @@ function opGrenzen(x){
   // Prompt 144: Fach – flache, lange Stücke (Besteck) liegen ineinander, alles andere aufeinander
   if(x.op==="fach"){ const e=x.eingabe||gegenstaende(state.kette)[0], d=e&&NETZE.get(e.id); /* Prompt 146: je Gegenstand */ if(d){ const [lx,ly,lz]=d.dims, flach=lz<0.15*Math.max(lx,ly);
     g.stapel={std:flach?Math.max(2,Math.round(lz*0.25*2)/2):Math.round(lz*2)/2}; } }
-  if(x.op==="unterteilen"){ const v=state.v[state.type]||{}, b=state.bed; g.nx={std:Math.max(1,Math.ceil(v.L/b.x-1e-9))}; g.ny={std:Math.max(1,Math.ceil(v.B/b.y-1e-9))}; }
+  if(x.op==="unterteilen"){ const v=state.v[state.type]||{}, b=state.bed, nx=Math.max(1,Math.ceil(v.L/b.x-1e-9)), ny=Math.max(1,Math.ceil(v.B/b.y-1e-9));
+    g.nx={std:nx===1&&ny===1?2:nx}; g.ny={std:ny}; }   // Prompt 198: Passt sie schon aufs Druckbett, sonst täte der Schritt erst einmal nichts
   return g;
 }
 function opWerte(x){ const P=gliedParams(x)||{}, G=opGrenzen(x), w={};
@@ -110,7 +111,13 @@ function opFelderZeichnen(box,x,nur){
     i.addEventListener("input",()=>{ o.textContent=fmt(i.value); setze(k,parseFloat(i.value),false); });
     i.addEventListener("change",()=>renderKette());
     const [kopf,text]=mitInfo(sp,d.l,x.op==="strecken"&&k==="mass"?"Gesamtmaß in der gewählten Richtung. Kürzer geht nur im gleichbleibenden Bereich, länger bis zum Bauraum.":d.hilfe,`op-${x.op||x.b}-${k}`);
-    wr.append(kopf,o); if(text) wr.appendChild(text); wr.appendChild(i);
+    // Prompt 198: Das neue Maß beim Strecken auch genau eintippen (wie die Maße), statt nur mit dem Regler
+    let rechts=o;
+    if(x.op==="strecken"&&k==="mass"){ const z=document.createElement("input"); z.type="number"; z.inputMode="decimal"; z.min=mn; z.max=mx; z.step=d.step||0.5; z.value=Math.round(w[k]*10)/10;
+      z.id=`op-${x.id}-${k}-zahl`; z.setAttribute("aria-label",d.l+" in mm"); rechts=document.createElement("span"); rechts.className="inp zahl-klein"; rechts.dataset.u="mm"; rechts.appendChild(z);
+      zahlFeld(z,{alt:()=>w[k],min:+mn,max:+mx,u:"mm",uebernehmen:val=>{ i.value=val; setze(k,val,false); renderKette(); }});
+      i.addEventListener("input",()=>{ z.value=i.value; }); }
+    wr.append(kopf,rechts); if(text) wr.appendChild(text); wr.appendChild(i);
     const gr=document.createElement("small"); gr.className="grenzen"; gr.textContent=`${fmt(mn)} – ${fmt(mx)}`; wr.appendChild(gr);
     box.appendChild(wr); }
 }
@@ -539,7 +546,11 @@ function netzSdfOps(nd,m,sdf,info,schluessel){
         info.push(loch.length?[true,`Wandplatte dahinter: ${mmDE(d)} mm stark, 2 Senklöcher für 4-mm-Schrauben links und rechts`]:[false,"Wandplatte ohne Schraublöcher",`Für Schraublöcher den Überstand auf mindestens 12 mm stellen (jetzt ${mmDE(r)} mm).`]); } }
     if(x.op==="abziehen"){ const ak=abziehKoerper(w,bb), g=f; f=(X,Y,Z)=>Math.max(g(X,Y,Z),-ak.f(X,Y,Z)); abziehInfo(w,ak,g,info); }
     if(x.op==="versetzen"){ const d=w.betrag, g=f; f=(X,Y,Z)=>g(X,Y,Z)-d; if(d>0) bb=bb.map((v,i)=>v+(i%2?d:-d));
-      info.push([true,`${d>0?"Dicker":"Dünner"} um ${d>0?"+":""}${mmDE(d)} mm – ${d>0?"Wände dicker, Öffnungen enger":"Wände dünner, Öffnungen weiter"}`]); }
+      info.push([true,`${d>0?"Dicker":"Dünner"} um ${d>0?"+":""}${mmDE(d)} mm – ${d>0?"Wände dicker, Öffnungen enger":"Wände dünner, Öffnungen weiter"}`]);
+      // Prompt 198: Kommt der Schritt nach „Aussparung ändern“ oder „Bohrung vergrößern“, stimmt deren eingestelltes Maß am Ende nicht mehr
+      const vor=d?sdf.slice(0,sdf.indexOf(x)).find(y=>["aussparung","bohrung"].includes(y.op)&&((y.p&&(y.p.aussparungen||y.p.bohrungen))||[]).length):null;
+      if(vor){ const bo=vor.op==="bohrung";
+        info.push([false,`„Dicker oder dünner“ ändert ${bo?"die Bohrungen":"die Aussparung"} noch einmal`,`Der Schritt kommt nach „${KATALOG.operationen[vor.op].name}“. ${bo?"Die Bohrungen werden":"Die Aussparung wird"} dadurch rundum ${mmDE(Math.abs(d))} mm ${d>0?"enger":"weiter"} als eingestellt. Soll das eingestellte Maß bleiben: „Dicker oder dünner“ mit dem Pfeil nach oben davor schieben.`]); } }
     if(x.op==="bohrung"){ const lst=(x.p&&x.p.bohrungen)||[], norm=normVon(state.kette), dn=KATALOG.normteile[norm]||4.5; w.norm=norm;
       if(!lst.length) info.push([true,"Bohrung vergrößern: In der Vorschau auf eine Bohrung klicken"]);
       for(const [i,B] of lst.entries()){ const rn=Math.max(dn/2,B.r), rand=randAbstand(f0,B.punkt,B.achse,rn), g=f, P=B.punkt, A=B.achse;

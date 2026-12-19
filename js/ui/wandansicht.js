@@ -151,7 +151,7 @@ function kameraTipps(boden,alle){
     `Mit einem Finger verschieben, mit zwei Fingern drehen. Größer oder kleiner ziehen geht nicht.`,
     ...(alle?["Den dunklen Rahmen genau an die Innenkanten der Schublade legen."]:[])
   ]:[
-    ({wand:"Etwa einen Meter Abstand zur Wand halten.",tuer:"Etwa einen Meter Abstand zur Schranktür halten. Der Haken hinter der Tür wird nicht gezeigt.",skadis:"Etwa einen Meter Abstand zur Lochplatte halten. Die Haken hinter der Platte werden nicht gezeigt."})[wandArt()],
+    ({wand:"Etwa einen Meter Abstand zur Wand halten.",tuer:"Etwa einen Meter Abstand zur Schranktür halten. Der Haken hinter der Tür wird nicht gezeigt.",skadis:"Etwa einen Meter Abstand zur SKÅDIS-Platte halten. Die Haken hinter der Platte werden nicht gezeigt."})[wandArt()],
     "Auf eine Stelle mit Bild, Steckdose oder Kante zielen. Eine glatte, einfarbige Fläche erkennt die Kamera schlecht.",
     "Das Handy langsam hin und her bewegen, bis die Fläche erkannt ist.",
     GROESSE_TIPP,

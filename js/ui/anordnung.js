@@ -16,8 +16,8 @@ const PLAN_ART={
 const WAND_ART={
   wand:{name:"Wand", knopf:"An der Wand", kurz:"Wand", dazu:"An die Wand hängen", ort:"an der Wand", rand:"der Wand", akk:"die Wand", mount:"Schrauben", size:[["W","Breite"],["H","Höhe"]],
     hint:"Halterungen mit Schrauben lassen sich frei an der Wand platzieren. Trag ein, wie groß die freie Wandfläche ist."},
-  skadis:{name:"SKÅDIS-Lochplatte", knopf:"An der SKÅDIS-Platte", kurz:"SKÅDIS", dazu:"An die SKÅDIS-Platte hängen", ort:"an der Lochplatte", rand:"der Lochplatte", akk:"die SKÅDIS-Lochplatte", mount:"SKÅDIS", size:[["W","Plattenbreite"],["H","Plattenhöhe"]],
-    hint:"An der IKEA-SKÅDIS-Lochplatte sitzen die Haken immer genau in einem Schlitz: Beim Ziehen springt das Teil von Schlitz zu Schlitz. Es passen nur Halterungen mit SKÅDIS-Haken. Trag die Größe deiner Platte ein, z. B. 560 × 560 mm."},
+  skadis:{name:"SKÅDIS-Platte", knopf:"An der SKÅDIS-Platte", kurz:"SKÅDIS", dazu:"An die SKÅDIS-Platte hängen", ort:"an der SKÅDIS-Platte", rand:"der SKÅDIS-Platte", akk:"die SKÅDIS-Platte", mount:"SKÅDIS", size:[["W","Plattenbreite"],["H","Plattenhöhe"]],
+    hint:"An der SKÅDIS-Platte von IKEA sitzen die Haken immer genau in einem Schlitz: Beim Ziehen springt das Teil von Schlitz zu Schlitz. Es passen nur Halterungen mit SKÅDIS-Haken. Trag die Größe deiner Platte ein, z. B. 560 × 560 mm."},
   tuer:{name:"Schranktür", knopf:"An der Tür", kurz:"Tür", dazu:"An die Tür hängen", ort:"an der Tür", rand:"der Tür", akk:"die Schranktür", mount:"Türhaken", size:[["W","Türbreite"],["H","Türhöhe"]],
     hint:"An der Schranktür hängen die Halterungen mit ihrem Haken oben an der Türkante. Sie lassen sich deshalb nur nach links und rechts verschieben. Es passen nur Halterungen mit Türhaken."}
 };
@@ -132,7 +132,12 @@ function addItem(it){
   // An Lochplatte oder Tür passen nur Teile mit derselben Befestigung
   if(A.kind==="wand"&&P.items.length&&mountOf(it.v)!==A.art){ planMsg=`An ${A.akk} passen nur Halterungen mit der Befestigung „${A.mount}“. Im Bauplan die Befestigung ändern oder mit „Alle Teile entfernen“ eine andere Wand beginnen.`; renderAll(); return; }
   const rects=P.items.map(planRect).filter(o=>!o.it.stack), r=planRect({...it,a:0,b:0}), s=placeFree(r,rects);
-  it.id=++P.n; it.a=s.a; it.b=s.b; P.items.push(it); selectItem(it.id);
+  // Prompt 198: Kein freier Platz mehr – das Teil kommt trotzdem dazu (zum Verschieben oder Stapeln), aber mit Hinweis
+  const auf=rects.filter(o=>hit({...r,a:s.a,b:s.b},o)).map(o=>P.items.indexOf(o.it)+1);
+  it.id=++P.n; it.a=s.a; it.b=s.b; P.items.push(it);
+  if(auf.length){ const ort=A.ort[0].toUpperCase()+A.ort.slice(1);
+    planMsg=`${ort} ist kein Platz mehr frei. Teil ${P.items.length} liegt deshalb auf Teil ${auf.join(" und ")}. ${A.kind==="wand"?"Die Fläche größer machen, Teile verschieben oder eines entfernen.":"Den Kasten größer machen, Boxen verschieben, stapeln oder eine entfernen."}`; }
+  selectItem(it.id);
 }
 /* Prompt 108: „Teil hinzufügen“ legt so viele Teile hinein, wie unter „Stückzahl“ stehen (state.kette.anzahl).
    Jedes bekommt einen eigenen freien Platz; ausgewählt ist danach das letzte. */
@@ -211,7 +216,8 @@ function renderPlanPanel(){
   // Handy: Teil aus der Anordnung in der Einzelteil-Ansicht bearbeiten
   const ed=P.edit!=null&&P.items.find(i=>i.id===P.edit);
   if(!an){ $("formSel").hidden=!ed; if(ed) $("formSel").textContent=`Du bearbeitest Teil ${P.items.indexOf(ed)+1} ${A.ort}. „Fertig“ unter „Laufende Prüfung“ bringt dich zurück.`; return; }   // Prompt 196: eine Überschrift „Speichern“ gibt es nicht
-  $("planTitle").textContent=A.name; $("planHint").textContent=(A.kind==="wand"?WAND_ART[A.art].hint+" ":"")+A.hint; $("planRot").hidden=$("planStack").hidden=A.kind==="wand";
+  $("planTitle").textContent=A.name; $("planHint").textContent=A.kind==="wand"?WAND_ART[A.art].hint+" "+PLAN_ART.halterung.hint:A.hint; $("planRot").hidden=$("planStack").hidden=A.kind==="wand";
+  // Prompt 198: A.hint ist bei der Wand schon der Text der Wandart (stand vorher doppelt), deshalb oben der allgemeine Wand-Hinweis
   $("planSvg").setAttribute("aria-label",A.kind==="wand"?"Wand von vorne mit den Halterungen":"Kasten von oben mit den Boxen");
   const sz=$("planSize"); sz.innerHTML=""; sz.className="nums"+(A.size.length===2?" two":"");
   for(const [k,l] of A.size) sz.appendChild(numField(l,S[k],k==="H"&&A.kind!=="wand"?10:50,5000,x=>{ S[k]=x; drawPlan(); savePlan(); }));
@@ -249,7 +255,11 @@ function planPruefen(){
     const top=Z(r).z+hoehe(r); if(!wand&&top>CH0+0.01){ bad.add(r.it.id); warn.push(Z(r).z>0?`Der Stapel mit Teil ${i+1} ist ${mm(top)} mm hoch, der Kasten nur ${mm(CH0)} mm.`:`Teil ${i+1} ist ${mm(top)} mm hoch, der Kasten nur ${mm(CH0)} mm.`); } });
   return {P,A,wand,CW,CH,rects,bad,warn,CH0,nr,L,Z}; }
 function planZeichnenRest({P,A,wand,CW,CH,rects,bad,warn,CH0,nr,L,Z}){
-  const boden=rects.filter(r=>Z(r).z===0), used=boden.reduce((s,r)=>s+Math.max(0,Math.min(r.a+r.w,CW)-Math.max(r.a,0))*Math.max(0,Math.min(r.b+r.h,CH)-Math.max(r.b,0)),0);
+  // Prompt 198: belegte Fläche als Vereinigung (Raster), damit überlappende Teile nicht doppelt zählen – nie über 100 %
+  const boden=rects.filter(r=>Z(r).z===0), zelle=Math.max(CW,CH)/200, nx=Math.ceil(CW/zelle), ny=Math.ceil(CH/zelle), belegt=new Uint8Array(nx*ny);
+  for(const r of boden){ const x0=Math.max(0,Math.floor(r.a/zelle)), x1=Math.min(nx,Math.ceil((r.a+r.w)/zelle)), y0=Math.max(0,Math.floor(r.b/zelle)), y1=Math.min(ny,Math.ceil((r.b+r.h)/zelle));
+    for(let y=y0;y<y1;y++) belegt.fill(1,y*nx+x0,y*nx+Math.max(x0,x1)); }
+  const used=Math.min(CW*CH,belegt.reduce((s,x)=>s+x,0)*zelle*zelle);
   $("planSum").textContent=`${rects.length} ${rects.length===1?"Teil":"Teile"} · ${mm(100*used/(CW*CH))} % ${wand?"belegt":"der Bodenfläche belegt"}`;
 
   // Ansicht als SVG: y wächst nach unten, deshalb b von unten umrechnen

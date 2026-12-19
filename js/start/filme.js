@@ -76,7 +76,7 @@
         +wert(1.2,84,146,"45")+wert(2.3,84,262,"20")+wert(3.4,84,378,"80")
         +cAn("pop",4,.5,cGruppe(hx,hy-30,hs,cHalterTeil()))
         +cAn("pop",5.5,.4,cKnall(820,96,122,64,"GENAU!",31))},
-    {name:"Befestigung wählen", dauer:8.5, text:"Such dir die Befestigung aus: Schrauben, Türhaken oder Haken für die IKEA-Lochplatte SKÅDIS.",
+    {name:"Befestigung wählen", dauer:8.5, text:"Such dir die Befestigung aus: Schrauben, Türhaken oder Haken für die SKÅDIS-Platte von IKEA.",
       bild:()=>{ const karte=(x,t,bild,ab)=>cAn("pop",ab,.45,cKarte(x,50,256,420)+bild)+cAn("pop",ab,.45,cText(x+128,436,t,30,{mitte:true}));
         const an=(x,ab,bis)=>cAn("da",ab,.15,cAn("fort",bis,.15,`<rect x="${x}" y="50" width="256" height="420" rx="20" fill="none" stroke="${CF.gruen}" stroke-width="18"/><rect x="${x-9}" y="41" width="274" height="438" rx="27" fill="none" ${cStrich(5)}/><rect x="${x+9}" y="59" width="238" height="402" rx="12" fill="none" ${cStrich(5)}/>`));
         return grund(CF.gruen)+cRaster(480,540,420)

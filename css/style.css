@@ -61,6 +61,9 @@ label.num{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--
 label.num input{font:600 15px var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:7px 8px;width:100%;box-sizing:border-box}
 .inp{position:relative;display:block}
 .inp[data-u] input{padding-right:30px}
+/* Prompt 198: kleines Zahlenfeld rechts neben einem Regler (Strecken: neues Maß), im Stil der Maßfelder */
+.inp.zahl-klein{width:6.6em}
+.inp.zahl-klein input{font:600 13px var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:4px 30px 4px 8px;width:100%;box-sizing:border-box}
 .inp[data-u]::after{content:attr(data-u);position:absolute;right:9px;top:50%;transform:translateY(-50%);font:500 12px var(--mono);color:var(--muted);pointer-events:none}
 .slider{display:grid;align-items:center;grid-template-columns:1fr auto;gap:2px 10px;font-size:13px}
 .slider output{font:500 13px var(--mono);font-variant-numeric:tabular-nums}

@@ -5708,3 +5708,37 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Dateien:** prompt-log.md, prompt-log-bilder/197-*.jpg (kein Code geändert)
 
 **Commit-Nachricht:** Prompt 197: Dritter Testdurchlauf nach der Behebung
+
+
+## Prompt 198 – Punkte aus dem dritten Testdurchlauf behoben (19.12.2026)
+
+**Prompts:**
+> Ja, alle beheben
+
+**Vorgehen:** Die 10 Punkte aus Prompt 197 behoben. Danach am Laptop (1280 × 800, hell) und am Handy (320 × 568, dunkel) nachgeprüft, mit platte_tasche_nut.stl und Gegenständen aus der Datenbank (nur geladen).
+
+**A. Fehler**
+1. **Export ohne Bauteil:** Ohne Bauteil stehen bei Druckbett, Filament, Druckrichtung und Empfehlung jetzt „–“ statt der Werte des vorigen Bauteils. Beim Fuß ohne STL sagt die Liste „Noch kein Bauteil – erst in Schritt 2 die STL laden.“, die Prüfung „In Schritt 2 unter „Eingaben“ die STL laden.“.
+2. **Hinweis an der Wand:** Der Text der Wandart steht nur noch einmal. Dahinter folgt wieder der allgemeine Hinweis zum Verschieben, der vorher ganz fehlte.
+3. **Gegenstand aus der Datenbank:** Das funktioniert jetzt wie die Karte unter „Eingaben“. Box und Köcher legen den Gegenstand hinein, Konsole, Leiste und Halter halten ihn. Nur ohne passenden Grundkörper entsteht eine Box. Getestet: Fernbedienung an einer Konsole, Schraubendreher im Köcher, Esslöffel ohne Grundkörper.
+
+**B. Bedienung**
+4. **Voller Kasten:** Ist kein Platz mehr frei, sagt „Teil hinzufügen“ das: „Im Kasten ist kein Platz mehr frei. Teil 10 liegt deshalb auf Teil 1. Den Kasten größer machen, Boxen verschieben, stapeln oder eine entfernen.“ Die Belegung zählt überlappende Flächen nur einmal und bleibt höchstens bei 100 %.
+5. **„Fuß oder Wandplatte“** öffnet den neuen Schritt wie alle anderen, wenn die STL schon geladen ist. Ohne STL öffnet sich weiter die Modell-Karte.
+6. **„Unterteilen“** startet mit 2 × 1, wenn das Teil schon aufs Druckbett passt, sonst wie bisher mit so wenigen Teilen wie nötig.
+7. **„Strecken“:** Rechts neben „Neues Maß“ steht jetzt ein Zahlenfeld im Stil der Maßfelder, der Regler läuft mit. Bild: 198-strecken-zahlenfeld.png
+8. **Aussparung und „Dicker oder dünner“:** Kommt „Dicker oder dünner“ nach „Aussparung ändern“ oder „Bohrung vergrößern“, warnt die Prüfung: „Die Aussparung wird dadurch rundum 0,5 mm enger als eingestellt. Soll das eingestellte Maß bleiben: „Dicker oder dünner“ mit dem Pfeil nach oben davor schieben.“ In der anderen Reihenfolge kommt keine Warnung.
+
+**C. Wortwahl** (zuerst in docs/wortliste.md eingetragen)
+9. Aussparung: „18 × 12 mm, 3,8 mm tief“, im Bauschritt, in der Prüfung und bei „war …“.
+10. Überall „SKÅDIS-Platte“: Titel, „Teil 2 an der SKÅDIS-Platte“, Kamera-Ansicht, Info-Text, Film. „SKÅDIS“ allein bleibt der Name der Befestigung und die Kurzform am Handy.
+
+**Fehler unterwegs:** Beim Beheben von Punkt 2 stand ein Kommentar wieder mitten in einer Zeile. Er hat den Befehl dahinter auskommentiert, der „Drehen“ und „Stapeln“ an der Wand ausblendet. Am Handy an der SKÅDIS-Platte bemerkt und vor dem Commit behoben. Danach alle neuen Kommentare auf denselben Fehler durchsucht, keiner mehr gefunden.
+
+**Hinweis:** Das Zahlenfeld beim Strecken (Punkt 7) ist eine kleine Änderung am Aussehen. Es nutzt den Stil der vorhandenen Maßfelder.
+
+**Getestet:** alle 10 Punkte einzeln, Laptop hell, Handy 320 × 568 dunkel, kein seitliches Scrollen, Konsole ohne Fehler.
+
+**Dateien:** js/main.js, js/ui/export.js, js/kette/kette.js, js/ui/anordnung.js, js/konto/konto.js, js/ui/schritte.js, js/operationen/operationen.js, js/operationen/aussparung.js, js/ui/wandansicht.js, js/start/filme.js, css/style.css, index.html, manifest.webmanifest, tests/*.html (Version 198), docs/wortliste.md, prompt-log.md, prompt-log-bilder/198-*
+
+**Commit-Nachricht:** Prompt 198: Punkte aus dem dritten Testdurchlauf behoben
