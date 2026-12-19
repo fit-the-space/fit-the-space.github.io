@@ -57,6 +57,11 @@ function neuenBauschrittZeigen(oben){
   const id=state.kette.wahl, el=id&&$("ketteAnpassen").querySelector(`[data-anker="${CSS.escape(id)}"]`); if(!el) return;
   const rand=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||20, ist=el.getBoundingClientRect().top, top=breit.matches&&oben!=null?Math.min(Math.max(oben,rand),innerHeight*0.45):ist>=rand&&ist<=innerHeight*0.45?ist:rand;   // am Computer dort, wo der Knopf stand
   kettenAnker={key:id,top,bis:performance.now()+1500}; kettenAnkerHalten(); }
+/* Prompt 233: Nach „Gegenstand entfernen“ ist die lange Karte weg, und man stand am Handy am Seitenende. Jetzt ist der Knopf zum
+   Hineinlegen im Bild. */
+function nachEntfernenZeigen(){ const el=state.schritt==="anpassen"&&$("ketteAnpassen").querySelector('[data-anker="gegenstand-neu"]'); if(!el) return;
+  const rand=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||20, r=el.getBoundingClientRect(); if(r.top>=rand&&r.bottom<=innerHeight-90) return;
+  kettenAnker={key:"gegenstand-neu",top:rand+20,bis:performance.now()+1500}; ankerLetzter="gegenstand-neu"; kettenAnkerHalten(); }
 /* Prompt 218: Tastatur. Beim Neuzeichnen verschwand der Knopf, auf dem man stand (z. B. „+“ bei der Stückzahl), und Tab fing wieder
    ganz oben an. fokusMerken hält fest, wo man stand; danach steht man wieder dort oder auf dem nächstliegenden Knopf. */
 function fokusMerken(box){ const e=document.activeElement; if(!e||e===box||!box.contains(e)||e.matches("input:not([type=range]):not([type=checkbox]),textarea,select")) return null;

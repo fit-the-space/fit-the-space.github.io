@@ -6600,3 +6600,27 @@ Im zweiten großen Test lag der Schwerpunkt auf Kasten und Wand. Er fand 17 Punk
 **Schlüssel-Prompt:** Nr. 232 – Lioba hat die Aufteilung selbst neu gedacht, statt nur das Springen beheben zu lassen.
 **Schwierigkeiten:** Zwei Anläufe haben nur Symptome behoben (229 das Klappen, 231 eine einzelne Auswahl). Erst der Umbau in 232 löste die Ursache.
 **Präsentationstauglich:** ja, mit 231-nachher.png und 232-nachher.png als Vergleich
+
+## Prompt 233 – Drei offene Punkte nach dem Umbau behoben (19.12.2026)
+
+**Prompt:**
+> Ja, beheben
+
+(Antwort auf die Frage, ob die drei offenen Punkte aus Prompt 232 behoben werden sollen.)
+
+**Was sich geändert hat:**
+- Köcher „In seiner Form“: Oben stehen jetzt auch „Maße“ (Außenmaße des fertigen Teils, zum Ablesen). Höhe, Spiel und Abstand stehen beim Gegenstand statt unten im Bauschritt. Beim Umschalten rückt nichts mehr.
+- Nach „Gegenstand entfernen“ ist am Handy der Knopf „+ Gegenstand hineinlegen“ im Bild statt das Seitenende.
+- Am kleinsten Handy (320 px) ist der Schalter „Mehrere Stücke“ nicht mehr abgeschnitten.
+
+**Beim Prüfen gefunden und behoben:**
+- Entfernte man bei „In seiner Form“ den einzigen Gegenstand, fehlte der Knopf für einen neuen. Jetzt wird daraus wieder ein Köcher nach Maß.
+- Der Abstand zwischen mehreren Hüllen war im Hilfetext erwähnt, aber nirgends einstellbar. Der Regler ist jetzt da.
+
+**Geprüft:** Maße oben gegen das berechnete Modell, alle drei Arten des Köchers, ein und zwei Stück, entfernen und rückgängig, alle sieben Grundkörper bis zum Export, 1280, 390 und 320 px, hell und dunkel, keine Skriptfehler.
+
+**Betroffene Dateien:** js/ui/eingaben.js, js/ui/kette-liste.js, js/kette/kette.js, js/operationen/operationen.js, css/style.css, index.html und Testseiten (Version 233)
+
+**Screenshot:** prompt-log-bilder/233-nachher.png
+
+**Commit-Nachricht:** Prompt 233: Drei offene Punkte nach dem Umbau behoben

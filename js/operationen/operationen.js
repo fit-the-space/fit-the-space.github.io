@@ -101,7 +101,7 @@ function opFelderZeichnen(box,x,nur){
     // Prompt 145/146: „karte“ steht in der Karte „Maße“, „je“ in der Karte jedes Gegenstands (Fach); nur = Auswahl dafür
     if(nur?!nur(d):(d.karte||d.je)) continue;
     if(d.typ==="seg"){ const wr=document.createElement("div"); wr.style.cssText="display:flex;flex-direction:column;gap:4px";
-      const l=document.createElement("span"); l.className="seg-label"; l.textContent=d.l; const s=document.createElement("div"); s.className="seg";
+      const l=document.createElement("span"); l.className="seg-label"; l.textContent=d.l; const s=document.createElement("div"); s.className="seg"+(d.o.length>2&&d.o.some(([,l])=>l.length>11)?" lang":"");
       for(const [val,lab] of d.o){ const b=document.createElement("button"); b.type="button"; b.textContent=lab; b.setAttribute("aria-pressed",String(w[k]===val));
         b.addEventListener("click",()=>{ if(x.op==="strecken"&&k==="achse"&&val!==x.p.achse){   /* Prompt 164: Maß der bisherigen Richtung merken statt löschen */
             const s=current&&current.streckInfo;

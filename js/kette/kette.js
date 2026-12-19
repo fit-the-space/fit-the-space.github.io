@@ -132,6 +132,7 @@ function felderVon(eintrag){
   if(eintrag.art==="masse") return felderAus(KAT_B[g.b].masse);
   if(eintrag.art==="querschnitt") return felderAus((KAT_B[g.b].querschnitte||{})[eintrag.seite]);
   if(eintrag.op) return [];
+  if(eintrag.b==="formhalter") return felderAus(["t"]);   // Prompt 233: Höhe, Spiel und Abstand stehen beim Gegenstand
   return felderAus(KAT_B[eintrag.b].felder||[]);
 }
 // Wem gehört ein Feld? (für die Herkunft: wer etwas ändert, macht das Glied zu „von dir“)

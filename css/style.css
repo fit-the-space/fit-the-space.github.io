@@ -821,3 +821,6 @@ body:not([data-schritt="wunsch"]) .wrap>header .kopf-netz{--nb:270px;top:50%;bot
 .stand-block summary,.konto-neu summary{display:flex;align-items:center;gap:8px;list-style:none} .stand-block summary::-webkit-details-marker,.konto-neu summary::-webkit-details-marker{display:none}
 .stand-block summary::after,.konto-neu summary::after{content:"";flex:none;margin-left:auto;width:15px;height:15px;background:currentColor;-webkit-mask:var(--p-rechts) center/contain no-repeat;mask:var(--p-rechts) center/contain no-repeat}
 .stand-block[open] summary::after,.konto-neu[open] summary::after{-webkit-mask-image:var(--p-unten);mask-image:var(--p-unten)}
+/* Prompt 233: lange Wörter („Nebeneinander“) passen am kleinsten Handy in den Schalter */
+@media (max-width:374px){ .seg.lang{grid-auto-columns:auto} .seg.lang button{font-size:12px;padding-inline:3px} }
+.inp input:disabled{opacity:.75;cursor:default}
