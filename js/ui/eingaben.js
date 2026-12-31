@@ -71,7 +71,7 @@ function eingabenZeichnen(box){
   // zum Köcher in seiner Größe, zum Ständer). Ersetzt die frühere eigene Startkarte „Für einen Gegenstand“.
   const H=g&&!netzEingabe(k)&&lageVon(k)!=="gegenstand"?HALTEARTEN.find(h=>h.grund===(g.b==="schale"?"box":g.b)&&g.b!=="formhalter"):null;   // Prompt 255: auch die Box mit Fächern
   if(H){ const c=document.createElement("button"); c.type="button"; c.className="eingabe-karte neu"; c.dataset.anker="gegenstand-neu";
-    c.innerHTML=symbol("netz"); const s=document.createElement("span"); const b=document.createElement("b"); b.textContent="+ Gegenstand hineinlegen (Foto, Scan oder STL)";
+    c.innerHTML=symbol("netz"); const s=document.createElement("span"); const b=document.createElement("b"); b.textContent="+ Gegenstand hineinlegen"; const zu=document.createElement("span"); zu.className="nur-breit"; zu.textContent=" (Foto, Scan oder STL)"; b.append(zu);
     s.append(b); c.appendChild(s); c.addEventListener("click",()=>gegenstandHineinlegen(H));
     box.append(...mitInfo(c,"Gegenstand hineinlegen",{schale:"Jeder Gegenstand bekommt ein eigenes Fach in seiner Größe.",box:"Die Box bekommt eine Mulde in seiner Form, auch für mehrere Gegenstände.",koecher:"Der Köcher bekommt seine Größe und unten eine Mulde in seiner Form.",fuss:"Der Fuß wird zum Ständer mit einer Mulde in seiner Form."}[g.b])); }
   else if(!netzEingabe(k)&&!(g&&(KAT_B[g.b].querschnitte||g.b==="wandplatte"))){ const c=document.createElement("button");   // Adapter und Schild: kein Netz nötig
@@ -138,7 +138,7 @@ function gegenstandFuerAlle(c,e){ const k=state.kette, g=grundVon(k), G=gegensta
         !eigen?"Die Box wächst mit. Für eine vorhandene Kiste oder Schublade „Eigene Maße“ wählen.":fach?"Es gelten die Maße, die du hier einträgst. Die Fächer teilen sich die Breite; was übrig ist, bekommen sie gleichmäßig dazu. Was nicht passt, meldet die Prüfung.":"Es gelten die Maße, die du hier einträgst. Die Gegenstände liegen in Reihen in dieser Kiste. Was nicht hineinpasst, meldet die Prüfung.");
       z.dataset.anker="kistegroesse"; c.appendChild(z);
       const m=eigen&&k.eingaben.find(y=>y.art==="masse"); if(m){ const f=document.createElement("div"); f.className="felder"; felderZeichnen(f,felderVon(m)); c.appendChild(f); } } }
-  if(x&&NETZE.has(e.id)){ const f=document.createElement("div"); f.className="fach-felder"; opFelderZeichnen(f,x,d=>!d.je&&d.typ==="range"); c.appendChild(f); }
+  if(x&&NETZE.has(e.id)){ const f=document.createElement("div"); f.className="fach-felder fein-alle"; opFelderZeichnen(f,x,d=>!d.je&&d.typ==="range"); c.appendChild(f); }
   if(x) c.append(...pruefeKette(k).fehler.filter(f=>f.id===x.id).map(grenzeKasten));
   if(viele) gegenstandTitel(c,"Nur dieser Gegenstand"); }
 function gegenstandTitel(c,t){ const h=document.createElement("span"); h.className="group-label"; ueberschrift(h,3); h.textContent=t; c.appendChild(h); }
@@ -222,6 +222,22 @@ function netzEntfernen(e){ const k=state.kette, g=grundVon(k), V=k.vorher; k.ein
     const v=state.v[state.type], alt=V?V.v:{...DEFAULTS[state.type],...(KAT_B[b].std||{})}; for(const m of KAT_B[b].masse||[]) if(alt[m]!==undefined) v[m]=alt[m];
     const M=k.eingaben.find(y=>y.art==="masse"); if(M){ k.wahl=klappWahl=M.id; klapp.set("masse",true); eingabeZu.delete(M.id); } }
   if(!grundVon(k)&&!k.eingaben.length) state.schritt="wunsch"; renderAll(); nachEntfernenZeigen(); }
+// Prompt 260: Knopf mit langem Text am Computer und kurzem am Handy (nur einer ist sichtbar, siehe style.css)
+function ladeText(b,sym,lang,kurz){ b.innerHTML=symbol(sym); for(const [k,t] of [["nur-breit",lang],["nur-handy",kurz]]){ const s=document.createElement("span"); s.className=k; s.textContent=t; b.appendChild(s); } }
+/* Prompt 260, Handy: Oben in der Karte steht, was man fast immer braucht (wie der Gegenstand liegt, Größe der Box, Anzahl, Anordnung).
+   Größe, Standfläche und alle feinen Regler sind unter „Feineinstellungen“ zugeklappt. Braucht etwas Aufmerksamkeit (Standfläche
+   unsicher, Größe passt nicht), bleibt es offen oben stehen. */
+let feinOffen=false;
+const istHaupt=d=>d.typ==="seg"||d===KATALOG.operationen.fach.p.stapelzahl||d===KATALOG.operationen.lose.p.reihen;
+function feinBlock(c,d,e,viele){
+  const w=document.createElement("details"); w.className="stand-block fein-block"; w.open=feinOffen; w.addEventListener("toggle",ev=>{ if(ev.target===w) feinOffen=w.open; });
+  const su=document.createElement("summary"); su.textContent="Feineinstellungen"; w.appendChild(su);
+  const nimm=s=>{ const x=c.querySelector(s); if(x) w.appendChild(x); };
+  if(viele&&c.querySelector(".fein-alle")){ gegenstandTitel(w,"Für alle Gegenstände"); nimm(".fein-alle"); gegenstandTitel(w,"Nur dieser Gegenstand"); }
+  if(!c.querySelector(".netz-groesse-warn")) nimm(".netz-groesse");
+  if(!d.lage.unsicher&&!e.stand&&!standKlick) nimm(".stand-block:not(.fein-block)");
+  nimm(".fein-alle"); nimm(".fein-je");
+  return w.children.length>1?w:null; }
 function netzKarte(e){
   const d=netzDaten(e), g=grundVon(state.kette), c=document.createElement("div"); c.className="eingabe-karte netz-karte";
   c.appendChild(karteKopf(e,e.umriss?"Gegenstand vom Foto":netzWort(e)+(d?` · ${d.name}`:""),d?"":(KONFIG.datenbankUrl?"Die Datei bleibt in deinem Browser. Hochgeladen wird sie nur, wenn du das Teil selbst in deinem Konto speicherst.":"Die Datei bleibt in deinem Browser und wird nicht hochgeladen.")+" Große Scans werden auf höchstens 100.000 Dreiecke ausgedünnt."));
@@ -236,9 +252,10 @@ function netzKarte(e){
   c.addEventListener("dragleave",()=>c.classList.remove("ziel"));
   c.addEventListener("drop",ev=>{ ev.preventDefault(); c.classList.remove("ziel"); laden(ev.dataTransfer.files[0]); });
   c.appendChild(inp);
-  if(!d){ const z=document.createElement("label"); z.className="ablage"; z.textContent=e.name?`„${e.name}“ neu laden: STL hier ablegen oder auswählen`:"STL hier ablegen oder auswählen"; z.addEventListener("click",()=>inp.click()); c.appendChild(z);
+  if(!d){ const z=document.createElement("label"); z.className="ablage"; ladeText(z,"netz",e.name?`„${e.name}“ neu laden: STL hier ablegen oder auswählen`:"STL hier ablegen oder auswählen",e.name?"STL neu laden":"STL laden"); z.addEventListener("click",()=>inp.click());
+    const wahl=document.createElement("div"); wahl.className="netz-wahl"; wahl.appendChild(z); c.appendChild(wahl);   // Prompt 260: am Handy stehen STL und Foto nebeneinander
     // Prompt 118: flacher Gegenstand ohne Scan – Umriss vom Foto auf einem Blatt Papier
-    if(e.rolle==="gegenstand"){ const f=document.createElement("button"); f.type="button"; f.className="btn foto-knopf"; f.innerHTML=symbol("kamera"); const s=document.createElement("span"); s.textContent="Gegenstand fotografieren"; f.appendChild(s); f.addEventListener("click",()=>fotoOeffnen(e)); c.appendChild(f); }
+    if(e.rolle==="gegenstand"){ const f=document.createElement("button"); f.type="button"; f.className="btn foto-knopf"; ladeText(f,"kamera","Gegenstand fotografieren","Fotografieren"); f.addEventListener("click",()=>fotoOeffnen(e)); wahl.appendChild(f); }
     // Prompt 69: Modell aus der Online-Datenbank (Wikimedia Commons) – Lizenz und Urheber kommen mit
     c.appendChild(sucheBlock(e,async t=>{ netzMeldung="";
       try{ await sucheLaden(e,t,m=>{ netzMeldung=m; const s=c.querySelector(".netz-status"); if(s) s.textContent=m; }); netzMeldung=""; netzVorGrund(e); }
@@ -270,8 +287,9 @@ function netzKarte(e){
       i.addEventListener("input",()=>{ e.anzahl=+i.value; o.textContent=`${e.anzahl} ×`; schedule(); }); i.addEventListener("change",()=>renderAll());
       wr.append(sp,o,i); c.appendChild(wr);
       // Prompt 146: wie die Stücke im Fach liegen – direkt beim Gegenstand, nicht unten in den Bauschritten
-      if(imFach){ const fx=sg, f=document.createElement("div"); f.className="fach-felder"; opFelderZeichnen(f,fachGliedVon(fx,e),d=>d.je); c.appendChild(f); }
-      else if(g.b==="box"){ const x=state.kette.glieder.find(x=>x.op==="einlegen"), f=document.createElement("div"); f.className="fach-felder"; opFelderZeichnen(f,fachGliedVon(x,e),d=>d.je); c.appendChild(f); } }   // Prompt 232: Fingermulde dieses Gegenstands
+      if(imFach) for(const [kl,passt] of breit.matches?[["",d=>d.je]]:[["",d=>d.je&&istHaupt(d)],["fein-je",d=>d.je&&!istHaupt(d)]]){ const f=document.createElement("div"); f.className="fach-felder "+kl; opFelderZeichnen(f,fachGliedVon(sg,e),passt); if(f.children.length) c.appendChild(f); }
+      else if(g.b==="box"){ const x=state.kette.glieder.find(x=>x.op==="einlegen"), f=document.createElement("div"); f.className="fach-felder fein-je"; opFelderZeichnen(f,fachGliedVon(x,e),d=>d.je); c.appendChild(f); } }   // Prompt 232: Fingermulde dieses Gegenstands
+    if(!breit.matches&&g&&e.rolle==="gegenstand"){ const fb=feinBlock(c,d,e,gegenstaende(state.kette).length>1); if(fb) c.appendChild(fb); }
     // Was sich am Netz machen lässt: direkt ergänzen (wie „+ Operation“) und weiter zum Anpassen
     /* Prompt 170: Die Zeile „Passt zu diesem Teil“ (Strecken, Aussparung, Fuß darunter …) stand hier doppelt zu „+ Ergänzen“ und ist
        entfallen. Alles Ergänzen läuft über „+ Ergänzen“ im Bauplan; dort steht auch, warum etwas fehlt. */

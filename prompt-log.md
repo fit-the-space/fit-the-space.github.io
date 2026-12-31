@@ -7224,3 +7224,33 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 ### Etappen-Zusammenfassung: Prompts 255–259
 
 Letzte Punkte aus Liobas Tests am Handy: „Schale“ heißt „Box mit Fächern“, und es gibt einen eigenen Knopf „Box für Gegenstände“ (255). Das schnellere Öffnen ist bestätigt (256). Ein Gewindeloch kommt bewusst nicht dazu (257). Die Seite sitzt am Handy fest, zwei Finger zoomen das Bauteil (258). Die letzte Änderung geht beim Schließen nicht mehr verloren (259).
+
+## Prompt 260 – Handy aufgeräumt: Das Wichtige zuerst, weniger Leerraum (31.12.2026)
+
+**Prompts:**
+> Ich habe mal 2 Screenshots von meiner App gemacht. Der erste ist ein bisschen weiter oben, der andere ein bisschen weiter unten. Ich wollte hierbei mal verdeutlichen, wie wenig man auf dem unteren Bildschirm sieht. Und ich denke, das liegt vor allem daran, weil viel Platz verwendet wird für Space zwischen Schriften und für Texte, die eigentlich nur Informationen anzeigen, wie zum Beispiel die Maße der Box. Da würde ich echt gerne ein bisschen besser Ordnung reinbringen. Also wenn ich jetzt hier, da war in dem Fall die Auswahl gewesen, Box für Gegenstände, wenn ich so etwas lade, sollte unten natürlich auch das, was für mich wichtig ist, als erstes gezeigt werden und ein großer Button nicht 1/3 des Bildschirms einnehmen. Kannst du da mal ein bisschen aus dieser Perspektive dir die App für das Handy angucken? Ich habe ja das iPhone 12, aber du hast ja wahrscheinlich verschiedene Handyansichten, die du simulieren kannst.
+
+> a
+
+(Wahl zwischen zwei Entwürfen: A aufgeräumt, B zusätzlich mit kleinerer Vorschau)
+
+**Was sich geändert hat (nur am Handy, bis 820 Pixel Breite):**
+- Direkt unter der Vorschau steht die erste Karte. Die Überschrift „Eingaben“ und der Zusatz „von dir“ entfallen.
+- Die Karte „Maße“ entfällt, wenn sie nur etwas anzeigt. Die Maße stehen schon in der Vorschau. Mit einer Grenze bleibt sie. Eigene Maße trägt man wie bisher in der Karte „Gegenstand“ ein.
+- „STL laden“ und „Fotografieren“ stehen als kleine Knöpfe nebeneinander.
+- Beim geladenen Gegenstand stehen Lage, Größe der Box, Anzahl und Anordnung oben. Größe, Standfläche und die feinen Regler liegen zugeklappt unter „Feineinstellungen“. Ist die Standfläche unsicher oder passt die Größe nicht, bleibt das offen oben.
+- Kleinere Abstände, keine Zeile „2 bis 30 mm“ unter den Reglern, die untere Leiste sitzt etwas tiefer.
+
+**Bewusste Entscheidung:** Entwurf A statt B. Die Vorschau bleibt so groß wie bisher, damit man das Bauteil beim Einstellen gut sieht. Knöpfe bleiben mindestens 44 Pixel hoch.
+
+**Gemessen bei 390 Pixeln Breite:** Seitenhöhe ohne Gegenstand 1966 → 1631 Pixel, mit Gegenstand in der Mulde 2586 → 1745, im Fach 2525 → 1883.
+
+**Fehler unterwegs:** Im ersten Entwurf klebten in den geöffneten „Feineinstellungen“ zwei Felder aneinander, und bei 320 Pixeln war „Fotografieren“ zu eng. Beides vor dem Zeigen behoben.
+
+**Geprüft:** In Edge mit simulierten Handys (320 × 568 dunkel, 375 × 667, 390 × 797, 412 × 915), dazu Computer 1280 × 800 unverändert. Nichts läuft über den Rand. Nicht geprüft: ein echtes iPhone.
+
+**Screenshots:** prompt-log-bilder/260-handy-entwuerfe-leer.png, prompt-log-bilder/260-handy-entwuerfe-geladen.png
+
+**Betroffene Dateien:** css/style.css, js/ui/eingaben.js, js/ui/kette-liste.js, js/operationen/operationen.js, js/kette/kette.js, js/chat/chat.js, docs/wortliste.md, Versionsnummer 260
+
+**Commit-Nachricht:** Prompt 260: Handy aufgeräumt, das Wichtige zuerst

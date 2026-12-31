@@ -209,13 +209,13 @@ function pruefeKette(k){
   if(g&&modellNetz) fehler.push({id:ne.id,glied:"operation",text:"Ein Modell und ein Grundkörper passen nicht zusammen. Einen Fuß oder eine Wandplatte fügst du über den Bauschritt „Fuß oder Wandplatte“ hinzu.",alternative:"Die STL als „Gegenstand“ nutzen oder den Grundkörper entfernen.",entfernen:g.id});
   // Alle Netze prüfen (in der Kiste können mehrere Gegenstände liegen)
   for(const ne of k.eingaben.filter(e=>e.art==="netz")){ const d=NETZE.get(ne.id);
-    if(!d) fehler.push({id:ne.id,glied:"eingabe",text:ne.name?`„${ne.name}“ ist nicht mehr geladen – STL-Dateien werden aus Datenschutzgründen nicht gespeichert.`:`Noch kein ${netzWort(ne)} geladen.`,leer:!ne.name,alternative:(()=>{ const wo=state.schritt==="anpassen"?"Oben unter „Eingaben“":"In Schritt 2 unter „Eingaben“";   // Prompt 198: im Export gibt es keine Eingaben
+    if(!d) fehler.push({id:ne.id,glied:"eingabe",text:ne.name?`„${ne.name}“ ist nicht mehr geladen – STL-Dateien werden aus Datenschutzgründen nicht gespeichert.`:`Noch kein ${netzWort(ne)} geladen.`,leer:!ne.name,alternative:(()=>{ const wo=state.schritt==="anpassen"?"Oben":"In Schritt 2";   // Prompt 198: im Export gibt es keine Eingaben
       return ne.rolle==="gegenstand"?`${wo} eine STL laden oder den Gegenstand fotografieren.`:`${wo} die STL laden.`; })()});
     if(ne.lizenz==="cc-by-nd"&&modellNetz) fehler.push({id:ne.id,glied:"eingabe",text:KATALOG.grenzen.lizenz_keine_aenderung.text,alternative:"Ein Modell mit CC0 oder CC BY suchen – oder die STL nur als Gegenstand nutzen."});
     if(d&&d.loch.offen.length) fehler.push({id:ne.id,glied:"eingabe",warnung:true,text:`${d.loch.offen.length} größere offene Stelle${d.loch.offen.length>1?"n":""} im Scan – ${KATALOG.grenzen.unsicher_gescannt.text}`,alternative:KATALOG.grenzen.unsicher_gescannt.alternative}); }
   // Querschnitt „aus dem Scan“ ohne geladenen Scan: Hinweis am Glied (bis dahin gilt das gemessene Maß)
   for(const e of k.eingaben.filter(e=>e.art==="querschnitt")){ const v=state.v[state.type]||{};
-    if(v[e.seite+"Form"]==="scan"&&!v[e.seite+"Scan"]) fehler.push({id:e.id,glied:"eingabe",warnung:true,text:`Querschnitt ${e.seite.toUpperCase()}: Noch kein Scan geladen – bis dahin gilt das gemessene Maß.`,alternative:"Oben unter „Eingaben“ die STL des Anschlusses laden oder eine Form mit Maß wählen."}); }
+    if(v[e.seite+"Form"]==="scan"&&!v[e.seite+"Scan"]) fehler.push({id:e.id,glied:"eingabe",warnung:true,text:`Querschnitt ${e.seite.toUpperCase()}: Noch kein Scan geladen – bis dahin gilt das gemessene Maß.`,alternative:"Oben die STL des Anschlusses laden oder eine Form mit Maß wählen."}); }
   if(k.glieder.filter(x=>KAT_B[x.b]&&KAT_B[x.b].art==="grundkoerper").length>1) fehler.push({id:null,glied:"operation",text:"Der Bauplan hat mehr als einen Grundkörper.",alternative:"Einen Grundkörper entfernen."});
   for(const x of k.glieder){ const B=KG(x);
     if(x.op&&B&&B.bereit){ const f=opPruefen(x,k); if(f) fehler.push({id:x.id,glied:"operation",...f,entfernen:x.id}); continue; }

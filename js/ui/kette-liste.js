@@ -108,7 +108,7 @@ function ketteZeichnen(box,voll){
   // Eingaben
   // Grenzen aus der letzten Chat-Antwort stehen unter der passenden Gruppe (Eingaben, Operationen, Ergebnis)
   const chatGrenzen=wo=>{ for(const f of (k.chatGrenzen||[]).filter(f=>f.glied===wo)) box.appendChild(grenzeKasten({...f,kopf:`Grenze vom Chat · ${({eingabe:"Eingabe",operation:"Bauschritt",ergebnis:"Ergebnis"})[wo]}`})); };
-  gruppe("Eingaben");
+  gruppe("Eingaben"); if(voll) box.lastChild.classList.add("nur-breit");   // Prompt 260: am Handy beginnt gleich die Karte
   // Prompt 40: Im Schritt Anpassen stehen hier die Karten (Maße, Netz, Querschnitt, Normteil) – der frühere Schritt Eingaben
   if(voll&&k.eingaben.length){ const ek=document.createElement("div"); ek.className="eingabe-karten"; eingabenZeichnen(ek); box.appendChild(ek); }
   const le=voll&&k.eingaben.length?null:liste();

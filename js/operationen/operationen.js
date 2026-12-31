@@ -134,7 +134,7 @@ function opFelderZeichnen(box,x,nur){
       zahlFeld(z,{alt:()=>w[k],min:+mn,max:+mx,u:"mm",uebernehmen:val=>{ i.value=val; setze(k,val,false); renderKette(); }});
       i.addEventListener("input",()=>{ z.value=i.value; }); }
     wr.append(kopf,rechts); if(text) wr.appendChild(text); wr.appendChild(i);
-    const gr=document.createElement("small"); gr.className="grenzen"; gr.textContent=d.rundum?"links herum ← vorne → rechts herum":spanne(mn,mx,d.u); wr.appendChild(gr);
+    const gr=document.createElement("small"); gr.className="grenzen"+(d.rundum?" rundum":""); gr.textContent=d.rundum?"links herum ← vorne → rechts herum":spanne(mn,mx,d.u); wr.appendChild(gr);
     box.appendChild(wr); }
   // Prompt 223: Fingermulde je Gegenstand – jeder hat eine andere Form; bei mehreren steht der Name darüber
   if(x.op==="einlegen"&&!x.eingabe&&!nur){ const G=gegenstaende(state.kette).filter(e=>NETZE.has(e.id));

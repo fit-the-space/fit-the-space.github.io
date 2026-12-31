@@ -442,7 +442,7 @@ function werteSetzen(g,erg){
 /* Prompt 179: Die Hinweise richten sich danach, wo die Blase steht – im Schritt Anpassen gibt es kein „Bearbeiten“ und
    „im Schritt Anpassen“ wäre doppelt; dort stehen Eingaben und Bauschritte oberhalb des Chats. */
 function blaseApp(m,wo="wunsch"){
-  const hier=wo==="anpassen", ortEingaben=hier?"oben unter „Eingaben“":"im Schritt Anpassen unter „Eingaben“";
+  const hier=wo==="anpassen", ortEingaben=hier?"oben":"im Schritt Anpassen unter „Eingaben“";
   const b=document.createElement("div"); b.className="blase app";
   if(m.ausfall){ b.classList.add("ausfall");
     const a=document.createElement("div"); a.className="alert chat-ausfall"; const p=document.createElement("p"); p.textContent="! "+m.text; a.appendChild(p);
@@ -464,7 +464,7 @@ function blaseApp(m,wo="wunsch"){
   if(m.fehlt&&m.fehlt.includes("querschnitt")&&m.uebernommen){ const s=document.createElement("p"); s.className="chat-status";
     s.textContent=`Lade ${ortEingaben} die Scans der beiden Anschlüsse (STL) – oder trag die gemessenen Maße ein.`; b.appendChild(s); }
   if(m.uebernommen){ const s=document.createElement("p"); s.className="chat-status";
-    if(m.unveraendert) s.hidden=true; else s.textContent=hier?"✓ In den Bauplan übernommen. Oben bei „Eingaben“ und den Bauschritten kannst du alles selbst weiter ändern."
+    if(m.unveraendert) s.hidden=true; else s.textContent=hier?"✓ In den Bauplan übernommen. Oben bei den Maßen und Bauschritten kannst du alles selbst weiter ändern."
       :m.gesprungen?"✓ In den Bauplan übernommen. Im Schritt Anpassen änderst du Maße und Zusätze."
       :"✓ In den Bauplan übernommen. Mit „Bearbeiten“ änderst du Maße und Zusätze."; b.appendChild(s);
     for(const a of m.abweichungen||[]){ const z=document.createElement("p"); z.className="chat-status"; z.textContent="Abweichung: "+a; b.appendChild(z); } }
