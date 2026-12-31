@@ -83,7 +83,7 @@ function zusatzHinzufuegen(b,h="du"){
   if(Z.art==="grundkoerper") return grundWaehlen(b,h);
   const ne=k.eingaben.find(e=>e.art==="netz"), netzModell=!g&&ne&&ne.rolle==="modell";
   if(netzModell&&Z.auchNetz&&!netzPasst(b).ok){ ketteMeldung=`${Z.name}: ${netzPasst(b).grund}`; renderAll(); return; }
-  if(!g&&!(Z.auchNetz&&netzModell)){ ketteMeldung=`${Z.name} braucht einen Grundkörper${Z.auchNetz?" oder ein Modell":""}. Wähle zuerst Box, Schale oder einen Halter.`; renderAll(); return; }
+  if(!g&&!(Z.auchNetz&&netzModell)){ ketteMeldung=`${Z.name} braucht einen Grundkörper${Z.auchNetz?" oder ein Modell":""}. Wähle zuerst eine Box oder einen Halter.`; renderAll(); return; }
   if(g&&Z.nurFuer&&!Z.nurFuer.includes(g.b)){ ketteMeldung=`${Z.name} passt nicht zu ${KAT_B[g.b].name}.`; renderAll(); return; }
   if(hatZusatz(k,b)){ k.wahl=k.glieder.find(x=>x.b===b).id; renderAll(); return; }
   const z={id:"g"+(++k.n),b,h,p:{}}; k.glieder.push(z); k.wahl=z.id; ketteMeldung=""; ketteHinweis="";

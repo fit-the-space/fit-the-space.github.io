@@ -95,7 +95,8 @@ const AUSGANGSLAGEN=[
 ];
 // Knöpfe unter „Neu bauen“, nach Zweck in Zeilen (Prompt 60). Der Formhalter braucht immer einen Gegenstand.
 const START_ZEILEN=[
-  {name:"Boxen", grund:["box","schale"]},
+  /* Prompt 255: „kiste“ = Box für Gegenstände: dieselbe Box wie über „+ Gegenstand hineinlegen“, nur gleich fertig eingestellt */
+  {name:"Boxen", grund:["box","schale","kiste"], info:"Box: leer, nach Maß. Box mit Fächern: mit Trennwänden, z. B. für Kleinteile. Box für Gegenstände: Du lädst deine Teile (Foto, Scan oder STL), auch mehrere verschiedene, z. B. Karten, Würfel und Figuren eines Spiels. Jedes liegt in seiner Mulde oder jede Sorte in einem eigenen Fach."},
   /* Prompt 171: kein eigenes Bild „Formhalter“ mehr – er ist im Köcher die Art „In seiner Form“ (braucht einen Gegenstand) */
   {name:"Wandhalter", grund:["koecher","konsole","leiste"], info:"Köcher: Der Gegenstand steht darin, nach Maß – mit einem Gegenstand auch in einer Mulde, lose oder in einer Hülle in seiner Form. Konsole: Er steckt in einem Schlitz oder Ring. Leiste: mehrere Löcher nebeneinander."},
   {name:"Beschriften", grund:["wandplatte"]},   // Schild mit Platzhaltertext (Prompt 65)
@@ -162,18 +163,21 @@ function vorherMerken(k){ const g=grundVon(k); if(k.vorher||!g||g.b==="formhalte
   k.vorher={b:g.b,v:Object.fromEntries((KAT_B[g.b].masse||[]).map(m=>[m,state.v[state.type][m]]))}; }
 function ohneGegenstand(k){ k.lage="mass"; delete k.vorher; k.eingaben=k.eingaben.filter(e=>e.art!=="netz");
   k.glieder=k.glieder.filter(x=>!["einlegen","gegenstueck","fach","lose"].includes(x.op)&&!opBraucht(x,["netz","netzModell","netzGegenstand"])); }
-/* Knopf unter „Neu bauen“. Ist schon ein Gegenstand geladen und passt er zum neuen Grundkörper (Box, Köcher, Fuß),
-   bleibt er drin; sonst geht es ohne Gegenstand weiter. Der Formhalter bringt immer einen Gegenstand mit. */
+/* Knopf unter „Neu bauen“. Ist schon ein Gegenstand geladen und passt er zum neuen Grundkörper (Köcher),
+   bleibt er drin; sonst geht es ohne Gegenstand weiter. „Box“ ist seit Prompt 255 immer die leere Box, mit Gegenstand gibt es „Box für Gegenstände“. Der Formhalter bringt immer einen Gegenstand mit. */
 function grundAusStart(b){ if(b==="fuss") return fussUnterModell();
   const k=state.kette, H=HALTEARTEN.find(h=>h.grund===b);
-  if(H&&(b==="formhalter"||lageVon(k)==="gegenstand")) return halteartWaehlen(H.id);
+  if(H&&b!=="box"&&(b==="formhalter"||lageVon(k)==="gegenstand")) return halteartWaehlen(H.id);
   if(lageVon(k)==="modell") k.glieder=[];   // Prompt 88, siehe lageWaehlen
   if(lageVon(k)!=="mass") ohneGegenstand(k);
   k.lage="mass"; grundWaehlen(b); k.wahl=(k.eingaben[0]||{}).id||null; eingabeZu.clear();   // Maße-Karte offen
   state.schritt="anpassen"; renderAll(); window.scrollTo({top:0,behavior:"smooth"}); }
 // Eingaben im Schritt Anpassen: „+ Gegenstand hineinlegen“ bei Box, Köcher und Fuß – die Karte bietet dann
 // STL, Online-Suche und Foto an (Prompt 118: deshalb öffnet sich die Dateiauswahl nicht mehr von selbst)
-function gegenstandHineinlegen(H){ halteartWaehlen(H.id); }
+/* Prompt 255: In der Box mit Fächern lag der Gegenstand quer über den Trennwänden. Jetzt wird sie zur Box für Gegenstände mit „Lose im Fach“. */
+function gegenstandHineinlegen(H){ const g=grundVon(state.kette), faecher=!!g&&g.b==="schale"; verlaufMerken(true); halteartWaehlen(H.id);
+  const x=faecher&&state.kette.glieder.find(x=>x.op==="einlegen"); if(x){ x.op="fach"; ketteMeldung="Die Fächer richten sich jetzt nach deinen Gegenständen: Jeder bekommt ein eigenes Fach."; renderAll(); }
+  verlaufMerken(); }   // ein Schritt für „Rückgängig“
 /* Start (Prompt 33): Die Möglichkeiten einer Karte öffnen sich direkt unter ihr, innerhalb derselben Umrandung – man sieht
    sofort, wie es weitergeht. Kurze Namen auf den Knöpfen; Erklärungen als Tooltip (title). */
 const HALTE_KURZ={kiste:"In einer Box",halter:"Halter darum",koecher:"Im Köcher"};
@@ -199,11 +203,13 @@ function renderStart(){
     if(offen&&L.id==="mass"){ const zeilen=document.createElement("div"); zeilen.className="grund-zeilen";
       for(const Z of START_ZEILEN){ const z=document.createElement("div"), l=document.createElement("span"), chips=document.createElement("div"); z.className="grund-zeile"; z.setAttribute("role","group"); z.setAttribute("aria-label",Z.name);
         l.className="grund-name"; l.textContent=Z.name; chips.className="chips"; const [kopf,info]=mitInfo(l,Z.name,Z.info,"start-"+Z.name);
-        for(const id of Z.grund){ const B=KAT_B[id], H=HALTEARTEN.find(h=>h.grund===id);
-          chips.appendChild(knopf(id,GRUND_KURZ[id]||B.name,id==="fuss"?fussAn(k):!!g&&g.b===id,id==="fuss"?FUSS_TEXT:H?`${B.hint} Mit Gegenstand: ${H.text}`:B.hint,()=>grundAusStart(id))); }
+        for(const id of Z.grund){ const kiste=lage==="gegenstand"&&!!g&&g.b==="box";
+          if(id==="kiste"){ chips.appendChild(knopf("fach","Box für Gegenstände",kiste,"Box für ein oder mehrere Teile: jedes in seiner Mulde oder in einem eigenen Fach.",()=>halteartWaehlen("kiste"))); continue; }
+          const B=KAT_B[id], H=HALTEARTEN.find(h=>h.grund===id);
+          chips.appendChild(knopf(id,GRUND_KURZ[id]||B.name,id==="fuss"?fussAn(k):!!g&&g.b===id&&!(id==="box"&&kiste),id==="fuss"?FUSS_TEXT:H&&id!=="box"?`${B.hint} Mit Gegenstand: ${H.text}`:B.hint,()=>grundAusStart(id))); }
         z.append(kopf,chips); if(info) z.appendChild(info); zeilen.appendChild(z); }
       w.appendChild(zeilen);
-      const p=document.createElement("p"); p.className="hint lage-hinweis"; p.textContent="Box und Köcher auch für einen Gegenstand (Foto, Scan oder STL) – im nächsten Schritt. „Fuß“ stellt deine STL auf eine Standplatte."; w.appendChild(p); }
+      const p=document.createElement("p"); p.className="hint lage-hinweis"; p.textContent="Einen Gegenstand (Foto, Scan oder STL) lädst du im nächsten Schritt, auch beim Köcher. „Fuß“ stellt deine STL auf eine Standplatte."; w.appendChild(p); }
     box.appendChild(w); }
   // Prompt 118: Handy-Kamera als Eingang
   const fw=document.createElement("div"), fb=document.createElement("button"); fw.className="lage-karte"; fb.type="button"; fb.className="lage"; fb.id="fotoStart";

@@ -69,11 +69,11 @@ function eingabenZeichnen(box){
     box.appendChild(c); }
   // Prompt 38: Box, Köcher und Fuß „nach Maß“ – hier lässt sich ein Gegenstand hineinlegen (wird zur Kiste mit Mulde,
   // zum Köcher in seiner Größe, zum Ständer). Ersetzt die frühere eigene Startkarte „Für einen Gegenstand“.
-  const H=g&&!netzEingabe(k)&&lageVon(k)!=="gegenstand"?HALTEARTEN.find(h=>h.grund===g.b&&g.b!=="formhalter"):null;
+  const H=g&&!netzEingabe(k)&&lageVon(k)!=="gegenstand"?HALTEARTEN.find(h=>h.grund===(g.b==="schale"?"box":g.b)&&g.b!=="formhalter"):null;   // Prompt 255: auch die Box mit Fächern
   if(H){ const c=document.createElement("button"); c.type="button"; c.className="eingabe-karte neu"; c.dataset.anker="gegenstand-neu";
     c.innerHTML=symbol("netz"); const s=document.createElement("span"); const b=document.createElement("b"); b.textContent="+ Gegenstand hineinlegen (Foto, Scan oder STL)";
     s.append(b); c.appendChild(s); c.addEventListener("click",()=>gegenstandHineinlegen(H));
-    box.append(...mitInfo(c,"Gegenstand hineinlegen",{box:"Die Box bekommt eine Mulde in seiner Form, auch für mehrere Gegenstände.",koecher:"Der Köcher bekommt seine Größe und unten eine Mulde in seiner Form.",fuss:"Der Fuß wird zum Ständer mit einer Mulde in seiner Form."}[g.b])); }
+    box.append(...mitInfo(c,"Gegenstand hineinlegen",{schale:"Jeder Gegenstand bekommt ein eigenes Fach in seiner Größe.",box:"Die Box bekommt eine Mulde in seiner Form, auch für mehrere Gegenstände.",koecher:"Der Köcher bekommt seine Größe und unten eine Mulde in seiner Form.",fuss:"Der Fuß wird zum Ständer mit einer Mulde in seiner Form."}[g.b])); }
   else if(!netzEingabe(k)&&!(g&&(KAT_B[g.b].querschnitte||g.b==="wandplatte"))){ const c=document.createElement("button");   // Adapter und Schild: kein Netz nötig
     c.type="button"; c.className="eingabe-karte neu"; c.dataset.anker="gegenstand-neu";
     c.innerHTML=symbol("netz"); const s=document.createElement("span"); const fs=g&&g.b==="fuss";   // Prompt 79: STL auf den Fuß = STL mit Fuß darunter

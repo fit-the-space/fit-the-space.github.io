@@ -7125,3 +7125,29 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 - „Unterteilen“ gibt es nicht mehr, wenn ein Gegenstand in die Box kommt.
 - Die untere Leiste hat nur noch ein Paar Pfeile und höchstens einen grünen Knopf, „Zum Export“.
 - Bei schlechtem Empfang öffnet die App nach 2,5 Sekunden mit dem gespeicherten Stand. Offen: ob sie auf Liobas Handy jetzt schneller aufgeht.
+
+## Prompt 255 – „Box mit Fächern“ statt „Schale“, neuer Knopf „Box für Gegenstände“ (31.12.2026)
+
+**Prompts:**
+> Und ich würde gerne das Wort Schale anders benennen. Denn eigentlich ist es ja dasselbe wie die Box, nur mit Unterteilungen durch die Wände. Hast du da einen guten Vorschlag? Und dann wollte ich nochmal auf das zurückkommen hiernach, was du eben gesagt hast, dass man in den Spielen ja nicht mehr einzelne Bauteile einsetzen kann, wenn man das nicht unterteilen kann. Wäre es denn möglich, die einzelnen Boxen zu unterteilen und unterschiedliche Bauteile zu platzieren? Da frage ich mich dann auch, wenn man sowas hätte, ob man dafür nicht bei Boxen einen einzelnen Reiter hinmacht oder Button, den man schon drücken kann. Der Anpassen heißt, Anpassen der Box oder irgendwas anderes, ich weiß nicht, der Name fällt mir jetzt auch dazu nicht ein. aber der schon die richtigen Tools angeklickt hat.
+
+> ja
+
+(Antwort auf den gezeigten Entwurf mit drei Knöpfen)
+
+**Was sich geändert hat:**
+- „Schale“ heißt überall „Box mit Fächern“, in den Maßen und Meldungen kurz „Box“. Beim Köcher heißt der Regler jetzt „Höhe des Köchers“.
+- Neuer Knopf „Box für Gegenstände“ auf der Startseite: Die Karte zum Laden ist gleich offen, danach wählt man Mulde oder Fach. Mehrere verschiedene Teile in einer Box konnte die App schon, man fand es nur schlecht.
+- „Box“ ist jetzt immer die leere Box. War ein Gegenstand geladen, holt „Rückgängig“ ihn zurück.
+- Ein „i“ bei „Boxen“ erklärt die drei Arten.
+- Lädt man in der Box mit Fächern einen Gegenstand, bekommt er ein eigenes, passendes Fach.
+
+**Fehler unterwegs:** In der Box mit Fächern lag ein geladener Gegenstand quer über den Trennwänden, derselbe Fehler wie beim Unterteilen in Prompt 252. Beim Testen gefunden und behoben. Die erste Fassung davon brauchte zwei Schritte „Rückgängig“ statt einem, auch das ist behoben.
+
+**Geprüft:** Skatkarten, Spielfiguren und Würfel zusammen in einer Box, in Mulden und in Fächern. Wechsel zwischen allen drei Boxen und dem Köcher mit geladenem Teil, Rückgängig, Wiederholen und Entfernen. Startseite am Handy 390 × 844 hell und 320 × 568 dunkel sowie am Laptop 1280 × 800 hell und dunkel, nichts läuft über, keine neuen Fehler in der Konsole. Vermittler-Test: alle bestanden. Nicht geprüft: Antworten des echten Chats.
+
+**Betroffene Dateien:** js/ui/schritte.js, js/ui/eingaben.js, js/ui/anordnung.js, js/katalog/katalog.js, js/boxen/grundform.js, js/halterungen/koecher.js, js/kette/kette.js, js/netz/einordnen.js, js/operationen/operationen.js, js/chat/chat.js, vermittler/kern.js, docs/wortliste.md, docs/design-und-uebernahme.md, docs/abnahme.md, Versionsnummer 255
+
+**Screenshots:** prompt-log-bilder/255-boxen-entwurf.png (Entwurf), prompt-log-bilder/255-boxen-fertig.png, prompt-log-bilder/255-mulde-und-fach.png
+
+**Commit-Nachricht:** Prompt 255: „Box mit Fächern“ statt „Schale“, neuer Knopf „Box für Gegenstände“

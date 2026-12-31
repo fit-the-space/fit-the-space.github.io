@@ -1,6 +1,6 @@
 HALTERUNGEN.koecher = {
   name:"Köcher",
-  hint:"Das Bauteil steht in einer Schale, z. B. eine Fernbedienung, ein Handy, eine Dose oder ein Flakon.",
+  hint:"Das Bauteil steht in einem Köcher, z. B. eine Fernbedienung, ein Handy, eine Dose oder ein Flakon.",
   defaults:{shape:"eckig",B:45,T:22,H:170,r:6,hs:170,lip:18,closed:false,t:2.4,s:0.5,slot:false,...SCHRAUB_STANDARD,lasche:"vorne",...TEXT_STANDARD,mass:200,hookT:2.4},
   fields:[
     {k:"shape",c:"seg",l:"Querschnitt",o:[["eckig","Eckig"],["abgerundet","Abgerundet"]]},
@@ -8,7 +8,7 @@ HALTERUNGEN.koecher = {
     {k:"r",c:"range",l:"Eckenradius",u:"mm",min:1,max:60,step:0.5,show:v=>v.shape!=="eckig"},
     // Bei „Lose im Köcher“ gilt dessen Regler „Höhe des Köchers“ (Prompt 218)
     // Standard: Schale so hoch wie das Bauteil und wandert mit, solange man sie nicht selbst verstellt; niedriger oder höher geht auch
-    {k:"hs",c:"range",l:"Höhe der Schale",u:"mm",min:()=>10,max:v=>v.H+100,step:1,follow:"H",show:()=>!state.kette.glieder.some(x=>x.op==="lose")},
+    {k:"hs",c:"range",l:"Höhe des Köchers",u:"mm",min:()=>10,max:v=>v.H+100,step:1,follow:"H",show:()=>!state.kette.glieder.some(x=>x.op==="lose")},
     {k:"lip",c:"range",l:"Lippe vorne",u:"mm",min:4,max:80,step:1,show:v=>v.mount==="schrauben"||!v.closed},
     {k:"t",c:"range",l:"Wandstärke",u:"mm",min:1,max:4,step:0.2},
     {k:"s",c:"range",l:"Spiel pro Seite",u:"mm",min:0,max:2,step:0.1},
@@ -53,8 +53,8 @@ function buildKoecher(p){
   // Löcher nur dort, wo man von vorne durch das Sichtfenster über der Lippe herankommt (Kopf passt durch, 2 mm Luft)
   const acc = zu ? {x0:cx-iw/2+zug+1, x1:cx+iw/2-zug-1, z0:t+zug+2, z1:Ho-zug-2, msg:"Der Köcher ist zu klein für Schraublöcher mit Zugang von vorne. Größer machen oder anders befestigen."+oderLasche}
     : win ? {x0:cx-(iw/2-m)+sc.dk/2+2, x1:cx+(iw/2-m)-sc.dk/2-2, z0:t+lip+sc.dk/2+2, z1:Ho,
-    msg:"Die Lippe vorne würde die Schraublöcher verdecken, man käme mit dem Schraubendreher nicht heran. Lippe niedriger oder die Schale höher machen."+oderLasche}
-    : {x0:1,x1:0,z0:1,z1:0,msg:"Die Vorderwand ist ganz geschlossen und würde die Schraublöcher verdecken. Lippe niedriger oder die Schale höher machen."+oderLasche};
+    msg:"Die Lippe vorne würde die Schraublöcher verdecken, man käme mit dem Schraubendreher nicht heran. Lippe niedriger oder den Köcher höher machen."+oderLasche}
+    : {x0:1,x1:0,z0:1,z1:0,msg:"Die Vorderwand ist ganz geschlossen und würde die Schraublöcher verdecken. Lippe niedriger oder den Köcher höher machen."+oderLasche};
   let plan;
   if(las==="oben") plan=screwPlan(p,sc,cx-LW/2,cx+LW/2,Ho,Ho+hL,warn,null,LR);
   else if(las==="seite"){ const ps=screwPlan({...p,sn:Math.ceil(sn/2)},sc,-wL,0,0,Ho,warn,null,LR);

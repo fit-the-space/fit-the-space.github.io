@@ -214,7 +214,7 @@ function netzErgebnis(nd,glieder){
       for(let j=0;j<idx.length;j+=3){ const t=idx[j+1]; idx[j+1]=idx[j+2]; idx[j+2]=t; }   // Umlaufsinn umdrehen, sonst zeigen die Flächen nach innen
       m={pos:p,idx}; info.push([true,`Gespiegelt (${w.achse==="y"?"vorne ↔\uFE0E hinten":"links ↔\uFE0E rechts"})`]); }
     else if(!x.op&&x.b==="stapelrand"){ const w=opWerte(x), r=randOben(m);
-      if(!r||!r.innen){ info.push([false,"Stapelrand: kein oberer Rand mit Öffnung gefunden","Der Fuß wird aus der Öffnung oben abgeleitet. Das geht bei Kästen und Schalen, die oben offen sind."]); continue; }
+      if(!r||!r.innen){ info.push([false,"Stapelrand: kein oberer Rand mit Öffnung gefunden","Der Fuß wird aus der Öffnung oben abgeleitet. Das geht bei Boxen, die oben offen sind."]); continue; }
       const innen=versetzePolygon(r.innen,-w.spiel), H=w.hoehe;
       const f=(px,py,pz)=>ext(poly2(px,py,innen),pz,-H,0.4), bb=polyBox(innen,-H,0.4);
       const fuss=polygonize(f,bb,Math.max(0.25,Math.min(0.6,polyKleinsteBreite(innen)/40)));
@@ -411,9 +411,9 @@ function modellOps(model,v,glieder,ne,nd,vor){
         model.teile=teile; model.f=(px,py,pz)=>Math.min(...teile.map(t=>t.f(px,py,pz))); model.bb=bb;
         model.printDims=[lx,ly,model.dims[2]]; model.unterteilt={nx,ny,lx,ly};
         // Prompt 218: sagen, was beim Unterteilen wegfällt
-        if(model.text||(model.textPreview&&!model.gegenstueck)) info.push([false,"Unterteilt ohne Beschriftung","Die einzelnen Schalen bekommen keine Schrift. Für eine Beschriftung „Unterteilen“ entfernen oder mehrere kleine Boxen bauen."]);
+        if(model.text||(model.textPreview&&!model.gegenstueck)) info.push([false,"Unterteilt ohne Beschriftung","Die einzelnen Boxen bekommen keine Schrift. Für eine Beschriftung „Unterteilen“ entfernen oder mehrere kleine Boxen bauen."]);
         const vorher=model.gegenstueck?[]:glieder.slice(0,glieder.indexOf(x)).filter(y=>y.op==="abziehen"||y.op==="versetzen"&&opWerte(y).betrag);
-        if(vorher.length) info.push([false,`Unterteilt ohne „${KATALOG.operationen[vorher[0].op].name}“`,"Die Schalen werden neu gebaut, der Bauschritt davor geht dabei verloren. Den Bauschritt entfernen und nach „Unterteilen“ neu hinzufügen, dann gilt er für jede Schale."]);
+        if(vorher.length) info.push([false,`Unterteilt ohne „${KATALOG.operationen[vorher[0].op].name}“`,"Die Boxen werden neu gebaut, der Bauschritt davor geht dabei verloren. Den Bauschritt entfernen und nach „Unterteilen“ neu hinzufügen, dann gilt er für jede Box."]);
         model.text=null; model.textPreview=null;
         // Prompt 221: Mit Inlay bleibt der Ausschnitt und wird mit den Kacheln auseinandergerückt, sonst geht er verloren
         model.schnitte=model.gegenstueck?(model.schnitte||[]).flatMap(g=>{ const aus=[]; if(g.finger){ const n=(a,l,q)=>Math.max(0,Math.min(q-1,Math.floor(a/(l+fuge)))); return [schnittRuecken(g,n((g.x0+g.x1)/2,lx,nx)*8,n((g.y0+g.y1)/2,ly,ny)*8)]; } for(let i=0;i<nx;i++) for(let j=0;j<ny;j++){ const X=i*(lx+fuge), Y=j*(ly+fuge), k={...g,x0:Math.max(g.x0,X),x1:Math.min(g.x1,X+lx),y0:Math.max(g.y0,Y),y1:Math.min(g.y1,Y+ly)}; if(k.x1>k.x0&&k.y1>k.y0) aus.push(schnittRuecken(k,i*8,j*8)); } return aus; }):[];

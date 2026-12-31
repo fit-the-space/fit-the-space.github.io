@@ -22,7 +22,7 @@ function netzEinordnen(m){
     const fuss=versetzePolygon(r.innen,-0.3);
     bodenOk=!!boden&&fuss.every((pt,i)=>i%4||punktInUmriss(pt,boden)); }
   out.deckel=out.behaelter?{ok:true}:{ok:false,grund:r&&r.innen?"Die Öffnung oben ist zu klein oder das Teil ist innen nicht hohl – ein Deckel ergibt hier keinen Sinn.":"Das Teil ist oben nicht offen – ein Deckel ergibt hier keinen Sinn."};
-  out.stapelrand=!out.behaelter?{ok:false,grund:"Gestapelt werden Kästen und Schalen, die oben offen sind. Dieses Teil ist kein Behälter."}
+  out.stapelrand=!out.behaelter?{ok:false,grund:"Gestapelt werden Boxen, die oben offen sind. Dieses Teil ist kein Behälter."}
     :bodenOk?{ok:true}:{ok:false,grund:"Die Öffnung oben ist größer als der Boden (das Teil wird nach oben weiter). Ein Fuß aus der Öffnung würde unter dem Boden überstehen – so lässt es sich nicht sicher stapeln."};
   // Strecken: in der längsten Richtung zuerst, sonst in den anderen
   const reihen=[0,1,2].sort((x,y)=>d[y]-d[x]); let st=null;

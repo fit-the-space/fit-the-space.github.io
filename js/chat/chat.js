@@ -238,7 +238,7 @@ function schubladeFuellen(S,d,erg,ort,text){ const k=state.kette, g=grundVon(k),
   n=Math.min(KETTE_ANZAHL_MAX,n||1); k.anzahl=n; P.L=KL; P.B=KB; if(KH) P.H=KH; shownArt=null; erg.uebernommen=true;
   const leer=!P.items.length; if(leer){ P.edit=null; P.on=true; planCamera(); kettenTeileHinzufuegen(n);
     if(matchMedia("(max-width: 820px)").matches){ P.on=false; P.sel=null; planCamera(); } }   // am Handy verdeckt der Kasten den Chat: dort bleibt das Einzelteil offen, damit man die Antwort sieht
-  const name=n>1?(g.b==="schale"?"Schalen":"Boxen"):(g.b==="schale"?"Schale":"Box");
+  const name=n>1?"Boxen":"Box";
   d.antwort=`Der Kasten hat jetzt die Maße deiner Schublade: ${[KL,KB,...(KH?[KH]:[])].map(x=>mmDE(x)).join(" × ")} mm. ${leer?`Darin ${n>1?"stehen":"steht"}`:"Dafür habe ich gebaut:"} ${n>1?n:"eine"} ${name} mit ${n>1?"je ":""}${[v.L,v.B,v.H].map(x=>mmDE(x)).join(" × ")} mm${!eigen&&n>1?`, aufgeteilt ${a} × ${b}`:""}.${KH?"":` Die Höhe der Schublade kenne ich nicht, trag sie beim Kasten ein.`}`; }
 /* Prompt 217: „Adapter 40 auf 50 mm“: Stehen die Durchmesser im Text (oder im Vorschlag), sind es zwei Kreise mit Maßfeld – nicht
    „Aus dem Scan“. Wer Scan oder STL schreibt, bekommt weiter den Scan. */

@@ -16,7 +16,9 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Bauplan** | die ganze Liste aus Eingaben, Bauschritten und Ergebnis: „Dein Bauplan“ (Schritt Wunsch), „in den Bauplan übernommen“; im Schritt Anpassen ohne eigene Überschrift, Ortsangaben dort „unten bei den Bauschritten“ (Prompt 174) | Arbeitsschritte, Kette |
 | **Eingaben** | Gruppe im Bauplan: Maße, Gegenstand, Modell, Querschnitt, Normteil | – |
 | **Bauschritt** | ein Eintrag im Bauplan, der das Teil formt (Grundkörper, Zusatz, Unterteilen, Mulde …); Gruppe „Bauschritte“; neue über „+ Bauschritt hinzufügen“ am Ende der Gruppe (ohne Grundkörper: „+ Grundkörper wählen“) | Arbeitsschritt, Operation, Glied, Baustein, „+ Ergänzen“ |
-| **Grundkörper** | die Grundform: Box, Schale, Köcher, Konsole, Leiste, Schild, Adapter, Fuß | – |
+| **Grundkörper** | die Grundform: Box, Box mit Fächern, Köcher, Konsole, Leiste, Schild, Adapter, Fuß | – |
+| **Box mit Fächern** | flache Box mit Trennwänden für Kleinteile, bis Prompt 254 „Schale“ (im Code weiter `schale`); in den Maßen und in Meldungen nur „Box“ (Prompt 255) | Schale, Sortierbox |
+| **Box für Gegenstände** | Knopf im Schritt Wunsch: Box, in die man einen oder mehrere Gegenstände legt, jeder in seiner Mulde oder jede Sorte in einem eigenen Fach (Prompt 255) | Anpassen, Inlay |
 | **Zusatz** | was zum Grundkörper dazukommt: Deckel, Stapelrand, Befestigung, Beschriftung; Knöpfe bei „Maße“; mit Gegenstand oder ohne Maße-Karte unter „+ Bauschritt hinzufügen“ (Prompt 206, 234) | Baustein |
 | **Box** | das gedruckte Behältnis („In einer Box einlegen“, „Größe der Box“) | Kiste (für das gedruckte Teil) |
 | **Kasten** | der Ort, in dem Boxen stehen („Im Kasten“) | – |
@@ -48,9 +50,9 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Löschen** | endgültig: Konto, gespeicherter Drucker, gespeichertes Projekt | – |
 | **Mit der Kamera ansehen** | Knopf für die Kamera-Ansicht (Wand und Schublade) | An meiner Wand ansehen |
 | **Größer als das Druckbett** | Teil passt in der Fläche nicht auf den Drucker; „Zu hoch für den Drucker“, wenn nur die Höhe nicht passt; beides: „Größer als das Druckbett und zu hoch“ – in Anpassen und Export gleich (Prompt 194) | Zu groß für den Drucker, Größer als der Drucker |
-| **L · B · H** und **B · T · H** | Maßlinien und Maßanzeige in der Vorschau, immer wie die Felder links: bei Box, Schale, Fuß und geladenen Modellen Länge, Breite, Höhe (L, B, H), sonst Breite, Tiefe, Höhe (B, T, H). Bei Box mit Deckel nur die Box (Prompt 194, 212) | B und T bei der Box |
-| **+ Gegenstand hineinlegen** | Karte bei Box, Schale, Köcher und Fuß; bei Konsole, Leiste und Halter „+ Gegenstand halten“ (Prompt 194) | + Gegenstand dazu |
-| **Außenmaße der Box / der Schale** | Überschrift der Maße, je nach Grundkörper (Prompt 194) | – |
+| **L · B · H** und **B · T · H** | Maßlinien und Maßanzeige in der Vorschau, immer wie die Felder links: bei Box, Box mit Fächern, Fuß und geladenen Modellen Länge, Breite, Höhe (L, B, H), sonst Breite, Tiefe, Höhe (B, T, H). Bei Box mit Deckel nur die Box (Prompt 194, 212) | B und T bei der Box |
+| **+ Gegenstand hineinlegen** | Karte bei Box, Box mit Fächern, Köcher und Fuß; bei Konsole, Leiste und Halter „+ Gegenstand halten“ (Prompt 194) | + Gegenstand dazu |
+| **Außenmaße der Box** | Überschrift der Maße bei jeder Box, auch mit Fächern (Prompt 194, 255) | – |
 | **Modell ändern** | Weg im Schritt Wunsch und Name des Films dazu (Prompt 194) | STL ändern |
 | **Im Kasten** | Umschalter der Vorschau am Computer; am Handy aus Platzgründen kurz „Kasten“ | – |
 | **Kamera-Ansicht** | in Meldungen; Fenstertitel „An meiner Wand“ bzw. „In meiner Schublade“ | Wandansicht |
