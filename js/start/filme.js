@@ -131,7 +131,7 @@
     {name:"Datei laden", dauer:7.5, text:"Wähle „Modell ändern“ und lade deine STL-Datei. Sie bleibt in deinem Browser und wird nicht hochgeladen.",
       bild:()=>grund(CF.papier)+cRaster(880,480,300)
         +cAn("rein",.1,.5,cKarte(60,44,560,96,CF.gruen)+cText(94,104,"MODELL ÄNDERN",32,{titel:true}))
-        +cAn("pop",1.3,.45,`<rect x="60" y="184" width="560" height="300" rx="20" fill="${CF.weiss}" stroke="${CF.schwarz}" stroke-width="6" stroke-dasharray="22 16"/>`+cAn("fort",3,.2,cText(340,344,"STL hier ablegen",32,{mitte:true})))
+        +cAn("pop",1.3,.45,`<rect x="60" y="184" width="560" height="300" rx="20" fill="${CF.weiss}" stroke="${CF.schwarz}" stroke-width="6" stroke-dasharray="22 16"/>`+cAn("fort",3,.2,cText(340,344,"STL laden",32,{mitte:true})))
         +cVon(2.1,1,420,-60,0,0,cAn("fort",3.9,.25,cAn("da",1.9,.2,cGruppe(340,334,1,datei)+cHand(372,370,"zeigen",{s:.85,dreh:-40}))))
         +cAn("pop",4.1,.5,lochkasten(340,390,170,[CF.gruen,CF.gruen2,CF.gruen3]))+cDaumen(5,790,380)},
     {name:"Strecken", dauer:8.5, text:"Tippe auf „Strecken“ und stell das neue Maß ein. Das Modell wird länger, Bohrungen bleiben rund.",

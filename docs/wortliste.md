@@ -15,7 +15,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Schritt** | eine der drei Seiten: „Schritt 1 von 3 · Wunsch“, „Anpassen“, „Export“; am Handy in Anpassen und Export kurz „2/3 · Anpassen“, „3/3 · Export“ (Prompt 201) | – |
 | **Bauplan** | die ganze Liste aus Eingaben, Bauschritten und Ergebnis: „Dein Bauplan“ (Schritt Wunsch), „in den Bauplan übernommen“; im Schritt Anpassen ohne eigene Überschrift, Ortsangaben dort „unten bei den Bauschritten“ (Prompt 174) | Arbeitsschritte, Kette |
 | **Eingaben** | Gruppe im Bauplan: Maße, Gegenstand, Modell, Querschnitt, Normteil; am Handy ohne Überschrift, Ortsangaben deshalb nur „oben“ (Prompt 260) | „Oben unter „Eingaben““ |
-| **STL laden · Fotografieren** | die beiden Knöpfe am Handy in der Karte „Gegenstand“ (beim Modell nur „STL laden“); am Computer „STL hier ablegen oder auswählen“ und „Gegenstand fotografieren“ (Prompt 260) | – |
+| **STL laden · Fotografieren** | die beiden Knöpfe in der Karte „Gegenstand“ (beim Modell nur „STL laden“), am Handy und am Computer gleich; am Computer steht im Feld klein dazu „oder Datei hier ablegen“ (Prompt 260, 263) | STL hier ablegen oder auswählen |
 | **Feineinstellungen** | am Handy zugeklappt beim Gegenstand: Größe, Standfläche, Luft, Spiel, Tiefe, Fingermulde (Prompt 260) | Erweitert, Mehr |
 | **Bauschritt** | ein Eintrag im Bauplan, der das Teil formt (Grundkörper, Zusatz, Unterteilen, Mulde …); Gruppe „Bauschritte“; neue über „+ Bauschritt hinzufügen“ am Ende der Gruppe (ohne Grundkörper: „+ Grundkörper wählen“) | Arbeitsschritt, Operation, Glied, Baustein, „+ Ergänzen“ |
 | **Grundkörper** | die Grundform: Box, Box mit Fächern, Köcher, Konsole, Leiste, Schild, Adapter, Fuß | – |

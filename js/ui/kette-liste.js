@@ -140,7 +140,7 @@ function ketteZeichnen(box,voll){
   /* Prompt 176: Beim Weg „Modell ändern“ erst die STL laden – vorher weiß die App nicht, was zum Modell passt (ein Deckel für ein
      oben geschlossenes Teil gab nach dem Laden eine Grenze). Bis dahin ist der Knopf gesperrt und sagt, warum. */
   const mne=!g&&netzEingabe(k), modellFehlt=voll&&mne&&mne.rolle==="modell"&&!NETZE.has(mne.id);
-  if(modellFehlt){ katalogOffen=false; const p=document.createElement("button"); p.type="button"; p.className="eingabe-karte neu bauschritt-neu"; p.disabled=true; p.innerHTML='+ Bauschritt hinzufügen<span class="nur-breit"> – geht, sobald das Modell geladen ist</span><span class="nur-handy"> – erst Modell laden</span>'; box.appendChild(p); }
+  if(modellFehlt){ katalogOffen=false; const p=document.createElement("button"); p.type="button"; p.className="eingabe-karte neu bauschritt-neu"; p.disabled=true; p.innerHTML='+ Bauschritt hinzufügen – erst Modell laden'; box.appendChild(p); }
   else if(voll){ const ohneAlles=!g&&!netzEingabe(k), wort=ohneAlles?"Grundkörper wählen":"Bauschritt hinzufügen";
     const plus=document.createElement("button"); plus.type="button"; plus.className="eingabe-karte neu bauschritt-neu"; plus.dataset.anker="bauschritt-neu"; plus.textContent=(katalogOffen?"− ":"+ ")+wort; plus.setAttribute("aria-expanded",String(katalogOffen));
     plus.addEventListener("click",()=>{ katalogOffen=!katalogOffen; renderKette(); }); box.appendChild(plus);

@@ -7325,3 +7325,32 @@ Letzte Punkte aus Liobas Tests am Handy: „Schale“ heißt „Box mit Fächern
 **Betroffene Dateien:** js/operationen/boxen.js (neu), js/operationen/operationen.js, js/katalog/katalog.js, js/ui/eingaben.js, js/ui/kette-liste.js, js/ui/schritte.js, js/ui/vorschau3d.js, js/ui/export.js, js/ui/pruefung.js, js/ui/formular.js, js/netz/netze.js, js/kette/verlauf.js, js/chat/chat.js, js/chat/vermittler.js, css/style.css, index.html, docs/wortliste.md, docs/design-und-uebernahme.md, Versionsnummer 262
 
 **Commit-Nachricht:** Prompt 262: Mehrere Boxen einzeln füllen
+
+## Prompt 263 – Gleiche Knopfnamen am Computer und am Handy (31.12.2026)
+
+**Prompts:**
+> Eine Sache würde ich, glaube ich, noch machen. Wir haben ja jetzt im Handy die Buttonnamen geändert. Ich glaube, ich würde das in der Desktop-App auch machen, damit das konform läuft.
+
+> ja, so online stellen
+
+**Was sich geändert hat (am Computer):**
+- „STL laden“ statt „STL hier ablegen oder auswählen“, klein darunter „oder Datei hier ablegen“.
+- „Fotografieren“ statt „Gegenstand fotografieren“ (in der Karte „Gegenstand“).
+- „+ Gegenstand hineinlegen“ ohne „(Foto, Scan oder STL)“. Bei Köcher und Halterungen fällt der Zusatz auch am Handy weg.
+- „+ Bauschritt hinzufügen – erst Modell laden“ statt „– geht, sobald das Modell geladen ist“.
+- Kartentitel nur mit dem Namen, ohne „Gegenstand ·“ oder „Modell ·“.
+- Im Erklärfilm steht „STL laden“.
+
+**Bewusste Entscheidung:** „Neu beginnen“ und „Im Kasten“ bleiben am Computer ausgeschrieben. Am Handy sind sie nur aus Platzgründen kürzer.
+
+**Geprüft:** In Edge am Computer (1280 × 800, hell und dunkel) und mit simulierten Handys (390 × 844 hell, 320 × 568 dunkel). Nichts läuft über den Rand. Nicht geprüft: der Erklärfilm im Bild, ein echtes iPhone.
+
+**Screenshot:** prompt-log-bilder/263-namen-computer.png
+
+**Betroffene Dateien:** js/ui/eingaben.js, js/ui/kette-liste.js, js/start/filme.js, css/style.css, docs/wortliste.md, Versionsnummer 263
+
+**Commit-Nachricht:** Prompt 263: Gleiche Knopfnamen am Computer und am Handy
+
+### Etappen-Zusammenfassung: Prompts 260–263
+
+Letzter Feinschliff vor dem Abschluss: Am Handy steht das Wichtige zuerst (260), und kürzere Texte sparen Zeilen (261). Neu ist „Mehrere Boxen“: Eine Schachtel wird unterteilt, und jede Box lässt sich einzeln füllen, z. B. für Brettspiele (262). Die Knöpfe heißen am Computer jetzt wie am Handy (263).

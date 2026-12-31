@@ -75,13 +75,13 @@ function eingabenZeichnen(box){
   // zum Köcher in seiner Größe, zum Ständer). Ersetzt die frühere eigene Startkarte „Für einen Gegenstand“.
   const H=g&&!netzEingabe(k)&&lageVon(k)!=="gegenstand"?HALTEARTEN.find(h=>h.grund===(g.b==="schale"?"box":g.b)&&g.b!=="formhalter"):null;   // Prompt 255: auch die Box mit Fächern
   if(H){ const c=document.createElement("button"); c.type="button"; c.className="eingabe-karte neu"; c.dataset.anker="gegenstand-neu";
-    c.innerHTML=symbol("netz"); const s=document.createElement("span"); const b=document.createElement("b"); b.textContent="+ Gegenstand hineinlegen"; const zu=document.createElement("span"); zu.className="nur-breit"; zu.textContent=" (Foto, Scan oder STL)"; b.append(zu);
+    c.innerHTML=symbol("netz"); const s=document.createElement("span"); const b=document.createElement("b"); b.textContent="+ Gegenstand hineinlegen";
     s.append(b); c.appendChild(s); c.addEventListener("click",()=>gegenstandHineinlegen(H));
     box.append(...mitInfo(c,"Gegenstand hineinlegen",{schale:"Jeder Gegenstand bekommt ein eigenes Fach in seiner Größe.",box:"Die Box bekommt eine Mulde in seiner Form, auch für mehrere Gegenstände.",koecher:"Der Köcher bekommt seine Größe und unten eine Mulde in seiner Form.",fuss:"Der Fuß wird zum Ständer mit einer Mulde in seiner Form."}[g.b])); }
   else if(!netzEingabe(k)&&!(g&&(KAT_B[g.b].querschnitte||g.b==="wandplatte"))){ const c=document.createElement("button");   // Adapter und Schild: kein Netz nötig
     c.type="button"; c.className="eingabe-karte neu"; c.dataset.anker="gegenstand-neu";
     c.innerHTML=symbol("netz"); const s=document.createElement("span"); const fs=g&&g.b==="fuss";   // Prompt 79: STL auf den Fuß = STL mit Fuß darunter
-    s.textContent=fs?"+ STL daraufstellen (wird mit dem Fuß ein Teil)":g?(BOX_GRUND.includes(g.b)?"+ Gegenstand hineinlegen (Foto, Scan oder STL)":"+ Gegenstand halten (Foto, Scan oder STL)"):"+ Modell (STL) laden"; c.appendChild(s);
+    s.textContent=fs?"+ STL daraufstellen (wird mit dem Fuß ein Teil)":g?(BOX_GRUND.includes(g.b)?"+ Gegenstand hineinlegen":"+ Gegenstand halten"):"+ Modell (STL) laden"; c.appendChild(s);
     c.addEventListener("click",()=>{ if(fs) return fussUnterModell(); netzHinzufuegen(g?"gegenstand":"modell"); renderAll(); if(!g) setTimeout(()=>{ const i=document.querySelector(".netz-datei"); if(i) i.click(); },50); });
     box.appendChild(c); }
 }
@@ -151,8 +151,8 @@ function karteKopf(e,titel,info){
   const fest=e.art==="netz"&&!NETZE.has(e.id)||masseFest(e), offen=eingabeOffen(e);
   const h=document.createElement(fest?"div":"button"); h.className="karte-kopf"; h.innerHTML=symbol(e.art);
   if(!fest){ h.type="button"; h.setAttribute("aria-expanded",String(offen)); }
-  const t=document.createElement("b"); const [,art,name]=titel.match(/^((?:Gegenstand|Modell) · )?(.*)$/s);
-  if(art){ const a=document.createElement("span"); a.className="nur-breit"; a.textContent=art; t.appendChild(a); }   // Prompt 261: am Handy nur der Name, sonst bricht die Zeile um
+  const t=document.createElement("b"); const [,,name]=titel.match(/^((?:Gegenstand|Modell) · )?(.*)$/s);
+  // Prompt 261, 263: nur der Name, ohne „Gegenstand ·“ oder „Modell ·“ – sonst bricht die Zeile um
   t.append(name.replace(/\.stl$/i,"").replace(/_/g,"_\u200b")); h.appendChild(t);
   const hk=document.createElement("span"); hk.className="herkunft "+e.h; hk.textContent=HERKUNFT[e.h]||""; hk.hidden=e.art==="netz"&&!NETZE.has(e.id)&&e.h==="du"; h.appendChild(hk);   // Prompt 244: „von dir“ erst, wenn etwas geladen ist
   if(!fest){ const p=document.createElement("i"); p.className="pfeil "+(offen?"unten":"rechts"); p.setAttribute("aria-hidden","true"); h.appendChild(p); }
@@ -229,7 +229,8 @@ function netzEntfernen(e){ const k=state.kette, g=grundVon(k), V=k.vorher; k.ein
     const M=k.eingaben.find(y=>y.art==="masse"); if(M){ k.wahl=klappWahl=M.id; klapp.set("masse",true); eingabeZu.delete(M.id); } }
   if(!grundVon(k)&&!k.eingaben.length) state.schritt="wunsch"; renderAll(); nachEntfernenZeigen(); }
 // Prompt 260: Knopf mit langem Text am Computer und kurzem am Handy (nur einer ist sichtbar, siehe style.css)
-function ladeText(b,sym,lang,kurz){ b.innerHTML=symbol(sym); for(const [k,t] of [["nur-breit",lang],["nur-handy",kurz]]){ const s=document.createElement("span"); s.className=k; s.textContent=t; b.appendChild(s); } }
+// Prompt 263: am Computer dieselben Namen wie am Handy; nur dort steht klein dabei, dass man die Datei auch ablegen kann
+function ladeText(b,sym,text,klein){ b.innerHTML=symbol(sym); const s=document.createElement("span"); s.textContent=text; b.appendChild(s); if(klein){ const z=document.createElement("small"); z.className="nur-breit"; z.textContent=klein; b.appendChild(z); } }
 /* Prompt 260, Handy: Oben in der Karte steht, was man fast immer braucht (wie der Gegenstand liegt, Größe der Box, Anzahl, Anordnung).
    Größe, Standfläche und alle feinen Regler sind unter „Feineinstellungen“ zugeklappt. Braucht etwas Aufmerksamkeit (Standfläche
    unsicher, Größe passt nicht), bleibt es offen oben stehen. */
@@ -258,10 +259,10 @@ function netzKarte(e){
   c.addEventListener("dragleave",()=>c.classList.remove("ziel"));
   c.addEventListener("drop",ev=>{ ev.preventDefault(); c.classList.remove("ziel"); laden(ev.dataTransfer.files[0]); });
   c.appendChild(inp);
-  if(!d){ const z=document.createElement("label"); z.className="ablage"; ladeText(z,"netz",e.name?`„${e.name}“ neu laden: STL hier ablegen oder auswählen`:"STL hier ablegen oder auswählen",e.name?"STL neu laden":"STL laden"); z.addEventListener("click",()=>inp.click());
+  if(!d){ const z=document.createElement("label"); z.className="ablage"; ladeText(z,"netz",e.name?"STL neu laden":"STL laden","oder Datei hier ablegen"); z.addEventListener("click",()=>inp.click());
     const wahl=document.createElement("div"); wahl.className="netz-wahl"; wahl.appendChild(z); c.appendChild(wahl);   // Prompt 260: am Handy stehen STL und Foto nebeneinander
     // Prompt 118: flacher Gegenstand ohne Scan – Umriss vom Foto auf einem Blatt Papier
-    if(e.rolle==="gegenstand"){ const f=document.createElement("button"); f.type="button"; f.className="btn foto-knopf"; ladeText(f,"kamera","Gegenstand fotografieren","Fotografieren"); f.addEventListener("click",()=>fotoOeffnen(e)); wahl.appendChild(f); }
+    if(e.rolle==="gegenstand"){ const f=document.createElement("button"); f.type="button"; f.className="btn foto-knopf"; ladeText(f,"kamera","Fotografieren"); f.addEventListener("click",()=>fotoOeffnen(e)); wahl.appendChild(f); }
     // Prompt 69: Modell aus der Online-Datenbank (Wikimedia Commons) – Lizenz und Urheber kommen mit
     c.appendChild(sucheBlock(e,async t=>{ netzMeldung="";
       try{ await sucheLaden(e,t,m=>{ netzMeldung=m; const s=c.querySelector(".netz-status"); if(s) s.textContent=m; }); netzMeldung=""; netzVorGrund(e); }
