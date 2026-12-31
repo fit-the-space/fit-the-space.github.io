@@ -7124,7 +7124,7 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 - Der Schritt-Knopf am Handy ist flacher, das Logo steht wieder im Vordergrund (19.12.2026).
 - „Unterteilen“ gibt es nicht mehr, wenn ein Gegenstand in die Box kommt.
 - Die untere Leiste hat nur noch ein Paar Pfeile und höchstens einen grünen Knopf, „Zum Export“.
-- Bei schlechtem Empfang öffnet die App nach 2,5 Sekunden mit dem gespeicherten Stand. Offen: ob sie auf Liobas Handy jetzt schneller aufgeht.
+- Bei schlechtem Empfang öffnet die App nach 2,5 Sekunden mit dem gespeicherten Stand. Lioba hat es auf ihrem Handy bestätigt (Prompt 256).
 
 ## Prompt 255 – „Box mit Fächern“ statt „Schale“, neuer Knopf „Box für Gegenstände“ (31.12.2026)
 
@@ -7151,3 +7151,14 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 **Screenshots:** prompt-log-bilder/255-boxen-entwurf.png (Entwurf), prompt-log-bilder/255-boxen-fertig.png, prompt-log-bilder/255-mulde-und-fach.png
 
 **Commit-Nachricht:** Prompt 255: „Box mit Fächern“ statt „Schale“, neuer Knopf „Box für Gegenstände“
+
+## Prompt 256 – Rückmeldung: App öffnet am Handy schneller (31.12.2026)
+
+**Prompt:**
+> Bezüglich dem Handyladen, das geht jetzt besser. Es kommt ein ganz, ganz kurzer Sequenz mit weißem Bildschirm und dann lädt die App. Das ist okay und ist schneller als vorher.
+
+**Was sich geändert hat:** Nichts an der App. Die Änderungen aus Prompt 252 wirken auf Liobas Handy, der offene Punkt ist erledigt. Welche der drei Schwachstellen den Ausschlag gab, ist nicht bekannt.
+
+**Betroffene Dateien:** prompt-log.md
+
+**Commit-Nachricht:** Prompt 256: Schnelleres Öffnen am Handy bestätigt
