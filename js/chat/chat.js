@@ -397,7 +397,7 @@ function ketteAufbauen(kv,erg,ablehnen,aend){
     if(!(altGrund&&altGrund.b==="wandplatte"&&altV.txt&&altV.text===v.text)){ if(!genannt("sn")) v.sn=4;
       if(!genannt("th")) v.th=Math.max(3,Math.min(SCHILD_SCHRIFT,Math.floor((v.W-15)/(0.72*Math.max(1,v.text.length))*2)/2)); } }
   // Nennt der Chat für eine Kiste mit Inlay Länge und Breite, sind das die Maße einer vorhandenen Schachtel → „Eigene Maße“
-  // (sonst würde „Passend zu den Gegenständen“ die Maße wieder überschreiben; Abnahme, Beispiel 4)
+  // (sonst würde „Passend“ die Maße wieder überschreiben; Abnahme, Beispiel 4)
   { const ein=state.kette.glieder.find(y=>y.op==="einlegen"), gb=kv.glieder.find(y=>y.id==="box");
     if(ein&&gb&&gb.werte&&gb.werte.some(w=>(w.name==="L"||w.name==="B")&&w.zahl>0)){ ein.p=ein.p||{}; ein.p.groesse="eigen"; } }
   const kn=state.kette;   // renderAll kann die Kette beim Abgleich neu aufgebaut haben

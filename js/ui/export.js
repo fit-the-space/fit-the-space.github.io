@@ -236,7 +236,7 @@ for(const [id,k] of [["farbeTeil","teil"],["farbeText","text"]]){ const i=$(id);
   i.addEventListener("input",()=>{ state.farben[k]=i.value; schedule(); }); }
 // Prompt 214: STL oder 3MF – die Erklärung stand bisher nur unten im Text „Hinweise zu Datei und Befestigung“
 { const [b,p]=infoKnopf("STL oder 3MF","STL: nur die Form, das öffnet jeder Slicer. 3MF: Beschriftung und Bauteile bleiben getrennt und haben eine eigene Farbe, gut für Druck in zwei Farben. Wenn du unsicher bist, nimm STL."); p.style.flexBasis="100%"; $("fmtInfo").replaceWith(b); b.parentElement.insertBefore(p,$("dl")); }
-$("teileInfo").replaceWith(...mitInfo($("teileTitel"),"Deine Bauteile","Ein Klick auf ein Bauteil lädt es herunter, schon in der richtigen Lage zum Drucken. Der große Knopf speichert alle zusammen, so wie sie auf dem Druckbett liegen. Was nicht auf ein Bett passt, kommt auf ein weiteres. „Merken und weiteres Bauteil bauen“ legt das Bauteil in die Liste und fängt ein neues an. Die Liste bleibt in diesem Browser gespeichert, auch nach dem Neuladen. „Neu beginnen“ leert sie.","teile"));
+$("teileInfo").replaceWith(...mitInfo($("teileTitel"),"Deine Bauteile","Ein Klick auf ein Bauteil lädt es herunter, schon in der richtigen Lage zum Drucken. Der große Knopf speichert alle zusammen, so wie sie auf dem Druckbett liegen. Was nicht auf ein Bett passt, kommt auf ein weiteres. „Weiteres Bauteil bauen“ legt das Bauteil in die Liste und fängt ein neues an. Die Liste bleibt in diesem Browser gespeichert, auch nach dem Neuladen. „Neu beginnen“ leert sie.","teile"));
 
 /* Vorschau und Kennzahlen im Schritt Export: immer die gefüllten Druckbetten. false = kein Bauteil da (z. B. nur ein Gegenstand) */
 function exportAnsicht(){

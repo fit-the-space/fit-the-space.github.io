@@ -164,7 +164,7 @@ function gliedText(eintrag){
     return `Querschnitt ${s.toUpperCase()} · ${({kreis:"Kreis",rechteck:"Rechteck",langloch:"Langloch"})[f]||""} ${M} · ${art}`; }
   if(eintrag.op) return opText(eintrag);
   const B=KAT_B[eintrag.b], art=B.operation?"Bauschritt":B.art==="grundkoerper"?"Grundkörper":"Zusatz";   // Prompt 176: Wörter der Wortliste
-  if(eintrag.b==="uebergang") return `Adapter · Übergang ${n(v.ue)} mm lang, Wand ${n(v.t)} mm`;   // Prompt 196: Grundkörper heißt wie im Schritt Wunsch
+  if(eintrag.b==="uebergang") return `Adapter · Übergang ${n(v.ue)} mm, Wand ${n(v.t)} mm`;   // Prompt 196: Grundkörper heißt wie im Schritt Wunsch
   let extra="";
   if(eintrag.b==="deckel") extra=({steck:"Steckdeckel",schiebe:"Schiebedeckel",einlege:"Einlegedeckel"})[v.lid]||"";
   if(eintrag.b==="befestigung") extra=({schrauben:"Schrauben",tuer:"Türhaken",skadis:"SKÅDIS"})[v.mount]||"";

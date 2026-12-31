@@ -134,7 +134,7 @@ function gegenstandFuerAlle(c,e){ const k=state.kette, g=grundVon(k), G=gegensta
   if(g.b==="box"){ const s=segment(viele?"Wie liegen die Gegenstände darin?":"Wie liegt der Gegenstand darin?",[["einlegen","In einer Mulde"],["fach","Lose im Fach"]],x?x.op:"",kisteArtWaehlen,
       fach?"Eine leere Box, so groß wie der Gegenstand plus Luft – für mehrere gleiche Stücke, z. B. Gabeln. Jeder weitere Gegenstand bekommt ein eigenes Fach mit Trennwand, z. B. Gabeln, Messer und Löffel.":"In einer Mulde: Die Box wird aufgefüllt, jeder Gegenstand liegt passgenau in seiner Mulde – gut für Spiele oder empfindliche Teile."+(x?"":" Lose im Fach: eine leere Box, so groß wie der Gegenstand plus Luft."));
     s.dataset.anker="kisteart"; c.appendChild(s); if(!x) c.appendChild(ohneWahlZeile("Die Box"));
-    if(x){ const eigen=opWerte(x).groesse==="eigen", z=segment("Größe der Box",[["auto",viele?"Passend zu den Gegenständen":"Passend zum Gegenstand"],["eigen","Eigene Maße"]],opWerte(x).groesse,val=>{ x.p=x.p||{}; x.p.groesse=val; x.h="du"; renderAll(); },
+    if(x){ const eigen=opWerte(x).groesse==="eigen", z=segment("Größe der Box",[["auto","Passend"],["eigen","Eigene Maße"]],opWerte(x).groesse,val=>{ x.p=x.p||{}; x.p.groesse=val; x.h="du"; renderAll(); },
         !eigen?"Die Box wächst mit. Für eine vorhandene Kiste oder Schublade „Eigene Maße“ wählen.":fach?"Es gelten die Maße, die du hier einträgst. Die Fächer teilen sich die Breite; was übrig ist, bekommen sie gleichmäßig dazu. Was nicht passt, meldet die Prüfung.":"Es gelten die Maße, die du hier einträgst. Die Gegenstände liegen in Reihen in dieser Kiste. Was nicht hineinpasst, meldet die Prüfung.");
       z.dataset.anker="kistegroesse"; c.appendChild(z);
       const m=eigen&&k.eingaben.find(y=>y.art==="masse"); if(m){ const f=document.createElement("div"); f.className="felder"; felderZeichnen(f,felderVon(m)); c.appendChild(f); } } }
@@ -147,7 +147,9 @@ function karteKopf(e,titel,info){
   const fest=e.art==="netz"&&!NETZE.has(e.id)||masseFest(e), offen=eingabeOffen(e);
   const h=document.createElement(fest?"div":"button"); h.className="karte-kopf"; h.innerHTML=symbol(e.art);
   if(!fest){ h.type="button"; h.setAttribute("aria-expanded",String(offen)); }
-  const t=document.createElement("b"); t.textContent=titel.replace(/\.stl$/i,"").replace(/_/g,"_\u200b"); h.appendChild(t);
+  const t=document.createElement("b"); const [,art,name]=titel.match(/^((?:Gegenstand|Modell) · )?(.*)$/s);
+  if(art){ const a=document.createElement("span"); a.className="nur-breit"; a.textContent=art; t.appendChild(a); }   // Prompt 261: am Handy nur der Name, sonst bricht die Zeile um
+  t.append(name.replace(/\.stl$/i,"").replace(/_/g,"_\u200b")); h.appendChild(t);
   const hk=document.createElement("span"); hk.className="herkunft "+e.h; hk.textContent=HERKUNFT[e.h]||""; hk.hidden=e.art==="netz"&&!NETZE.has(e.id)&&e.h==="du"; h.appendChild(hk);   // Prompt 244: „von dir“ erst, wenn etwas geladen ist
   if(!fest){ const p=document.createElement("i"); p.className="pfeil "+(offen?"unten":"rechts"); p.setAttribute("aria-hidden","true"); h.appendChild(p); }
   const um=()=>eingabeUmschalten(e);

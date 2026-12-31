@@ -42,7 +42,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Halter** | eine bestimmte Halterung, z. B. „Halter um den Gegenstand“ (Formhalter) | – |
 | **In seiner Form** | dritte Art im Köcher mit Gegenstand (neben „In einer Mulde“ und „Lose im Köcher“): Hülle in der Form des Gegenstands auf einer Rückwand; im Bauplan heißt der Grundkörper dann „Halter um den Gegenstand“ (Prompt 171) | Formhalter (nur intern) |
 | **Maße** | Zahlen in mm („Maße · Box“, „Eigene Maße“) | – |
-| **Größe** | wie groß etwas insgesamt ist, ohne Einzelmaße („Größe der Box: Passend zu den Gegenständen“) | – |
+| **Größe** | wie groß etwas insgesamt ist, ohne Einzelmaße („Größe der Box: Passend“; bis Prompt 260 „Passend zum Gegenstand“) | – |
 | **Grenze** | was die App nicht kann; Kasten „! Grenze · Eingabe / Bauschritt / Ergebnis“, „! Grenze vom Chat · …“ | Operation |
 | **Neu beginnen** | untere Leiste: alles zurücksetzen; am Handy kurz „+ Neu“ (Prompt 205). „So geht’s“ steht am Handy in der Schrittliste (Prompt 202) | Neu anfangen |
 | **Zum Export** | grüner Knopf in der unteren Leiste, nur im Schritt Anpassen; im Schritt Wunsch führt die Auswahl selbst oder „Bearbeiten“ weiter. Zurück geht es oben über die Schritte (Prompt 253, 254) | Weiter, Zurück (als Knöpfe für die Schritte) |
@@ -59,7 +59,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Im Kasten** | Umschalter der Vorschau am Computer; am Handy aus Platzgründen kurz „Kasten“ | – |
 | **Kamera-Ansicht** | in Meldungen; Fenstertitel „An meiner Wand“ bzw. „In meiner Schublade“ | Wandansicht |
 | **im Kasten / an der Wand** | sichtbarer Ort der Teile, je nach Wandart auch „an der SKÅDIS-Platte“, „an der Tür“ („alle 3 Teile im Kasten“) – „Anordnung“ nur intern (Prompt 196) | Anordnung |
-| **Adapter** | Grundkörper und Bauschritt („Adapter · Übergang 15 mm lang …“); „Übergang“ nur für das schräge Mittelstück zwischen den Steckenden („Länge des Übergangs“) (Prompt 196) | Übergang (als Name des Grundkörpers) |
+| **Adapter** | Grundkörper und Bauschritt („Adapter · Übergang 15 mm …“); „Übergang“ nur für das schräge Mittelstück zwischen den Steckenden („Länge des Übergangs“) (Prompt 196) | Übergang (als Name des Grundkörpers) |
 | **Stückzahl** | wie oft das Teil gedruckt wird (unter „Ergebnis“); liegt es schon im Kasten oder an der Wand: „Stückzahl im Kasten“, „Stückzahl an der Wand“ = Anzahl gleicher Teile dort (Prompt 207) | Anzahl (als Name des Feldes) |
 | **Boxen im Kasten: Alle gleich / Unterschiedlich** | Schalter ab zwei Boxen im Kasten: Eine Änderung gilt für alle Boxen oder nur für die ausgewählte (Prompt 213) | Nur dieses Teil, Änderungen gelten für |
 | **Kein Bild** | Feld in den Suchergebnissen, wenn ein Treffer kein Vorschaubild hat (Prompt 250) | Name der Plattform im Bildfeld |
@@ -71,6 +71,9 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Vorschlag übernehmen** | Knopf im Chat, wenn man beim Warten selbst weitergebaut hat: Erst der Klick ändert den Bauplan (Prompt 218) | Überschreiben |
 | **Boden unten, Rückwand unten, Oberseite unten, Seitlich liegend** | Drucklage: welche Seite des Bauteils auf dem Druckbett liegt (Oberseite unten seit Prompt 219) | kopfüber |
 | **In der Datenbank und online suchen** | Suche in den Karten „Gegenstand“ und „Modell“; findet zuerst eigene Teile der Datenbank, dann Modelle im Netz (Prompt 244) | Modell online suchen (in den Karten) |
+| **Weiteres Bauteil bauen** | Knopf im Export: legt das Bauteil in die Liste und fängt ein neues an (Prompt 261) | Merken und weiteres Bauteil bauen |
+| **Kreis · Rechteck · Langloch · Scan** | Form eines Anschlusses beim Adapter; in Sätzen „aus dem Scan“ (Prompt 261) | Aus dem Scan (als Knopf) |
+| **Im Köcher · Lasche oben · Seitlich** | wo die Schraublöcher beim Köcher sitzen; „Seitlich“ = Laschen links und rechts (Prompt 261) | Laschen seitlich |
 | **Bauschritt wird berechnet …** | Meldung unter „Laufende Prüfung“, solange ein Bauschritt am Modell rechnet (Prompt 244) | Fuß, Bohrung, Aussparung oder Fase werden berechnet |
 | **−3 bis 5 mm** | Grenzen unter einem Regler, mit echtem Minuszeichen und „bis“ (Prompt 244) | -3 mm – 5 mm |
 | **Teil suchen** | Suchfeld in der Datenbank; darunter die Gruppen „Alle · Gegenstände · Boxen und Gehäuse · Aufhängen · Nutprofile · Verbinder und Winkel · Rohr, Kabel, Möbel · Weitere“ mit der Anzahl, dann „58 Teile · zum Laden antippen“. Nichts gefunden: „Nichts gefunden. Versuch ein anderes Wort.“ (Prompt 246) | – |

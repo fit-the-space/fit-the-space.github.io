@@ -6,7 +6,7 @@
    Innenumriss)? Dazwischen ein Übergang, dessen Schräge höchstens 45° hat – so lässt er sich stehend ohne Stützmaterial drucken.
    Gerechnet als Abstandsfeld wie die Bauteile aus Fill the Space: 2D-Profil je Höhe, zwischen A und B gleitend.
    In der Kette ist der Übergang der Grundkörper (siehe kette.js). Das Netz des Scans wird nicht behalten, nur der Umriss. */
-const UEBERGANG_FORMEN=[["kreis","Kreis"],["rechteck","Rechteck"],["langloch","Langloch"],["scan","Aus dem Scan"]];
+const UEBERGANG_FORMEN=[["kreis","Kreis"],["rechteck","Rechteck"],["langloch","Langloch"],["scan","Scan"]];
 const UEBERGANG_ART=[["ueber","Außen drüber"],["in","Innen hinein"]];
 const querschnittFelder=(s,titel)=>[
   {k:s+"Form",c:"seg",l:`${titel}: Form`,o:UEBERGANG_FORMEN},

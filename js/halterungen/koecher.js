@@ -18,7 +18,7 @@ HALTERUNGEN.koecher = {
     {k:"slot",c:"check",l:"Kabelschlitz im Boden"},
     ...textFelder([["vorne","Vorne"],["links","Links"],["rechts","Rechts"]]),
     ...SCHRAUB_FELDER.slice(0,-2),
-    {k:"lasche",c:"seg",l:"Schraublöcher",o:[["vorne","Im Köcher"],["oben","Lasche oben"],["seite","Laschen seitlich"]],show:v=>v.mount==="schrauben"},
+    {k:"lasche",c:"seg",l:"Schraublöcher",o:[["vorne","Im Köcher"],["oben","Lasche oben"],["seite","Seitlich"]],show:v=>v.mount==="schrauben"},
     ...SCHRAUB_FELDER.slice(-2)
   ],
   wall:"t",   // Hakenstärke des Türhakens folgt der Wandstärke

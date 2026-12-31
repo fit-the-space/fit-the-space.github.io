@@ -564,7 +564,7 @@ function fachAnwenden(model,v,A,info){
 function einlegenAnwenden(model,v,vor,info){
   if(vor.fach) return fachAnwenden(model,v,vor.fach,info);
   if(vor.koecherLose) return koecherLoseAnwenden(model,v,vor.koecherLose,info);
-  const {L,w,gz}=vor; if(!L.pos.length&&L.n){ info.push([false,L.n>1?"Die Gegenstände passen nicht in die Box":"Der Gegenstand passt nicht in die Box",`Innen ist die Box ${mmDE(Math.round(L.innenL))} × ${mmDE(Math.round(L.innenB))} mm groß. Box größer machen, den Rand verkleinern – oder „Größe der Box: Passend zu den Gegenständen“ wählen.`]); return; }
+  const {L,w,gz}=vor; if(!L.pos.length&&L.n){ info.push([false,L.n>1?"Die Gegenstände passen nicht in die Box":"Der Gegenstand passt nicht in die Box",`Innen ist die Box ${mmDE(Math.round(L.innenL))} × ${mmDE(Math.round(L.innenB))} mm groß. Box größer machen, den Rand verkleinern – oder „Größe der Box: Passend“ wählen.`]); return; }
   if(!L.pos.length){ info.push([true,"Einlegen wartet auf geladene Gegenstände …"]); return; }
   const boden=(v.stack?BOX_FUSS:0)+v.tb, fuellOben=Math.min(vor.fuellOben,model.box&&model.box.lid?v.H-3:v.H), fuell=innenFuellung(model,v,boden,fuellOben);
   // Mulde = Umriss des Gegenstands von oben (Löcher gefüllt), senkrecht nach oben offen, flacher Boden auf Höhe gz
@@ -586,8 +586,8 @@ function einlegenAnwenden(model,v,vor,info){
     info.push([false,`Fingermulde: neben dem Gegenstand sind nur ${mmDE(Math.round(t))} mm Platz`,"Die Wand der Box ist hier zu nah. Die Lage der Fingermulde ändern, „Rand und Abstand“ vergrößern oder die Box größer machen."]); break; }
   info.push([true,`Inlay: ${L.pos.length} Gegenst${L.pos.length>1?"ände":"and"} in passenden Mulden (${mmDE(sp)} mm Spiel, ${Math.round(w.tiefe)} % tief), Box ${mmDE(v.L)} × ${mmDE(v.B)} × ${mmDE(v.H)} mm`]);
   const ueber=gz+L.maxH-(v.H-3);
-  if(model.box&&model.box.lid&&ueber>0.01) info.push([false,`Der Gegenstand ragt ${mmDE(Math.ceil(ueber))} mm zu hoch, der Deckel schließt nicht`,"Box höher machen oder „Größe der Box: Passend zu den Gegenständen“ wählen."]);
-  if(L.nicht) info.push([false,`${L.nicht} Gegenst${L.nicht>1?"ände passen":"and passt"} nicht in die Box`,"Box größer machen, den Rand verkleinern, die Anzahl verringern – oder „Größe der Box: Passend zu den Gegenständen“ wählen."]);
+  if(model.box&&model.box.lid&&ueber>0.01) info.push([false,`Der Gegenstand ragt ${mmDE(Math.ceil(ueber))} mm zu hoch, der Deckel schließt nicht`,"Box höher machen oder „Größe der Box: Passend“ wählen."]);
+  if(L.nicht) info.push([false,`${L.nicht} Gegenst${L.nicht>1?"ände passen":"and passt"} nicht in die Box`,"Box größer machen, den Rand verkleinern, die Anzahl verringern – oder „Größe der Box: Passend“ wählen."]);
 }
 
 // Innenboden und Innenraum des Grundkörpers (Box/Schale aus grundform.js, Köcher aus dem Platzhalter des Bauteils)

@@ -7254,3 +7254,29 @@ Letzte Punkte aus Liobas Tests am Handy: „Schale“ heißt „Box mit Fächern
 **Betroffene Dateien:** css/style.css, js/ui/eingaben.js, js/ui/kette-liste.js, js/operationen/operationen.js, js/kette/kette.js, js/chat/chat.js, docs/wortliste.md, Versionsnummer 260
 
 **Commit-Nachricht:** Prompt 260: Handy aufgeräumt, das Wichtige zuerst
+
+## Prompt 261 – Kürzere Texte, damit am Handy nichts umbricht (31.12.2026)
+
+**Prompts:**
+> Sieht gut aus. Das Einzige, was ich vielleicht noch machen würde, es gibt zum Beispiel das Doppelwort passend zum Gegenstand. Das führt dazu, dass es ja umgebrochen wird in der Zeile aufgrund der Handybreite. Wenn man das jetzt in irgendeiner simpleren, kürzeren Form darstellen könnte, würde man hier natürlich auch Platz gewinnen. Vielleicht gibt es das auch noch an anderer Stelle in ähnlicher Form. Das wäre das Einzige, wo ich vielleicht nochmal drüber schauen würde bei der App auf dem Handy.
+
+> ja, so online stellen
+
+(„Sieht gut aus“ = Rückmeldung zu Prompt 260)
+
+**Was sich geändert hat:**
+- „Passend zum Gegenstand“ heißt „Passend“ (wie schon im Katalog bei den Fächern).
+- Adapter: „Aus dem Scan“ heißt „Scan“, im Bauschritt „Übergang 15 mm, Wand 2 mm“ statt „15 mm lang“.
+- Köcher, Schraublöcher: „Seitlich“ statt „Laschen seitlich“.
+- Export: „Weiteres Bauteil bauen“ statt „Merken und weiteres Bauteil bauen“. Das Bauteil kommt weiterhin in die Liste.
+- Nur am Handy: Der Kartentitel zeigt nur den Dateinamen, ohne „Gegenstand ·“ oder „Modell ·“. Der gesperrte Knopf heißt „+ Bauschritt hinzufügen – erst Modell laden“.
+
+**Vorgehen:** Ein Skript hat 23 Ansichten geöffnet und alle Texte gesucht, die über mehr als eine Zeile laufen. Erklärungen und Warnungen dürfen weiter umbrechen.
+
+**Geprüft:** In Edge mit simulierten Handys bei 390, 375 und 320 Pixeln, dazu Computer 1280 × 800. Bei 390 Pixeln bricht kein Knopf und kein Kartentitel mehr um; sehr lange Dateinamen können es noch. Bei 375 und 320 Pixeln bleiben einzelne Umbrüche, z. B. „Lose im Köcher“. Nicht geprüft: ein echtes iPhone.
+
+**Screenshot:** prompt-log-bilder/261-kuerzere-texte.png
+
+**Betroffene Dateien:** index.html, js/ui/eingaben.js, js/ui/kette-liste.js, js/ui/export.js, js/katalog/katalog.js, js/kette/kette.js, js/operationen/operationen.js, js/operationen/uebergang.js, js/halterungen/koecher.js, js/chat/chat.js, docs/wortliste.md, Versionsnummer 261
+
+**Commit-Nachricht:** Prompt 261: Kürzere Texte am Handy
