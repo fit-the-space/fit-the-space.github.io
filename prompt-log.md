@@ -7162,3 +7162,18 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 **Betroffene Dateien:** prompt-log.md
 
 **Commit-Nachricht:** Prompt 256: Schnelleres Öffnen am Handy bestätigt
+
+## Prompt 257 – Entscheidung: vorerst kein Gewindeloch (31.12.2026)
+
+**Prompts:**
+> Eine Sache noch, an manchen Stellen gibt es ja die Möglichkeit, Löcher einzufügen. je nach Sinnhaftigkeit wäre es natürlich toll, wenn man dann auch ein Gewindeloch einbauen könnte nach DIN-Norm. Also entweder ein Durchgangsloch oder ein Gewindeloch. Meinst du, das ist sinnvoll an manchen Stellen?
+
+> Dann würde ich es erstmal weglassen.
+
+**Was sich geändert hat:** Nichts an der App. Es bleibt beim Durchgangsloch nach ISO 273 für M3 bis M8.
+
+**Begründung:** Ein fertig gedrucktes Gewinde ist für eine 0,4-mm-Düse und für die Rechengenauigkeit der App (meist 0,35 bis 1 mm) zu fein. Vorgeschlagen war stattdessen ein Loch für Gewinde mit den Kernlochmaßen nach DIN 336 (M3 2,5 · M4 3,3 · M5 4,2 · M6 5,0 · M8 6,8 mm) bei „Loch oder Mulde ausschneiden“ und „Bohrung vergrößern“, das Gewinde schneidet man danach selbst. Lioba lässt es vorerst weg; eine mögliche Erweiterung für später.
+
+**Betroffene Dateien:** prompt-log.md
+
+**Commit-Nachricht:** Prompt 257: Entscheidung gegen Gewindeloch festgehalten
