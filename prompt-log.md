@@ -7271,7 +7271,7 @@ Letzte Punkte aus Liobas Tests am Handy: „Schale“ heißt „Box mit Fächern
 - Export: „Weiteres Bauteil bauen“ statt „Merken und weiteres Bauteil bauen“. Das Bauteil kommt weiterhin in die Liste.
 - Nur am Handy: Der Kartentitel zeigt nur den Dateinamen, ohne „Gegenstand ·“ oder „Modell ·“. Der gesperrte Knopf heißt „+ Bauschritt hinzufügen – erst Modell laden“.
 
-**Vorgehen:** Ein Skript hat 23 Ansichten geöffnet und alle Texte gesucht, die über mehr als eine Zeile laufen. Erklärungen und Warnungen dürfen weiter umbrechen.
+**Vorgehen:** Ein Skript hat 27 Ansichten geöffnet und alle Texte gesucht, die über mehr als eine Zeile laufen. Erklärungen und Warnungen dürfen weiter umbrechen.
 
 **Geprüft:** In Edge mit simulierten Handys bei 390, 375 und 320 Pixeln, dazu Computer 1280 × 800. Bei 390 Pixeln bricht kein Knopf und kein Kartentitel mehr um; sehr lange Dateinamen können es noch. Bei 375 und 320 Pixeln bleiben einzelne Umbrüche, z. B. „Lose im Köcher“. Nicht geprüft: ein echtes iPhone.
 
