@@ -3,8 +3,16 @@
    Neu: laufende Prüfung (pruefung.js), Überhang in der Vorschau, Rückgängig (verlauf.js). Speichern steht in export.js. */
 let current=null, pending=false, ansichtArt=null;
 function schedule(){ if(pending) return; pending=true; requestAnimationFrame(()=>{ pending=false; update(); wandansichtKnopf(); }); }
-function speichern(){ if(typeof sicherungLaeuft!=="undefined"&&sicherungLaeuft) return;   // Prompt 181: beim Wiederherstellen nichts überschreiben
-  try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){} if(typeof gemerktSpeichern==="function") gemerktSpeichern(); }
+let gespeichert=null, rechnet=false;   // zuletzt gespeicherter Stand dieser Seite; rechnet = update() ist nicht bis zum Speichern gekommen
+function standSchreiben(){ gespeichert=JSON.stringify(state); try{localStorage.setItem(STORE,gespeichert);}catch(e){} }
+function speichern(){ rechnet=false; if(typeof sicherungLaeuft!=="undefined"&&sicherungLaeuft) return;   // Prompt 181: beim Wiederherstellen nichts überschreiben
+  standSchreiben(); if(typeof gemerktSpeichern==="function") gemerktSpeichern(); }
+/* Prompt 259: Gespeichert wird erst nach dem Rechnen. Ging die App vorher zu, fehlte die letzte Änderung. Deshalb auch beim Schließen
+   und Wechseln der App – nur bei einer Änderung (sonst überschriebe ein altes Fenster ein neueres) und nicht, wenn das Rechnen
+   mit einem Fehler abbrach (sonst käme der Fehler bei jedem Öffnen wieder). */
+function beimSchliessenSichern(){ if(!rechnet&&JSON.stringify(state)!==gespeichert) speichern(); }
+addEventListener("pagehide",beimSchliessenSichern);
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") beimSchliessenSichern(); });
 // Rasterweite der Vorschau: fein genug für die dünnste Wand, aber nicht mehr Punkte als nötig
 function vorschauRaster(model,v){ const b=model.bb, vol=(b[1]-b[0]+4)*(b[3]-b[2]+4)*(b[5]-b[4]+4), wall=model.minWand||v.t||v.P||3;
   return Math.max(Math.min(0.8,wall*0.6),Math.min(Math.cbrt(vol/260000),wall*0.7)); }
@@ -18,7 +26,7 @@ function werteZeigen(model,rec,st){
 }
 // Prompt 198: Ohne Bauteil keine Zahlen vom vorigen Bauteil stehen lassen
 function werteLeeren(){ for(const id of ["outDim","outG","outDir","outRec"]) $(id).textContent="–"; $("outGInfo").textContent=$("outRecInfo").textContent=""; }
-function update(){
+function update(){ rechnet=true;
   const ne=netzEingabe(state.kette), nd=netzDaten(ne), ohneGrund=!grundVon(state.kette), leer=ohneGrund&&!nd;
   $("leer").hidden=!leer; $("tag").hidden=leer;
   // Prompt 176: Beim Weg „Modell ändern“ fehlt kein Grundkörper, sondern die STL

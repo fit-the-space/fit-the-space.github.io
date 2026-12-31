@@ -7201,3 +7201,26 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 **Betroffene Dateien:** css/style.css, js/ui/vorschau3d.js, js/main.js, docs/design-und-uebernahme.md, Versionsnummer 258
 
 **Commit-Nachricht:** Prompt 258: Seite am Handy fest, zwei Finger zoomen das Bauteil
+
+## Prompt 259 – Letzte Änderung ging beim Schließen der App verloren (31.12.2026)
+
+**Prompt:**
+> Funktioniert. Ich habe noch eine Sache gerade bemerkt. Ich hatte vorher eine Kiste mit einsortierten Teilen gehabt, wobei ich in die Breite und in die Höhe Teile einsortiert habe. Als ich die App dann wieder aufgemacht habe, waren die Teile nur noch in der Höhe einsortiert, aber die Anzahl ist gleich geblieben. Warum war das so?
+
+(„Funktioniert“ = Lioba hat Prompt 258 auf dem iPhone ausprobiert.)
+
+**Wahrscheinliche Ursache:** Die App speicherte eine Änderung erst, wenn das Bauteil neu gerechnet war. Geht sie vorher in den Hintergrund und wird dann beendet, fehlt die letzte Änderung. Die Anzahl war schon gespeichert, der Wechsel auf „Beides“ noch nicht. Beim Öffnen galt wieder der Stand davor: „Übereinander“.
+
+**Was sich geändert hat:** Die App speichert jetzt auch, wenn man sie schließt oder zu einer anderen App wechselt. Ausnahmen: wenn sich nichts geändert hat (sonst überschriebe ein altes Fenster ein neueres) und wenn das Rechnen mit einem Fehler abgebrochen ist (sonst käme der Fehler bei jedem Öffnen wieder).
+
+**Fehler unterwegs:** Die erste Nachstellung war falsch. Der Test öffnete die Seite so schnell wieder, dass sie noch den alten Speicher las. Erst der Vergleich mit den echten alten Dateien und mit angehaltenem Rechnen zeigte den Fehler wirklich.
+
+**Geprüft:** In Edge, alte und neue Fassung im Vergleich: Alte Fassung im Hintergrund beendet, aus „Beides“ wird „Übereinander“ (6 Stück bleiben), neue Fassung behält „Beides“. Dazu Fach, Mulde, Köcher und Export vor und nach dem Öffnen gleich. Nicht geprüft: ein echtes iPhone. Ob es bei Lioba genau so ablief, lässt sich nachträglich nicht feststellen.
+
+**Betroffene Dateien:** js/main.js, js/ui/anordnung.js, Versionsnummer 259
+
+**Commit-Nachricht:** Prompt 259: Letzte Änderung bleibt auch beim schnellen Schließen erhalten
+
+### Etappen-Zusammenfassung: Prompts 255–259
+
+Letzte Punkte aus Liobas Tests am Handy: „Schale“ heißt „Box mit Fächern“, und es gibt einen eigenen Knopf „Box für Gegenstände“ (255). Das schnellere Öffnen ist bestätigt (256). Ein Gewindeloch kommt bewusst nicht dazu (257). Die Seite sitzt am Handy fest, zwei Finger zoomen das Bauteil (258). Die letzte Änderung geht beim Schließen nicht mehr verloren (259).
