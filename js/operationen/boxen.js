@@ -132,11 +132,12 @@ function boxFachAnwenden(m,v,B){
   if(m.teile) m.teile[0]={...m.teile[0],f:fNeu}; else m.f=fNeu;
 }
 function boxenAnwenden(model,v,{M,boxen},info){
-  const T=HALTERUNGEN[state.type], teile=[], ghost=[], schnitte=[]; let voll=0; model.boxWarn=[];
+  const T=HALTERUNGEN[state.type], teile=[], ghost=[], schnitte=[]; let voll=0; model.boxWarn=[]; model.planStuecke=[];
   for(const B of boxen){ const m=T.build(B.vb), inf=[]; m.ghost=[]; m.schnitte=[];
     if(B.vor&&B.vor.L.pos.length) einlegenAnwenden(m,B.vb,B.vor,inf); if(B.fach) boxFachAnwenden(m,B.vb,B); if(B.G.length) voll++;
     const dx=B.sp*(Math.max(M.lx+M.fuge,m.bb[1]-m.bb[0])+8), dy=B.j*(Math.max(M.ly+M.fuge,m.bb[3]-m.bb[2])+8), inhalt=dingListe(B.G.map(q=>q.e));
     (m.teile||[{f:m.f,bb:m.bb}]).forEach((t,q)=>teile.push({nr:B.nr,deckel:q>0,titel:q?`Deckel für Box ${B.nr}`:`Box ${B.nr}${inhalt?" · "+inhalt:""}`,f:(x,y,z)=>t.f(x-dx,y-dy,z),bb:[t.bb[0]+dx,t.bb[1]+dx,t.bb[2]+dy,t.bb[3]+dy,t.bb[4],t.bb[5]]}));
+    { const zu=(m.teile||[]).length>1; model.planStuecke.push({f:zu?m.plan.f:m.teile?m.teile[0].f:m.f,bb:zu?m.plan.bb:m.teile?m.teile[0].bb:m.bb,x:B.sp*(M.lx+M.fuge),y:B.j*(M.ly+M.fuge),ghost:zu?[]:m.ghost,gleich:zu||!B.G.length?"leer":null}); }   // Kasten (Prompt 264): dicht nebeneinander, Deckel zu
     ghost.push(...m.ghost.map(g=>({...g,x:g.x+dx,y:g.y+dy}))); schnitte.push(...m.schnitte.map(g=>schnittRuecken(g,dx,dy)));
     for(const [t,l] of B.warn) info.push([false,`Box ${B.nr}: ${t}`,l]); for(const [ok,t,l] of inf) if(!ok) info.push([false,`Box ${B.nr}: ${t}`,l]);
     model.boxWarn.push(B.warn.length>0||inf.some(z=>!z[0])); }

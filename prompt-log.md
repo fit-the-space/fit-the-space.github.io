@@ -7354,3 +7354,30 @@ Letzte Punkte aus Liobas Tests am Handy: „Schale“ heißt „Box mit Fächern
 ### Etappen-Zusammenfassung: Prompts 260–263
 
 Letzter Feinschliff vor dem Abschluss: Am Handy steht das Wichtige zuerst (260), und kürzere Texte sparen Zeilen (261). Neu ist „Mehrere Boxen“: Eine Schachtel wird unterteilt, und jede Box lässt sich einzeln füllen, z. B. für Brettspiele (262). Die Knöpfe heißen am Computer jetzt wie am Handy (263).
+
+## Prompt 264 – Im Kasten stehen die einzelnen Boxen mit Inhalt (31.12.2026)
+
+**Prompts:** (der erste mit zwei Bildschirmfotos: 2 × 2 Boxen als Einzelteil und im Kasten)
+> Wenn ich mehrere Boxen unterteile und die mir dann im Kasten anzeigen lasse, sieht das allerdings gerade nicht richtig aus.
+
+> ja, so online stellen
+
+**Ursache:** Der Kasten baute jedes Teil nur aus Länge, Breite und Höhe nach. Unterteilung, Mulden und Gegenstände stehen im Bauplan und fehlten deshalb. Bei Prompt 262 war das als Grenze genannt („im Kasten als ein Block“), in der Benutzung sah es falsch aus.
+
+**Was sich geändert hat:**
+- Das Teil aus dem Bauplan steht im Kasten so da, wie es gebaut wird: einzelne Boxen dicht nebeneinander, mit Mulden, Fächern und Gegenständen. Mit Deckel sind sie geschlossen.
+- Das gilt auch für die durchscheinende Vorschau vor „Teil hinzufügen“, für leer unterteilte Boxen und für „Eine Box“ mit Gegenständen.
+- In der Ansicht von oben zeigen Linien die Unterteilung, die Nummer steht in einem weißen Kreis. In der Liste steht „4 Boxen“ statt „Box“.
+- Die Boxen einer Schachtel werden im Kasten weiter zusammen verschoben und gedreht.
+
+**Fehler unterwegs:** Zuerst liefen die Trennlinien durch die Nummer des Teils, sie war kaum lesbar. Deshalb der Kreis.
+
+**Offen (älterer Fehler, beim Prüfen gefunden):** Liegen zwei unterteilte Schachteln im Kasten und werden sie mit „Unterschiedlich“ verschieden groß, behält nur die ausgewählte ihre Unterteilung und ihren Inhalt, auch im Export. Bis dahin verschiedene Schachteln nacheinander bauen („Weiteres Bauteil bauen“).
+
+**Geprüft:** In Edge am Computer (1280 × 800 hell) und mit simulierten Handys (390 × 844 hell, 320 × 568 dunkel): hinzufügen, drehen, abwählen, Deckel, leer unterteilt, Box mit Fächern, Wand, Export. Nicht geprüft: ein echtes iPhone.
+
+**Screenshots:** prompt-log-bilder/264-kasten-vorher-nachher.png, prompt-log-bilder/264-kasten-beispiele.png
+
+**Betroffene Dateien:** js/ui/anordnung.js, js/ui/vorschau3d.js, js/operationen/boxen.js, js/operationen/operationen.js, css/style.css, Versionsnummer 264
+
+**Commit-Nachricht:** Prompt 264: Einzelne Boxen mit Inhalt im Kasten zeigen

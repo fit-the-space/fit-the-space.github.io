@@ -321,7 +321,11 @@ function showPlan(sp){
   if(anWand) licht.intensity=0.35;   // wie beim Einzelteil, sonst sind die Teile überstrahlt
   let depth=0;
   // ghost: neues Teil, das noch nicht hinzugefügt ist (durchscheinend)
-  for(const p of sp.parts){ const m=new THREE.Mesh(p.geo,p.ghost?new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--model")),transparent:true,opacity:0.45,depthWrite:false,roughness:0.6}):mat(p.bad?"--alert-bg":p.sel?"--model":"--placed")); m.userData.keep=true;
+  for(const p of sp.parts){ const farbe=()=>p.ghost?new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--model")),transparent:true,opacity:0.45,depthWrite:false,roughness:0.6}):mat(p.bad?"--alert-bg":p.sel?"--model":"--placed");
+    // Prompt 264: das Teil aus dem Bauplan mit seinen einzelnen Boxen und Gegenständen
+    if(p.bild){ const an=(geo,q,z,stoff)=>{ const o=new THREE.Mesh(geo,stoff); o.userData.keep=true; if(p.rot) o.rotation.z=Math.PI/2; o.position.set(p.x+(p.rot?-q.y:q.x),p.y+(p.rot?q.x:q.y),p.z+z); group.add(o); };
+      for(const q of p.bild.inhalt) an(q.geo,q,q.z,mat("--ghost")); for(const q of p.bild.stuecke) an(q.geo,q,0,farbe()); }
+    const m=new THREE.Mesh(p.geo,farbe()); m.userData.keep=true; m.visible=!p.bild;
     if(p.rot) m.rotation.z=Math.PI/2; m.position.set(p.x,p.y,p.z); group.add(m); depth=Math.max(depth,p.depth||0);
     if(p.textGeo){ const t=new THREE.Mesh(p.textGeo,mat("--ink")); t.userData.keep=true; t.rotation.z=m.rotation.z; t.position.copy(m.position); group.add(t); } }
   if(sp.kind==="wand"){

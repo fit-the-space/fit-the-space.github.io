@@ -47,6 +47,19 @@ function planEntry(type,v){
       textMesh:(()=>{ const tx=m.textPlan||m.text||m.textPreview; return tx?polygonize(tx.f,tx.bb,Math.max(0.15,Math.min(0.4,tx.th/20))):null; })()}; planCache.set(k,e); }
   return e;
 }
+/* Prompt 264: Das Teil aus dem Bauplan steht im Kasten so da, wie es wirklich gebaut wird: mehrere Boxen einzeln nebeneinander, mit
+   Mulden, Fächern und Gegenständen. Vorher war es immer ein leerer Block aus Länge, Breite und Höhe. Andere Teile im Kasten kennen nur
+   ihre Maße und bleiben wie bisher. Liefert {stuecke:[{geo,x,y,b,h}], inhalt:[{geo,x,y,z}]} in mm ab der Ecke des Teils, sonst null. */
+let planBildVon=null, planBildWert=null;
+function planBild(){ const m=current&&!current.netz&&current.model; if(m===planBildVon) return planBildWert;
+  if(planBildWert) for(const g of new Set(planBildWert.stuecke.map(s=>s.geo))) g&&g.dispose(); planBildVon=m; planBildWert=null; if(!m||!renderer) return null;
+  const netze=(G,x,y)=>(G||[]).filter(g=>g.k==="netz").map(g=>{ if(!g.d.geo) g.d.geo=meshGeo(g.d.netz); return {geo:g.d.geo,x:g.x+x,y:g.y+y,z:g.z}; });
+  if(m.planStuecke){ const da=new Map();   // gleiche Boxen (z. B. alle leeren) nur einmal rechnen
+    planBildWert={stuecke:m.planStuecke.map(q=>{ let geo=da.get(q.gleich); if(!geo){ const b=q.bb, vol=(b[1]-b[0]+4)*(b[3]-b[2]+4)*(b[5]-b[4]+4); geo=meshGeo(polygonize(q.f,b,Math.max(1,Math.min(Math.cbrt(vol/120000),(state.v[state.type].t||3)*0.8)))); if(q.gleich) da.set(q.gleich,geo); }
+      return {geo,x:q.x,y:q.y,b:m.unterteilt.lx,h:m.unterteilt.ly}; }), inhalt:m.planStuecke.flatMap(q=>netze(q.ghost,q.x,q.y))}; }
+  else if(m.box&&(m.teile||[]).length<2&&(m.ghost||[]).some(g=>g.k==="netz")) planBildWert={stuecke:[{geo:meshGeo(current.mesh),x:0,y:0}],inhalt:netze(m.ghost,0,0)};
+  return planBildWert; }
+const ausBauplan=it=>bereichVon(state.type)==="box"&&it.type===state.type&&teilKey(it.type,it.v)===teilKey(state.type,state.v[state.type]);
 // Umriss eines Teils in der Ansicht (Rechteck a, b, w, h in mm)
 function planRect(it){
   const e=planEntry(it.type,it.v), b=e.bb, wand=planArt().kind==="wand";
@@ -328,9 +341,12 @@ function planZeichnenRest({P,A,wand,CW,CH,rects,bad,warn,CH0,nr,L,Z}){
   else if(A.art!=="tuer"){
     for(let x=A.raster;x<CW;x+=A.raster) h+=`<line class="pl-grid" x1="${x}" y1="0" x2="${x}" y2="${CH}"/>`;
     for(let y=A.raster;y<CH;y+=A.raster) h+=`<line class="pl-grid" x1="0" y1="${CH-y}" x2="${CW}" y2="${CH-y}"/>`; }
+  // Prompt 264: einzelne Boxen in der Ansicht von oben
+  const bild=wand?null:planBild(), stuecke=bild&&bild.stuecke.length>1?bild.stuecke:[], teilen=r=>stuecke.map(q=>{ const [x,y,w,hh]=r.it.rot?[r.w-q.y-q.h,q.x,q.h,q.b]:[q.x,q.y,q.b,q.h];
+    return `<rect class="pl-teil" x="${r.a+x}" y="${CH-r.b-y-hh}" width="${w}" height="${hh}" rx="${Math.min(4,w/4)}"/>`; }).join("")+(stuecke.length?`<circle class="pl-kreis" cx="${r.a+r.w/2}" cy="${CH-r.b-r.h/2}" r="${Math.min(fs0,Math.min(r.w,r.h)*0.6)*0.72}"/>`:"");   // Kreis hinter der Nummer, sonst liefen die Linien durch sie
   // Von unten nach oben zeichnen; gestapelte Boxen etwas eingerückt, damit die Box darunter sichtbar bleibt
   for(const r of [...rects].sort((x,y)=>Z(x).z-Z(y).z)){ const y=CH-r.b-r.h, fs=Math.min(fs0,Math.min(r.w,r.h)*0.6), up=Z(r).z>0, k=einzug(r,L);
-    h+=`<rect class="pl-item${r.it.id===P.sel?" sel":""}${bad.has(r.it.id)?" bad":""}${up?" up":""}" x="${r.a+k}" y="${y+k}" width="${r.w-2*k}" height="${r.h-2*k}" rx="${Math.min(4,r.w/4)}"/>`+
+    h+=`<rect class="pl-item${r.it.id===P.sel?" sel":""}${bad.has(r.it.id)?" bad":""}${up?" up":""}" x="${r.a+k}" y="${y+k}" width="${r.w-2*k}" height="${r.h-2*k}" rx="${Math.min(4,r.w/4)}"/>`+(!up&&ausBauplan(r.it)?teilen(r):"")+
        `<text class="pl-nr" x="${r.a+r.w/2}" y="${y+r.h/2}" font-size="${fs}">${nr(r.it)}${up?"▲":""}</text>`; }
   // Ohne Auswahl: das Teil aus der Kette gestrichelt dort zeigen, wo „Teil hinzufügen“ es hinlegen würde
   const it0=P.items.find(i=>i.id===P.sel);
@@ -338,7 +354,7 @@ function planZeichnenRest({P,A,wand,CW,CH,rects,bad,warn,CH0,nr,L,Z}){
   if(!it0&&bereichVon(state.type)===state.page&&(!wand||mountOf(state.v[state.type])===A.art)){ const r=planRect({type:state.type,v:state.v[state.type],a:0,b:0,rot:0}), belegt=rects.filter(o=>!o.it.stack);
     // Prompt 108: so viele gestrichelte Teile, wie „Teil hinzufügen“ hineinlegt (Stückzahl)
     for(let i=0;i<neuAnzahl();i++){ const s=placeFree(r,belegt), q={...r,a:s.a,b:s.b}; neue.push(q); belegt.push(q);
-      const y=CH-q.b-q.h; h+=`<rect class="pl-new" x="${q.a}" y="${y}" width="${q.w}" height="${q.h}" rx="${Math.min(4,q.w/4)}"/><text class="pl-nr" x="${q.a+q.w/2}" y="${y+q.h/2}" font-size="${Math.min(fs0,Math.min(q.w,q.h)*0.6)}">+</text>`; } }
+      const y=CH-q.b-q.h; h+=`<rect class="pl-new" x="${q.a}" y="${y}" width="${q.w}" height="${q.h}" rx="${Math.min(4,q.w/4)}"/>${teilen(q)}<text class="pl-nr" x="${q.a+q.w/2}" y="${y+q.h/2}" font-size="${Math.min(fs0,Math.min(q.w,q.h)*0.6)}">+</text>`; } }
   svg.innerHTML=h;
 
   // Liste der Teile: antippen wählt aus
@@ -346,7 +362,7 @@ function planZeichnenRest({P,A,wand,CW,CH,rects,bad,warn,CH0,nr,L,Z}){
   for(const r of rects){ const li=document.createElement("li"), b=document.createElement("button"); b.type="button"; b.setAttribute("aria-pressed",String(r.it.id===P.sel));
     const hz=r.e.bb[5]-r.e.bb[4], tief=r.e.bb[3]-r.e.bb[2];
     const auf=Z(r).rest.map(id=>P.items.findIndex(i=>i.id===id)+1);
-    b.textContent=`${nr(r.it)} · ${nameOf(r.it.type,r.it.v)} · `+(wand?`${mm(r.w)} × ${mm(r.h)} mm, ${mm(tief)} mm tief`:`${mm(r.w)} × ${mm(r.h)} × ${mm(hz)} mm`)+(auf.length?` · steht auf Teil ${auf.join(" und ")}`:"");
+    b.textContent=`${nr(r.it)} · ${stuecke.length&&ausBauplan(r.it)?`${stuecke.length} Boxen`:nameOf(r.it.type,r.it.v)} · `+(wand?`${mm(r.w)} × ${mm(r.h)} mm, ${mm(tief)} mm tief`:`${mm(r.w)} × ${mm(r.h)} × ${mm(hz)} mm`)+(auf.length?` · steht auf Teil ${auf.join(" und ")}`:"");
     b.addEventListener("click",()=>selectItem(r.it.id===P.sel?null:r.it.id)); li.appendChild(b); ul.appendChild(li); }
   $("legendPasst").hidden=!bad.size||!planAn();   // Prompt 214: was Gelb bedeutet
   if(!planZieht){ const w=$("planWarn"); w.innerHTML=""; for(const t of warn){ const p=document.createElement("p"); p.textContent=t; w.appendChild(p); } }
@@ -370,14 +386,14 @@ function planZeichnenRest({P,A,wand,CW,CH,rects,bad,warn,CH0,nr,L,Z}){
   // 3D: Netze aus dem Zwischenspeicher an ihre Stelle setzen
   const parts=rects.map(r=>{ const b=r.e.bb; if(!r.e.geo&&renderer) r.e.geo=meshGeo(r.e.mesh);
     if(r.e.textMesh&&!r.e.textGeo&&renderer) r.e.textGeo=meshGeo(r.e.textMesh);
-    const p={geo:r.e.geo, textGeo:r.e.textGeo, sel:r.it.id===P.sel, bad:bad.has(r.it.id), depth:b[3]};
+    const p={geo:r.e.geo, textGeo:r.e.textGeo, sel:r.it.id===P.sel, bad:bad.has(r.it.id), depth:b[3], bild:bild&&ausBauplan(r.it)?bild:null};
     // Wand: Von vorne gesehen zeigt die x-Achse der Halterungen nach links, deshalb von rechts her einsetzen
     if(wand) Object.assign(p,{x:CW-r.a-r.w-b[0],y:0,z:r.b-b[4]});
     else if(r.it.rot) Object.assign(p,{x:r.a+b[3],y:r.b-b[0],z:Z(r).z-b[4],rot:1});
     else Object.assign(p,{x:r.a-b[0],y:r.b-b[2],z:Z(r).z-b[4]});
     return p; });
   for(const q of neue){ const b=q.e.bb; if(!q.e.geo&&renderer) q.e.geo=meshGeo(q.e.mesh);
-    parts.push(wand?{geo:q.e.geo,ghost:true,x:CW-q.a-q.w-b[0],y:0,z:q.b-b[4]}:{geo:q.e.geo,ghost:true,x:q.a-b[0],y:q.b-b[2],z:-b[4]}); }
+    parts.push(wand?{geo:q.e.geo,ghost:true,x:CW-q.a-q.w-b[0],y:0,z:q.b-b[4]}:{geo:q.e.geo,ghost:true,x:q.a-b[0],y:q.b-b[2],z:-b[4],bild}); }
   const tuerDicke=(P.items.find(i=>mountOf(i.v)==="tuer")||{v:state.v[state.type]}).v.door||19;
   showPlan({kind:A.kind, art:A.art, W:CW, H:wand?CH:P.H, L:P.L, B:P.B, slots, door:tuerDicke, parts});
 

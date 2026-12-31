@@ -401,7 +401,8 @@ function modellOps(model,v,glieder,ne,nd,vor){
             teile.push({nr:teile.length+1,f:(px,py,pz)=>fz(px-dx,py-dy,pz), bb:[x0+dx,x0+lx+dx,y0+dy,y0+ly+dy,0,H]}); }
           model.ghost=(model.ghost||[]).map(g=>{ const i=Math.min(nx-1,Math.floor(g.x/(lx+fuge))), j=Math.min(ny-1,Math.floor(g.y/(ly+fuge))); return {...g,x:g.x+i*8,y:g.y+j*8}; });
         }
-        else for(let i=0;i<nx;i++) for(let j=0;j<ny;j++){ const m=T.build({...v,L:lx,B:ly,holes:false,txt:false}), dx=i*(Math.max(lx+fuge,m.bb[1]-m.bb[0])+8), dy=j*(Math.max(ly+fuge,m.bb[3]-m.bb[2])+8);   // mit Deckel braucht jede Schale mehr Platz
+        else for(let i=0;i<nx;i++) for(let j=0;j<ny;j++){ const m=T.build({...v,L:lx,B:ly,holes:false,txt:false}), p=m.plan||m; (model.planStuecke=model.planStuecke||[]).push({f:p.f,bb:p.bb,x:i*(lx+fuge),y:j*(ly+fuge),gleich:"leer"});
+          const dx=i*(Math.max(lx+fuge,m.bb[1]-m.bb[0])+8), dy=j*(Math.max(ly+fuge,m.bb[3]-m.bb[2])+8);   // mit Deckel braucht jede Schale mehr Platz
           const ts=(m.teile||[{f:m.f,bb:m.bb}]).map((t,q)=>({nr:i*ny+j+1,deckel:q>0,f:(px,py,pz)=>t.f(px-dx,py-dy,pz), bb:[t.bb[0]+dx,t.bb[1]+dx,t.bb[2]+dy,t.bb[3]+dy,t.bb[4],t.bb[5]]})); teile.push(...ts); }
         const bb=[Math.min(...teile.map(t=>t.bb[0])),Math.max(...teile.map(t=>t.bb[1])),Math.min(...teile.map(t=>t.bb[2])),Math.max(...teile.map(t=>t.bb[3])),Math.min(...teile.map(t=>t.bb[4])),Math.max(...teile.map(t=>t.bb[5]))];
         model.teile=teile; model.f=(px,py,pz)=>Math.min(...teile.map(t=>t.f(px,py,pz))); model.bb=bb;
