@@ -153,7 +153,7 @@ function renderFields(){
 }
 function renderAll(){
   if(typeof standAbgleichen==="function") standAbgleichen();   // Prompt 96: Lage des Netzes passend zur Eingabe
-  ketteAbgleichen();
+  ketteAbgleichen(); unterteilenAbgleichen();   // Prompt 252
   $("legendModel").textContent="Bauteil"; $("legendGhost").hidden=state.page==="box";
   renderSchritte(); renderFields(); renderPlanPanel(); renderDrucker(); renderChat(); schedule();
   document.body.classList.toggle("bohrung-waehlen",typeof bohrungWaehlen==="function"&&bohrungWaehlen()||typeof standKlick!=="undefined"&&standKlick);

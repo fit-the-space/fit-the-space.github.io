@@ -15,8 +15,15 @@ function opMoeglich(id){
   if(O.nurFuer&&!(g&&O.nurFuer.includes(g.b))) return g?`Passt nicht zu ${KAT_B[g.b].name}`:"Braucht einen Grundkörper";
   if(O.braucht.includes("netz")&&!ne) return "Braucht einen Scan oder eine STL";
   if(O.braucht.includes("teil")&&!g&&!(ne&&ne.rolle==="modell")) return "Braucht einen Grundkörper oder ein Modell";
-  if(O.braucht.includes("ohneGegenstand")&&lageVon(k)==="gegenstand") return "Ein Teil für einen Gegenstand wird nicht gespiegelt – es muss zum Gegenstand passen";
+  if(O.braucht.includes("ohneGegenstand")&&lageVon(k)==="gegenstand") return id==="unterteilen"?"Eine Box für einen Gegenstand lässt sich nicht unterteilen – er läge sonst über den Schnitten":"Ein Teil für einen Gegenstand wird nicht gespiegelt – es muss zum Gegenstand passen";
   return "";
+}
+/* Prompt 252: Mit einem Gegenstand gibt es kein „Unterteilen“ – die Box würde geteilt, der Gegenstand läge quer darüber. Kommt der
+   Gegenstand in eine schon unterteilte Box (oder steht es so in einem alten Projekt), fällt der Bauschritt weg und die App sagt es.
+   Gemerkte Bauteile (sicherung.js) werden so nachgerechnet, wie sie gemerkt wurden. */
+function unterteilenAbgleichen(){
+  const k=state.kette; if(typeof sicherungLaeuft!=="undefined"&&sicherungLaeuft||lageVon(k)!=="gegenstand"||!k.glieder.some(x=>x.op==="unterteilen")) return;
+  k.glieder=k.glieder.filter(x=>x.op!=="unterteilen"); ketteMeldung="„Unterteilen“ ist weggefallen: Eine Box für einen Gegenstand bleibt in einem Stück.";
 }
 /* Normteil (Eingabe): Schraube für „Bohrung vergrößern“ und „Abziehen · Bohrung“. Steht in der Kette, sobald eine dieser
    Operationen darin ist, und verschwindet wieder ohne sie. Durchgangsloch nach ISO 273 mittel (KATALOG.normteile). */

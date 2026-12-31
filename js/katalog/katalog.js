@@ -58,7 +58,7 @@ const KATALOG = {
                           "tiefe": {"typ": "range", "l": "Tiefe", "u": "mm", "min": 0.5, "max": 100, "step": 0.5, "std": 5, "nur": {"form": ["mulde", "kanal"]}}}},
     "versetzen":   {"name": "Dicker oder dünner", "stufe": "muss", "bereit": true, "braucht": ["teil"], "hint": "Die ganze Oberfläche um einen festen Betrag nach außen (+) oder innen (−) verschieben – Wände werden dicker oder dünner, Öffnungen enger oder weiter, z. B. für mehr Spiel.",
                     "p": {"betrag": {"typ": "range", "l": "Betrag", "u": "mm", "min": -3, "max": 5, "step": 0.1, "std": 0.5, "hilfe": "Plus: alles wird dicker, Löcher enger. Minus: alles dünner, Löcher weiter."}}},
-    "unterteilen": {"name": "Unterteilen", "stufe": "muss", "bereit": true, "braucht": [], "nurFuer": ["box", "schale"], "hint": "Getrennte Schalen, die einzeln in den Bauraum passen und zusammen die ganze Fläche füllen (Fächer stellt der Grundkörper selbst ein).",
+    "unterteilen": {"name": "Unterteilen", "stufe": "muss", "bereit": true, "braucht": ["ohneGegenstand"], "nurFuer": ["box", "schale"], "hint": "Getrennte Schalen, die einzeln in den Bauraum passen und zusammen die ganze Fläche füllen (Fächer stellt der Grundkörper selbst ein). Nicht bei einer Box für einen Gegenstand.",
                     "p": {"nx": {"typ": "range", "l": "Teile in der Länge", "u": "", "min": 1, "max": 8, "step": 1, "dyn": true},
                           "ny": {"typ": "range", "l": "Teile in der Breite", "u": "", "min": 1, "max": 8, "step": 1, "dyn": true},
                           "fuge": {"typ": "range", "l": "Luft zwischen den Teilen", "u": "mm", "min": 0, "max": 3, "step": 0.1, "std": 0.5}}},

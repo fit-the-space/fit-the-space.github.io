@@ -7046,3 +7046,25 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 **Screenshots:** prompt-log-bilder/251-kopf-varianten.png (vorher und Entwürfe), prompt-log-bilder/251-kopf-fertig.png
 
 **Commit-Nachricht:** Prompt 251: Schritt-Knopf am Handy flacher, Logo größer
+
+## Prompt 252 – Kein Unterteilen mit Gegenstand, App öffnet bei schlechtem Empfang schneller (31.12.2026)
+
+**Prompt:**
+> So, da bin ich wieder. Heute möchte ich gerne die App abschließen. Mir sind beim Testen einige Sachen aufgefallen. Zum einen gibt es 2 verschiedene Rückgängig-Tasten und Weiter-Tasten. Mir würden diese Pfeile ausreichen, zurück und vor. Und die Neustartsache. Zum anderen habe ich gesehen, wenn ich zum Beispiel einen Teil aus meiner 3D-Datenbank lade und dann die Box unterteile in mehrere einzelne Boxen, dass das Programm das dann nicht kann. Es werden dann mehrere Boxen erzeugt, aber das Teil, was geladen ist und in der Box platziert werden soll, liegt dazwischen. Ich würde sagen, wenn es um das Platzieren eines Teils in einer Box geht, egal wie, sollte man die Unterteilungsfunktion nicht haben können. Und dann ist mir noch aufgefallen, dass die App momentan total lange braucht auf meinem Handy, bis sie aufgeht. Ist da irgendein Problem gerade?
+
+**Was sich geändert hat:**
+- „Unterteilen“ gibt es nicht mehr, sobald ein Gegenstand in die Box kommt (Mulde, Fach, Foto, Datenbank, Chat). War die Box schon unterteilt, fällt der Bauschritt weg und die App sagt es. Box und Schale ohne Gegenstand lassen sich weiter unterteilen.
+- Folge: Das Beispiel „Brettspiel“ aus dem Lastenheft (Schachtel 29 × 29 cm mit Figuren, in Schalen geteilt) geht damit nicht mehr, siehe docs/abnahme.md.
+- Öffnen am Handy: Antwortet das Netz nicht innerhalb von 2,5 Sekunden, öffnet die App mit dem gespeicherten Stand und holt die neue Version im Hintergrund. Vorher wartete sie ohne Grenze.
+- Die Schriften halten das Öffnen nicht mehr auf. Dateien alter Versionen werden vom Handy gelöscht, vorher sammelten sie sich seit Prompt 116 bei jedem Update an.
+- Untere Leiste: Zwei Entwürfe gezeigt, noch nichts geändert.
+
+**Fehler unterwegs:** Der erste Entwurf des Aufräumens hätte Hilfsdateien für die Hintergrund-Rechnung bei jedem Öffnen mitgelöscht, beim Durchlesen bemerkt und behoben. Die Ursache am Handy selbst ist nicht nachgewiesen: Am Rechner öffnet die veröffentlichte Seite beim ersten Mal in 0,6 Sekunden, und der volle Speicher allein bremste dort nicht messbar.
+
+**Geprüft:** Fehler vorher nachgestellt (Akkuschrauber über zwei Kästen). Danach Mulde und Fach, schon unterteilte Box, Rückgängig, Laptop 1280 × 800 dunkel, Handy 320 × 568 hell, Entwürfe 390 × 844 hell. Offline-Speicher in Edge mit künstlich hängender Verbindung (12 Sekunden): App öffnet nach 2,6 Sekunden, alle alten Dateien gelöscht. Nicht geprüft: Liobas Handy; der Chat mit dem echten Sprachmodell.
+
+**Betroffene Dateien:** sw.js, index.html, js/katalog/katalog.js, js/operationen/operationen.js, js/ui/formular.js, js/chat/chat.js, js/geometrie/schrift.js, vermittler/kern.js, docs/abnahme.md, Versionsnummer 252
+
+**Screenshots:** prompt-log-bilder/252-leiste-varianten.png (Entwürfe)
+
+**Commit-Nachricht:** Prompt 252: Kein Unterteilen mit Gegenstand, schnelleres Öffnen

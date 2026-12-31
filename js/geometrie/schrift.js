@@ -36,10 +36,13 @@ function textFelder(flaechen){
 const TEXT_STANDARD={txt:false,text:"",th:8,font:"grotesk",fett:true,kursiv:false,relief:"erhaben",flaeche:"vorne",lage:0,img:null};
 const SCHRIFT_HOCH=1, SCHRIFT_TIEF=0.3;
 const schriftCache=new Map(), schriftGeladen=new Set();
+/* Prompt 252: Die Schriften (Google Fonts) halten das Öffnen der App nicht mehr auf, siehe index.html. Vor dem Rechnen einer
+   Beschriftung muss ihre Liste aber da sein, sonst meldet der Browser „geladen“, ohne die Schrift zu kennen. */
+const schriftListe=new Promise(ok=>{ const l=document.getElementById("schriftListe"); if(!l||l.media!=="print") return ok(); l.addEventListener("load",ok); l.addEventListener("error",ok); });
 // Schrift erst laden, dann rechnen; bis dahin mit einer Ersatzschrift
 function schriftLaden(css,w,stil){ const key=`${stil} ${w} ${css}`; if(schriftGeladen.has(key)) return true;
   if(document.fonts&&document.fonts.load&&!schriftGeladen.has("…"+key)){ schriftGeladen.add("…"+key);
-    document.fonts.load(`${stil} ${w} 100px "${css}"`).then(()=>{ schriftGeladen.add(key); if(typeof planCache!=="undefined") planCache.clear(); if(typeof schedule==="function") schedule(); },()=>{}); }
+    schriftListe.then(()=>document.fonts.load(`${stil} ${w} 100px "${css}"`)).then(()=>{ schriftGeladen.add(key); if(typeof planCache!=="undefined") planCache.clear(); if(typeof schedule==="function") schedule(); },()=>{}); }
   return false; }
 
 /* Quadrierter Abstand jedes Pixels zum nächsten Pixel mit Wert ziel (Verfahren nach Felzenszwalb, erst Spalten, dann Zeilen) */
