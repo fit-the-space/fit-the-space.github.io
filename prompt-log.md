@@ -7093,3 +7093,35 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 **Screenshots:** prompt-log-bilder/253-leiste-fertig.png
 
 **Commit-Nachricht:** Prompt 253: Untere Leiste ohne „Zurück“, grüner Knopf nennt sein Ziel
+
+## Prompt 254 – Startseite ohne den Knopf „Anpassen“ (31.12.2026)
+
+**Prompts:**
+> Ich frage mich, ob man auf der Startseite diesen Button anpassen überhaupt braucht, weil letztendlich kann ich ihn ja nicht drücken. Immer wenn ich etwas auswähle, werde ich ja direkt auf die nächste Seite weitergeleitet.
+
+(mit Bildschirmfoto der Startseite, der Knopf ist grau)
+
+> ja
+
+(Antwort auf den Vorschlag, den Knopf dort zu entfernen und den Hinweis im Chat zu ändern)
+
+**Was sich geändert hat:**
+- Auf der Startseite gibt es unten keinen grünen Knopf mehr. Jede Auswahl führt von selbst zu „Anpassen“.
+- Wer mit einem fertigen Bauplan zur Startseite zurückgeht, kommt mit „Bearbeiten“ beim Bauplan oder oben über die Schritte weiter.
+- „Zum Export“ steht nur noch im Schritt Anpassen.
+- Der Hinweis im Chat nennt nur noch „Bearbeiten“.
+
+**Geprüft:** Am Handy 390 × 844 hell: leere Startseite, Box wählen, zurück zur Startseite, „Bearbeiten“, „Zum Export“. Startseite auch bei 320 × 568 dunkel und am Laptop 1280 × 800 hell und dunkel. Nichts läuft über, keine neuen Fehler in der Konsole. Nicht geprüft: der Hinweis im echten Chat.
+
+**Betroffene Dateien:** index.html, js/ui/schritte.js, js/chat/chat.js, docs/wortliste.md, docs/design-und-uebernahme.md, Versionsnummer 254
+
+**Screenshots:** prompt-log-bilder/254-startseite-ohne-anpassen.png
+
+**Commit-Nachricht:** Prompt 254: Startseite ohne den Knopf „Anpassen“
+
+### Etappe: Letzte Punkte aus Liobas Test (Prompts 251–254, 31.12.2026)
+
+- Der Schritt-Knopf am Handy ist flacher, das Logo steht wieder im Vordergrund (19.12.2026).
+- „Unterteilen“ gibt es nicht mehr, wenn ein Gegenstand in die Box kommt.
+- Die untere Leiste hat nur noch ein Paar Pfeile und höchstens einen grünen Knopf, „Zum Export“.
+- Bei schlechtem Empfang öffnet die App nach 2,5 Sekunden mit dem gespeicherten Stand. Offen: ob sie auf Liobas Handy jetzt schneller aufgeht.

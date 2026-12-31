@@ -55,12 +55,11 @@ function renderSchritte(){
   renderStart(); zurueckWacheSetzen();
   // Sichtbarkeit der Bereiche
   for(const el of document.querySelectorAll("[data-schritt]")) if(el!==document.body) el.classList.toggle("aus",!el.dataset.schritt.split(" ").includes(state.schritt));
-  /* Fußleiste. Prompt 253: „Zurück“ und „Weiter“ sahen neben ↶ ↷ doppelt aus. Der grüne Knopf nennt jetzt sein Ziel, zurück geht es
-     oben über die Schritte. */
-  const w=$("fussWeiter"), naechster=SCHRITTE[idx+1];
-  w.hidden=!naechster; if(naechster){ w.textContent=naechster.id==="export"?"Zum Export":naechster.name; w.disabled=!schrittErreichbar(naechster.id); w.title=w.disabled?schrittFehlt(naechster.id):""; }
+  /* Fußleiste. Prompt 253: „Zurück“ und „Weiter“ sahen neben ↶ ↷ doppelt aus, der grüne Knopf nennt jetzt sein Ziel.
+     Prompt 254: Es gibt ihn nur noch in Anpassen. Im Wunsch springt jede Auswahl von selbst weiter, mit Bauplan steht dort „Bearbeiten“. */
+  const w=$("fussWeiter"); w.hidden=state.schritt!=="anpassen"; w.disabled=!schrittErreichbar("export"); w.title=w.disabled?schrittFehlt("export"):"";
 }
-$("fussWeiter").addEventListener("click",()=>{ const i=SCHRITTE.findIndex(s=>s.id===state.schritt); if(i<SCHRITTE.length-1) schrittWechseln(SCHRITTE[i+1].id); });
+$("fussWeiter").addEventListener("click",()=>schrittWechseln("export"));
 
 /* Prompt 162: Zurück-Taste des Browsers und Wischgeste am Handy. Vorher verließen sie die App, geladene STL waren weg.
    Ab Anpassen liegt ein Wächter-Eintrag im Verlauf. Wird er verbraucht, schließt die App ein offenes Fenster (Kamera,
