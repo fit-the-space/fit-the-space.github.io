@@ -17,6 +17,10 @@
   --accent:#b4e64a; --accent-ink:#111111; --bed:#1b1b1b; --model:#b4e64a; --ghost:#c9c9c0; --alert:#111111; --alert-bg:#ffd54a; --alert-line:#ffd54a; --shadow:#b4e64a; --grid:#3a3a3a; color-scheme:dark}
 [hidden]{display:none!important}
 html,body{overflow-x:clip}   /* clip statt hidden: sonst funktioniert die mitlaufende Vorschau (sticky) nicht */
+/* Prompt 258: Die Seite sitzt am Handy fest – kein Zoomen mit zwei Fingern oder Doppeltippen, nur Schieben. Das iPhone zoomt außerdem von
+   selbst heran, sobald die Schrift im angetippten Feld kleiner als 16 px ist (und danach nicht zurück), deshalb dort 16 px. */
+html{touch-action:pan-x pan-y}
+@media (max-width:820px),(pointer:coarse){ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{font-size:16px!important} }
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
 .wrap{max-width:1180px;margin:0 auto;padding-block:28px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
 /* Kopfband über die ganze Fensterbreite */

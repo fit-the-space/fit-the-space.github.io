@@ -11,13 +11,18 @@ function initGL(){
   const dir=new THREE.DirectionalLight(0xffffff,0.65); dir.position.set(1,-1.5,2); camera.add(dir); scene.add(camera); licht=dir;
   group=new THREE.Group(); scene.add(group);
   new ResizeObserver(resize).observe(bed); resize();
-  let drag=null;
+  /* Prompt 258: ein Finger dreht, zwei Finger vergrößern oder verkleinern das Teil (die Seite selbst zoomt nicht mehr). finger =
+     aufliegende Finger; bleibt nach dem Zoomen einer liegen, dreht er von dort aus weiter, ohne Sprung. */
+  let drag=null; const finger=new Map(), abstand=()=>{ const [a,b]=[...finger.values()]; return Math.hypot(a.x-b.x,a.y-b.y); };
+  const zoomen=f=>{ view.zoom=Math.min(3,Math.max(0.35,view.zoom*f)); draw(); };
   // Knöpfe auf der Vorschau (Umschalter Beides/Bauteil/Gegenstand) nicht als Drehen werten – sonst fängt die Vorschau den Klick ab
-  bed.addEventListener("pointerdown",e=>{ if(e.target.closest("button")) return; drag={x:e.clientX,y:e.clientY};bed.setPointerCapture(e.pointerId);bed.style.cursor="grabbing";});
-  bed.addEventListener("pointermove",e=>{if(!drag)return;view.theta-=(e.clientX-drag.x)*0.01;view.phi=Math.min(1.55,Math.max(0.12,view.phi-(e.clientY-drag.y)*0.01));drag={x:e.clientX,y:e.clientY};draw();});
-  const end=()=>{drag=null;bed.style.cursor="grab";};
+  bed.addEventListener("pointerdown",e=>{ if(e.target.closest("button")||finger.size>1) return; if(e.isPrimary) finger.clear(); finger.set(e.pointerId,{x:e.clientX,y:e.clientY}); drag=finger.size===1?{x:e.clientX,y:e.clientY}:null; bed.setPointerCapture(e.pointerId);bed.style.cursor="grabbing";});
+  bed.addEventListener("pointermove",e=>{
+    if(finger.has(e.pointerId)){ const vorher=finger.size===2?abstand():0; finger.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(vorher){ zoomen(vorher/Math.max(1,abstand())); return; } }
+    if(!drag)return;view.theta-=(e.clientX-drag.x)*0.01;view.phi=Math.min(1.55,Math.max(0.12,view.phi-(e.clientY-drag.y)*0.01));drag={x:e.clientX,y:e.clientY};draw();});
+  const end=e=>{ finger.delete(e.pointerId); const rest=[...finger.values()][0]; drag=rest?{...rest}:null; if(!rest) bed.style.cursor="grab"; };
   bed.addEventListener("pointerup",end);bed.addEventListener("pointercancel",end);
-  bed.addEventListener("wheel",e=>{e.preventDefault();view.zoom=Math.min(3,Math.max(0.35,view.zoom*(e.deltaY>0?1.1:0.9)));draw();},{passive:false});
+  bed.addEventListener("wheel",e=>{e.preventDefault();zoomen(e.deltaY>0?1.1:0.9);},{passive:false});
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>schedule());
   new MutationObserver(()=>schedule()).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 }
@@ -381,7 +386,7 @@ for(const b of document.querySelectorAll("#zeigen button")) b.addEventListener("
 
 /* Fit the Space: Klick in die Vorschau (ohne Ziehen) – z. B. eine Bohrung auswählen. Ruft vorschauKlick(punkt) auf. */
 (()=>{ let start=null; const rc=new THREE.Raycaster();
-  bed.addEventListener("pointerdown",e=>{ start=[e.clientX,e.clientY]; });
+  bed.addEventListener("pointerdown",e=>{ start=e.isPrimary?[e.clientX,e.clientY]:null; });   // zwei Finger wählen nichts aus (Prompt 258)
   bed.addEventListener("pointerup",e=>{ if(!start||!renderer) return; const weit=Math.hypot(e.clientX-start[0],e.clientY-start[1]); start=null;
     const stand=typeof standKlick!=="undefined"&&standKlick;   // Prompt 96: Standfläche anklicken
     if(weit>(e.pointerType==="touch"?12:4)||e.target.closest("button")||typeof vorschauKlick!=="function"||!(stand||bohrungWaehlen())) return;

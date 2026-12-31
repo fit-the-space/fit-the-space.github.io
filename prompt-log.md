@@ -7177,3 +7177,27 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 **Betroffene Dateien:** prompt-log.md
 
 **Commit-Nachricht:** Prompt 257: Entscheidung gegen Gewindeloch festgehalten
+
+## Prompt 258 – Handy: Seite sitzt fest, zwei Finger zoomen das Bauteil (31.12.2026)
+
+**Prompts:**
+> Mir passiert ab und zu mal auf dem Handy, dass ich beim Scrollen oder wenn ich am Bild drehe, oder ich weiß es auch manchmal gar nicht warum, dass ich in das Handy reinzoome und dass ich dann quasi nicht mehr in der Führung von dem nach oben scrollen bin und Teile des Bereiches nicht sehe. Ich finde es eher lästig und ich weiß nicht so genau, warum es mir manchmal passiert, aber es passiert halt schon öfter mal. Ich frage mich, ob man das überhaupt braucht, diese Zoom-Funktion, und ob man es vielleicht weglassen kann und starr quasi rechts und links einbetten kann ins Handy, oder geht das nicht, oder hältst du das für schlecht? Werden dadurch Funktionen wegfallen?
+
+> ja
+
+(Antwort auf den Vorschlag mit drei Punkten)
+
+**Was sich geändert hat:**
+- Eingabefelder haben am Handy 16 Pixel Schrift statt 13 bis 15. Darunter zoomt das iPhone beim Antippen von selbst heran und nicht wieder zurück.
+- Die Seite lässt sich am Handy nicht mehr mit zwei Fingern oder Doppeltippen zoomen, nur noch schieben.
+- Zwei Finger in der Vorschau vergrößern und verkleinern jetzt das Bauteil. Bisher ging das nur am Laptop mit dem Mausrad.
+
+**Bewusste Entscheidung:** Wer schlecht sieht, kann die Seite nicht mehr mit zwei Fingern vergrößern. Dafür bleibt die Zoom-Funktion in den Bedienungshilfen des Handys. Die Datenschutzseite lässt sich weiter zoomen.
+
+**Fehler unterwegs:** Im ersten Test zoomte die Seite weiter. Ursache war der Testablauf: Der Testbrowser kam von der alten Fassung und war dort schon stark hineingezoomt. Mit frischem Browser hält die Seite still.
+
+**Geprüft:** In Edge mit simulierten Fingern, 390 × 844, alte und neue Fassung im Vergleich: Bei zwei Fingern unter dem Bild zoomte die alte Fassung auf das Fünffache, die neue bleibt bei 1. Ebenso mit einem Finger im Bild und einem daneben und beim Doppeltippen. Drehen, Scrollen, Maus und Mausrad gehen wie bisher. Alle Felder bei 320 × 568 und 390 × 844: nichts abgeschnitten, nichts läuft über. Nicht geprüft: ein echtes iPhone.
+
+**Betroffene Dateien:** css/style.css, js/ui/vorschau3d.js, js/main.js, docs/design-und-uebernahme.md, Versionsnummer 258
+
+**Commit-Nachricht:** Prompt 258: Seite am Handy fest, zwei Finger zoomen das Bauteil

@@ -87,6 +87,8 @@ function update(){
 /* Prompt 169: Liste neu zeichnen, sobald nicht mehr gezogen wird (Zeiger losgelassen, Regler verlassen) */
 let zeigerUnten=false, ketteWartet=false;
 document.addEventListener("pointerdown",()=>{ zeigerUnten=true; },true);
+// Prompt 258: ältere iPhones beachten touch-action (style.css) nicht überall – Zoomen der Seite mit zwei Fingern auch hier abstellen
+if(matchMedia("(pointer:coarse)").matches) for(const ev of ["gesturestart","gesturechange"]) document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 function ketteWartendZeichnen(){ if(!ketteWartet||zeigerUnten) return; const a=document.activeElement; if(a&&a.type==="range"&&a.closest(".panel")&&a.matches(":active")) return; ketteWartet=false; renderKette(); }
 for(const ev of ["pointerup","pointercancel"]) document.addEventListener(ev,()=>{ zeigerUnten=false; setTimeout(ketteWartendZeichnen,0); },true);
 document.addEventListener("change",e=>{ if(e.target&&e.target.type==="range") setTimeout(ketteWartendZeichnen,0); },true);
