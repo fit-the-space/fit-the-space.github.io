@@ -14,7 +14,7 @@ const SCHRITTE=[
    Prompt 181: Die Liste übersteht das Neuladen (Rezepte in sicherung.js). Mit gemerkten Bauteilen ist Export immer erreichbar. */
 const GEMERKT=[]; let zuletztGemerkt="";   // Name für die Zeile im Schritt Wunsch (renderStart)
 /* Prompt 200: Export nur, wenn es etwas zu speichern gibt. Beim Weg „Modell ändern“ also erst, wenn das Modell geladen ist
-   (vorher führte „Weiter“ in einen leeren Export). */
+   (vorher führte der grüne Knopf in einen leeren Export). */
 const modellGeladen=()=>{ const e=netzEingabe(state.kette); return !!e&&e.rolle==="modell"&&NETZE.has(e.id); };
 const schrittErreichbar=id=>id==="wunsch"||!!grundVon(state.kette)||(id==="export"?modellGeladen()||GEMERKT.length>0||Object.values(state.plan).some(P=>P.items.length):!!netzEingabe(state.kette));
 const schrittFehlt=id=>id==="export"&&netzEingabe(state.kette)&&lageVon(state.kette)==="modell"?"Erst das Modell laden":"Erst einen Grundkörper wählen";
@@ -55,12 +55,11 @@ function renderSchritte(){
   renderStart(); zurueckWacheSetzen();
   // Sichtbarkeit der Bereiche
   for(const el of document.querySelectorAll("[data-schritt]")) if(el!==document.body) el.classList.toggle("aus",!el.dataset.schritt.split(" ").includes(state.schritt));
-  // Fußleiste
-  const z=$("fussZurueck"), w=$("fussWeiter"), naechster=SCHRITTE[idx+1];
-  z.hidden=idx===0; 
-  w.hidden=!naechster; if(naechster){ w.setAttribute("aria-label",`Weiter zu ${naechster.name}`); w.disabled=!schrittErreichbar(naechster.id); w.title=w.disabled?schrittFehlt(naechster.id):""; }
+  /* Fußleiste. Prompt 253: „Zurück“ und „Weiter“ sahen neben ↶ ↷ doppelt aus. Der grüne Knopf nennt jetzt sein Ziel, zurück geht es
+     oben über die Schritte. */
+  const w=$("fussWeiter"), naechster=SCHRITTE[idx+1];
+  w.hidden=!naechster; if(naechster){ w.textContent=naechster.id==="export"?"Zum Export":naechster.name; w.disabled=!schrittErreichbar(naechster.id); w.title=w.disabled?schrittFehlt(naechster.id):""; }
 }
-$("fussZurueck").addEventListener("click",()=>{ const i=SCHRITTE.findIndex(s=>s.id===state.schritt); if(i>0) schrittWechseln(SCHRITTE[i-1].id); });
 $("fussWeiter").addEventListener("click",()=>{ const i=SCHRITTE.findIndex(s=>s.id===state.schritt); if(i<SCHRITTE.length-1) schrittWechseln(SCHRITTE[i+1].id); });
 
 /* Prompt 162: Zurück-Taste des Browsers und Wischgeste am Handy. Vorher verließen sie die App, geladene STL waren weg.

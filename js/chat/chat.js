@@ -466,7 +466,7 @@ function blaseApp(m,wo="wunsch"){
   if(m.uebernommen){ const s=document.createElement("p"); s.className="chat-status";
     if(m.unveraendert) s.hidden=true; else s.textContent=hier?"✓ In den Bauplan übernommen. Oben bei „Eingaben“ und den Bauschritten kannst du alles selbst weiter ändern."
       :m.gesprungen?"✓ In den Bauplan übernommen. Im Schritt Anpassen änderst du Maße und Zusätze."
-      :"✓ In den Bauplan übernommen. Weiter geht es unten mit „Weiter“ – oder ändere ihn mit „Bearbeiten“."; b.appendChild(s);
+      :"✓ In den Bauplan übernommen. Weiter geht es unten mit „Anpassen“ – oder ändere ihn mit „Bearbeiten“."; b.appendChild(s);
     for(const a of m.abweichungen||[]){ const z=document.createElement("p"); z.className="chat-status"; z.textContent="Abweichung: "+a; b.appendChild(z); } }
   if(m.zuGross&&!state.kette.glieder.some(x=>x.op==="unterteilen")){ const a=document.createElement("div"); a.className="alert chat-ausfall"; const p=document.createElement("p"); p.textContent="! "+m.zuGross; a.appendChild(p);
     if(/Unterteile/.test(m.zuGross)&&m===state.chat[state.chat.length-1]&&!opMoeglich("unterteilen")){ const n=document.createElement("button"); n.type="button"; n.className="btn small"; n.textContent="Unterteilen"; n.addEventListener("click",()=>{ verlaufMerken(true); opHinzufuegen("unterteilen"); renderChat(); }); a.appendChild(n); }

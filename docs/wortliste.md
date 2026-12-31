@@ -41,6 +41,8 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Größe** | wie groß etwas insgesamt ist, ohne Einzelmaße („Größe der Box: Passend zu den Gegenständen“) | – |
 | **Grenze** | was die App nicht kann; Kasten „! Grenze · Eingabe / Bauschritt / Ergebnis“, „! Grenze vom Chat · …“ | Operation |
 | **Neu beginnen** | untere Leiste: alles zurücksetzen; am Handy kurz „+ Neu“ (Prompt 205). „So geht’s“ steht am Handy in der Schrittliste (Prompt 202) | Neu anfangen |
+| **Anpassen / Zum Export** | grüner Knopf in der unteren Leiste, nennt den nächsten Schritt; im Export gibt es ihn nicht. Zurück geht es oben über die Schritte (Prompt 253) | Weiter, Zurück (als Knöpfe für die Schritte) |
+| **Rückgängig ↶ / Wiederholen ↷** | die beiden Pfeile in der unteren Leiste: letzte Änderung zurücknehmen und wieder herstellen; die Wörter stehen in Meldungen (Prompt 253) | Zurück, Vor |
 | **Alle Teile entfernen** | alle Teile von Wand oder Kasten nehmen, die Größe bleibt; „Rückgängig“ holt sie zurück (Prompt 196) | Neu anfangen |
 | **Entfernen** | ein Teil, einen Bauschritt, einen Gegenstand oder ein Modell herausnehmen | – |
 | **Löschen** | endgültig: Konto, gespeicherter Drucker, gespeichertes Projekt | – |

@@ -579,7 +579,7 @@ button.datei:disabled{opacity:.55;cursor:progress}
 #teilen{display:inline-flex;align-items:center;gap:8px}
 #teilen .sym{width:16px;height:16px}
 
-/* Fußleiste: Zurück / Weiter */
+/* Fußleiste */
 .fuss{display:flex;justify-content:space-between;gap:12px}
 /* Prompt 33: auch am Laptop immer sichtbar am unteren Rand (vorher erst nach langem Scrollen) */
 .fuss{position:sticky;bottom:0;z-index:7;background:var(--bg);padding:12px 2px;border-top:2px solid var(--line);margin-top:16px;box-shadow:8px 0 0 var(--bg)}   /* Prompt 200: deckt den Schatten der Kästen rechts ab */
@@ -711,8 +711,8 @@ a.treffer-urheber{color:var(--ink);text-decoration:underline}
 .chat-block .group-label{margin:0}
 .chat .kann{margin-top:2px}
 .chat .kann p{margin:6px 0 0}
-/* Prompt 53: untere Leiste – links Neu beginnen und Film, rechts ↶ ↷ Zurück Weiter. Nur „Weiter“ ist farbig, alles andere bleibt ruhig. */
-.kurz-txt,.pfeil-zurueck{display:none}
+/* Prompt 53: untere Leiste – links Neu beginnen und Film, rechts ↶ ↷ und der nächste Schritt (Prompt 253). Nur der ist farbig, alles andere bleibt ruhig. */
+.kurz-txt{display:none}
 .liste-mehr{display:none}   /* nur am Handy, siehe unten (Prompt 202) */
 .liste-mehr button{display:flex;align-items:center;gap:10px;min-height:44px;font:700 14px var(--body);color:var(--ink);background:none;border:0;border-radius:var(--ecke-feld);padding:8px 14px;text-align:left;cursor:pointer}
 .liste-mehr button:hover{background:var(--soft)}
@@ -723,7 +723,6 @@ a.treffer-urheber{color:var(--ink);text-decoration:underline}
 .verlauf-knoepfe{display:flex;gap:6px;margin-right:6px}
 .fuss-knopf{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;box-sizing:border-box;font:700 14px var(--body);color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer;white-space:nowrap}
 .fuss-knopf .zeichen{font-size:12px;line-height:1}
-.fuss #fussZurueck{font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.02em}   /* Prompt 161: wie „Weiter“ */
 .fuss-knopf:hover:not(:disabled){background:var(--soft)}
 .fuss-knopf:disabled{opacity:.35;cursor:default}
 .verlauf-knoepfe .fuss-knopf{width:44px;padding:0;font-size:20px;line-height:1}
@@ -737,17 +736,9 @@ a.treffer-urheber{color:var(--ink);text-decoration:underline}
   #neuBeginnen .sym{width:14px;height:14px}
   .verlauf-knoepfe{gap:6px;margin-right:0}
   .liste-mehr{display:flex;flex-direction:column;border-top:2px solid var(--line);margin-top:6px;padding-top:6px}
-  .fuss .btn{padding:11px 12px;min-height:44px}
-  .fuss #fussZurueck{padding:0 10px;font-size:12px}
+  .fuss .btn{padding:11px 12px;min-height:44px;white-space:nowrap}
 }
-@media (max-width:400px){ .fuss #fussZurueck,.fuss .btn{padding-left:8px;padding-right:8px} }
-@media (max-width:380px){   /* kleinste Handys: „Zurück“ als Pfeil, damit alle fünf Knöpfe 44 px breit bleiben */
-  .fuss,.fuss-links,.fuss-rechts{gap:5px}
-  .fuss #fussZurueck{width:44px;padding:0;font-size:16px}
-  #fussZurueck .wort{display:none} #fussZurueck .pfeil-zurueck{display:inline}
-  .fuss .btn{padding:11px 8px;font-size:12px}
-}
-@media (max-width:340px){ #neuBeginnen .sym{display:none} }
+@media (max-width:340px){ #neuBeginnen .sym{display:none} }   /* Platz für „Zum Export“ in einer Zeile (Prompt 253) */
 /* Netz-Karte: kurze Zeile oben, Einzelheiten zugeklappt */
 .netz-kurz{margin:0;font:600 13px var(--body)}
 .netz-details .erkannt{margin-top:6px}

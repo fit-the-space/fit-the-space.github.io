@@ -7068,3 +7068,28 @@ Die Dateien liegen mit eigener teile.json in `datenbank/startteile/spiele/` (nur
 **Screenshots:** prompt-log-bilder/252-leiste-varianten.png (Entwürfe)
 
 **Commit-Nachricht:** Prompt 252: Kein Unterteilen mit Gegenstand, schnelleres Öffnen
+
+## Prompt 253 – Untere Leiste: grüner Knopf nennt sein Ziel, „Zurück“ fällt weg (31.12.2026)
+
+**Prompts:**
+> Wofür ist denn genau der Weiter-Button und warum gibt es noch einen Vorwärts-Pfeil? Das ist ja das Problem, dass beides doppelt vorhanden ist.
+
+> Ja.
+
+(Antwort auf den Vorschlag: „Zurück“ weg, „Weiter“ heißt „Zum Export“ bzw. „Anpassen“, Pfeile und „Neu“ bleiben)
+
+**Was sich geändert hat:**
+- „Zurück“ gibt es in der unteren Leiste nicht mehr. Zurück geht es oben über die Schritte, am Handy über das Menü „2/3 · Anpassen“.
+- Der grüne Knopf heißt nicht mehr „Weiter“, sondern nennt sein Ziel: „Anpassen“ im ersten Schritt, „Zum Export“ im zweiten.
+- Die Pfeile ↶ ↷ (Rückgängig, Wiederholen) und „Neu beginnen“ bleiben unverändert.
+- Der Hinweis im Chat verweist jetzt auf „Anpassen“. Beide Bezeichnungen stehen in der Wortliste.
+
+**Fehler unterwegs:** Auf dem kleinsten Handy (320 Pixel) brach „Zum Export“ zuerst in zwei Zeilen um. Jetzt steht es in einer Zeile, dafür zeigt „Neu“ dort kein Zeichen.
+
+**Geprüft:** Alle drei Schritte vor und zurück am Handy 390 × 844 hell; Leiste im Schritt Anpassen bei 320 × 568 dunkel, 360 × 740 und Laptop 1280 × 800 hell und dunkel. Nichts läuft über, keine neuen Fehler in der Konsole. Nicht geprüft: der Hinweis im echten Chat.
+
+**Betroffene Dateien:** index.html, css/style.css, js/ui/schritte.js, js/chat/chat.js, docs/wortliste.md, docs/design-und-uebernahme.md, Versionsnummer 253
+
+**Screenshots:** prompt-log-bilder/253-leiste-fertig.png
+
+**Commit-Nachricht:** Prompt 253: Untere Leiste ohne „Zurück“, grüner Knopf nennt sein Ziel
