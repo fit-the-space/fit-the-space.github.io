@@ -16,7 +16,7 @@ function eckdatenSammeln(ort){
       if(typeof w==="number"&&isFinite(w)) werte[key]=Math.round(w*10)/10;
       else if(typeof w==="boolean") werte[key]=w;
       else if(typeof w==="string"&&CHAT_TEXT_WERTE.includes(key)) werte[key]=w; }
-    return {id:x.op||x.b, werte}; });
+    return {id:x.op==="boxen"?"unterteilen":x.op||x.b, werte}; });   // Prompt 262: Das Sprachmodell kennt „Mehrere Boxen“ als Unterteilen
   // modus: Im Schritt Wunsch ist der Text ein neuer Wunsch (die Kette ist nur Hintergrund), im Schritt Anpassen eine Änderung
   // Bei einem neuen Wunsch geht die bisherige Kette nicht mit – sonst übernimmt das Sprachmodell sie oft unverändert
   // (Abnahme Beispiel 4); geladene Netze (eingaben) und die letzten Chat-Texte bleiben als Hintergrund.

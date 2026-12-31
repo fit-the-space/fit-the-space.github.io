@@ -136,9 +136,10 @@ const halteartVon=k=>{ const g=grundVon(k); return g&&HALTEARTEN.find(h=>h.grund
 function halteartWaehlen(id){
   const H=HALTEARTEN.find(h=>h.id===id), k=state.kette, hier=state.schritt==="anpassen"; if(!hier&&k.vorher&&k.vorher.b!==H.grund) delete k.vorher; vorherMerken(k); k.lage="gegenstand";
   grundWaehlen(H.grund);
-  k.glieder=k.glieder.filter(x=>!x.op||x.op===H.op||!["einlegen","gegenstueck","fach","lose"].includes(x.op)&&!opBraucht(x,["netzModell"]));   // Prompt 88
+  const bx=H.id==="kiste"&&boxenGlied(k);   // Prompt 262: mehrere Boxen bleiben, der Gegenstand kommt in die gewählte
+  k.glieder=k.glieder.filter(x=>!x.op||x===bx||x.op===H.op||!["einlegen","gegenstueck","fach","lose","boxen"].includes(x.op)&&!opBraucht(x,["netzModell"]));   // Prompt 88
   if(!gegenstaende(k).length){ const e=netzHinzufuegen("gegenstand"); e.rolle="gegenstand"; }
-  if(H.op&&!k.glieder.some(x=>x.op===H.op)){ const x={id:"g"+(++k.n),op:H.op,h:"du",p:{}}; k.glieder.push(x); }
+  if(H.op&&!bx&&!k.glieder.some(x=>x.op===H.op)){ const x={id:"g"+(++k.n),op:H.op,h:"du",p:{}}; k.glieder.push(x); }
   k.wahl=(gegenstaende(k)[0]||{}).id||null; if(!(hier&&breit.matches)) eingabeZu.clear();   // Gegenstand-Karte offen
   state.schritt="anpassen"; renderAll(); if(!hier) window.scrollTo({top:0,behavior:"smooth"});   // Prompt 231: im Schritt Anpassen bleibt man, wo man geklickt hat
 }
@@ -162,7 +163,7 @@ const opBraucht=(x,was)=>{ const O=x.op&&KATALOG.operationen[x.op]; return !!O&&
 function vorherMerken(k){ const g=grundVon(k); if(k.vorher||!g||g.b==="formhalter"||lageVon(k)!=="mass") return;
   k.vorher={b:g.b,v:Object.fromEntries((KAT_B[g.b].masse||[]).map(m=>[m,state.v[state.type][m]]))}; }
 function ohneGegenstand(k){ k.lage="mass"; delete k.vorher; k.eingaben=k.eingaben.filter(e=>e.art!=="netz");
-  k.glieder=k.glieder.filter(x=>!["einlegen","gegenstueck","fach","lose"].includes(x.op)&&!opBraucht(x,["netz","netzModell","netzGegenstand"])); }
+  k.glieder=k.glieder.filter(x=>!["einlegen","gegenstueck","fach","lose","boxen"].includes(x.op)&&!opBraucht(x,["netz","netzModell","netzGegenstand"])); }
 /* Knopf unter „Neu bauen“. Ist schon ein Gegenstand geladen und passt er zum neuen Grundkörper (Köcher),
    bleibt er drin; sonst geht es ohne Gegenstand weiter. „Box“ ist seit Prompt 255 immer die leere Box, mit Gegenstand gibt es „Box für Gegenstände“. Der Formhalter bringt immer einen Gegenstand mit. */
 function grundAusStart(b){ if(b==="fuss") return fussUnterModell();
@@ -176,6 +177,7 @@ function grundAusStart(b){ if(b==="fuss") return fussUnterModell();
 // STL, Online-Suche und Foto an (Prompt 118: deshalb öffnet sich die Dateiauswahl nicht mehr von selbst)
 /* Prompt 255: In der Box mit Fächern lag der Gegenstand quer über den Trennwänden. Jetzt wird sie zur Box für Gegenstände mit „Lose im Fach“. */
 function gegenstandHineinlegen(H){ const g=grundVon(state.kette), faecher=!!g&&g.b==="schale"; verlaufMerken(true); halteartWaehlen(H.id);
+  if(faecher&&boxenGlied(state.kette)&&state.kette.vorher){ Object.assign(state.v[state.type],state.kette.vorher.v); renderAll(); }   // unterteilte Box mit Fächern: Ihre Maße bleiben
   const x=faecher&&state.kette.glieder.find(x=>x.op==="einlegen"); if(x){ x.op="fach"; ketteMeldung="Die Fächer richten sich jetzt nach deinen Gegenständen: Jeder bekommt ein eigenes Fach."; renderAll(); }
   verlaufMerken(); }   // ein Schritt für „Rückgängig“
 /* Start (Prompt 33): Die Möglichkeiten einer Karte öffnen sich direkt unter ihr, innerhalb derselben Umrandung – man sieht

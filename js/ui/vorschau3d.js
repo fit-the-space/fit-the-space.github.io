@@ -79,10 +79,10 @@ function masseKnopfSetzen(s){ const k=$("masseKnopf"); if(!k) return; if(!s){ k.
 $("masseKnopf")?.addEventListener("click",()=>{ masseAn=!masseSichtbar(); if(masse) for(const m of masse) m.lin.visible=masseSichtbar(); masseKnopfSetzen(masse&&masse.s); draw(); });
 schmal.addEventListener("change",()=>{ if(masseAn===null&&masse){ for(const m of masse) m.lin.visible=masseSichtbar(); masseKnopfSetzen(masse.s); } });
 // Prompt 196: hLinks – die Höhe links messen, wenn rechts etwas danebenliegt (Deckel neben der Box)
-function masseSetzen(box,hLinks=false){
+function masseSetzen(box,hLinks=false,ganz=null){   // ganz = angezeigte Maße, wenn die Stücke im Bild auseinanderstehen (Prompt 262)
   if(!masseEbene){ masseEbene=document.createElement("div"); masseEbene.className="masse-ebene"; masseEbene.setAttribute("aria-hidden","true"); bed.appendChild(masseEbene); }
   masseEbene.innerHTML=""; masse=null; masseKnopfSetzen(null); if(!box||box.isEmpty()) return;
-  const a=box.min, b=box.max, s=box.getSize(new THREE.Vector3()), off=Math.max(s.x,s.y,s.z)*0.06+2, z0=a.z+0.2, hx=hLinks?a.x-off:b.x+off;
+  const a=box.min, b=box.max, s=ganz?new THREE.Vector3(...ganz):box.getSize(new THREE.Vector3()), off=Math.max(s.x,s.y,s.z)*0.06+2, z0=a.z+0.2, hx=hLinks?a.x-off:b.x+off;
   const N=masseNamen(), L=[[N[0][0],s.x,[a.x,a.y-off,z0],[b.x,a.y-off,z0]],[N[1][0],s.y,[a.x-off,a.y,z0],[a.x-off,b.y,z0]],[N[2][0],s.z,[hx,a.y-off,a.z],[hx,a.y-off,b.z]]];
   const mat=new THREE.LineBasicMaterial({color:new THREE.Color(cssColor("--ink")),depthTest:false,transparent:true,opacity:0.7});
   masse=L.map(([k,wert,p,q])=>{ const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute([...p,...q],3));
@@ -235,7 +235,7 @@ function show(model,mesh,textMesh,ueberTri){
   /* Prompt 194: Box und Deckel sind zwei Teile – Maßlinien und Anzeige zeigen nur die Box (der Deckel liegt rechts daneben),
      statt beide zusammenzuzählen („B 410 mm“). */
   const nurBox=model.box&&model.box.lid&&!model.unterteilt&&(model.teile||[]).length>1&&model.dims;
-  masseSetzen(nurGegenstand?null:new THREE.Box3(new THREE.Vector3(b[0],b[2],b[4]),new THREE.Vector3(nurBox?b[0]+model.dims[0]:b[1],b[3],b[5])),!!nurBox);
+  masseSetzen(nurGegenstand?null:new THREE.Box3(new THREE.Vector3(b[0],b[2],b[4]),new THREE.Vector3(nurBox?b[0]+model.dims[0]:b[1],b[3],b[5])),!!nurBox,model.unterteilt&&model.dims);
   teileSchalten(); leisteZeichnen(); draw();
 }
 
@@ -243,7 +243,7 @@ function show(model,mesh,textMesh,ueberTri){
    schwarz (im Dunkelmodus hell) und durch das Bauteil hindurch. Der durchscheinende Beispiel-Gegenstand verschwindet solange. */
 // Wird der Bauschritt auf- oder zugeklappt, zeichnet die Vorschau neu (aufgerufen von renderKette)
 let schnittOffen=null;
-function schnittPruefen(){ const x=offenesGlied(g=>g.op==="abziehen"||g.op==="einlegen"), neu=state.schritt==="anpassen"&&x?x.id:null; if(neu!==schnittOffen){ schnittOffen=neu; schnittAus=false; schedule(); } }
+function schnittPruefen(){ const x=offenesGlied(g=>["abziehen","einlegen","boxen"].includes(g.op)), neu=state.schritt==="anpassen"&&x?x.id:null; if(neu!==schnittOffen){ schnittOffen=neu; schnittAus=false; schedule(); } }
 /* Prompt 226: Ausschnitt oder Fingermulde ausblenden, um sich das fertige Loch anzusehen. Beim Öffnen eines Bauschritts ist die Form
    immer zu sehen; ausgeblendet bleibt sie, solange er offen ist – auch beim Verstellen der Regler. */
 let schnittAus=false;
@@ -251,7 +251,7 @@ function schnittSchalten(){ const k=$("schnittKnopf"), w=$("legendSchnittText").
   $("legendSchnitt").hidden=schnittAus; k.hidden=false; const tun=schnittAus?"einblenden":"ausblenden"; k.textContent=matchMedia("(max-width:374px)").matches?tun[0].toUpperCase()+tun.slice(1):`${w} ${tun}`; k.setAttribute("aria-label",`${w} ${tun}`);   /* kleinstes Handy: kurz, sonst verdeckt der Knopf das Teil */ k.setAttribute("aria-pressed",String(!schnittAus)); leisteZeichnen(); }
 $("schnittKnopf")?.addEventListener("click",()=>{ schnittAus=!schnittAus; schnittSchalten(); draw(); });
 function schnittZeigen(schnitte){
-  const x=offenesGlied(g=>g.op==="abziehen"||g.op==="einlegen"), finger=x&&x.op==="einlegen", S=state.schritt==="anpassen"&&x&&(finger||x.op==="abziehen")?(schnitte||[]).filter(g=>g.id===x.id):[];
+  const x=offenesGlied(g=>["abziehen","einlegen","boxen"].includes(g.op)), finger=x&&x.op!=="abziehen", S=state.schritt==="anpassen"&&x&&(finger||x.op==="abziehen")?(schnitte||[]).filter(g=>g.id===x.id):[];
   if(!renderer||!S.length) return;
   const ton=finger?"--finger":"--ghost", farbe=new THREE.Color(cssColor(ton)), dazu=(o,n)=>{ o.renderOrder=n; o.userData.schnitt=true; group.add(o); };
   /* Prompt 222: ohne Kantenlinien. Damit die Form räumlich bleibt, ist jede Seite je nach Richtung etwas heller oder dunkler. */

@@ -21,6 +21,10 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Grundkörper** | die Grundform: Box, Box mit Fächern, Köcher, Konsole, Leiste, Schild, Adapter, Fuß | – |
 | **Box mit Fächern** | flache Box mit Trennwänden für Kleinteile, bis Prompt 254 „Schale“ (im Code weiter `schale`); in den Maßen und in Meldungen nur „Box“ (Prompt 255) | Schale, Sortierbox |
 | **Box für Gegenstände** | Knopf im Schritt Wunsch: Box, in die man einen oder mehrere Gegenstände legt, jeder in seiner Mulde oder jede Sorte in einem eigenen Fach (Prompt 255) | Anpassen, Inlay |
+| **Eine Box / Mehrere Boxen** | Schalter oben bei „Box für Gegenstände“: alles zusammen in einer Box, oder gleich große einzelne Boxen, die zusammen eine Schachtel füllen und einzeln gefüllt werden (Prompt 262) | Inlay, Einsätze |
+| **Box 1, Box 2 …** | die einzelnen Boxen im Plan, von oben gesehen, hinten links beginnend; Meldungen beginnen damit: „Box 1: „Spielkarten“ ist 6 mm zu lang“ (Prompt 262) | Fach 1, Kachel |
+| **Nebeneinander · Hintereinander** | Zähler für die Anzahl der Boxen im Plan (Prompt 262) | Spalten, Reihen |
+| **Schachtel** | die Verpackung, in die mehrere Boxen gestellt werden, z. B. die eines Spiels: „Maße · Schachtel“ (Prompt 262) | für das gedruckte Teil |
 | **Zusatz** | was zum Grundkörper dazukommt: Deckel, Stapelrand, Befestigung, Beschriftung; Knöpfe bei „Maße“; mit Gegenstand oder ohne Maße-Karte unter „+ Bauschritt hinzufügen“ (Prompt 206, 234) | Baustein |
 | **Box** | das gedruckte Behältnis („In einer Box einlegen“, „Größe der Box“) | Kiste (für das gedruckte Teil) |
 | **Kasten** | der Ort, in dem Boxen stehen („Im Kasten“) | – |

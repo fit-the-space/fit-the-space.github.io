@@ -15,15 +15,8 @@ function opMoeglich(id){
   if(O.nurFuer&&!(g&&O.nurFuer.includes(g.b))) return g?`Passt nicht zu ${KAT_B[g.b].name}`:"Braucht einen Grundkörper";
   if(O.braucht.includes("netz")&&!ne) return "Braucht einen Scan oder eine STL";
   if(O.braucht.includes("teil")&&!g&&!(ne&&ne.rolle==="modell")) return "Braucht einen Grundkörper oder ein Modell";
-  if(O.braucht.includes("ohneGegenstand")&&lageVon(k)==="gegenstand") return id==="unterteilen"?"Eine Box für einen Gegenstand lässt sich nicht unterteilen – er läge sonst über den Schnitten":"Ein Teil für einen Gegenstand wird nicht gespiegelt – es muss zum Gegenstand passen";
+  if(O.braucht.includes("ohneGegenstand")&&lageVon(k)==="gegenstand") return "Ein Teil für einen Gegenstand wird nicht gespiegelt – es muss zum Gegenstand passen";
   return "";
-}
-/* Prompt 252: Mit einem Gegenstand gibt es kein „Unterteilen“ – die Box würde geteilt, der Gegenstand läge quer darüber. Kommt der
-   Gegenstand in eine schon unterteilte Box (oder steht es so in einem alten Projekt), fällt der Bauschritt weg und die App sagt es.
-   Gemerkte Bauteile (sicherung.js) werden so nachgerechnet, wie sie gemerkt wurden. */
-function unterteilenAbgleichen(){
-  const k=state.kette; if(typeof sicherungLaeuft!=="undefined"&&sicherungLaeuft||lageVon(k)!=="gegenstand"||!k.glieder.some(x=>x.op==="unterteilen")) return;
-  k.glieder=k.glieder.filter(x=>x.op!=="unterteilen"); ketteMeldung="„Unterteilen“ ist weggefallen: Eine Box für einen Gegenstand bleibt in einem Stück.";
 }
 /* Normteil (Eingabe): Schraube für „Bohrung vergrößern“ und „Abziehen · Bohrung“. Steht in der Kette, sobald eine dieser
    Operationen darin ist, und verschwindet wieder ohne sie. Durchgangsloch nach ISO 273 mittel (KATALOG.normteile). */
@@ -62,6 +55,7 @@ function opText(x){ const O=KATALOG.operationen[x.op]; if(!O) return x.op; const
   if(x.op==="einlegen"){ const anz=gegenstaende(state.kette).reduce((s,e)=>s+(e.anzahl||1),0); return `Einlegen · ${anz} Gegenst${anz>1?"ände":"and"}, Box ${w.groesse==="eigen"?"eigene Maße":"passend"}`; }
   if(x.op==="fach"&&gegenstaende(state.kette).length>1){ const G=gegenstaende(state.kette), anz=G.reduce((s,e)=>s+Math.max(1,Math.round(e.anzahl||1)),0); return `Fach · ${G.length} Fächer mit Trennwänden, ${anz} Stück, Box ${w.groesse==="eigen"?"eigene Maße":"passend"}`; }
   if(x.op==="fach"){ const e=gegenstaende(state.kette)[0]; return `Fach · ${e?fachKurz(e):"1 Stück"}, ${n(w.luft)} mm Luft`; }
+  if(x.op==="boxen"){ const anz=gegenstaende(state.kette).reduce((s,e)=>s+dingZahl(e),0); return `Mehrere Boxen · ${w.nx} × ${w.ny}, ${anz} Gegenst${anz===1?"and":"ände"}`; }
   if(x.op==="lose"){ const G=gegenstaende(state.kette), anz=G.reduce((s,e)=>s+Math.max(1,Math.round(e.anzahl||1)),0); return `Lose im Köcher · ${G.length>1?G.length+" Fächer, ":""}${anz} Stück, ${Math.round(w.hoehe)} % hoch`; }
   if(x.op==="unterteilen") return `Unterteilen · ${w.nx} × ${w.ny} Teile`;
   // Prompt 196: Bohrungen, die schon größer als die Schraube sind, bleiben – dann nicht „auf M4“ schreiben
@@ -78,6 +72,8 @@ function opText(x){ const O=KATALOG.operationen[x.op]; if(!O) return x.op; const
 
 /* Parameter eines Glieds: Operation → Katalog p; Stapelrand/Deckel am Netz → pNetz */
 function gliedParams(x){
+  // Prompt 262: Mehrere Boxen haben auch die Werte von Mulde und Fach, die für alle Boxen gelten
+  if(x.op==="boxen"){ const O=KATALOG.operationen, fuerAlle=p=>Object.fromEntries(Object.entries(p).filter(([,d])=>d.typ==="range"&&!d.je)); return {...O.boxen.p,...fuerAlle(O.einlegen.p),...fuerAlle(O.fach.p)}; }
   if(x.op) return KATALOG.operationen[x.op].p||null;
   const B=KAT_B[x.b]; return B&&B.pNetz&&!grundVon(state.kette)?B.pNetz:null;
 }
@@ -104,7 +100,7 @@ function opFelderZeichnen(box,x,nur){
   const P=gliedParams(x); if(!P) return; const G=opGrenzen(x), w=opWerte(x); x.p=x.p||{};
   const setze=(k,v,neu)=>{ x.p[k]=v; x.h="du"; if(x.eingabe){ const y=state.kette.glieder.find(g=>g.op===x.op); if(y) y.h="du"; } if(neu) renderKette(); schedule(); };
   for(const [k,d] of Object.entries(P)){
-    if(d.nur&&Object.entries(d.nur).some(([nk,werte])=>!werte.includes(w[nk]))) continue;   // z. B. Länge nur bei der Mulde
+    if(d.nur&&!x.frei&&Object.entries(d.nur).some(([nk,werte])=>!werte.includes(w[nk]))) continue;   // z. B. Länge nur bei der Mulde
     // Prompt 145/146: „karte“ steht in der Karte „Maße“, „je“ in der Karte jedes Gegenstands (Fach); nur = Auswahl dafür
     if(nur?!nur(d):(d.karte||d.je)) continue;
     if(d.typ==="seg"){ const wr=document.createElement("div"); wr.style.cssText="display:flex;flex-direction:column;gap:4px";
@@ -474,6 +470,7 @@ function gegenstandVorbereiten(v){
   // Prompt 144: Fach – leere Box um die Stücke, Innenmaß = Gegenstand (mal Anzahl) plus Luft
   const fx=k.glieder.find(x=>x.op==="fach");
   if(g.b==="box"&&fx) return fachLayout(fx,v,k);   // im Fach liegen die Stücke flach (lageArtVon in netze.js)
+  const bx=boxenGlied(k); if(g.b==="box"&&bx) return boxenVorbereiten(bx,v,k);   // Prompt 262
   const x=k.glieder.find(x=>x.op==="einlegen"); if(g.b!=="box"||!x) return null;
   const w=opWerte(x), u=k.glieder.find(y=>y.op==="unterteilen"), wu=u&&opWerte(u);
   const zellen=wu&&w.groesse==="eigen"&&Math.round(wu.nx)*Math.round(wu.ny)>1?{nx:Math.round(wu.nx),ny:Math.round(wu.ny),fuge:wu.fuge}:null;
@@ -494,7 +491,9 @@ function fachGliedVon(fx,e){ const op=fx.op; if(!e[op]){ e[op]={}; for(const [k,
   return {id:op+"-"+e.id,op,eingabe:e,p:e[op]}; }
 const fachWerteVon=(fx,e)=>opWerte(fachGliedVon(fx,e));
 const sammelGlied=k=>k.glieder.find(x=>x.op==="fach"||x.op==="lose");
-function fachKurz(e){ const fx=sammelGlied(state.kette); if(!fx) return ""; const w=fachWerteVon(fx,e), n=Math.max(1,Math.round(e.anzahl||1));
+// Glied, nach dem sich dieser Gegenstand richtet: bei mehreren Boxen das seiner Box (nur „Fach“, sonst null)
+const sammelGliedFuer=e=>{ const x=boxenGlied(state.kette); return x?(boxArt(x,boxVon(e))==="fach"?boxGlied(x,boxVon(e)):null):sammelGlied(state.kette); };
+function fachKurz(e){ const fx=sammelGliedFuer(e); if(!fx||fx.frei) return `${dingZahl(e)} Stück`; const w=fachWerteVon(fx,e), n=Math.max(1,Math.round(e.anzahl||1));
   if(fx.op==="lose"){ const reihen=w.richtung==="hinter"?n:w.richtung==="beides"?Math.min(n,Math.round(w.reihen)):1; return `${n} Stück${n>1?" "+koecherWie({n,reihen,spalten:Math.ceil(n/reihen)}):""}`; }
   return `${n} Stück${n>1?({neben:" nebeneinander",stapel:" übereinander",beides:` in ${Math.min(n,Math.round(w.stapelzahl))} Stapeln`})[w.richtung]:""}`; }
 /* Prompt 148: Lose im Köcher. Jeder Gegenstand bekommt ein Fach (nebeneinander in x, Trennwand so dick wie die Wand), darin
@@ -562,6 +561,7 @@ function fachAnwenden(model,v,A,info){
   const n=F.reduce((s,f)=>s+f.n,0), gezeigt=F.reduce((s,f)=>s+Math.min(f.n,zeigMax),0); if(n>gezeigt) info.push([true,`In der Vorschau stehen ${gezeigt} von ${n} Stücken`]);
 }
 function einlegenAnwenden(model,v,vor,info){
+  if(vor.boxen) return boxenAnwenden(model,v,vor.boxen,info);
   if(vor.fach) return fachAnwenden(model,v,vor.fach,info);
   if(vor.koecherLose) return koecherLoseAnwenden(model,v,vor.koecherLose,info);
   const {L,w,gz}=vor; if(!L.pos.length&&L.n){ info.push([false,L.n>1?"Die Gegenstände passen nicht in die Box":"Der Gegenstand passt nicht in die Box",`Innen ist die Box ${mmDE(Math.round(L.innenL))} × ${mmDE(Math.round(L.innenB))} mm groß. Box größer machen, den Rand verkleinern – oder „Größe der Box: Passend“ wählen.`]); return; }

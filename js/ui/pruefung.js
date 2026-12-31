@@ -78,7 +78,7 @@ function knopfWandstaerke(v,versetzt){
 // Zu groß für den Drucker: Box und Schale lassen sich in Teile unterteilen
 function knopfBauraum(){
   const g=grundVon(state.kette);
-  if(!g||!["box","schale"].includes(g.b)||state.kette.glieder.some(x=>x.op==="unterteilen")||opMoeglich("unterteilen")) return null;
+  if(!g||!["box","schale"].includes(g.b)||state.kette.glieder.some(x=>x.op==="unterteilen"||x.op==="boxen")||opMoeglich("unterteilen")) return null;
   return ["In Teile unterteilen",()=>{ opHinzufuegen("unterteilen"); verlaufMerken(); }];
 }
 let letzteWarnungen=0, pruefGutOffen=null;   // null: noch nicht von Hand auf- oder zugeklappt

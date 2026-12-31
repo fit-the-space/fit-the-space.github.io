@@ -153,7 +153,7 @@ function ketteZeichnen(box,voll){
   gruppe("Ergebnis");
   const v=state.v[state.type]||{};
   const ne=netzEingabe(k), mitTeil=!!g||!!(ne&&ne.rolle==="modell"), anz=ketteAnzahl(k);
-  const extra=!g?"":hatZusatz(k,"deckel")?"Box und Deckel sind zwei Teile. Im Export lädst du sie einzeln herunter; passen sie nicht zusammen auf ein Druckbett, kommen sie auf zwei – du druckst sie nacheinander.":v.txt&&v.relief!=="vertieft"?"Die Beschriftung wird ein eigenes Teil in der 3MF-Datei – so lässt sie sich in einer zweiten Farbe drucken.":"";
+  const extra=!g?"":boxenGlied(k)?`Jede Box${hatZusatz(k,"deckel")?" und jeder Deckel":""} wird ein eigenes Teil. Im Export lädst du sie einzeln oder alle zusammen herunter.`:hatZusatz(k,"deckel")?"Box und Deckel sind zwei Teile. Im Export lädst du sie einzeln herunter; passen sie nicht zusammen auf ein Druckbett, kommen sie auf zwei – du druckst sie nacheinander.":v.txt&&v.relief!=="vertieft"?"Die Beschriftung wird ein eigenes Teil in der 3MF-Datei – so lässt sie sich in einer zweiten Farbe drucken.":"";
   const kurz=!mitTeil?"–":(anz>1?`${anz} Teile`:"1 Teil")+(extra?" · "+(hatZusatz(k,"deckel")?"Box und Deckel als zwei Teile":"Beschriftung als eigenes Teil (3MF)"):"");
   const hinweis=t=>{ const p=document.createElement("p"); p.className="ergebnis-text"; p.textContent=t; box.appendChild(p); };
   if(!(voll&&mitTeil)) hinweis(kurz);
@@ -193,7 +193,7 @@ function grenzeKasten(f){
    Die Titel der Zeilen („Beschriftung · „Schrauben M4““, „Deckel · Steckdeckel“) werden deshalb nach jeder Änderung nur
    im Text nachgeführt (aus update in main.js). */
 function ketteTitelNachfuehren(){
-  masseNachfuehren();   // Prompt 232
+  masseNachfuehren(); boxenNachfuehren();   // Prompt 232, 262
   const k=state.kette;
   for(const li of document.querySelectorAll("li.glied-wrap[data-anker]")){
     const e=[...k.eingaben,...k.glieder].find(x=>x.id===li.dataset.anker), t=li.querySelector(":scope > .glied .glied-text"); if(!e||!t) continue;
@@ -266,7 +266,7 @@ function zusatzSchalter(){
   if(!Object.values(KAT_B).some(Z=>Z.art==="zusatz"&&Z.bereit&&!Z.pflicht&&(Z.nurFuer||[]).includes(g.b))) return w;   // z. B. Übergang: keine Zusätze
   const t=document.createElement("span"); t.className="seg-label"; t.textContent="Zusätze"; w.append(...mitInfo(t,"Zusätze",BOX_GRUND.includes(g.b)?"Stapelrand: Ein Fuß unten greift in die Box darunter. Nur so lassen sich Boxen später im Kasten stapeln.":""));
   const chips=document.createElement("div"); chips.className="chips";
-  for(const [id,Z] of Object.entries(KAT_B)){ if(Z.art!=="zusatz"||!Z.bereit||Z.pflicht||!Z.nurFuer.includes(g.b)) continue;
+  for(const [id,Z] of Object.entries(KAT_B)){ if(Z.art!=="zusatz"||!Z.bereit||Z.pflicht||!Z.nurFuer.includes(g.b)||id==="beschriftung"&&boxenGlied(k)&&!hatZusatz(k,id)) continue;
     const an=hatZusatz(k,id), b=document.createElement("button"); b.type="button"; b.className="chip"; b.setAttribute("aria-pressed",String(an)); b.title=Z.hint;
     b.innerHTML=symbol(id); const s=document.createElement("span"); s.textContent=(an?"✓ ":"")+Z.name; b.appendChild(s);
     b.addEventListener("click",()=>{ const wahl=k.wahl; if(an) gliedEntfernen(k.glieder.find(x=>x.b===id).id); else zusatzHinzufuegen(id); k.wahl=klappWahl=wahl; { const z=k.glieder.find(x=>x.b===id); if(z&&!an) klapp.set(z.id,false); }
@@ -296,7 +296,7 @@ function katalogZeichnen(){
   const zus=Object.entries(KAT_B).filter(([id,Z])=>Z.art==="zusatz"&&Z.bereit&&!Z.pflicht&&!hatZusatz(k,id)&&
     (g?Z.nurFuer&&Z.nurFuer.includes(g.b):netzModell&&Z.auchNetz&&netzPasst(id).ok));
   const oben=zusatzBeiMassen(k); if(!oben) gruppen.push(["Zusätze",zus.map(([id,Z])=>[id,Z,"zusatz"])]);
-  const ops=Object.entries(KATALOG.operationen).filter(([id,O])=>O.bereit&&!O.erzeugt&&!opMoeglich(id)&&!k.glieder.some(x=>x.op===id)&&!["einlegen","gegenstueck","fach","lose","grundformen"].includes(id));
+  const ops=Object.entries(KATALOG.operationen).filter(([id,O])=>O.bereit&&!O.erzeugt&&!opMoeglich(id)&&!k.glieder.some(x=>x.op===id)&&!["einlegen","gegenstueck","fach","lose","boxen","grundformen"].includes(id)&&!(id==="unterteilen"&&lage==="gegenstand"));   // Prompt 262: dort gibt es oben „Mehrere Boxen“
   // Prompt 173: „Grundformen finden“ ändert das Teil nicht (zeigt nur, was erkannt wird) – kein Bauschritt zum Hinzufügen
   gruppen.push(["Bauschritte",ops.map(([id,O])=>[id,O,"op"])]);   /* Prompt 157: wie die Überschrift in der Liste */
   let leer=true; const mehrere=gruppen.filter(([,l])=>l.length).length>1;

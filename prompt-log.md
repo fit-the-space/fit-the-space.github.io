@@ -7280,3 +7280,48 @@ Letzte Punkte aus Liobas Tests am Handy: „Schale“ heißt „Box mit Fächern
 **Betroffene Dateien:** index.html, js/ui/eingaben.js, js/ui/kette-liste.js, js/ui/export.js, js/katalog/katalog.js, js/kette/kette.js, js/operationen/operationen.js, js/operationen/uebergang.js, js/halterungen/koecher.js, js/chat/chat.js, docs/wortliste.md, Versionsnummer 261
 
 **Commit-Nachricht:** Prompt 261: Kürzere Texte am Handy
+
+## Prompt 262 – Mehrere Boxen: unterteilen und jede Box einzeln füllen (31.12.2026)
+
+**Prompts:** (der erste mit einem Bildschirmfoto einer 2 × 3 unterteilten Box am Laptop)
+> Eine Sache, die ich jetzt rein hypothetisch erstmal mit dir besprechen wollte, ist, man kann ja diese Box unterteilen in verschiedene Boxanzahlen. Und wir haben jetzt ausgeschaltet, dass, wenn man das macht, da Gegenstände reingelegt werden können. Ich fände es natürlich als Spieler toll, wenn ich jetzt zum Beispiel die Größe der Schachtel einfach in die Größe der Box umwandle und dann Unterteilungen mache und dann irgendwie in 4 Unterteilungen und könnte da jetzt Gegenstände reinlegen. Wäre das in irgendeiner Form mit der Unterteilung möglich, doch Gegenstände reinzulegen, auch unterschiedlicher Art?
+
+> Ja.
+
+(Antwort auf die Frage, ob Claude einen Entwurf machen soll)
+
+> Ich denke, Variante B finde ich auch besser. Mir wäre noch wichtig zu wissen, was bei Neubau ist. Also auf der Startseite. Ob da nur der Button Box für Gegenstände bleibt und man dann innerhalb der nächsten Seite auswählen kann, ob man eine Schachtel mit mehreren Gegenständen und Wänden da drin haben möchte oder ob man einzelne Boxen unterteilen möchte. Das würde ich vorher gerne noch wissen, wie du das planst.
+
+> ja, so mit dem Schalter bauen
+
+> ja
+
+(Antwort auf „Soll ich „Mehrere Boxen“ so online stellen?“, nachdem Claude die Bilder gezeigt hatte)
+
+**Was sich geändert hat:**
+- „Box für Gegenstände“ hat oben den Schalter „Eine Box / Mehrere Boxen“. Die Startseite bleibt gleich, „Eine Box“ funktioniert wie bisher.
+- Bei „Mehrere Boxen“ trägt man die Maße der Schachtel ein und stellt die Anzahl nebeneinander und hintereinander ein. Alle Boxen sind gleich groß.
+- Im Plan tippt man eine Box an und füllt sie, auch mit verschiedenen Gegenständen. Mulde oder lose gilt für jede Box einzeln. In der Karte des Gegenstands lässt er sich in eine andere Box legen.
+- Passt etwas nur gedreht hinein, dreht die App es um 90°. Passt es gar nicht, nennt die Prüfung die Box: „Box 1: „Spielkarten“ ist 19 mm zu lang“.
+- Bei weniger Boxen wandern Gegenstände in die letzte Box, und die App sagt es.
+- Wer eine leere Box unterteilt und dann einen Gegenstand hineinlegt, landet bei „Mehrere Boxen“. Seit Prompt 252 fiel das Unterteilen dabei weg.
+- Im Export ist jede Box (und jeder Deckel) ein eigenes Teil mit Namen, z. B. „Box 2 · 6 × Würfel“.
+- In der Vorschau stehen bei unterteilten Boxen jetzt die eingetragenen Maße, nicht die der auseinandergerückten Stücke.
+
+**Bewusste Entscheidung:** Entwurf B (Box antippen und füllen) statt A (Box beim Gegenstand wählen). Ein Schalter auf der nächsten Seite statt eines vierten Knopfs auf der Startseite.
+
+**Fehler unterwegs:**
+- Die Zähler zeigten zuerst „Stückzahl 1“, weil sie denselben Klassennamen hatten wie die Stückzahl unter „Ergebnis“.
+- „Rückgängig“ übersprang einen Schritt, wenn die App noch rechnete. Änderungen an den Boxen werden jetzt sofort gemerkt.
+- Eine Änderung per Chat setzte die Art aller Boxen auf „Mulde“ zurück.
+- Bei zu langen Gegenständen nannte die Meldung teilweise die falsche Richtung.
+
+**Geprüft:** In Edge mit vier Spielteilen (Karten, Würfel, Figuren, Kegel) bei 390 × 844 hell, 320 × 568 dunkel und am Computer 1280 × 800 hell: füllen, umsortieren, Anzahl ändern, Rückgängig, Deckel, Stapelrand, Export, Seite neu laden. Chat nur mit nachgestellten Antworten. Nicht geprüft: Speichern im Konto, ein echtes iPhone, ein echter Druck.
+
+**Grenzen:** Im Kasten erscheinen die Boxen als ein Block. Eine Beschriftung gibt es bei „Mehrere Boxen“ nicht.
+
+**Screenshots:** prompt-log-bilder/262-entwuerfe.png, prompt-log-bilder/262-mehrere-boxen-handy.png, prompt-log-bilder/262-mehrere-boxen-computer.png
+
+**Betroffene Dateien:** js/operationen/boxen.js (neu), js/operationen/operationen.js, js/katalog/katalog.js, js/ui/eingaben.js, js/ui/kette-liste.js, js/ui/schritte.js, js/ui/vorschau3d.js, js/ui/export.js, js/ui/pruefung.js, js/ui/formular.js, js/netz/netze.js, js/kette/verlauf.js, js/chat/chat.js, js/chat/vermittler.js, css/style.css, index.html, docs/wortliste.md, docs/design-und-uebernahme.md, Versionsnummer 262
+
+**Commit-Nachricht:** Prompt 262: Mehrere Boxen einzeln füllen

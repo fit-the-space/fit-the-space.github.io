@@ -206,7 +206,7 @@ function ehrlichAntworten(d,erg,text,vorher,hatGlieder){
     :"Am Bauplan hat sich nichts geändert. Schreib es genauer, z. B. mit einem Maß („80 mm hoch“), oder stell es oben selbst ein."; }
 /* Prompt 214: Passt das vorgeschlagene Teil nicht auf das Druckbett, steht das direkt unter der Antwort (dieselbe Prüfung wie
    „Laufende Prüfung“). Bei Box und Schale hilft der Knopf „Unterteilen“. */
-function chatZuGross(){ const k=state.kette; if(!grundVon(k)||k.glieder.some(x=>x.op==="unterteilen")) return "";
+function chatZuGross(){ const k=state.kette; if(!grundVon(k)||k.glieder.some(x=>x.op==="unterteilen"||x.op==="boxen")) return "";
   try{ const m=build(state.type,state.v[state.type]), a=[]; if(m.beispiel) return ""; bedAlert(m,a); if(!a.length) return "";
     const b=state.bed, teilen=!/^Zu hoch/.test(a[0].kurz)&&!opMoeglich("unterteilen");
     return `Das Teil ist ${a[0].kurz[0].toLowerCase()+a[0].kurz.slice(1)} (${[b.x,b.y,b.z].map(x=>mmDE(x)).join(" × ")} mm). ${teilen?"Unterteile es oder bau mehrere kleinere.":"Mach es kleiner oder wähle unter „Laufende Prüfung“ deinen Drucker."}`; }
@@ -344,7 +344,8 @@ function ketteAufbauen(kv,erg,ablehnen,aend){
   // (auch nach „Rückgängig“). Deshalb: fehlender Grundkörper und fehlende Bauschritte kommen aus dem bisherigen Bauplan
   // zurück – außer der Text verlangt ausdrücklich, sie wegzunehmen –, und Zahlen aus älteren Nachrichten, die nicht im neuen
   // Text stehen, gelten nicht.
-  const behalten=new Set();
+  const boxNr=new Map(alt.eingaben.map(e=>[e,e.box]));   // Prompt 262: Zwischenstände haben erst 2 × 2 Boxen
+  const behalten=new Set(), bxAlt=aend&&boxenGlied(alt), boxTeile=["einlegen","fach","unterteilen"];
   if(aend){ const istGrund=g=>KAT_B[g.id]&&KAT_B[g.id].art==="grundkoerper";
     if(altGrund&&!kv.glieder.some(istGrund)&&(!kv.lage||kv.lage==="keine"||kv.lage===lageVon(alt))) kv.glieder=[{id:altGrund.b,werte:[]},...kv.glieder];
     const neuG=kv.glieder.find(istGrund);
@@ -353,6 +354,8 @@ function ketteAufbauen(kv,erg,ablehnen,aend){
         const i=rest.findIndex(g=>g.id===id); if(i>=0){ neuL.push(rest.splice(i,1)[0]); continue; }
         if(!wegGewuenscht(aend.text,x)){ neuL.push({id,werte:[]}); behalten.add(id); } }
       kv.glieder=[...(neuG?[neuG]:[]),...neuL,...rest]; }
+    // Prompt 262: Mehrere Boxen kennt das Sprachmodell nur als „Unterteilen“ – das Glied der App bleibt, die genannten Werte gelten dafür
+    const gb=bxAlt&&kv.glieder.find(g=>g.id==="boxen"); if(gb){ gb.werte=kv.glieder.filter(g=>boxTeile.includes(g.id)).flatMap(g=>g.werte||[]).filter(w=>w.name!=="groesse"); kv.glieder=kv.glieder.filter(g=>!boxTeile.includes(g.id)); kv.lage="gegenstand"; }
     for(const g of kv.glieder) if(g.werte) g.werte=g.werte.filter(w=>!(typeof w.zahl==="number"&&w.zahl!==0&&aend.alteZahlen.has(w.zahl)&&!aend.textZahlen.has(w.zahl))); }
   state.kette=k;
   if(kv.lage&&kv.lage!=="keine") k.lage=kv.lage;
@@ -362,6 +365,7 @@ function ketteAufbauen(kv,erg,ablehnen,aend){
     if(e) e.rolle=rolle; else e={id:"n"+Date.now().toString(36)+(++k.n),art:"netz",h:"chat",rolle,name:"",lizenz:"eigen",urheber:""};
     k.eingaben.push(e); };
   for(const pe of kv.eingaben.filter(e=>e.art==="netz")) netzRein(pe.rolle==="modell"?"modell":"gegenstand");
+  if(bxAlt&&kv.lage==="gegenstand") for(const e of frei()) if(e.rolle==="gegenstand") k.eingaben.push(e);   // Prompt 262: kein Gegenstand geht verloren
   if(kv.lage==="modell"&&!netzEingabe(k)) netzRein("modell");
   if(kv.lage==="gegenstand"&&!netzEingabe(k)) netzRein("gegenstand");
   // Grundkörper zuerst, dann Zusätze und Operationen in der vorgeschlagenen Reihenfolge
@@ -379,7 +383,7 @@ function ketteAufbauen(kv,erg,ablehnen,aend){
     if(!grundVon(state.kette)) return ablehnen(KAT_B[grund[0].id].name,`${KAT_B[grund[0].id].name} ist noch nicht verfügbar.`,ABLEHNEN_ALT); }
   // Halte-Art für einen Gegenstand: Die zugehörige Operation (z. B. Mulde am Boden beim Fuß) gehört immer dazu – wie bei der Wahl von Hand
   const H=kv.lage==="gegenstand"&&grund.length?HALTEARTEN.find(h=>h.grund===grund[0].id):null;
-  if(H&&H.op&&!kv.glieder.some(g=>g.id===H.op)) kv.glieder=[...kv.glieder,{id:H.op,werte:[]}];
+  if(H&&H.op&&!kv.glieder.some(g=>g.id===H.op||g.id==="boxen")) kv.glieder=[...kv.glieder,{id:H.op,werte:[]}];
   for(const g of kv.glieder){ if(grund.includes(g)) continue;
     ketteMeldung="";
     if(KAT_B[g.id]) zusatzHinzufuegen(g.id,"chat"); else opHinzufuegen(g.id,"chat");
@@ -389,7 +393,8 @@ function ketteAufbauen(kv,erg,ablehnen,aend){
   if(grund.length&&altGrund&&altGrund.b===grund[0].id){ const v=state.v[state.type];
     for(const key in altV) if(key in v&&!key.startsWith("_")&&key!=="lid"&&key!=="stack"&&key!=="txt") v[key]=altV[key];
     if(hatZusatz(state.kette,"deckel")&&altV.lid) v.lid=altV.lid; }
-  for(const x of state.kette.glieder){ const a=x.op&&alt.glieder.find(y=>y.op===x.op); if(a&&a.p) x.p={...a.p,...(x.p||{})}; }
+  for(const x of state.kette.glieder){ const a=x.op&&alt.glieder.find(y=>y.op===x.op); if(a&&a.p) x.p={...a.p,...(x.p||{}),...(x.op==="boxen"?a.p:{})}; }
+  if(boxenGlied(state.kette)) for(const e of state.kette.eingaben) if(boxNr.get(e)!=null) e.box=boxNr.get(e);
   for(const g of kv.glieder) werteSetzen(g,erg);
   // Schild: Platzhalter, wenn kein Text genannt ist; ein neues Schild bekommt Schrauben in den Ecken und eine Schriftgröße, die auf die Breite passt (Prompt 65 und 68)
   if(grund.length&&grund[0].id==="wandplatte"&&hatZusatz(state.kette,"beschriftung")){ const v=state.v[state.type]; if(!v.text&&!v.img) v.text=SCHILD_TEXT;
@@ -409,7 +414,7 @@ function ketteAufbauen(kv,erg,ablehnen,aend){
 
 /* Werte aus dem Vorschlag setzen – nur bekannte Felder, Zahlen auf die Grenzen der Regler begrenzt (als Abweichung gemerkt) */
 function werteSetzen(g,erg){
-  const k=state.kette, x=KAT_B[g.id]?k.glieder.find(y=>y.b===g.id):k.glieder.find(y=>y.op===g.id);
+  const k=state.kette, x=KAT_B[g.id]?k.glieder.find(y=>y.b===g.id):k.glieder.find(y=>y.op===g.id)||(g.id==="unterteilen"?boxenGlied(k):null);
   if(!x||!g.werte||!g.werte.length) return;
   const zahlDE=z=>mmDE(Math.round(z*10)/10);
   const begrenzt=(name,z,mn,mx,u)=>{ let w=z;

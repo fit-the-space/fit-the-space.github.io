@@ -24,7 +24,7 @@ function exportTeile(){
   const geplant=gruppen.size>0;
   if(grund&&current&&!current.netz){ const k=teilKey(state.type,state.v[state.type]), ops=state.kette.glieder.filter(x=>x.op); let g=gruppen.get(k);
     if(!g){ g={basis:k,type:state.type,v:state.v[state.type],anzahl:ketteAnzahl(state.kette),nrn:[],neu:geplant}; gruppen.set(k,g); }
-    g.kette=true; g.key=k+(ops.length?JSON.stringify(ops.map(x=>[x.op,x.p])):""); }
+    g.kette=true; g.key=k+(ops.length?JSON.stringify(ops.map(x=>x.op==="boxen"?[x.op,x.p,gegenstaende(state.kette).map(e=>[e.name,boxVon(e),e.anzahl||1])]:[x.op,x.p])):""); }
   const out=[...gruppen.values()].flatMap(g=>{ const m=teilInfo(g).model, T=m.teile||[], ut=m.unterteilt; if(m.beispiel) return []; if(T.length<2) return [g];   // Beispiel ohne geladene STL wird nicht gedruckt
     const mitText=ut?-1:textStueck(m);
     return T.map((t,i)=>({...g,key:g.key+":"+i,modellTeil:t,mitText:i===mitText,stueck:ut?`Stück ${t.nr||i+1} von ${ut.nx*ut.ny}`:"",deckel:ut?!!t.deckel:i>0,
@@ -92,7 +92,7 @@ function teilNetz(t){
 }
 const teilMasse=t=>t.dims||teilInfo(t).model.dims;
 const netzName=t=>t.netz.name.replace(/\.stl$/i,"");
-const teilTitel=t=>t.titel?t.titel:t.netz?(t.teilTitel?`${t.teilTitel} für ${netzName(t)}`:netzName(t)):t.deckel?`Deckel für ${teilName(t.type,t.v)}`+(t.mitText&&t.v.text?` „${t.v.text}“`:"")+(t.stueck?", "+t.stueck:""):
+const teilTitel=t=>t.titel?t.titel:t.modellTeil&&t.modellTeil.titel?t.modellTeil.titel:t.netz?(t.teilTitel?`${t.teilTitel} für ${netzName(t)}`:netzName(t)):t.deckel?`Deckel für ${teilName(t.type,t.v)}`+(t.mitText&&t.v.text?` „${t.v.text}“`:"")+(t.stueck?", "+t.stueck:""):
   teilName(t.type,t.v)+(t.v.stack?" mit Stapelrand":"")+(t.v.txt&&t.v.text&&(!t.modellTeil||t.mitText)?` „${t.v.text}“`:"")+(t.stueck?", "+t.stueck:"");
 const druckMass=t=>{ const {w,d,h}=teilNetz(t).lage; return {t,w,d,h}; };
 const zuGross=t=>!!bettenPacken([druckMass(t)],state.bed)[0].gross;

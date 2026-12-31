@@ -31,7 +31,7 @@ function netzHinzufuegen(rolle,h="du",neu=false){ if(rolle!=="modell") vorherMer
  
   const k=state.kette; let e=neu?null:netzEingabe(k);
   // ID mit Zeitstempel: nach „Neu beginnen“ zählt k.n wieder von vorn, ein neues Netz darf nie die ID eines alten bekommen
-  if(!e){ e={id:"n"+Date.now().toString(36)+(++k.n),art:"netz",h,rolle,name:"",lizenz:"eigen",urheber:""}; k.eingaben.push(e); }
+  if(!e){ e={id:"n"+Date.now().toString(36)+(++k.n),art:"netz",h,rolle,name:"",lizenz:"eigen",urheber:""}; if(boxenGlied(k)) e.box=boxAktiv(); k.eingaben.push(e); }
   k.wahl=e.id; return e;
 }
 /* Das Netz soll selbst das Bauteil werden: Ein Grundkörper (z. B. Box) passt dann nicht mehr dazu, bis es „Vereinigen“
@@ -80,6 +80,7 @@ async function netzLaden(e,datei,melde,faktor=1){
 /* Prompt 148: Wie ein Gegenstand liegen soll, folgt aus dem Bauteil: im Fach liegend (so flach wie möglich), im Köcher stehend
    (längste Seite senkrecht), sonst auf seiner größten ebenen Fläche. Nicht gespeichert, sondern jedes Mal aus der Kette gelesen. */
 function lageArtVon(e){ if(e.rolle!=="gegenstand") return false; const k=state.kette, g=grundVon(k); if(!g||lageVon(k)!=="gegenstand") return false;
+  const bx=g.b==="box"&&boxenGlied(k); if(bx) return boxArt(bx,boxVon(e))==="fach"?"liegend":"mulde";   // Prompt 262
   if(g.b==="box"&&k.glieder.some(x=>x.op==="fach")) return "liegend";
   if(g.b==="box"&&k.glieder.some(x=>x.op==="einlegen")) return "mulde";   // Prompt 242: lange, schmale Teile legen statt stellen
   if(g.b==="koecher") return k.glieder.some(x=>x.op==="lose")?"stecken":"stehend";   // Prompt 149: lose mit dem dünnen Ende nach unten
