@@ -5,7 +5,8 @@
 const START_BILDER=[
   {film:"halter", gross:true, text:"Wandhalter"},
   {film:"box", text:"Ordnung nach Maß"},
-  {film:"adapter", text:"Adapter für Rohre"}
+  {film:"adapter", text:"Adapter für Rohre"},
+  {film:"aendern", text:"Modell ändern"}
 ];
 const startOffen=()=>!$("startbild").hidden;
 const nochLeer=()=>!state.kette.glieder.length&&!state.kette.eingaben.length;

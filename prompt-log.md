@@ -7670,3 +7670,35 @@ Was nicht in eine Box passt, ist rot zu sehen. Der Chat baut mehrere Boxen in ve
 **Betroffene Dateien:** filme/ (neu), js/start/film.js, js/start/startbild.js, js/start/filme.js und js/start/zeichnen.js (gelöscht), css/startbild.css, index.html, sw.js, server.py, docs/wortliste.md, docs/design-und-uebernahme.md, Versionsnummer 273
 
 **Commit-Nachricht:** Prompt 273: Drei neue Videos ersetzen die gezeichneten Filme
+
+## Prompt 274 – Viertes Video „Modell ändern“ (02.01.2027)
+
+**Prompt:** (erste von zwei Aufgaben, die zweite ist Prompt 275)
+> Bitte erledige zwei Aufgaben nacheinander, jede mit eigenem Eintrag in prompt-log.md und eigenem Commit.
+>
+> AUFGABE 1: Viertes Video „Modell ändern“ einbauen
+>
+> Im Projektordner liegt der Ordner neue-filme. Lies zuerst neue-filme/ANWEISUNG.md und übernimm den fertigen Code danach, statt ihn neu zu schreiben.
+> - neue-filme/aenderungen.patch anwenden. Er passt auf den Stand Prompt 273 (Commit c2faf23) und ändert js/start/film.js, js/start/startbild.js und css/startbild.css. Falls sich diese Dateien seitdem geändert haben: von Hand einarbeiten, nichts Neueres überschreiben.
+> - Die drei Dateien aus neue-filme/dateien/filme/ (aendern.mp4, kachel-aendern.webp, start-aendern.webp) nach filme/ kopieren.
+> - Versionsnummer ?v= überall hochsetzen, docs/wortliste.md und docs/design-und-uebernahme.md auf vier Videos anpassen.
+> - Prüfen: vierte Kachel im Startbild, Film abspielen, Szenen einzeln anspringen, Handy und Computer, hell und dunkel, keine Fehler in der Konsole.
+> - Danach den Ordner neue-filme löschen.
+
+(Während der Arbeit)
+
+> Ich gehe jetzt ins Bett. Du kannst gerne alles schon online stellen, wenn es durchläuft.
+
+**Was sich geändert hat:**
+- Im Startbild steht ein viertes Video: „Modell ändern“. Es zeigt in acht Szenen, wie eine Werkzeugleiste aus der Datenbank geladen, gestreckt und mit einem weiteren und einem größeren Loch versehen wird.
+- Am Computer liegt die Kachel breit unter den beiden kleinen, am Handy unter allen anderen. Die Filmauswahl zeigt vier Bilder in einer Reihe.
+
+**Umsetzung:** Code und Videos kamen fertig im Ordner „neue-filme“ und wurden unverändert übernommen. Der Ordner ist gelöscht.
+
+**Geprüft:** In Edge mit 390 × 844 (hell), 320 × 568 (dunkel) und 1280 × 800 (hell und dunkel): alle vier Filme abspielen, alle acht Szenen einzeln anspringen, Pause, Nochmal, Pfeiltasten, fehlendes Video, alle Filmtexte ganz lesbar, keine Fehler in der Konsole. Bei 320 × 568 muss man im Startbild etwas scrollen, um die vierte Kachel ganz zu sehen. Nicht geprüft: ein echtes iPhone und ein echtes Android-Handy.
+
+**Screenshots:** prompt-log-bilder/274-handy.png, prompt-log-bilder/274-computer.png
+
+**Betroffene Dateien:** filme/aendern.mp4, filme/kachel-aendern.webp, filme/start-aendern.webp (neu), js/start/film.js, js/start/startbild.js, css/startbild.css, docs/wortliste.md, docs/design-und-uebernahme.md, Versionsnummer 274
+
+**Commit-Nachricht:** Prompt 274: Viertes Video „Modell ändern“

@@ -74,7 +74,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Boxen im Kasten: Alle gleich / Unterschiedlich** | Schalter ab zwei Boxen im Kasten: Eine Änderung gilt für alle Boxen oder nur für die ausgewählte (Prompt 213); bei mehreren Boxen „Gruppen im Kasten“, in der Karte „Boxen“ (Prompt 268) | Nur dieses Teil, Änderungen gelten für |
 | **Kein Bild** | Feld in den Suchergebnissen, wenn ein Treffer kein Vorschaubild hat (Prompt 250) | Name der Plattform im Bildfeld |
 | **Alle Filme** | Überschrift über der Filmauswahl am Handy (Prompt 208) | Weitere Filme |
-| **Wandhalter · Ordnung nach Maß · Adapter für Rohre** | Namen der drei Filme, im Startbild und in der Auswahl gleich (Prompt 273) | Mit dem Chat, Foto und Kamera, Halter (als Filmname) |
+| **Wandhalter · Ordnung nach Maß · Adapter für Rohre · Modell ändern** | Namen der vier Filme, im Startbild und in der Auswahl gleich (Prompt 273, 274) | Mit dem Chat, Foto und Kamera, Halter (als Filmname) |
 | **SKÅDIS-Platte** | die Lochplatte von IKEA, überall gleich: Titel, Knopf „An der SKÅDIS-Platte“, „Teil 2 an der SKÅDIS-Platte“; „SKÅDIS“ allein nur als Name der Befestigung (Schrauben · Türhaken · SKÅDIS) und als Kurzform am Handy (Prompt 198) | SKÅDIS-Lochplatte, Lochplatte, IKEA-Lochplatte |
 | **Maße mit Tiefe** | Einheit an jedem Maß: „48 × 12 mm, 3,9 mm tief“, „Ø 8 mm, 5 mm tief“ (Prompt 198) | „48 × 12, 3,9 tief mm“ |
 | **Beispiel** | Legende der Vorschau: durchscheinender Platzhalter, solange kein Gegenstand geladen ist – bei Köcher, Konsole, Leiste, Halter und Fuß gleich (Prompt 200) | Gegenstand (solange nichts geladen ist) |

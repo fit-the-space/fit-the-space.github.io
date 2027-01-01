@@ -1,5 +1,5 @@
 /* ---------- Filme im Startbild: Abspieler ----------
-   Drei Videos (filme/*.mp4, H.264, 1280 × 720, ohne Ton). Sie ersetzen die gezeichneten Comic-Filme (Prompt 41 bis 272).
+   Vier Videos (filme/*.mp4, H.264, 1280 × 720, ohne Ton). Sie ersetzen die gezeichneten Comic-Filme (Prompt 41 bis 272).
    Geladen wird ein Film erst beim Ansehen. szenen: ab = Beginn in Sekunden, name und text stehen auch im Video; unter dem Film
    stehen sie noch einmal, weil die Schrift im Video am Handy klein ist und Vorleseprogramme sie sonst nicht kennen. */
 const FILME={
@@ -33,7 +33,16 @@ const FILME={
     {ab:10.92, name:"Maße eintragen", text:"Das Rohr hat außen 35 mm, die Düse innen 30 mm."},
     {ab:18.5, name:"Ab zum Drucker", text:"Erst „Zum Export“, dann „Speichern“."},
     {ab:23.04, name:"Jetzt wird gedruckt", text:"Den Rest macht dein 3D-Drucker."},
-    {ab:27.96, name:"Alles verbunden", text:"Rohr, Adapter, Düse. Und weiter geht’s."}]}
+    {ab:27.96, name:"Alles verbunden", text:"Rohr, Adapter, Düse. Und weiter geht’s."}]},
+  aendern:{name:"Modell ändern", datei:"filme/aendern.mp4", bild:"filme/start-aendern.webp", dauer:68.12, szenen:[
+    {ab:0.0, name:"Kein Platz mehr!", text:"Alle Löcher sind belegt. Und der neue Schraubendreher ist zu dick."},
+    {ab:4.08, name:"Hol dir ein fertiges Teil", text:"Tippe auf „Datenbank und meine Projekte“ und such die Werkzeugleiste."},
+    {ab:13.92, name:"Länger ziehen", text:"Wähl „Strecken“ und trag das neue Maß ein. Die Löcher bleiben rund."},
+    {ab:23.75, name:"Ein Loch dazu", text:"Wähl „Loch oder Mulde ausschneiden“ und schieb es an die freie Stelle."},
+    {ab:39.79, name:"Ein Loch größer", text:"Wähl „Aussparung ändern“, tippe auf das Loch und trag den Durchmesser ein."},
+    {ab:50.96, name:"Ab zum Drucker", text:"Erst „Zum Export“, dann „Speichern“."},
+    {ab:56.38, name:"Jetzt wird gedruckt", text:"Den Rest macht dein 3D-Drucker."},
+    {ab:61.29, name:"Alles hat seinen Platz", text:"Ein Loch mehr, und der Dicke passt auch."}]}
 };
 const CF_WUNSCH="Box mit 12 Fächern für mein Brettspiel";   // Satz aus dem Film „Ordnung nach Maß“, für „Selbst ausprobieren“
 

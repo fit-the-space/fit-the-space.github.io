@@ -636,11 +636,12 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
   - „Gegenstand einlegen“ und „Prüfung“ kommen in keinem Film mehr vor.
 - **Ergänzung (Prompt 273, 01.01.2027, Lioba): Drei Videos statt der gezeichneten Filme.** Ersetzt Prompt 41 bis 45, 114 und 115, soweit es um die Filme geht; `js/start/filme.js` und `js/start/zeichnen.js` gibt es nicht mehr.
   - **Filme:** „Wandhalter“ (großes Bild, auch hinter „Film ansehen“ und „So geht’s“), „Ordnung nach Maß“ und „Adapter für Rohre“. Die Videos und Bilder liegen in `filme/`, Szenen mit Beginn, Name und Text in `FILME` in `js/start/film.js`.
-  - **Entfallen:** „Mit dem Chat“, „Modell ändern“, „Foto und Kamera“. Chat, Foto und Kamera kommen in den neuen Filmen vor, „Modell ändern“ in keinem.
+  - **Entfallen:** „Mit dem Chat“, „Modell ändern“, „Foto und Kamera“. Chat, Foto und Kamera kommen in den neuen Filmen vor. „Modell ändern“ kam mit Prompt 274 als Video zurück.
   - **„Selbst ausprobieren“** steht jetzt unter „Ordnung nach Maß“, mit dem Satz „Box mit 12 Fächern für mein Brettspiel“. Er muss im echten Chat funktionieren.
   - **Ändert sich die Oberfläche der App, müssen die Videos neu aufgenommen werden.** Ein geänderter Text in `film.js` reicht nicht, er steht auch im Video.
   - Videos laden erst beim Ansehen und kommen nicht in den Offline-Speicher (`sw.js`); ohne Internet steht im Filmfenster ein Hinweis. Bei „weniger Bewegung“ starten sie nicht von selbst.
   - `server.py` liefert Teilstücke (Range), sonst springt ein Video beim Testen immer an den Anfang.
+- **Ergänzung (Prompt 274, 02.01.2027, Lioba): Viertes Video „Modell ändern“.** Es sind jetzt vier Videos. Die neue Kachel liegt am Computer breit unter den beiden kleinen, am Handy unter allen anderen; in der Filmauswahl stehen vier Bilder in einer Reihe. Der Film zeigt Laden aus der Datenbank, Strecken, ein neues Loch und „Aussparung ändern“.
 - **Ergänzung (Prompt 116, 17.12.2026, Lioba): Datenbank mit Anmeldung.**
   - **Dienst:** Supabase, kostenlose Stufe, Standort Frankfurt. Die App bleibt ohne Konto vollständig nutzbar.
   - **Rollen:** Neue Konten sind immer einfache Nutzer. Lioba ist Administratorin; die Rolle lässt sich nur im SQL Editor von Supabase ändern.
