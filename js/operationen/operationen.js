@@ -434,7 +434,7 @@ function kisteLayout(w,v,zellen){
   for(const it of items){ const we=ein?fachWerteVon(ein,it.e):{}; it.ex=[0,0,0,0]; it.finger=null; if(!we.griff) continue;
     const r=we.griffGroesse/2, P=fingerPunkt(it.d,we.griffLage,sp), [dx,dy]=it.d.dims, b=r-sp-a; it.finger={...P,r};
     if(w.groesse!=="eigen") it.ex=[b-P.x,b-(dx-P.x),b-P.y,b-(dy-P.y)].map(z=>Math.max(0,z)); }
-  let nicht=0, innenL, innenB;
+  let nicht=0, innenL, innenB; const weg=[];
   if(!items.length) return {pos,innenL:0,innenB:0,maxH:0,nicht,n:0};
   if(w.groesse!=="eigen"){ const cols=Math.ceil(Math.sqrt(items.length)), rows=Math.ceil(items.length/cols), cw=Array(cols).fill(0), rh=Array(rows).fill(0);
     items.forEach((it,i)=>{ cw[i%cols]=Math.max(cw[i%cols],fx(it)); rh[Math.floor(i/cols)]=Math.max(rh[Math.floor(i/cols)],fy(it)); });
@@ -449,13 +449,13 @@ function kisteLayout(w,v,zellen){
     for(const it of items){
       while(c<cells.length){ const C=cells[c]; if(x+fx(it)>C.W-a+1e-6){ x=a; y+=zeile+a; zeile=0; }
         if(x+fx(it)<=C.W-a+1e-6&&y+fy(it)<=C.H-a+1e-6) break; c++; x=a; y=a; zeile=0; }
-      if(c>=cells.length){ nicht++; continue; }
+      if(c>=cells.length){ nicht++; weg.push(it.d); continue; }
       const C=cells[c]; pos.push({...it,x:C.X0+x+sp,y:C.Y0+y+sp}); x+=fx(it)+a; zeile=Math.max(zeile,fy(it)); } }
   else { innenL=v.L-2*v.t; innenB=v.B-2*v.t; let x=a, y=a, zeile=0;
     for(const it of items){ if(x+fx(it)>innenL-a+1e-6){ x=a; y+=zeile+a; zeile=0; }
-      if(x+fx(it)>innenL-a+1e-6||y+fy(it)>innenB-a+1e-6){ nicht++; continue; }
+      if(x+fx(it)>innenL-a+1e-6||y+fy(it)>innenB-a+1e-6){ nicht++; weg.push(it.d); continue; }
       pos.push({...it,x:x+sp,y:y+sp}); x+=fx(it)+a; zeile=Math.max(zeile,fy(it)); } }
-  return {pos,innenL,innenB,maxH:Math.max(...items.map(it=>it.d.dims[2])),nicht,n:items.length};
+  return {pos,innenL,innenB,maxH:Math.max(...items.map(it=>it.d.dims[2])),nicht,weg,n:items.length};
 }
 /* Vor dem Bauen: Maße aus den Gegenständen übernehmen (Köcher immer, Kiste bei „Passend“), Halter kennt seinen Gegenstand */
 function gegenstandVorbereiten(v){
@@ -544,10 +544,12 @@ function fachLayout(fx,v,k){
   for(const f of F){ f.y0=y; f.breite+=extra; y+=f.breite+wand; }
   return {fach:{w,F,innen,boden,wand,deckel,warn}};
 }
+// Ragt ein loses Stück (mit Luft rundum und oben) aus dem Innenraum?
+const fachZu=(d,x,y,z,t,IL,IB,oben,w)=>x-w.luft<t-0.02||x+d.dims[0]+w.luft>t+IL+0.02||y-w.luft<t-0.02||y+d.dims[1]+w.luft>t+IB+0.02||z+d.dims[2]+w.oben>oben+0.02;
 function fachAnwenden(model,v,A,info){
   const {w,F,innen,boden,wand,deckel,warn}=A, t=v.t, zeigMax=24;
   model.ghost=[]; for(const f of F){ const [lx,ly]=f.d.dims, belegt=f.sp*ly+(f.sp-1)*f.ab, y0=t+f.y0+(f.breite-belegt)/2, x0=t+(innen[0]-lx)/2;
-    for(let i=0;i<Math.min(f.n,zeigMax);i++) model.ghost.push({k:"netz",d:f.d,x:x0,y:y0+(i%f.sp)*(ly+f.ab),z:boden+Math.floor(i/f.sp)*f.st,z0:boden}); }
+    for(let i=0;i<Math.min(f.n,zeigMax);i++) { const y=y0+(i%f.sp)*(ly+f.ab), z=boden+Math.floor(i/f.sp)*f.st; model.ghost.push({k:"netz",d:f.d,x:x0,y,z,z0:boden,zu:fachZu(f.d,x0,y,z,t,innen[0],innen[1],boden+innen[2],w)}); } }
   // Trennwände: von Wand zu Wand in x, vom Boden bis zur Oberkante (mit Deckel 3 mm tiefer)
   if(F.length>1){ const oben=v.H-deckel, waende=F.slice(1).map(f=>t+f.y0-wand);
     const quader=(x,y,z,x0,x1,y0,y1,z0,z1)=>{ const qx=Math.max(x0-x,x-x1), qy=Math.max(y0-y,y-y1), qz=Math.max(z0-z,z-z1), m=Math.max(qx,qy,qz);
@@ -562,11 +564,15 @@ function fachAnwenden(model,v,A,info){
   info.push(...warn);
   const n=F.reduce((s,f)=>s+f.n,0), gezeigt=F.reduce((s,f)=>s+Math.min(f.n,zeigMax),0); if(n>gezeigt) info.push([true,`In der Vorschau stehen ${gezeigt} von ${n} Stücken`]);
 }
+/* Prompt 270: Was nicht hineinpasst, fehlte in der Vorschau ganz (nur der gelbe Hinweis darunter). Jetzt ist es rot zu sehen (zu:true):
+   in einer leeren Box mitten auf dem Boden, so dass es durch die Wände ragt; liegt schon etwas darin, schwebt es darüber. */
+function zuGrossZeigen(model,v,weg,boden){ const voll=(model.ghost||[]).some(g=>g.k==="netz"); if(!voll) model.ghost=[]; let z=voll?Math.max(v.H,...model.ghost.map(g=>g.z+g.d.dims[2]))+4:boden;
+  for(const d0 of weg.slice(0,6)){ const d=(d0.dims[0]>=d0.dims[1])===(v.L>=v.B)?d0:querVon(d0); model.ghost.push({k:"netz",d,x:(v.L-d.dims[0])/2,y:(v.B-d.dims[1])/2,z,z0:boden,zu:true}); z+=d.dims[2]+4; } }
 function einlegenAnwenden(model,v,vor,info){
   if(vor.boxen) return boxenAnwenden(model,v,vor.boxen,info);
   if(vor.fach) return fachAnwenden(model,v,vor.fach,info);
   if(vor.koecherLose) return koecherLoseAnwenden(model,v,vor.koecherLose,info);
-  const {L,w,gz}=vor; if(!L.pos.length&&L.n){ info.push([false,L.n>1?"Die Gegenstände passen nicht in die Box":"Der Gegenstand passt nicht in die Box",`Innen ist die Box ${mmDE(Math.round(L.innenL))} × ${mmDE(Math.round(L.innenB))} mm groß. Box größer machen, den Rand verkleinern – oder „Größe der Box: Passend“ wählen.`]); return; }
+  const {L,w,gz}=vor; if(!L.pos.length&&L.n){ info.push([false,L.n>1?"Die Gegenstände passen nicht in die Box":"Der Gegenstand passt nicht in die Box",`Innen ist die Box ${mmDE(Math.round(L.innenL))} × ${mmDE(Math.round(L.innenB))} mm groß. Box größer machen, den Rand verkleinern – oder „Größe der Box: Passend“ wählen.`]); zuGrossZeigen(model,v,L.weg||[],(v.stack?BOX_FUSS:0)+v.tb); return; }
   if(!L.pos.length){ info.push([true,"Einlegen wartet auf geladene Gegenstände …"]); return; }
   const boden=(v.stack?BOX_FUSS:0)+v.tb, fuellOben=Math.min(vor.fuellOben,model.box&&model.box.lid?v.H-3:v.H), fuell=innenFuellung(model,v,boden,fuellOben);
   // Mulde = Umriss des Gegenstands von oben (Löcher gefüllt), senkrecht nach oben offen, flacher Boden auf Höhe gz
@@ -580,7 +586,7 @@ function einlegenAnwenden(model,v,vor,info){
     for(const q of F) s=Math.max(s,-Math.max(Math.hypot(x-q.x,y-q.y,z-fuellOben)-q.r,gz-z,innen(x,y)));
     return s; };
   if(model.teile){ model.teile[0]={...model.teile[0],f:fNeu}; const rest=model.teile.slice(1); model.f=(x,y,z)=>Math.min(fNeu(x,y,z),...rest.map(t=>t.f(x,y,z))); } else model.f=fNeu;
-  model.ghost=mulden.map(m=>({k:"netz",d:m.d,x:m.x,y:m.y,z:gz,z0:gz})); model.gegenstueck={gz,fuellOben};
+  const grenze=vor.grenze||(model.box&&model.box.lid?v.H-3:Infinity); model.ghost=mulden.map(m=>({k:"netz",d:m.d,x:m.x,y:m.y,z:gz,z0:gz,zu:gz+m.d.dims[2]>grenze+0.01})); if(!vor.grenze) zuGrossZeigen(model,v,L.weg||[],boden); model.gegenstueck={gz,fuellOben};
   model.schnitte=[...(model.schnitte||[]),...F.map(q=>{ const x0=Math.max(v.t,q.x-q.r), x1=Math.min(v.L-v.t,q.x+q.r), y0=Math.max(v.t,q.y-q.r), y1=Math.min(v.B-v.t,q.y+q.r);   // an der Wand abgeschnitten; mx/my = Mitte der Kugel, gemessen von der Mitte des Kastens
     return {id:vor.id,finger:true,r:q.r,x0,x1,y0,y1,mx:q.x-(x0+x1)/2,my:q.y-(y0+y1)/2,z0:Math.max(gz,fuellOben-q.r),z1:fuellOben}; })];
   // Bei eigenen Maßen kann die Wand so nah sein, dass kein Finger daneben passt

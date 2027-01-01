@@ -76,7 +76,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **SKÅDIS-Platte** | die Lochplatte von IKEA, überall gleich: Titel, Knopf „An der SKÅDIS-Platte“, „Teil 2 an der SKÅDIS-Platte“; „SKÅDIS“ allein nur als Name der Befestigung (Schrauben · Türhaken · SKÅDIS) und als Kurzform am Handy (Prompt 198) | SKÅDIS-Lochplatte, Lochplatte, IKEA-Lochplatte |
 | **Maße mit Tiefe** | Einheit an jedem Maß: „48 × 12 mm, 3,9 mm tief“, „Ø 8 mm, 5 mm tief“ (Prompt 198) | „48 × 12, 3,9 tief mm“ |
 | **Beispiel** | Legende der Vorschau: durchscheinender Platzhalter, solange kein Gegenstand geladen ist – bei Köcher, Konsole, Leiste, Halter und Fuß gleich (Prompt 200) | Gegenstand (solange nichts geladen ist) |
-| **Passt nicht** | Legende für gelbe Teile im Kasten und an der Wand; der Grund steht direkt unter den Maßen (Prompt 214) | – |
+| **Passt nicht** | Legende für gelbe Teile im Kasten und an der Wand; der Grund steht direkt unter den Maßen (Prompt 214). Mit rotem Punkt: ein Gegenstand, der nicht in seine Box passt (Prompt 270) | – |
 | **Vorschlag übernehmen** | Knopf im Chat, wenn man beim Warten selbst weitergebaut hat: Erst der Klick ändert den Bauplan (Prompt 218) | Überschreiben |
 | **Boden unten, Rückwand unten, Oberseite unten, Seitlich liegend** | Drucklage: welche Seite des Bauteils auf dem Druckbett liegt (Oberseite unten seit Prompt 219) | kopfüber |
 | **In der Datenbank und online suchen** | Suche in den Karten „Gegenstand“ und „Modell“; findet zuerst eigene Teile der Datenbank, dann Modelle im Netz (Prompt 244) | Modell online suchen (in den Karten) |

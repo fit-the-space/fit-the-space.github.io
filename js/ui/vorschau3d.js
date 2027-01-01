@@ -175,6 +175,7 @@ function leisteZeichnen(){
   const fokus=document.activeElement&&L.contains(document.activeElement)?document.activeElement.dataset.was:null;
   L.replaceChildren(...(zu?[]:E.map(([k,t,f])=>{ const b=document.createElement("button"), i=document.createElement("i"); b.type="button"; b.dataset.was=k; i.style.background=f; b.append(i,t);
     b.setAttribute("aria-pressed",String(an(k))); b.title=`${t} ${an(k)?"ausblenden":"einblenden"}`; b.addEventListener("click",()=>leisteTippen(k,an(k),E.map(e=>e[0]))); return b; })));
+  if(!zu&&!$("legendPasst").hidden){ const s=document.createElement("span"), i=document.createElement("i"); i.style.background="var(--passt-nicht)"; s.append(i,"Passt nicht"); L.append(s); L.classList.add("vier"); }   // nur Erklärung, kein Schalter
   if(fokus) L.querySelector(`[data-was="${fokus}"]`)?.focus();
 }
 function leisteTippen(k,war,alle){
@@ -193,14 +194,17 @@ schmal.addEventListener("change",()=>schedule());
 /* Prompt 200: Durchscheinende Platzhalter (noch kein Gegenstand geladen) heißen überall „Beispiel“, der Punkt der Legende hat ihre
    Farbe. Geladenes heißt „Gegenstand“, beim Weg „Modell ändern“ „Modell“ (Prompt 196). */
 const geistEcht=m=>m.ghost.some(g=>g.k==="netz"||g.fest);
-const geistName=m=>m&&!geistEcht(m)&&m.ghost.length?"Beispiel":lageVon(state.kette)==="modell"?"Modell":"Gegenstand";
-const geistFarbe=m=>m&&!geistEcht(m)&&m.ghost.length?"color-mix(in srgb,var(--ghost) 45%,var(--bed))":"var(--ghost)";
+const geistZu=m=>!!m&&m.ghost.some(g=>g.zu), geistNurZu=m=>geistZu(m)&&m.ghost.every(g=>g.zu);   // Prompt 270: was nicht passt, ist rot
+const geistName=m=>geistNurZu(m)?"Passt nicht":m&&!geistEcht(m)&&m.ghost.length?"Beispiel":lageVon(state.kette)==="modell"?"Modell":"Gegenstand";
+const geistFarbe=m=>geistNurZu(m)?"var(--passt-nicht)":m&&!geistEcht(m)&&m.ghost.length?"color-mix(in srgb,var(--ghost) 45%,var(--bed))":"var(--ghost)";
+function passtLegende(an,farbe="--passt-nicht"){ $("legendPasst").hidden=!an; $("legendPasst").firstElementChild.style.background=`var(${farbe})`; }
 function show(model,mesh,textMesh,ueberTri){
   if(!renderer)return;
   clearGroup();
   const geo=meshGeo(mesh), netzGhost=model.ghost.some(g=>g.k==="netz")&&!(typeof planAn==="function"&&planAn());   // in der Anordnung kein Umschalter
   $("zeigen").hidden=!netzGhost; $("legendGhost").hidden=!model.ghost.length; $("legendGhostText").textContent=geistName(model); $("legendGhostDot").style.background=geistFarbe(model);
-  { const z=document.querySelector('#zeigen button[data-zeigen="gegenstand"]'); if(z&&netzGhost) z.textContent=geistName(model); }
+  { const z=document.querySelector('#zeigen button[data-zeigen="gegenstand"]'); if(z&&netzGhost) z.textContent=geistNurZu(model)?"Gegenstand":geistName(model); }
+  passtLegende(geistZu(model)&&!geistNurZu(model));
   for(const b of document.querySelectorAll("#zeigen button")) b.setAttribute("aria-pressed",String(b.dataset.zeigen===zeigen));
   const nurBauteil=netzGhost&&zeigen==="bauteil", nurGegenstand=netzGhost&&zeigen==="gegenstand", durch=netzGhost&&zeigen==="beides";
   // Bei 3MF die gewählten Druckfarben zeigen, sonst die Farben der App
@@ -219,7 +223,8 @@ function show(model,mesh,textMesh,ueberTri){
   const gmat=new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--ghost")),transparent:true,opacity:0.4,depthWrite:false,roughness:0.8});
   // Geladener Gegenstand: kräftig grau, damit er im Bauteil gut zu sehen ist
   const nmat=new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--ghost")),roughness:0.7,metalness:0.02});
-  for(const g of model.ghost) ghostMesh([g],g.k==="netz"||g.fest?nmat:gmat).forEach(m=>{ if(g.k==="netz") m.visible=!nurBauteil; else if(!g.fest) m.userData.beispiel=true; m.userData.rolle="geist"; group.add(m); });
+  const zmat=new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--passt-nicht")),roughness:0.7,metalness:0.02});
+  for(const g of model.ghost) ghostMesh([g],g.zu?zmat:g.k==="netz"||g.fest?nmat:gmat).forEach(m=>{ if(g.k==="netz") m.visible=!nurBauteil; else if(!g.fest) m.userData.beispiel=true; m.userData.rolle="geist"; group.add(m); });
   if(textObj){ textObj.visible=!nurGegenstand; textObj.userData.rolle="teil"; }
   const b=model.bb, size=Math.max(b[1],b[3])*1.8, div=Math.max(4,Math.round(size/10));
   const grid=new THREE.GridHelper(div*10,div,new THREE.Color(cssColor("--grid")),new THREE.Color(cssColor("--grid")));
@@ -324,7 +329,7 @@ function showPlan(sp){
   for(const p of sp.parts){ const farbe=()=>p.ghost?new THREE.MeshStandardMaterial({color:new THREE.Color(cssColor("--model")),transparent:true,opacity:0.45,depthWrite:false,roughness:0.6}):mat(p.bad?"--alert-bg":p.sel?"--model":"--placed");
     // Prompt 264: das Teil aus dem Bauplan mit seinen einzelnen Boxen und Gegenständen
     if(p.bild){ const an=(geo,q,z,stoff)=>{ const o=new THREE.Mesh(geo,stoff); o.userData.keep=true; if(p.rot) o.rotation.z=Math.PI/2; o.position.set(p.x+(p.rot?-q.y:q.x),p.y+(p.rot?q.x:q.y),p.z+z); group.add(o); };
-      for(const q of p.bild.inhalt) an(q.geo,q,q.z,mat("--ghost")); for(const q of p.bild.stuecke) an(q.geo,q,0,farbe()); }
+      for(const q of p.bild.inhalt) { an(q.geo,q,q.z,mat(q.zu?"--passt-nicht":"--ghost")); if(q.zu){ const s=mat("--passt-nicht"); s.transparent=true; s.opacity=0.35; s.depthTest=s.depthWrite=false; an(q.geo,q,q.z,s); group.children[group.children.length-1].renderOrder=5; } }   /* Prompt 270: schimmert durch die Wände */ for(const q of p.bild.stuecke) an(q.geo,q,0,farbe()); }
     const m=new THREE.Mesh(p.geo,farbe()); m.userData.keep=true; m.visible=!p.bild;
     if(p.rot) m.rotation.z=Math.PI/2; m.position.set(p.x,p.y,p.z); group.add(m); depth=Math.max(depth,p.depth||0);
     if(p.textGeo){ const t=new THREE.Mesh(p.textGeo,mat("--ink")); t.userData.keep=true; t.rotation.z=m.rotation.z; t.position.copy(m.position); group.add(t); } }

@@ -7562,3 +7562,29 @@ Letzter Feinschliff vor dem Abschluss: Am Handy steht das Wichtige zuerst (260),
 ### Etappen-Zusammenfassung: Prompts 267–269
 
 Kasten und Boxen sind leichter zu bedienen: Stücke lassen sich auch in mehreren Boxen selbst stapeln (267), links steht, welche Gruppe und Box man ändert (268), und die Knöpfe stehen direkt am Teil statt in vier Zeilen darunter (269).
+
+## Prompt 270 – Was nicht in die Box passt, ist in der Vorschau rot zu sehen (01.01.2027)
+
+**Prompts:**
+> Ich habe nur einen Kritikpunkt. Ich hatte jetzt gerade in eine Box einen Teil reingelegt. Und das Teil wird nur angezeigt, wenn es in die Box passt. Ich habe dann aber gar nicht gemerkt, dass in der Box ein Teil drin ist. Klar, es gab unten diese Anzeige, dass man halt ein Teil in der Box hat, das nicht passt, aber es wurde halt oben im Bildschirm nicht angezeigt. Ich frage mich halt, ob man das irgendwie in einer Farbe oder halt das Teil einblenden kann und dann halt als Nutzer direkt den Clash sieht. Oder ist das nicht möglich? Wäre das zu kompliziert?
+
+> ja, so online stellen
+
+**Ursache:** Passte ein Gegenstand nicht in seine Mulde, ließ die App ihn in der Vorschau ganz weg. Es blieb nur der Hinweis unter „Laufende Prüfung“.
+
+**Was sich geändert hat:**
+- Zu lange oder zu breite Gegenstände liegen rot in der Box und ragen durch die Wand, zu hohe ragen oben heraus. Passt einer und ein anderer nicht, schwebt der unpassende rot darüber.
+- Die Legende zeigt dazu „Passt nicht“ mit rotem Punkt.
+- Das gilt für eine und mehrere Boxen, in der Mulde und lose im Fach, im Einzelteil und in der Ansicht „Kasten“.
+
+**Entscheidung:** Rot statt Gelb, weil Gelb schon für Fingermulde und Überhang steht.
+
+**Beim Bauen gefunden und behoben:** Ein Kommentar mitten in einer Zeile schaltete den Rest der Zeile ab, der Entwurf lief zuerst nicht.
+
+**Geprüft:** In Edge am Computer (1280 × 800 hell) und mit simulierten Handys (390 × 844 hell, 320 × 568 dunkel), mit einfachen Testteilen: zu lang, zu hoch, gemischt, lose, wieder passend; dazu frühere Tests zu Boxen und Kasten. Nicht geprüft: Liobas eigenes Teil, ein echtes iPhone.
+
+**Screenshots:** prompt-log-bilder/270-handy.png, prompt-log-bilder/270-computer.png
+
+**Betroffene Dateien:** js/operationen/boxen.js, js/operationen/operationen.js, js/ui/vorschau3d.js, js/ui/anordnung.js, css/style.css, docs/wortliste.md, Versionsnummer 270
+
+**Commit-Nachricht:** Prompt 270: Zeigen, was nicht in die Box passt

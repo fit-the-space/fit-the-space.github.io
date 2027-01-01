@@ -99,14 +99,14 @@ function querVon(d){
 function boxMuldenLayout(w,v,ps,G){
   const sp=w.spiel, a=w.rand, IL=v.L-2*v.t, IB=v.B-2*v.t, items=G.flatMap(({e,d})=>Array(dingZahl(e)).fill({e,d}));
   const mass=d=>[d.dims[0]+2*sp,d.dims[1]+2*sp], passt=d=>mass(d)[0]+2*a<=IL+1e-6&&mass(d)[1]+2*a<=IB+1e-6;
-  const packen=wahl=>{ const pos=[]; let x=a, y=a, zeile=0, nicht=0, bx=0, by=0;
+  const packen=wahl=>{ const pos=[], weg=[]; let x=a, y=a, zeile=0, nicht=0, bx=0, by=0;
     for(const it of items){ const d=wahl(it.d), [fx,fy]=mass(d); if(x+fx>IL-a+1e-6){ x=a; y+=zeile+(zeile?a:0); zeile=0; }
-      if(x+fx>IL-a+1e-6||y+fy>IB-a+1e-6){ nicht++; continue; }
+      if(x+fx>IL-a+1e-6||y+fy>IB-a+1e-6){ nicht++; weg.push(it.d); continue; }
       pos.push({e:it.e,d,x:x+sp,y:y+sp}); bx=Math.max(bx,x+fx); by=Math.max(by,y+fy); x+=fx+a; zeile=Math.max(zeile,fy); }
-    const dx=(IL-bx-a)/2, dy=(IB-by-a)/2; for(const q of pos){ q.x+=dx; q.y+=dy; } return {pos,nicht}; };
+    const dx=(IL-bx-a)/2, dy=(IB-by-a)/2; for(const q of pos){ q.x+=dx; q.y+=dy; } return {pos,nicht,weg}; };
   let best=null; for(const wahl of [d=>d,d=>passt(d)||!passt(querVon(d))?d:querVon(d),querVon]){ const r=packen(wahl); if(!best||r.nicht<best.nicht) best=r; if(!best.nicht) break; }
   for(const q of best.pos){ const we=fachWerteVon(ps,q.e); q.finger=we.griff?{...fingerPunkt(q.d,we.griffLage,sp),r:we.griffGroesse/2}:null; }
-  return {pos:best.pos,innenL:IL,innenB:IB,maxH:Math.max(0,...items.map(it=>it.d.dims[2])),nicht:best.nicht,n:items.length};
+  return {pos:best.pos,innenL:IL,innenB:IB,maxH:Math.max(0,...items.map(it=>it.d.dims[2])),nicht:best.nicht,weg:best.weg,n:items.length};
 }
 /* Lose: Jede Sorte bekommt einen Streifen (Trennwand dazwischen); darin stehen stapel viele Stapel in Spalten (sp) und Reihen.
    „Automatisch“: so viele Stapel, wie Platz haben. Sonst wie gewählt: ein Stapel, alle nebeneinander oder „Beides“ (Prompt 267). */
@@ -131,7 +131,7 @@ function boxenVorbereiten(x,v,k){
     const vb={...v,L:lx,B:ly,r:Math.max(0,Math.min(v.r,Math.min(lx,ly)/2-0.5)),holes:false,txt:false}, B={nr:i+1,sp:i%M.nx,j:M.ny-1-Math.floor(i/M.nx),mass:M.box[i],vb,G,art:ps.op,w,warn:[]};
     if(G.length){ vb.fx=1; vb.fy=1; const eins=G.length===1&&dingZahl(G[0].e)===1, was=eins?`„${dingName(G[0].e)}“ ist`:"";
       const rat="Mach diese Box größer, verteil die Gegenstände anders, nimm weniger Boxen oder trag bei „Maße“ eine größere Schachtel ein.";
-      if(ps.op==="einlegen"){ const L=boxMuldenLayout(w,vb,ps,G), gz=boden+w.boden; B.vor={L:{...L,nicht:0,maxH:0},w,gz,fuellOben:gz+L.maxH*w.tiefe/100,id:x.id};
+      if(ps.op==="einlegen"){ const L=boxMuldenLayout(w,vb,ps,G), gz=boden+w.boden; B.vor={L:{...L,nicht:0,maxH:0},w,gz,grenze:v.H-deckel,fuellOben:gz+L.maxH*w.tiefe/100,id:x.id};
         if(L.nicht){ const zu=d=>[d.dims[0]+2*(w.spiel+w.rand)-L.innenL,d.dims[1]+2*(w.spiel+w.rand)-L.innenB], s=z=>Math.max(0,z[0])+Math.max(0,z[1]), a=zu(G[0].d), b=zu(querVon(G[0].d)), z=s(b)<s(a)?b:a;
           B.warn.push([eins?`${was} ${z[0]>0.01?mm(z[0])+" mm zu lang":mm(z[1])+" mm zu breit"}`:`${L.nicht} von ${L.n} Gegenständen ${L.nicht===1?"passt":"passen"} nicht hinein`,`Innen ist die Box ${mmDE(L.innenL)} × ${mmDE(L.innenB)} mm groß, rundum bleiben ${mmDE(w.rand)} mm Rand. ${rat} Auch weniger „Rand und Abstand“ hilft.`]); }
         const hoch=gz+L.maxH+deckel-v.H; if(hoch>0.01) B.warn.push([deckel?`Der Deckel schließt nicht, es fehlen ${mm(hoch)} mm Höhe`:`${G.length===1&&eins?`„${dingName(G[0].e)}“ ragt`:"Die Gegenstände ragen"} ${mm(hoch)} mm über den Rand`,"Soll der Deckel der Schachtel darüber zugehen, muss die Box höher sein. Die Höhe stellst du bei „Maße“ ein."]); }
@@ -152,9 +152,9 @@ function boxenVorschlag(x){
   [v.L,v.B,v.H]=alt;
 }
 function boxFachAnwenden(m,v,B){
-  const {F,IL,wand,boden,deckel}=B.fach, t=v.t; m.ghost=[];
+  const {F,IL,IB,IH,wand,boden,deckel}=B.fach, t=v.t; m.ghost=[];
   for(const f of F){ const [lx,ly]=f.d.dims, sp=Math.min(f.sp,f.n,f.stapel), x0=t+(IL-sp*lx-(sp-1)*f.ab)/2, y0=t+f.y0+(f.breite-f.reihen*ly-(f.reihen-1)*f.ab)/2;
-    for(let i=0;i<Math.min(f.n,24);i++){ const q=i%f.stapel; m.ghost.push({k:"netz",d:f.d,x:x0+(q%f.sp)*(lx+f.ab),y:y0+Math.floor(q/f.sp)*(ly+f.ab),z:boden+Math.floor(i/f.stapel)*f.st,z0:boden}); } }
+    for(let i=0;i<Math.min(f.n,24);i++){ const q=i%f.stapel, x=x0+(q%f.sp)*(lx+f.ab), y=y0+Math.floor(q/f.sp)*(ly+f.ab), z=boden+Math.floor(i/f.stapel)*f.st; m.ghost.push({k:"netz",d:f.d,x,y,z,z0:boden,zu:fachZu(f.d,x,y,z,t,IL,IB,boden+IH,B.w)}); } }
   const W=F.slice(1).map(f=>t+f.y0-wand); if(!W.length) return; const f0=m.teile?m.teile[0].f:m.f, oben=v.H-deckel;
   const fNeu=(x,y,z)=>{ let s=f0(x,y,z); for(const yw of W) s=Math.min(s,box3(x,y,z,t-0.5,v.L-t+0.5,yw,yw+wand,boden-0.5,oben)); return s; };
   if(m.teile) m.teile[0]={...m.teile[0],f:fNeu}; else m.f=fNeu;
@@ -164,10 +164,10 @@ function boxenAnwenden(model,v,{M,boxen},info){
   // Vorschau mit Abstand: in jeder Reihe der Länge nach, die Reihen nach ihrer breitesten Box
   const M1=boxen.map(B=>T.build(B.vb)), dxs=[], tief=Array(M.ny).fill(0); boxen.forEach((B,i)=>{ const b=M1[i].bb; dxs[i]=(B.sp?dxs[i-1]+Math.max(M.box[i-1].l+M.fuge,M1[i-1].bb[1]-M1[i-1].bb[0])+8:0); tief[B.j]=Math.max(tief[B.j],B.mass.b+M.fuge,b[3]-b[2]); });
   for(const [i,B] of boxen.entries()){ const m=M1[i], inf=[]; m.ghost=[]; m.schnitte=[];
-    if(B.vor&&B.vor.L.pos.length) einlegenAnwenden(m,B.vb,B.vor,inf); if(B.fach) boxFachAnwenden(m,B.vb,B); if(B.G.length) voll++;
+    if(B.vor&&B.vor.L.pos.length) einlegenAnwenden(m,B.vb,B.vor,inf); if(B.vor) zuGrossZeigen(m,B.vb,B.vor.L.weg,(v.stack?BOX_FUSS:0)+v.tb); if(B.fach) boxFachAnwenden(m,B.vb,B); if(B.G.length) voll++;
     const dx=dxs[i], dy=tief.slice(0,B.j).reduce((s,z)=>s+z+8,0), inhalt=dingListe(B.G.map(q=>q.e));
     (m.teile||[{f:m.f,bb:m.bb}]).forEach((t,q)=>teile.push({nr:B.nr,deckel:q>0,titel:q?`Deckel für Box ${B.nr}`:`Box ${B.nr}${inhalt?" · "+inhalt:""}`,f:(x,y,z)=>t.f(x-dx,y-dy,z),bb:[t.bb[0]+dx,t.bb[1]+dx,t.bb[2]+dy,t.bb[3]+dy,t.bb[4],t.bb[5]]}));
-    { const zu=(m.teile||[]).length>1; model.planStuecke.push({f:zu?m.plan.f:m.teile?m.teile[0].f:m.f,bb:zu?m.plan.bb:m.teile?m.teile[0].bb:m.bb,x:B.mass.x,y:B.mass.y,b:B.mass.l,h:B.mass.b,ghost:zu?[]:m.ghost,gleich:zu||!B.G.length?`leer ${B.mass.l.toFixed(2)} ${B.mass.b.toFixed(2)}`:null}); }   // Kasten (Prompt 264): dicht nebeneinander, Deckel zu
+    { const zu=(m.teile||[]).length>1; model.planStuecke.push({f:zu?m.plan.f:m.teile?m.teile[0].f:m.f,bb:zu?m.plan.bb:m.teile?m.teile[0].bb:m.bb,x:B.mass.x,y:B.mass.y,b:B.mass.l,h:B.mass.b,ghost:zu?m.ghost.filter(g=>g.zu):m.ghost,gleich:zu||!B.G.length?`leer ${B.mass.l.toFixed(2)} ${B.mass.b.toFixed(2)}`:null}); }   // Kasten (Prompt 264): dicht nebeneinander, Deckel zu
     ghost.push(...m.ghost.map(g=>({...g,x:g.x+dx,y:g.y+dy}))); schnitte.push(...m.schnitte.map(g=>schnittRuecken(g,dx,dy)));
     for(const [t,l] of B.warn) info.push([false,`Box ${B.nr}: ${t}`,l]); for(const [ok,t,l] of inf) if(!ok) info.push([false,`Box ${B.nr}: ${t}`,l]);
     model.boxWarn.push(B.warn.length>0||inf.some(z=>!z[0])); }

@@ -52,7 +52,7 @@ function planEntry(type,v){
    Liefert {stuecke:[{mesh,geo,x,y,b,h}], inhalt:[{geo,x,y,z}]} in mm ab der Ecke des Teils, sonst null (nur Maße, kein Inhalt). */
 const planBilder=new Map(); let planBilderDa=new Set();
 function planBild(m,v,fertig){ if(!m||!renderer) return null; planBilderDa.add(m); if(planBilder.has(m)) return planBilder.get(m); let bild=null;
-  const netze=(G,x,y)=>(G||[]).filter(g=>g.k==="netz").map(g=>{ if(!g.d.geo) g.d.geo=meshGeo(g.d.netz); return {geo:g.d.geo,x:g.x+x,y:g.y+y,z:g.z}; });
+  const netze=(G,x,y)=>(G||[]).filter(g=>g.k==="netz").map(g=>{ if(!g.d.geo) g.d.geo=meshGeo(g.d.netz); return {geo:g.d.geo,x:g.x+x,y:g.y+y,z:g.z,zu:g.zu}; });
   if(m.planStuecke){ const da=new Map();   // gleiche Boxen (z. B. alle leeren) nur einmal rechnen
     bild={stuecke:m.planStuecke.map(q=>{ let g=da.get(q.gleich); if(!g){ const b=q.bb, vol=(b[1]-b[0]+4)*(b[3]-b[2]+4)*(b[5]-b[4]+4), mesh=polygonize(q.f,b,Math.max(1,Math.min(Math.cbrt(vol/120000),(v.t||3)*0.8))); g={mesh,geo:meshGeo(mesh)}; if(q.gleich) da.set(q.gleich,g); }
       return {...g,x:q.x,y:q.y,b:q.b??m.unterteilt.lx,h:q.h??m.unterteilt.ly}; }), inhalt:m.planStuecke.flatMap(q=>netze(q.ghost,q.x,q.y))}; }
@@ -302,7 +302,7 @@ function renderPlanPanel(){
   if(an){ $("legendModel").textContent="Ausgewählt"; $("legendGhost").hidden=false; }
   // Handy: Teil aus der Anordnung in der Einzelteil-Ansicht bearbeiten
   const ed=P.edit!=null&&P.items.find(i=>i.id===P.edit);
-  if(!an) $("legendPasst").hidden=true;
+  if(!an){ const m=current&&current.model; passtLegende(geistZu(m)&&!geistNurZu(m)); }
   if(!an){ $("formSel").hidden=!ed; if(ed) $("formSel").textContent=`Du bearbeitest ${state.page==="box"&&boxenGleich()?`alle ${P.items.length} ${boxenGlied(state.kette)?"Gruppen":"Boxen"}`:state.page==="box"?kastenName(ed):`Teil ${P.items.indexOf(ed)+1}`} ${A.ort}. Zurück geht es oben über „${A.kurz}“.`; return; }   // Prompt 196: eine Überschrift „Speichern“ gibt es nicht
   $("planTitle").textContent=A.name; { const h=$("planMassHinweis"); h.hidden=A.kind==="wand"; h.textContent="Innenmaße, z. B. deiner Schublade"; }   // Prompt 214
   $("planHint").textContent=A.kind==="wand"?WAND_ART[A.art].hint+" "+PLAN_ART.halterung.hint:A.hint; $("planRot").hidden=$("planStack").hidden=A.kind==="wand";
@@ -386,7 +386,7 @@ function planZeichnenRest({P,A,wand,CW,CH,rects,bad,warn,CH0,nr,L,Z}){
     const auf=Z(r).rest.map(id=>P.items.findIndex(i=>i.id===id)+1);
     b.textContent=`${nr(r.it)} · ${einzeln(bilder.get(r)).length?`${einzeln(bilder.get(r)).length} Boxen`:nameOf(r.it.type,r.it.v)} · `+(wand?`${mm(r.w)} × ${mm(r.h)} mm, ${mm(tief)} mm tief`:`${mm(r.w)} × ${mm(r.h)} × ${mm(hz)} mm`)+(auf.length?` · steht auf Teil ${auf.join(" und ")}`:"");
     b.addEventListener("click",()=>selectItem(r.it.id===P.sel?null:r.it.id)); li.appendChild(b); ul.appendChild(li); }
-  $("legendPasst").hidden=!bad.size||!planAn();   // Prompt 214: was Gelb bedeutet
+  if(planAn()){ const rot=P.items.some(i=>{ const b=bildVon(i); return !!b&&b.inhalt.some(q=>q.zu); }); passtLegende(bad.size||rot,rot?"--passt-nicht":"--alert-bg"); }   // Prompt 214: was Gelb bedeutet
   if(!planZieht){ const w=$("planWarn"); w.innerHTML=""; for(const t of warn){ const p=document.createElement("p"); p.textContent=t; w.appendChild(p); } }
 
   // Auswahl: Knöpfe, Position und Hinweis in der Kette
