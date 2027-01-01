@@ -7645,3 +7645,28 @@ Kasten und Boxen sind leichter zu bedienen: Stücke lassen sich auch in mehreren
 ### Etappen-Zusammenfassung: Prompts 270–272
 
 Was nicht in eine Box passt, ist rot zu sehen. Der Chat baut mehrere Boxen in verschiedenen Größen. Ein Gesamtdurchlauf am Handy und am Computer fand noch einen Fehler beim Speichern, der behoben ist.
+
+## Prompt 273 – Drei neue Videos ersetzen die gezeichneten Filme (01.01.2027)
+
+**Prompt:**
+> Im App-Ordner liegt der Ordner „neue-filme“. Übernimm die neuen Filme daraus in die App und ersetze damit die alten. Halte dich an die ANWEISUNG.md darin und lösche den Ordner danach.
+
+(Nach Bildern vom Computer und vom Handy und der Frage „Soll ich die neuen Filme so online stellen?“)
+
+> ja
+
+**Was sich geändert hat:**
+- Im Startbild stehen drei Videos statt sechs gezeichneter Filme: „Wandhalter“ (groß), „Ordnung nach Maß“ und „Adapter für Rohre“.
+- „Mit dem Chat“, „Modell ändern“ und „Foto und Kamera“ entfallen. Chat, Foto und Kamera kommen in den neuen Filmen vor, „Modell ändern“ in keinem.
+- „Selbst ausprobieren“ steht jetzt unter „Ordnung nach Maß“ und füllt „Box mit 12 Fächern für mein Brettspiel“ in den Chat.
+- Ein Video lädt erst beim Ansehen. Ohne Internet steht ein Hinweis im Filmfenster.
+
+**Umsetzung:** Code und Videos kamen fertig im Ordner „neue-filme“ (Änderungsdatei für den Stand von Prompt 272) und wurden unverändert übernommen. Dazu: Der Prüf-Server liefert jetzt Teilstücke, damit sich das Springen zwischen Szenen testen lässt, und ein ungenutztes Muster der alten Zeichnungen ist entfernt. Der Ordner ist gelöscht.
+
+**Geprüft:** In Edge mit 390 × 844, 320 × 568 (dunkel), 844 × 390 (Handy quer) und 1280 × 800: Abspielen, Pause, Nochmal, Springen, Pfeiltasten, Escape, weniger Bewegung, fehlendes Video, alle Filmtexte ganz lesbar. Den Beispielsatz hat die echte KI richtig umgesetzt. Nicht geprüft: ein echtes iPhone und ein echtes Android-Handy.
+
+**Screenshots:** prompt-log-bilder/273-handy.png, prompt-log-bilder/273-computer.png
+
+**Betroffene Dateien:** filme/ (neu), js/start/film.js, js/start/startbild.js, js/start/filme.js und js/start/zeichnen.js (gelöscht), css/startbild.css, index.html, sw.js, server.py, docs/wortliste.md, docs/design-und-uebernahme.md, Versionsnummer 273
+
+**Commit-Nachricht:** Prompt 273: Drei neue Videos ersetzen die gezeichneten Filme

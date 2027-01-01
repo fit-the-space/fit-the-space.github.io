@@ -27,6 +27,7 @@ async function versionAblegen(antwort){
 }
 self.addEventListener("fetch",e=>{
   const r=e.request; if(r.method!=="GET") return;
+  if(/\/filme\/[^/]+\.mp4$/.test(new URL(r.url).pathname)) return;   // Filme nie ablegen: groß, und Safari holt sie in Teilstücken (Status 206)
   const url=new URL(r.url), seite=r.mode==="navigate";
   if(seite){ if(!/\/(index\.html)?$/.test(url.pathname)) return;   // andere Seiten (Datenschutz) nie als Startseite ablegen
     const netz=fetch(r.url,{cache:"no-cache"}), kopie=netz.then(a=>a.ok?a.clone():null);

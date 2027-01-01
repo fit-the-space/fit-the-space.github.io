@@ -64,7 +64,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **L · B · H** und **B · T · H** | Maßlinien und Maßanzeige in der Vorschau, immer wie die Felder links: bei Box, Box mit Fächern, Fuß und geladenen Modellen Länge, Breite, Höhe (L, B, H), sonst Breite, Tiefe, Höhe (B, T, H). Bei Box mit Deckel nur die Box (Prompt 194, 212) | B und T bei der Box |
 | **+ Gegenstand hineinlegen** | Karte bei Box, Box mit Fächern, Köcher und Fuß; bei Konsole, Leiste und Halter „+ Gegenstand halten“ (Prompt 194) | + Gegenstand dazu |
 | **Außenmaße der Box** | Überschrift der Maße bei jeder Box, auch mit Fächern (Prompt 194, 255) | – |
-| **Modell ändern** | Weg im Schritt Wunsch und Name des Films dazu (Prompt 194) | STL ändern |
+| **Modell ändern** | Weg im Schritt Wunsch (Prompt 194) | STL ändern |
 | **Im Kasten** | Umschalter der Vorschau am Computer; am Handy aus Platzgründen kurz „Kasten“ | – |
 | **Im Kasten ansehen** | Knopf unter der Chat-Antwort am Handy, wenn der Chat mehrere Boxen gebaut hat (Prompt 271) | Zur Anordnung |
 | **Kamera-Ansicht** | in Meldungen; Fenstertitel „An meiner Wand“ bzw. „In meiner Schublade“ | Wandansicht |
@@ -74,6 +74,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Boxen im Kasten: Alle gleich / Unterschiedlich** | Schalter ab zwei Boxen im Kasten: Eine Änderung gilt für alle Boxen oder nur für die ausgewählte (Prompt 213); bei mehreren Boxen „Gruppen im Kasten“, in der Karte „Boxen“ (Prompt 268) | Nur dieses Teil, Änderungen gelten für |
 | **Kein Bild** | Feld in den Suchergebnissen, wenn ein Treffer kein Vorschaubild hat (Prompt 250) | Name der Plattform im Bildfeld |
 | **Alle Filme** | Überschrift über der Filmauswahl am Handy (Prompt 208) | Weitere Filme |
+| **Wandhalter · Ordnung nach Maß · Adapter für Rohre** | Namen der drei Filme, im Startbild und in der Auswahl gleich (Prompt 273) | Mit dem Chat, Foto und Kamera, Halter (als Filmname) |
 | **SKÅDIS-Platte** | die Lochplatte von IKEA, überall gleich: Titel, Knopf „An der SKÅDIS-Platte“, „Teil 2 an der SKÅDIS-Platte“; „SKÅDIS“ allein nur als Name der Befestigung (Schrauben · Türhaken · SKÅDIS) und als Kurzform am Handy (Prompt 198) | SKÅDIS-Lochplatte, Lochplatte, IKEA-Lochplatte |
 | **Maße mit Tiefe** | Einheit an jedem Maß: „48 × 12 mm, 3,9 mm tief“, „Ø 8 mm, 5 mm tief“ (Prompt 198) | „48 × 12, 3,9 tief mm“ |
 | **Beispiel** | Legende der Vorschau: durchscheinender Platzhalter, solange kein Gegenstand geladen ist – bei Köcher, Konsole, Leiste, Halter und Fuß gleich (Prompt 200) | Gegenstand (solange nichts geladen ist) |

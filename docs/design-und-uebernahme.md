@@ -634,6 +634,13 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
   - **Neuer Film „Chat“** (`FILM_CHAT` in `js/start/film.js`): ein einziges Beispiel, ein Türschild, von der Nachricht bis zur Tür. Er zeigt, dass der Chat direkt zu Schritt 2 · Anpassen führt. Beide Sätze im Film müssen im echten Chat funktionieren.
   - **„Selbst ausprobieren“** steht unter dem Chat-Film statt „Los geht’s“ (Ausnahme zu Prompt 46) und öffnet den Chat mit dem Beispielsatz. Gesendet wird erst von Hand. Wer schon an einem Teil arbeitet, sieht weiter „Los geht’s“ und bleibt bei seinem Teil.
   - „Gegenstand einlegen“ und „Prüfung“ kommen in keinem Film mehr vor.
+- **Ergänzung (Prompt 273, 01.01.2027, Lioba): Drei Videos statt der gezeichneten Filme.** Ersetzt Prompt 41 bis 45, 114 und 115, soweit es um die Filme geht; `js/start/filme.js` und `js/start/zeichnen.js` gibt es nicht mehr.
+  - **Filme:** „Wandhalter“ (großes Bild, auch hinter „Film ansehen“ und „So geht’s“), „Ordnung nach Maß“ und „Adapter für Rohre“. Die Videos und Bilder liegen in `filme/`, Szenen mit Beginn, Name und Text in `FILME` in `js/start/film.js`.
+  - **Entfallen:** „Mit dem Chat“, „Modell ändern“, „Foto und Kamera“. Chat, Foto und Kamera kommen in den neuen Filmen vor, „Modell ändern“ in keinem.
+  - **„Selbst ausprobieren“** steht jetzt unter „Ordnung nach Maß“, mit dem Satz „Box mit 12 Fächern für mein Brettspiel“. Er muss im echten Chat funktionieren.
+  - **Ändert sich die Oberfläche der App, müssen die Videos neu aufgenommen werden.** Ein geänderter Text in `film.js` reicht nicht, er steht auch im Video.
+  - Videos laden erst beim Ansehen und kommen nicht in den Offline-Speicher (`sw.js`); ohne Internet steht im Filmfenster ein Hinweis. Bei „weniger Bewegung“ starten sie nicht von selbst.
+  - `server.py` liefert Teilstücke (Range), sonst springt ein Video beim Testen immer an den Anfang.
 - **Ergänzung (Prompt 116, 17.12.2026, Lioba): Datenbank mit Anmeldung.**
   - **Dienst:** Supabase, kostenlose Stufe, Standort Frankfurt. Die App bleibt ohne Konto vollständig nutzbar.
   - **Rollen:** Neue Konten sind immer einfache Nutzer. Lioba ist Administratorin; die Rolle lässt sich nur im SQL Editor von Supabase ändern.
