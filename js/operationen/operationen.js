@@ -82,6 +82,7 @@ function opGrenzen(x){
   const g={};
   if(x.op==="strecken"){ const s=current&&current.streckInfo; if(s){ g.mass={min:Math.max(1,Math.round((s.alt-s.bereich*0.9)*2)/2), max:Math.round(Math.min(s.alt*3,s.bauraum)*2)/2, std:Math.round(s.alt*2)/2}; g.lage={std:s.lageStd}; } }
   // Prompt 144: Fach – flache, lange Stücke (Besteck) liegen ineinander, alles andere aufeinander
+  if(x.op==="fach"&&x.frei) g.richtung={std:"auto"};   // Prompt 267: bei mehreren Boxen verteilt die App, solange man nichts wählt
   if(x.op==="fach"){ const e=x.eingabe||gegenstaende(state.kette)[0], d=e&&NETZE.get(e.id); /* Prompt 146: je Gegenstand */ if(d){ const [lx,ly,lz]=d.dims, flach=lz<0.15*Math.max(lx,ly);
     g.stapel={std:flach?Math.max(2,Math.round(lz*0.25*2)/2):Math.round(lz*2)/2}; } }
   // Prompt 223: Fingermulde – für kleine Gegenstände kleiner, sonst 20 mm
@@ -91,7 +92,7 @@ function opGrenzen(x){
   return g;
 }
 function opWerte(x){ const P=gliedParams(x)||{}, G=opGrenzen(x), w={};
-  for(const [k,d] of Object.entries(P)){ const gk=G[k]||{}, std=gk.std??d.std; let v=x.p&&x.p[k]!==undefined?x.p[k]:std;
+  for(const [k,d] of Object.entries(P)){ const gk=G[k]||{}, std=gk.std??d.std; let v=x.p&&x.p[k]!==undefined?x.p[k]:std; if(v==="auto"&&!x.frei) v=d.std;   // „Automatisch“ gibt es nur bei mehreren Boxen
     if(d.typ==="range"&&typeof v==="number"){ const mn=gk.min??d.min, mx=gk.max??d.max; if(mn!=null) v=Math.max(mn,v); if(mx!=null) v=Math.min(mx,v); }
     w[k]=v; }
   return w; }
@@ -100,12 +101,12 @@ function opFelderZeichnen(box,x,nur){
   const P=gliedParams(x); if(!P) return; const G=opGrenzen(x), w=opWerte(x); x.p=x.p||{};
   const setze=(k,v,neu)=>{ x.p[k]=v; x.h="du"; if(x.eingabe){ const y=state.kette.glieder.find(g=>g.op===x.op); if(y) y.h="du"; } if(neu) renderKette(); schedule(); };
   for(const [k,d] of Object.entries(P)){
-    if(d.nur&&!x.frei&&Object.entries(d.nur).some(([nk,werte])=>!werte.includes(w[nk]))) continue;   // z. B. Länge nur bei der Mulde
+    if(d.nur&&!(w.richtung==="auto"&&k!=="stapelzahl")&&Object.entries(d.nur).some(([nk,werte])=>!werte.includes(w[nk]))) continue;   // z. B. Länge nur bei der Mulde
     // Prompt 145/146: „karte“ steht in der Karte „Maße“, „je“ in der Karte jedes Gegenstands (Fach); nur = Auswahl dafür
     if(nur?!nur(d):(d.karte||d.je)) continue;
-    if(d.typ==="seg"){ const wr=document.createElement("div"); wr.style.cssText="display:flex;flex-direction:column;gap:4px";
-      const l=document.createElement("span"); l.className="seg-label"; l.textContent=d.l; const s=document.createElement("div"); s.className="seg"+(d.o.length>2&&d.o.some(([,l])=>l.length>11)?" lang":"");
-      for(const [val,lab] of d.o){ const b=document.createElement("button"); b.type="button"; b.textContent=lab; b.setAttribute("aria-pressed",String(w[k]===val));
+    if(d.typ==="seg"){ const O=k==="richtung"&&x.frei?[["auto","Automatisch"],...d.o]:d.o, wr=document.createElement("div"); wr.style.cssText="display:flex;flex-direction:column;gap:4px";
+      const l=document.createElement("span"); l.className="seg-label"; l.textContent=d.l; const s=document.createElement("div"); s.className="seg"+(O.length>2&&O.some(([,l])=>l.length>11)?" lang":"")+(O!==d.o?" vier":"");
+      for(const [val,lab] of O){ const b=document.createElement("button"); b.type="button"; b.textContent=lab; b.setAttribute("aria-pressed",String(w[k]===val));
         b.addEventListener("click",()=>{ if(x.op==="strecken"&&k==="achse"&&val!==x.p.achse){   /* Prompt 164: Maß der bisherigen Richtung merken statt löschen */
             const s=current&&current.streckInfo;
             if(s&&(x.p.mass!==undefined||x.p.lage!==undefined)){ x.p.weitere={...(x.p.weitere||{}),[s.achse]:{mass:x.p.mass,lage:x.p.lage}}; }
@@ -494,9 +495,9 @@ const fachWerteVon=(fx,e)=>opWerte(fachGliedVon(fx,e));
 const sammelGlied=k=>k.glieder.find(x=>x.op==="fach"||x.op==="lose");
 // Glied, nach dem sich dieser Gegenstand richtet: bei mehreren Boxen das seiner Box (nur „Fach“, sonst null)
 const sammelGliedFuer=e=>{ const x=boxenGlied(state.kette); return x?(boxArt(x,boxVon(e))==="fach"?boxGlied(x,boxVon(e)):null):sammelGlied(state.kette); };
-function fachKurz(e){ const fx=sammelGliedFuer(e); if(!fx||fx.frei) return `${dingZahl(e)} Stück`; const w=fachWerteVon(fx,e), n=Math.max(1,Math.round(e.anzahl||1));
+function fachKurz(e){ const fx=sammelGliedFuer(e); if(!fx) return `${dingZahl(e)} Stück`; const w=opWerte({...fachGliedVon(fx,e),frei:fx.frei}), n=Math.max(1,Math.round(e.anzahl||1));
   if(fx.op==="lose"){ const reihen=w.richtung==="hinter"?n:w.richtung==="beides"?Math.min(n,Math.round(w.reihen)):1; return `${n} Stück${n>1?" "+koecherWie({n,reihen,spalten:Math.ceil(n/reihen)}):""}`; }
-  return `${n} Stück${n>1?({neben:" nebeneinander",stapel:" übereinander",beides:` in ${Math.min(n,Math.round(w.stapelzahl))} Stapeln`})[w.richtung]:""}`; }
+  return `${n} Stück${n>1?({neben:" nebeneinander",stapel:" übereinander",beides:` in ${Math.min(n,Math.round(w.stapelzahl))} Stapeln`})[w.richtung]||"":""}`; }
 /* Prompt 148: Lose im Köcher. Jeder Gegenstand bekommt ein Fach (nebeneinander in x, Trennwand so dick wie die Wand), darin
    stehen seine Stücke nebeneinander. Innenmaß = Fächer plus Luft; über p.B/p.T (plus Spiel) an buildKoecher, Höhe der Schale
    = Prozent des höchsten Gegenstands. */

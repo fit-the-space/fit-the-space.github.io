@@ -26,6 +26,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Nebeneinander · Hintereinander** | Zähler für die Anzahl der Boxen im Plan (Prompt 262) | Spalten, Reihen |
 | **Länge · Breite (einer Box)** | Felder unter dem Plan für die angetippte Box; die Breite gilt für die ganze **Reihe** (Boxen nebeneinander) (Prompt 266) | Größe X/Y, Spalte |
 | **Alle gleich groß** | Knopf darunter: alle Boxen der Schachtel wieder gleich lang und breit (Prompt 266) | Zurücksetzen |
+| **Mehrere Stücke: Automatisch · Übereinander · Nebeneinander · Beides** | wie mehrere gleiche Gegenstände lose im Fach liegen; „Automatisch“ gibt es nur bei mehreren Boxen: Die App verteilt die Stücke nach Platz (Prompt 144, 267) | Verteilung, Anordnung |
 | **Schachtel** | die Verpackung, in die mehrere Boxen gestellt werden, z. B. die eines Spiels: „Maße · Schachtel“ (Prompt 262) | für das gedruckte Teil |
 | **Zusatz** | was zum Grundkörper dazukommt: Deckel, Stapelrand, Befestigung, Beschriftung; Knöpfe bei „Maße“; mit Gegenstand oder ohne Maße-Karte unter „+ Bauschritt hinzufügen“ (Prompt 206, 234) | Baustein |
 | **Box** | das gedruckte Behältnis („In einer Box einlegen“, „Größe der Box“) | Kiste (für das gedruckte Teil) |

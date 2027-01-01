@@ -19,7 +19,7 @@ const dingName=e=>{ const n=(e.name||"").replace(/\.stl$/i,"").replace(/^gegenst
 const dingZahl=e=>Math.max(1,Math.round(e.anzahl||1));
 const dingListe=G=>G.map(e=>(dingZahl(e)>1?dingZahl(e)+" × ":"")+dingName(e)).join(", ");
 /* Schein-Glied „einlegen“ oder „fach“ für eine Box: So rechnen und zeichnen die vorhandenen Funktionen damit. p ist dasselbe Objekt wie
-   im echten Glied. frei: Felder auch zeigen, die sonst an „Mehrere Stücke“ hängen – hier verteilt die App die Stücke selbst. */
+   im echten Glied. frei: „Mehrere Stücke“ kennt hier auch „Automatisch“ (Prompt 267) – dann verteilt die App die Stücke selbst. */
 const boxGlied=(x,i)=>({id:x.id,op:boxArt(x,i),p:x.p,frei:true});
 const boxGliedVon=(x,e)=>({...fachGliedVon(boxGlied(x,boxVon(e)),e),frei:true});
 
@@ -108,17 +108,20 @@ function boxMuldenLayout(w,v,ps,G){
   for(const q of best.pos){ const we=fachWerteVon(ps,q.e); q.finger=we.griff?{...fingerPunkt(q.d,we.griffLage,sp),r:we.griffGroesse/2}:null; }
   return {pos:best.pos,innenL:IL,innenB:IB,maxH:Math.max(0,...items.map(it=>it.d.dims[2])),nicht:best.nicht,n:items.length};
 }
-/* Lose: Jede Sorte bekommt einen Streifen (Trennwand dazwischen); darin verteilt die App die Stücke auf Spalten, Reihen und Lagen. */
+/* Lose: Jede Sorte bekommt einen Streifen (Trennwand dazwischen); darin stehen stapel viele Stapel in Spalten (sp) und Reihen.
+   „Automatisch“: so viele Stapel, wie Platz haben. Sonst wie gewählt: ein Stapel, alle nebeneinander oder „Beides“ (Prompt 267). */
+const boxStapel=(we,n)=>({stapel:1,neben:n,beides:Math.min(n,Math.round(we.stapelzahl))})[we.richtung]||0;   // 0 = Automatisch
 function boxFachLayout(w,v,ps,G,boden,deckel){
   const wand=v.t, IL=v.L-2*v.t, IB=v.B-2*v.t, IH=v.H-boden-deckel;
-  const F=G.map(({e,d})=>{ const n=dingZahl(e), we=fachWerteVon(ps,e), ab=we.abstand;
-    const lagig=dd=>{ const [lx,ly,lz]=dd.dims, sp=Math.max(1,Math.floor((IL-2*w.luft+ab)/(lx+ab)+1e-6)), max=Math.max(1,1+Math.floor((IH-w.oben-lz)/we.stapel+1e-6)), reihen=Math.ceil(Math.ceil(n/max)/sp);
-      return {e,d:dd,n,ab,sp,st:we.stapel,breite:reihen*ly+(reihen-1)*ab+2*w.luft,zuLang:lx+2*w.luft-IL,zuHoch:lz+w.oben-IH}; };
+  const F=G.map(({e,d})=>{ const n=dingZahl(e), we=opWerte({...fachGliedVon(ps,e),frei:true}), ab=we.abstand, fest=boxStapel(we,n);
+    const lagig=dd=>{ const [lx,ly,lz]=dd.dims, sp=Math.max(1,Math.floor((IL-2*w.luft+ab)/(lx+ab)+1e-6)), max=Math.max(1,1+Math.floor((IH-w.oben-lz)/we.stapel+1e-6)), reihen=Math.ceil((fest||Math.ceil(n/max))/sp), lagen=fest?Math.ceil(n/fest):1;
+      return {e,d:dd,n,ab,sp,fest,lagen,st:we.stapel,breite:reihen*ly+(reihen-1)*ab+2*w.luft,zuLang:lx+2*w.luft-IL,zuHoch:lz+(lagen-1)*we.stapel+w.oben-IH}; };
     const g=lagig(d), q=lagig(querVon(d)), passt=f=>f.zuLang<=0.01&&f.breite<=IB+0.01, fehlt=f=>Math.max(0,f.zuLang)+Math.max(0,f.breite-IB);
     return passt(g)&&!(passt(q)&&q.breite<g.breite-0.01)?g:passt(q)?q:fehlt(q)<fehlt(g)-0.01?q:g; });
   const summe=F.reduce((s,f)=>s+f.breite,0)+Math.max(0,F.length-1)*wand, extra=Math.max(0,IB-summe)/Math.max(1,F.length); let y=0;
   for(const f of F){ f.y0=y; f.breite+=extra; y+=f.breite+wand;   // mehr Platz: lieber nebeneinander als übereinander
-    const ly=f.d.dims[1]; f.reihen=Math.max(1,Math.min(Math.ceil(f.n/f.sp),Math.floor((f.breite-2*w.luft+f.ab)/(ly+f.ab)+1e-6))); f.lagen=Math.ceil(f.n/(f.reihen*f.sp)); }
+    if(f.fest){ f.reihen=Math.ceil(f.fest/f.sp); f.stapel=f.fest; continue; }
+    const ly=f.d.dims[1]; f.reihen=Math.max(1,Math.min(Math.ceil(f.n/f.sp),Math.floor((f.breite-2*w.luft+f.ab)/(ly+f.ab)+1e-6))); f.stapel=f.reihen*f.sp; f.lagen=Math.ceil(f.n/f.stapel); }
   return {F,IL,IB,IH,summe,wand,boden,deckel};
 }
 /* Vor dem Bauen: je Box ihre Werte, ihr Inhalt und was nicht passt. warn = [Überschrift, Erklärung] */
@@ -134,7 +137,7 @@ function boxenVorbereiten(x,v,k){
         const hoch=gz+L.maxH+deckel-v.H; if(hoch>0.01) B.warn.push([deckel?`Der Deckel schließt nicht, es fehlen ${mm(hoch)} mm Höhe`:`${G.length===1&&eins?`„${dingName(G[0].e)}“ ragt`:"Die Gegenstände ragen"} ${mm(hoch)} mm über den Rand`,"Soll der Deckel der Schachtel darüber zugehen, muss die Box höher sein. Die Höhe stellst du bei „Maße“ ein."]); }
       else { const A=B.fach=boxFachLayout(w,vb,ps,G,boden,deckel), lang=A.F.find(f=>f.zuLang>0.01), hoch=A.F.find(f=>f.zuHoch>0.01);
         if(lang) B.warn.push([`„${dingName(lang.e)}“ ist ${mm(lang.zuLang)} mm zu lang`,`Innen ist die Box ${mmDE(A.IL)} mm lang, rundum bleiben ${mmDE(w.luft)} mm Luft. ${rat} Auch weniger „Luft rundum“ hilft.`]);
-        if(hoch) B.warn.push([`„${dingName(hoch.e)}“ ist ${mm(hoch.zuHoch)} mm zu hoch`,"Die Höhe stellst du bei „Maße“ ein."]);
+        if(hoch) B.warn.push(hoch.fest&&hoch.lagen>1?[`Der Stapel „${dingName(hoch.e)}“ ist ${mm(hoch.zuHoch)} mm zu hoch`,"Wähle bei „Mehrere Stücke“ etwas anderes, z. B. „Beides“ oder „Automatisch“, oder stell bei „Maße“ eine größere Höhe ein."]:[`„${dingName(hoch.e)}“ ist ${mm(hoch.zuHoch)} mm zu hoch`,"Die Höhe stellst du bei „Maße“ ein."]);
         if(!lang&&A.summe>A.IB+0.01) B.warn.push([eins?`${was} ${mm(A.summe-A.IB)} mm zu breit`:"Die Stücke passen nicht alle hinein",`Es fehlen ${mm(A.summe-A.IB)} mm Breite. ${rat}`]); } }
     boxen.push(B); }
   return {boxen:{M,boxen}};
@@ -143,14 +146,15 @@ function boxenVorbereiten(x,v,k){
 function boxenVorschlag(x){
   const k=state.kette, v=state.v[state.type], G=gegenstaende(k); if(!G.length||G.some(e=>!(NETZE.get(e.id)||{}).feld)) return;
   const alt=[v.L,v.B,v.H], w=opWerte(x), D=G.map(e=>NETZE.get(e.id).dims), a=2*v.t+20; let l=Math.max(...D.map(d=>d[0]))+a, b=Math.max(...D.map(d=>d[1]))+a;
-  v.H=Math.ceil(Math.max(...D.map(d=>d[2]))+(v.stack?BOX_FUSS:0)+v.tb+(hatZusatz(k,"deckel")?3:0)+3);
+  const hoehe=(e,i)=>{ if(boxArt(x,boxVon(e))!=="fach") return D[i][2]; const we=opWerte(boxGliedVon(x,e)), n=dingZahl(e), s=boxStapel(we,n); return D[i][2]+(s?Math.ceil(n/s)-1:0)*we.stapel; };
+  v.H=Math.ceil(Math.max(...G.map(hoehe))+(v.stack?BOX_FUSS:0)+v.tb+(hatZusatz(k,"deckel")?3:0)+3);
   for(let n=0;n<80;n++){ v.L=Math.ceil(l*w.nx+(w.nx-1)*w.fuge); v.B=Math.ceil(b*w.ny+(w.ny-1)*w.fuge); if(!boxenVorbereiten(x,v,k).boxen.boxen.some(q=>q.warn.length)){ v.r=Math.min(v.r,6); return; } l+=3; b+=3; }
   [v.L,v.B,v.H]=alt;
 }
 function boxFachAnwenden(m,v,B){
   const {F,IL,wand,boden,deckel}=B.fach, t=v.t; m.ghost=[];
-  for(const f of F){ const [lx,ly]=f.d.dims, sp=Math.min(f.sp,f.n), x0=t+(IL-sp*lx-(sp-1)*f.ab)/2, y0=t+f.y0+(f.breite-f.reihen*ly-(f.reihen-1)*f.ab)/2;
-    for(let i=0;i<Math.min(f.n,24);i++) m.ghost.push({k:"netz",d:f.d,x:x0+(i%f.sp)*(lx+f.ab),y:y0+(Math.floor(i/f.sp)%f.reihen)*(ly+f.ab),z:boden+Math.floor(i/(f.sp*f.reihen))*f.st,z0:boden}); }
+  for(const f of F){ const [lx,ly]=f.d.dims, sp=Math.min(f.sp,f.n,f.stapel), x0=t+(IL-sp*lx-(sp-1)*f.ab)/2, y0=t+f.y0+(f.breite-f.reihen*ly-(f.reihen-1)*f.ab)/2;
+    for(let i=0;i<Math.min(f.n,24);i++){ const q=i%f.stapel; m.ghost.push({k:"netz",d:f.d,x:x0+(q%f.sp)*(lx+f.ab),y:y0+Math.floor(q/f.sp)*(ly+f.ab),z:boden+Math.floor(i/f.stapel)*f.st,z0:boden}); } }
   const W=F.slice(1).map(f=>t+f.y0-wand); if(!W.length) return; const f0=m.teile?m.teile[0].f:m.f, oben=v.H-deckel;
   const fNeu=(x,y,z)=>{ let s=f0(x,y,z); for(const yw of W) s=Math.min(s,box3(x,y,z,t-0.5,v.L-t+0.5,yw,yw+wand,boden-0.5,oben)); return s; };
   if(m.teile) m.teile[0]={...m.teile[0],f:fNeu}; else m.f=fNeu;

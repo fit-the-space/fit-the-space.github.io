@@ -51,6 +51,10 @@ legend,.group-label{font-family:var(--display);font-weight:700;font-size:13px;te
 .seg button{font:600 13px var(--body);background:transparent;color:var(--ink);border:0;border-left:2px solid var(--line);padding:8px 6px;cursor:pointer;line-height:1.2}
 .seg button:first-child{border-left:0}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+/* Prompt 267: vier lange Namen in zwei Zeilen, sonst ist der letzte abgeschnitten */
+.seg.vier{grid-auto-flow:row;grid-template-columns:1fr 1fr;border-radius:22px}
+.seg.vier button:nth-child(odd){border-left:0}
+.seg.vier button:nth-child(n+3){border-top:2px solid var(--line)}
 .seg-label{font-size:12px;color:var(--muted)}
 #types button{font:800 13px var(--display);padding:12px 6px;text-transform:uppercase;hyphens:manual;overflow-wrap:normal;line-height:1.15}
 .legend b{font-weight:inherit}
@@ -254,9 +258,9 @@ label.num input[type=text]{font:500 15px var(--body)}
   .grid{display:flex;flex-direction:column;gap:12px;align-items:stretch}   /* sonst ist die Vorschau 0 px breit (Prompt 40) */
   .panel,.view{display:contents}
   .grid>*,.panel>*,.view>*{order:3}
-  .bed{order:1;position:sticky;top:6px;z-index:5;box-sizing:border-box;height:var(--vorschau);min-height:0;aspect-ratio:auto}
+  .bed{order:1;position:sticky;top:calc(6px + var(--oben,0px));z-index:5;box-sizing:border-box;height:var(--vorschau);min-height:0;aspect-ratio:auto}
   /* Prompt 200: Fläche hinter der mitlaufenden Vorschau, über die ganze Breite. Sonst schaut beim Scrollen Inhalt oben, an den runden Ecken und rechts hervor */
-  .view::before{content:"";order:1;position:sticky;top:0;z-index:4;flex:none;height:calc(var(--vorschau) + 10px);margin:0 -16px calc(-1*var(--vorschau) - 22px);background:var(--bg);pointer-events:none}
+  .view::before{content:"";order:1;position:sticky;top:var(--oben,0px);z-index:4;flex:none;height:calc(var(--vorschau) + 10px);margin:0 -16px calc(-1*var(--vorschau) - 22px);background:var(--bg);pointer-events:none}
   .tools{order:2;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;width:100%;min-width:0;touch-action:pan-x;overscroll-behavior-x:contain;position:sticky;top:calc(max(38vh,220px) + 6px);z-index:5;background:var(--bg);padding:8px 2px 10px;margin:-4px -2px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .tools::-webkit-scrollbar{display:none}
   .tools button{flex:none;font:800 12px var(--display);text-transform:uppercase;letter-spacing:.02em;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:9px 14px;cursor:pointer}
@@ -273,7 +277,7 @@ label.num input[type=text]{font:500 15px var(--body)}
   .grid fieldset{padding:0 2px}
   /* Umschalter Einzelteil / Wand bzw. Kasten liegt klein oben links auf der Vorschau, damit man jederzeit wechseln kann */
   /* ohne eigenen Rahmen, als ruhige Pille auf der Vorschau, mit Abstand zum Rand der Vorschau und des Bildschirms */
-  .viewmode{order:1;position:sticky;top:6px;z-index:6;align-self:flex-start;min-width:0;width:auto;height:36px;box-sizing:border-box;margin:0 0 calc(-36px - 12px) 10px;transform:translateY(10px);
+  .viewmode{order:1;position:sticky;top:calc(6px + var(--oben,0px));z-index:6;align-self:flex-start;min-width:0;width:auto;height:36px;box-sizing:border-box;margin:0 0 calc(-36px - 12px) 10px;transform:translateY(10px);
     border:0;border-radius:999px;padding:3px;gap:2px;background:var(--soft);overflow:visible}
   .viewmode button{font-size:12px;padding:0 12px;border:0!important;border-radius:999px;background:transparent;line-height:30px}
   .viewmode button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}

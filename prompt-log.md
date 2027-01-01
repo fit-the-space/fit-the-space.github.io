@@ -7455,3 +7455,28 @@ Letzter Feinschliff vor dem Abschluss: Am Handy steht das Wichtige zuerst (260),
 ### Etappen-Zusammenfassung: Prompts 264–266
 
 „Mehrere Boxen“ ist ausgebaut: Im Kasten sind die einzelnen Boxen mit Inhalt zu sehen (264), jede Schachtel merkt sich ihre eigene Unterteilung und Füllung (265), und jede Box lässt sich in Länge und Breite anpassen (266).
+
+## Prompt 267 – Stücke in mehreren Boxen wieder selbst stapeln, kein Sprung beim Antippen am Handy (01.01.2027)
+
+**Prompts:**
+> Jetzt bei dieser Funktion weggefallen ist, dass man die Teile unterschiedlich in der Box stapeln kann, richtig? Weil das finde ich nicht mehr. Man kann sie jetzt nur noch entlang einer Linie stapeln oder aufreihen. Und mir ist noch aufgefallen, wenn ich jetzt speziell beim Handy, allerdings beim Desktop, weiß ich nicht, habe ich das nicht getestet, in das Maß, um die Box-Seitenlänge zu verändern gehe, dass beim Handy das nach oben springt und der 3D-Bildschirm oben weggeht. Ich weiß nicht, ob das so gewollt ist. Also nachher passt es dann, wenn ich es nochmal eingebe, dann ist oben 3D und direkt darunter die Eingabe für die Größe der Box. Aber im ersten Moment, wenn man das erste Mal reintippt, springt das komplett nach oben und man verliert so ein bisschen die Orientierung.
+
+> ja
+
+**Ursache 1:** Bei „Mehrere Boxen“ fehlte die Auswahl „Mehrere Stücke“ seit Prompt 262. Die App verteilte die Stücke dort immer selbst.
+
+**Ursache 2 (sehr wahrscheinlich):** Lag das angetippte Feld unten, schob das Handy beim Öffnen der Tastatur die ganze Seite hoch, auch die mitlaufende 3D-Ansicht.
+
+**Was sich geändert hat:**
+- Mehrere Boxen, „Lose im Fach“: Für jeden Gegenstand gibt es wieder „Übereinander“, „Nebeneinander“ und „Beides“, dazu „Automatisch“ (die App verteilt nach Platz, wie bisher). Passt die Wahl nicht in die Box, sagt die App es.
+- Handy: Ein angetipptes Maßfeld rückt direkt unter die 3D-Ansicht, bevor die Tastatur aufgeht. Der alte Wert ist gleich markiert. Schiebt das Handy trotzdem, wandert die 3D-Ansicht mit.
+
+**Beim Testen gefunden und behoben:** Mit vier Knöpfen in einer Zeile war „Beides“ am Handy abgeschnitten. Jetzt stehen sie in zwei Zeilen.
+
+**Geprüft:** In Edge am Computer (1280 × 800 hell) und mit simulierten Handys (390 × 844 hell, 320 × 568 dunkel): alle vier Anordnungen, zu hoher Stapel, Rückgängig und Wiederholen, Wechsel zu „Eine Box“ und zurück, Antippen und Tippen; frühere Tests zu Boxen und Kasten. Die Tastatur wurde nur nachgestellt. Nicht geprüft: ein echtes iPhone.
+
+**Screenshot:** prompt-log-bilder/267-stapeln-und-antippen.png
+
+**Betroffene Dateien:** js/operationen/boxen.js, js/operationen/operationen.js, js/ui/eingaben.js, js/ui/kette-liste.js, css/style.css, docs/wortliste.md, Versionsnummer 267
+
+**Commit-Nachricht:** Prompt 267: Stücke in Boxen selbst stapeln, kein Sprung am Handy

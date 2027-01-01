@@ -323,3 +323,20 @@ function katalogZeichnen(){
   const h=document.createElement("span"); h.className="hint"; h.textContent="Anderes Teil?"; box.append(...mitInfo(h,"Anderes Teil","Einen anderen Weg, z. B. Halter statt Box, wählst du im Schritt Wunsch."));
   return box;
 }
+/* Prompt 267: Zahlenfelder am Handy. Lag das angetippte Feld unten, schob das Handy beim Öffnen der Tastatur die ganze Seite hoch, auch
+   die mitlaufende Vorschau. Jetzt rückt das Feld vor dem Öffnen direkt unter die Vorschau; dann ist es über der Tastatur zu sehen, und
+   nichts muss mehr geschoben werden. Schiebt das Handy trotzdem, wandert die Vorschau um dieses Stück mit (--oben in style.css). */
+const TIPPFELD='.panel input[type="number"],.panel input[type="text"]', tippVV=window.visualViewport||null;
+const tippAktiv=()=>{ const e=document.activeElement; return !breit.matches&&e&&e.matches&&e.matches(TIPPFELD)?e:null; };
+function feldUnterVorschau(e){ const oben=tippVV?Math.max(0,tippVV.offsetTop):0, rand=(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||20)+oben, r=(e.closest(".num")||e).getBoundingClientRect();
+  const offen=tippVV&&tippVV.height<innerHeight*0.8, unten=offen?oben+tippVV.height-8:innerHeight*0.5; if(r.top>=rand-1&&r.bottom<=Math.max(unten,rand+r.height+2)) return;
+  window.scrollBy({top:r.top-rand,behavior:"instant"}); }
+{ let start=null, warte=0;
+  document.addEventListener("touchstart",ev=>{ const t=ev.touches[0]; start=ev.touches.length===1?{x:t.clientX,y:t.clientY,zeit:performance.now()}:null; },{capture:true,passive:true});
+  // Beim Loslassen selbst auswählen: So ist die Seite schon an ihrem Platz, bevor die Tastatur aufgeht
+  document.addEventListener("touchend",ev=>{ const e=ev.target instanceof Element&&ev.target.matches(TIPPFELD)?ev.target:null, t=ev.changedTouches[0]; if(!e||!start||breit.matches||e.disabled||e===document.activeElement) return;
+    if(!ev.cancelable||Math.hypot(t.clientX-start.x,t.clientY-start.y)>10||performance.now()-start.zeit>500) return;
+    ev.preventDefault(); kettenAnker=null; feldUnterVorschau(e); e.focus({preventScroll:true}); if(e.type==="number") e.select(); },{capture:true,passive:false});
+  const folgen=()=>{ const e=tippAktiv(), an=e&&tippVV&&Math.abs(tippVV.scale-1)<0.01; document.documentElement.style.setProperty("--oben",(an?Math.max(0,Math.round(tippVV.offsetTop)):0)+"px"); };
+  if(tippVV){ tippVV.addEventListener("scroll",folgen); tippVV.addEventListener("resize",()=>{ folgen(); clearTimeout(warte); warte=setTimeout(()=>{ const e=tippAktiv(); if(e&&Math.abs(tippVV.scale-1)<0.01) feldUnterVorschau(e); folgen(); },150); }); }
+  document.addEventListener("focusout",()=>setTimeout(folgen,0)); }

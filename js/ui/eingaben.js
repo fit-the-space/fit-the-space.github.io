@@ -294,8 +294,8 @@ function netzKarte(e){
       i.addEventListener("input",()=>{ e.anzahl=+i.value; o.textContent=`${e.anzahl} ×`; schedule(); }); i.addEventListener("change",()=>renderAll());
       wr.append(sp,o,i); c.appendChild(wr);
       // Prompt 146: wie die Stücke im Fach liegen – direkt beim Gegenstand, nicht unten in den Bauschritten
-      if(bx){ const P=KATALOG.operationen.fach.p, f=document.createElement("div"); f.className="fach-felder fein-je"; opFelderZeichnen(f,boxGliedVon(bx,e),imFach?d=>d===P.stapel||d===P.abstand:d=>d.je); c.appendChild(f); }
-      else if(imFach) for(const [kl,passt] of breit.matches?[["",d=>d.je]]:[["",d=>d.je&&istHaupt(d)],["fein-je",d=>d.je&&!istHaupt(d)]]){ const f=document.createElement("div"); f.className="fach-felder "+kl; opFelderZeichnen(f,fachGliedVon(sg,e),passt); if(f.children.length) c.appendChild(f); }
+      if(bx&&!imFach){ const f=document.createElement("div"); f.className="fach-felder fein-je"; opFelderZeichnen(f,boxGliedVon(bx,e),d=>d.je); c.appendChild(f); }
+      else if(imFach) for(const [kl,passt] of breit.matches?[["",d=>d.je]]:[["",d=>d.je&&istHaupt(d)],["fein-je",d=>d.je&&!istHaupt(d)]]){ const f=document.createElement("div"); f.className="fach-felder "+kl; opFelderZeichnen(f,bx?boxGliedVon(bx,e):fachGliedVon(sg,e),passt); if(f.children.length) c.appendChild(f); }
       else if(g.b==="box"){ const x=state.kette.glieder.find(x=>x.op==="einlegen"), f=document.createElement("div"); f.className="fach-felder fein-je"; opFelderZeichnen(f,fachGliedVon(x,e),d=>d.je); c.appendChild(f); } }   // Prompt 232: Fingermulde dieses Gegenstands
     if(!breit.matches&&g&&e.rolle==="gegenstand"){ const fb=feinBlock(c,d,e,gegenstaende(state.kette).length>1); if(fb) c.appendChild(fb); }
     // Was sich am Netz machen lässt: direkt ergänzen (wie „+ Operation“) und weiter zum Anpassen
