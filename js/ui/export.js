@@ -176,11 +176,17 @@ const statusZeigen=()=>requestAnimationFrame(()=>{ const s=$("status"); if(s.tex
 const groesse=f=>`${(f.size/1e3).toLocaleString("de-DE",{maximumFractionDigits:0})} kB`;
 const zipName=d=>`fit-the-space-${d.length}-druckbetten.zip`;
 const nichtsText=e=>`Nicht gespeichert: Von „${e.teil}“ bleibt nichts übrig. Zurück zu „Anpassen“, den Betrag bei „Dicker oder dünner“ verkleinern oder den letzten Bauschritt entfernen.`;
+/* Prompt 272: Läuft ein Bauschritt noch im Hintergrund („Bauschritt wird berechnet …“), steht in der Vorschau das Teil ohne ihn.
+   Speichern, Teilen und „Weiteres Bauteil bauen“ warten deshalb, sonst käme das alte Teil in die Datei. */
+const rechnetNoch=()=>[...NETZE.values(),...NETZ_LAGEN,...NETZ_STAENDE.values()].some(d=>Object.values(d.sdfFelder||{}).includes("rechnet"))
+  ||state.kette.eingaben.some(e=>{ const d=e.art==="netz"&&e.rolle==="gegenstand"&&NETZE.get(e.id); return d&&!d.feld&&!d.feldFehler; });
+async function rechnungAbwarten(st){ while(rechnetNoch()){ st.textContent="Bauschritt wird berechnet …"; await new Promise(r=>setTimeout(r,100)); if(!rechnetNoch()) update(); } }
 let speichertGerade=false;   // Prompt 242: Die Seite bleibt beim Rechnen bedienbar – ein zweites Speichern wartet
 async function speichernKlick(btn,t){
   if(speichertGerade) return; speichertGerade=true;
   const st=$("status"); btn.disabled=true;
-  try{ const d=t?[await teilDatei(t,st)]:await dateienErzeugen(st);
+  try{ await rechnungAbwarten(st); if(t) t=exportTeile().find(x=>x.key===t.key)||t;
+    const d=t?[await teilDatei(t,st)]:await dateienErzeugen(st);
     const weiter=t=>st.append(document.createElement("br"),t);   // Prompt 214: wie es nach dem Speichern weitergeht
     if(d.length===1){ saveFile(d[0].name,d[0].file); st.textContent=`Gespeichert: ${d[0].name} (${groesse(d[0].file)})`; weiter("So geht es weiter: Öffne die Datei im Slicer, dem Programm deines 3D-Druckers (z. B. Bambu Studio, PrusaSlicer oder Cura)."); }
     else { const z=await zip(d), name=zipName(d); saveFile(name,z); st.textContent=`Gespeichert: ${name} (${groesse(z)})`; weiter("So geht es weiter: Entpacke die ZIP-Datei und öffne die Dateien nacheinander im Slicer, dem Programm deines 3D-Druckers (z. B. Bambu Studio, PrusaSlicer oder Cura)."); }
@@ -189,12 +195,12 @@ async function speichernKlick(btn,t){
   finally{ speichertGerade=false; btn.disabled=false; statusZeigen(); }
 }
 $("dl").addEventListener("click",()=>speichernKlick($("dl")));
-$("merken").addEventListener("click",bauteilMerken);
+$("merken").addEventListener("click",async()=>{ const b=$("merken"); b.disabled=true; try{ await rechnungAbwarten($("status")); bauteilMerken(); } finally{ b.disabled=false; } });
 // Teilen: nur wenn das Gerät es überhaupt kann; ob es 3D-Dateien annimmt, zeigt sich erst mit der echten Datei
 $("teilen").hidden=!navigator.share; $("teilen").innerHTML=symbol("teilen")+"<span>Teilen</span>";
 $("teilen").addEventListener("click",async()=>{
   const st=$("status"), btn=$("teilen"); btn.disabled=true;
-  try{ const d=await dateienErzeugen(st), files=d.map(x=>new File([x.file],x.name,{type:x.fmt==="3mf"?"model/3mf":"model/stl"}));
+  try{ await rechnungAbwarten(st); const d=await dateienErzeugen(st), files=d.map(x=>new File([x.file],x.name,{type:x.fmt==="3mf"?"model/3mf":"model/stl"}));
     let geht=false; try{ geht=!!(navigator.canShare&&navigator.canShare({files})); }catch(e){}
     if(!geht){ if(d.length===1) saveFile(d[0].name,d[0].file); else saveFile(zipName(d),await zip(d));
       st.textContent="Dieser Browser kann 3D-Dateien nicht an andere Apps weitergeben (am Computer meist nicht möglich, am Handy meist schon). Die Datei wurde stattdessen gespeichert."; return; }

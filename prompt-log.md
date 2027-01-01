@@ -7621,3 +7621,27 @@ Kasten und Boxen sind leichter zu bedienen: Stücke lassen sich auch in mehreren
 **Nach dem Hochladen gefunden und behoben:** Mit der neuen Anleitung schickte die KI für drei Figuren „0 × 3“ Boxen, daraus wurden sechs statt drei. Die App zählt jetzt selbst nach (Versionsnummer 271b).
 
 **Commit-Nachrichten:** „Prompt 271: Chat baut mehrere Boxen in verschiedenen Größen“, „Prompt 271: Anzahl der Boxen je Gegenstand korrigiert“
+
+## Prompt 272 – Technischer Gesamtdurchlauf, Speichern wartet auf den Bauschritt (01.01.2027)
+
+**Prompt:**
+> Okay, hört sich gut an. Perfekt. Könntest du noch mal einen technischen Durchlauf durch die App machen, ob alles funktioniert? Von Anfang bis Ende. Wenn es geht, auch bei einer Handyfassung.
+
+**Gefunden und behoben:** Wer bei einem geladenen Modell sofort nach einem Bauschritt (z. B. „Fuß darunter“) speicherte, bekam die Datei noch ohne den Bauschritt. Er wird im Hintergrund gerechnet, im Versuch gut eine bis vier Sekunden lang. „Speichern“ wartet jetzt, bis er fertig ist, „Teilen“ und „Weiteres Bauteil bauen“ ebenso. Dabei steht „Bauschritt wird berechnet …“ da.
+
+**Geprüft und in Ordnung:**
+- Der ganze Weg vom Startbild bis zum Export auf der echten Seite, mit simulierten Fingertipps und Mausklicks: 390 × 844, 320 × 568 und 1280 × 800.
+- Alle Grundkörper einzeln und mit Zusätzen, die Bauschritte, geladene Modelle, Gegenstände, mehrere Boxen, Adapter und „Aussparung ändern“: Alle geprüften STL-Netze sind geschlossen. „Dünner um 1 mm“ bei einer Box mit dünnen Wänden lässt nichts übrig, davor warnt die App.
+- Wand mit Schrauben, SKÅDIS und Schranktür, Datenbank, Online-Suche, Foto-Fenster, Bauen und Speichern ohne Internet.
+
+**Nicht geprüft:** ein echtes iPhone, die Kamera vor einer echten Wand, das Teilen-Menü eines echten Handys, Anmelden und Speichern im Konto, ein echter Druck.
+
+**Screenshots:** prompt-log-bilder/272-durchlauf-handy.png, prompt-log-bilder/272-durchlauf-computer.png
+
+**Betroffene Dateien:** js/ui/export.js, Versionsnummer 272
+
+**Commit-Nachricht:** Prompt 272: Speichern wartet auf laufenden Bauschritt
+
+### Etappen-Zusammenfassung: Prompts 270–272
+
+Was nicht in eine Box passt, ist rot zu sehen. Der Chat baut mehrere Boxen in verschiedenen Größen. Ein Gesamtdurchlauf am Handy und am Computer fand noch einen Fehler beim Speichern, der behoben ist.
