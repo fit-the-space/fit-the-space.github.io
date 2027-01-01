@@ -62,7 +62,7 @@ function neuenBauschrittZeigen(oben){
 function nachEntfernenZeigen(){ const el=state.schritt==="anpassen"&&$("ketteAnpassen").querySelector('[data-anker="gegenstand-neu"]'); if(!el) return;
   const rand=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||20, r=el.getBoundingClientRect(); if(r.top>=rand&&r.bottom<=innerHeight-90) return;
   kettenAnker={key:"gegenstand-neu",top:rand+20,bis:performance.now()+1500}; ankerLetzter="gegenstand-neu"; kettenAnkerHalten(); }
-// Prompt 249: „Teil bearbeiten“ (Handy) landet beim Schalter „Boxen im Kasten“, sonst bei den Maßen, statt irgendwo bei den Bauschritten
+// Prompt 249: „Bearbeiten“ (Handy) landet beim Schalter „Boxen im Kasten“, sonst bei den Maßen, statt irgendwo bei den Bauschritten
 function bearbeitenZeigen(){ const m=state.kette.eingaben.find(e=>e.art==="masse"||e.art==="netz"), key=$("ketteAnpassen").querySelector('[data-anker="boxen"]')?"boxen":m&&m.id; if(!key||state.schritt!=="anpassen") return;
   kettenAnker={key,top:(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||20)-1,bis:performance.now()+1500}; ankerLetzter=key; kettenAnkerHalten(); }
 /* Prompt 218: Tastatur. Beim Neuzeichnen verschwand der Knopf, auf dem man stand (z. B. „+“ bei der Stückzahl), und Tab fing wieder

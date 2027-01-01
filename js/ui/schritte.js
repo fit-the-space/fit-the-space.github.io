@@ -4,7 +4,7 @@
    Am Handy steht statt der Leiste „Schritt n von 3“, ein Antippen klappt die Schritte auf.
    Prompt 40: Abweichung vom Lastenheft (dort vier Schritte) – „Eingaben“ und „Anpassen“ waren beim Testen kaum zu
    unterscheiden. Die Eingaben stehen jetzt oben in der Kette im Schritt Anpassen; die Kette selbst bleibt unverändert. */
-let werkzeug="masse";   // wird von anordnung.js („Teil bearbeiten“) gesetzt; hier ohne Bedeutung
+let werkzeug="masse";   // wird von anordnung.js („Bearbeiten“) gesetzt; hier ohne Bedeutung
 const SCHRITTE=[
   {id:"wunsch",   name:"Wunsch",   hint:"Wähle, womit du anfängst – oder beschreib deinen Wunsch."},
   {id:"anpassen", name:"Anpassen", hint:"Oben die Maße oder die STL, darunter die Bauschritte mit ihren Reglern. „+ Bauschritt hinzufügen“ zeigt, was zu deinem Teil passt, die Prüfung läuft mit."},

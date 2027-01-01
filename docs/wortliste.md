@@ -55,6 +55,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Neu beginnen** | untere Leiste: alles zurücksetzen; am Handy kurz „+ Neu“ (Prompt 205). „So geht’s“ steht am Handy in der Schrittliste (Prompt 202) | Neu anfangen |
 | **Zum Export** | grüner Knopf in der unteren Leiste, nur im Schritt Anpassen; im Schritt Wunsch führt die Auswahl selbst oder „Bearbeiten“ weiter. Zurück geht es oben über die Schritte (Prompt 253, 254) | Weiter, Zurück (als Knöpfe für die Schritte) |
 | **Rückgängig ↶ / Wiederholen ↷** | die beiden Pfeile in der unteren Leiste: letzte Änderung zurücknehmen und wieder herstellen; die Wörter stehen in Meldungen (Prompt 253) | Zurück, Vor |
+| **Bearbeiten · Duplizieren · Drehen · Stapeln · Entfernen** | Knöpfe direkt am ausgewählten Teil im Kasten oder an der Wand; „Bearbeiten“ nur am Handy, am Computer stehen die Maße links daneben. Zurück geht es über den Umschalter „Einzelteil | Kasten“ oben (Prompt 269) | Teil bearbeiten |
 | **Alle Teile entfernen** | alle Teile von Wand oder Kasten nehmen, die Größe bleibt; „Rückgängig“ holt sie zurück (Prompt 196) | Neu anfangen |
 | **Entfernen** | ein Teil, einen Bauschritt, einen Gegenstand oder ein Modell herausnehmen | – |
 | **Löschen** | endgültig: Konto, gespeicherter Drucker, gespeichertes Projekt | – |

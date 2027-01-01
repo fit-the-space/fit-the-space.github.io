@@ -34,6 +34,14 @@ const SYMBOLE={
   scharnier:'<circle cx="12" cy="12" r="3"/><path d="M3 12h6M15 12l6-5"/>',
   verbinder:'<path d="M3 8h8v8H3zM13 8h8v8h-8z"/><path d="M9 12h6"/>',
   laden:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+  // Prompt 269: Knöpfe am ausgewählten Teil im Kasten und an der Wand
+  bearbeiten:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',
+  duplizieren:'<path d="M9 9h11v11H9z"/><path d="M15 9V4H4v11h5"/>',
+  drehen:'<path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 3v5h-5"/>',
+  stapeln:'<path d="M5 4h14v7H5zM5 13h14v7H5z"/>',
+  entfernen:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
+  hinein:'<path d="M3 12v8h18v-8"/><path d="M12 3v11M8 10l4 4 4-4"/>',
+  speichern:'<path d="M4 4h12l4 4v12H4z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
   teilen:'<path d="M5 11v9h14v-9"/><path d="M12 3v12M8 7l4-4 4 4"/>'
 };
 // Gefüllt gezeichnet: Als Schriftzeichen (▶) macht das iPhone daraus ein blaues Emoji (Prompt 120)

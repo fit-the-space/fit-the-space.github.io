@@ -11,16 +11,16 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fit the Space">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=268">
-<link rel="icon" type="image/svg+xml" href="icons/symbol.svg?v=268">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=268">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=269">
+<link rel="icon" type="image/svg+xml" href="icons/symbol.svg?v=269">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=269">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Prompt 252: media="print" lädt die Schriften nebenher; ein langsamer Schriften-Server hält die Seite nicht mehr auf -->
 <link rel="stylesheet" id="schriftListe" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Bebas+Neue&family=Roboto+Slab:wght@400;700&family=Nunito:wght@400;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=268">
-<link rel="stylesheet" href="css/startbild.css?v=268">
-<link rel="stylesheet" href="css/konto.css?v=268">
+<link rel="stylesheet" href="css/style.css?v=269">
+<link rel="stylesheet" href="css/startbild.css?v=269">
+<link rel="stylesheet" href="css/konto.css?v=269">
 </head>
 <body data-schritt="wunsch">
 
@@ -134,20 +134,23 @@
         <span class="seg-label" id="planMassHinweis"></span>
         <div class="nums" id="planSize"></div>
         <div class="plan-warn" id="planWarn"></div>
-        <div class="plan-board"><svg id="planSvg" role="img" aria-label="Wand von vorne"></svg></div>
+        <div class="plan-board"><svg id="planSvg" role="img" aria-label="Wand von vorne"></svg>
+          <div class="am-teil" id="planAmTeil" role="group" aria-label="Ausgewähltes Teil" hidden>
+            <button class="mob-only" type="button" id="planEdit"><span>Bearbeiten</span></button>
+            <button type="button" id="planDup"><span>Duplizieren</span></button>
+            <button type="button" id="planRot"><span>Drehen</span></button>
+            <button type="button" id="planStack"><span>Stapeln</span></button>
+            <button type="button" id="planDel"><span>Entfernen</span></button>
+          </div>
+        </div>
         <div class="mob-only" id="planBoxen" hidden></div>
         <div class="plan-actions">
           <button class="btn small primary" type="button" id="planAdd">Teil hinzufügen</button>
-          <button class="btn small" type="button" id="planDup">Duplizieren</button>
-          <button class="btn small" type="button" id="planRot">Drehen</button>
-          <button class="btn small" type="button" id="planStack">Stapeln</button>
-          <button class="btn small mob-only" type="button" id="planEdit">Teil bearbeiten</button>
-          <button class="btn small" type="button" id="planDel">Entfernen</button>
-          <button class="btn small reset" type="button" id="planReset">Alle Teile entfernen</button>
         </div>
         <div class="nums two" id="planPos"></div>
         <p class="selnote" id="planSel"></p>
         <ul class="plan-list" id="planList"></ul>
+        <button class="plan-leeren" type="button" id="planReset">Alle Teile entfernen</button>
         <details class="info"><summary>So geht’s</summary><p class="hint" id="planHint"></p></details>
       </div>
       <div class="pruef-block" data-schritt="anpassen export">
@@ -156,7 +159,7 @@
         <div class="drucker-wahl" id="druckerWahl" hidden></div>
         <ul class="pruefung" role="status"></ul>
       </div>
-      <div class="actions" data-schritt="anpassen"><button class="btn small" type="button" id="toPlan">An die Wand hängen</button><button class="btn small" type="button" id="wandAnsicht" hidden>Mit der Kamera ansehen</button><button class="btn small" type="button" id="kontoSpeichern" hidden>Projekt im Konto speichern</button></div>
+      <div class="actions weiteres" data-schritt="anpassen"><button class="btn small" type="button" id="toPlan"><span>An die Wand hängen</span></button><button class="btn small" type="button" id="wandAnsicht" hidden><span>Mit der Kamera ansehen</span></button><button class="btn small" type="button" id="kontoSpeichern" hidden><span>Projekt im Konto speichern</span></button></div>
     </section>
   </div>
 
@@ -192,80 +195,80 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- Rechnen: Formen, Dreiecksnetz, Beschriftung (aus Fill the Space) -->
-<script src="js/geometrie/formen.js?v=268"></script>
-<script src="js/geometrie/netz.js?v=268"></script>
-<script src="js/geometrie/schrift.js?v=268"></script>
+<script src="js/geometrie/formen.js?v=269"></script>
+<script src="js/geometrie/netz.js?v=269"></script>
+<script src="js/geometrie/schrift.js?v=269"></script>
 <!-- Bauteilarten aus Fill the Space: Grundkörper und Zusätze der Kette -->
-<script src="js/halterungen/register.js?v=268"></script>
-<script src="js/halterungen/befestigung.js?v=268"></script>
-<script src="js/halterungen/schrauben.js?v=268"></script>
-<script src="js/halterungen/empfehlung.js?v=268"></script>
-<script src="js/halterungen/koecher.js?v=268"></script>
-<script src="js/halterungen/konsole.js?v=268"></script>
-<script src="js/halterungen/leiste.js?v=268"></script>
-<script src="js/halterungen/platten.js?v=268"></script>
-<script src="js/halterungen/formhalter.js?v=268"></script>
-<script src="js/boxen/grundform.js?v=268"></script>
-<script src="js/boxen/sortierkasten.js?v=268"></script>
-<script src="js/boxen/deckelbox.js?v=268"></script>
-<script src="js/operationen/uebergang.js?v=268"></script>
+<script src="js/halterungen/register.js?v=269"></script>
+<script src="js/halterungen/befestigung.js?v=269"></script>
+<script src="js/halterungen/schrauben.js?v=269"></script>
+<script src="js/halterungen/empfehlung.js?v=269"></script>
+<script src="js/halterungen/koecher.js?v=269"></script>
+<script src="js/halterungen/konsole.js?v=269"></script>
+<script src="js/halterungen/leiste.js?v=269"></script>
+<script src="js/halterungen/platten.js?v=269"></script>
+<script src="js/halterungen/formhalter.js?v=269"></script>
+<script src="js/boxen/grundform.js?v=269"></script>
+<script src="js/boxen/sortierkasten.js?v=269"></script>
+<script src="js/boxen/deckelbox.js?v=269"></script>
+<script src="js/operationen/uebergang.js?v=269"></script>
 <!-- Export -->
-<script src="js/export/stl.js?v=268"></script>
-<script src="js/export/vereinfachen.js?v=268"></script>
-<script src="js/export/dreimf.js?v=268"></script>
-<script src="js/export/download.js?v=268"></script>
-<script src="js/export/druckbett.js?v=268"></script>
+<script src="js/export/stl.js?v=269"></script>
+<script src="js/export/vereinfachen.js?v=269"></script>
+<script src="js/export/dreimf.js?v=269"></script>
+<script src="js/export/download.js?v=269"></script>
+<script src="js/export/druckbett.js?v=269"></script>
 <!-- Katalog und Kette -->
-<script src="js/katalog/katalog.js?v=268"></script>
-<script src="js/drucker/vorlagen.js?v=268"></script>
-<script src="js/kette/kette.js?v=268"></script>
+<script src="js/katalog/katalog.js?v=269"></script>
+<script src="js/drucker/vorlagen.js?v=269"></script>
+<script src="js/kette/kette.js?v=269"></script>
 <!-- Netze: STL lesen, ausdünnen, ausrichten, Abstandsfeld (Etappe 2) -->
-<script src="js/netz/stl-lesen.js?v=268"></script>
-<script src="js/netz/ausduennen.js?v=268"></script>
-<script src="js/netz/ausrichten.js?v=268"></script>
-<script src="js/netz/abstandsfeld.js?v=268"></script>
-<script src="js/netz/netze.js?v=268"></script>
-<script src="js/netz/suche.js?v=268"></script>
-<script src="js/netz/schnitt.js?v=268"></script>
-<script src="js/netz/umriss.js?v=268"></script>
-<script src="js/foto/blatt.js?v=268"></script>
+<script src="js/netz/stl-lesen.js?v=269"></script>
+<script src="js/netz/ausduennen.js?v=269"></script>
+<script src="js/netz/ausrichten.js?v=269"></script>
+<script src="js/netz/abstandsfeld.js?v=269"></script>
+<script src="js/netz/netze.js?v=269"></script>
+<script src="js/netz/suche.js?v=269"></script>
+<script src="js/netz/schnitt.js?v=269"></script>
+<script src="js/netz/umriss.js?v=269"></script>
+<script src="js/foto/blatt.js?v=269"></script>
 <!-- Operationen der Kette (Etappe 3) -->
-<script src="js/operationen/operationen.js?v=268"></script>
-<script src="js/operationen/boxen.js?v=268"></script>
-<script src="js/operationen/sdfops.js?v=268"></script>
-<script src="js/operationen/aussparung.js?v=268"></script>
-<script src="js/netz/einordnen.js?v=268"></script>
+<script src="js/operationen/operationen.js?v=269"></script>
+<script src="js/operationen/boxen.js?v=269"></script>
+<script src="js/operationen/sdfops.js?v=269"></script>
+<script src="js/operationen/aussparung.js?v=269"></script>
+<script src="js/netz/einordnen.js?v=269"></script>
 <!-- Oberfläche -->
-<script src="js/ui/dom.js?v=268"></script>
-<script src="js/ui/info.js?v=268"></script>
-<script src="js/ui/symbole.js?v=268"></script>
+<script src="js/ui/dom.js?v=269"></script>
+<script src="js/ui/info.js?v=269"></script>
+<script src="js/ui/symbole.js?v=269"></script>
 <!-- Chat und Vermittler (Etappe 4) -->
-<script src="js/konfig.js?v=268"></script>
-<script src="js/chat/vermittler.js?v=268"></script>
-<script src="js/chat/chat.js?v=268"></script>
-<script src="js/ui/vorschau3d.js?v=268"></script>
-<script src="js/zustand.js?v=268"></script>
-<script src="js/kette/verlauf.js?v=268"></script>
-<script src="js/kette/teilbau.js?v=268"></script>
-<script src="js/ui/drucker.js?v=268"></script>
-<script src="js/ui/pruefung.js?v=268"></script>
-<script src="js/ui/formular.js?v=268"></script>
-<script src="js/ui/kette-liste.js?v=268"></script>
-<script src="js/ui/eingaben.js?v=268"></script>
-<script src="js/ui/anordnung.js?v=268"></script>
-<script src="js/ui/schritte.js?v=268"></script>
-<script src="js/ui/export.js?v=268"></script>
-<script src="js/ui/wandansicht.js?v=268"></script>
-<script src="js/ui/foto.js?v=268"></script>
-<script src="js/main.js?v=268"></script>
-<script src="js/netz/sicherung.js?v=268"></script>
+<script src="js/konfig.js?v=269"></script>
+<script src="js/chat/vermittler.js?v=269"></script>
+<script src="js/chat/chat.js?v=269"></script>
+<script src="js/ui/vorschau3d.js?v=269"></script>
+<script src="js/zustand.js?v=269"></script>
+<script src="js/kette/verlauf.js?v=269"></script>
+<script src="js/kette/teilbau.js?v=269"></script>
+<script src="js/ui/drucker.js?v=269"></script>
+<script src="js/ui/pruefung.js?v=269"></script>
+<script src="js/ui/formular.js?v=269"></script>
+<script src="js/ui/kette-liste.js?v=269"></script>
+<script src="js/ui/eingaben.js?v=269"></script>
+<script src="js/ui/anordnung.js?v=269"></script>
+<script src="js/ui/schritte.js?v=269"></script>
+<script src="js/ui/export.js?v=269"></script>
+<script src="js/ui/wandansicht.js?v=269"></script>
+<script src="js/ui/foto.js?v=269"></script>
+<script src="js/main.js?v=269"></script>
+<script src="js/netz/sicherung.js?v=269"></script>
 <!-- Startbild und Film (Prompt 41) -->
-<script src="js/start/zeichnen.js?v=268"></script>
-<script src="js/start/film.js?v=268"></script>
-<script src="js/start/filme.js?v=268"></script>
-<script src="js/start/startbild.js?v=268"></script>
+<script src="js/start/zeichnen.js?v=269"></script>
+<script src="js/start/film.js?v=269"></script>
+<script src="js/start/filme.js?v=269"></script>
+<script src="js/start/startbild.js?v=269"></script>
 <!-- Konto und Datenbank (Prompt 116) -->
-<script src="js/konto/verbindung.js?v=268"></script>
-<script src="js/konto/konto.js?v=268"></script>
+<script src="js/konto/verbindung.js?v=269"></script>
+<script src="js/konto/konto.js?v=269"></script>
 </body>
 </html>

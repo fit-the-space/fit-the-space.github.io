@@ -8,7 +8,7 @@
    model-viewer legt die Rückseite (−Z) an die Wand. */
 const WANDANSICHT={src:"js/extern/model-viewer-4.4.0.min.js", url:null, lauf:0, gesperrt:false};   // gesperrt: Nach einer Absage (z. B. Kamera nicht erlaubt) lässt model-viewer bis zum Neuladen keinen Versuch mehr zu
 // Nur an Geräten mit Touch-Bedienung anbieten; am Computer gibt es keine Kamera, die man an die Wand hält
-const wandansichtGeraet=()=>matchMedia("(any-pointer:coarse)").matches;
+const wandansichtGeraet=()=>matchMedia("(pointer:coarse)").matches;   // Prompt 269: nur Handy und Tablet, nicht mehr der Laptop mit Touchscreen
 // Prompt 152: Ist die Anordnung an der Wand offen und hängt dort mindestens ein Teil, zeigt die Kamera alle Teile mit ihren Abständen
 /* Prompt 154: Boxen und Schalen kommen auf eine waagerechte Fläche (Boden der Schublade, Tisch). Ist der Kasten offen, alle
    Boxen darin, dazu ein dünner dunkler Rahmen in den Innenmaßen des Kastens zum Einpassen auf die echte Schublade. */
@@ -16,7 +16,7 @@ const kameraBoden=()=>bereichVon(state.type)==="box";
 const wandansichtAlle=()=>state.page===bereichVon(state.type)&&planAn()&&plan().items.length>0;
 const wandansichtMoeglich=()=>!!(current&&current.model&&!current.netz&&!current.model.beispiel&&grundVon(state.kette)&&["halterung","box"].includes(bereichVon(state.type))&&state.schritt==="anpassen"&&(!planAn()||wandansichtAlle()));
 function wandansichtKnopf(){ const b=$("wandAnsicht"); b.hidden=!(wandansichtGeraet()&&wandansichtMoeglich());
-  if(!b.hidden) b.textContent="Mit der Kamera ansehen";   /* Prompt 159: ein Wort für beide, passend zu „Kamera-Ansicht“ */ }
+  if(!b.hidden) b.querySelector("span").textContent="Mit der Kamera ansehen";   /* Prompt 159: ein Wort für beide, passend zu „Kamera-Ansicht“ */ }
 // Quader als Netz (mm), Dreiecke nach außen gedreht
 function quaderNetz(x0,x1,y0,y1,z0,z1){ const pos=[]; for(let i=0;i<8;i++) pos.push(i&1?x1:x0,i&2?y1:y0,i&4?z1:z0);
   return {pos:new Float32Array(pos),idx:new Uint32Array([0,2,3,0,3,1, 4,5,7,4,7,6, 0,1,5,0,5,4, 2,6,7,2,7,3, 0,4,6,0,6,2, 1,3,7,1,7,5])}; }

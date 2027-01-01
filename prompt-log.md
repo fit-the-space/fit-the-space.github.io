@@ -7514,3 +7514,51 @@ Letzter Feinschliff vor dem Abschluss: Am Handy steht das Wichtige zuerst (260),
 **Betroffene Dateien:** js/operationen/boxen.js, js/ui/anordnung.js, js/ui/eingaben.js, css/style.css, docs/wortliste.md, Versionsnummer 268
 
 **Commit-Nachricht:** Prompt 268: Anzeigen, welche Gruppe und Box man ändert
+
+## Prompt 269 – Knöpfe direkt am Teil statt sieben Knöpfe unter dem Kasten (01.01.2027)
+
+**Prompts:** (der erste mit Bildschirmfoto)
+> Diese vielen Button gefallen mir sowohl auf dem Handy nicht, als auch auf dem Desktop. Auf dem Handy finde ich sie fast noch schlimmer, weil sie da sehr viel Platz nach unten einnehmen und nicht nebeneinander stehen könnten. Hast du da Beispiele, wie man das besser machen könnte?
+
+> Kannst du mir noch zeigen, was passiert, wenn ich auf eine Sache draufklicke?
+
+> Ich persönlich finde B ja auch nicht so schlecht, muss ich ehrlich sagen.
+
+> Da kann ich mir halt auch noch nicht vorstellen, wie das ist, wenn man da draufklickt.
+
+> Ich finde B super. Allerdings habe ich nie verstanden, wie Bearbeiten funktionieren soll. Wird das dann links in der Zeile gezeigt? Oder kannst du mir dazu ein Bild auf dem Handy und auf dem Desktop zeigen?
+
+> Also auf dem Bild oben mit fertig im Handy finde ich das total überladen, unten mit den 3 Button. Was wolltest du mir denn jetzt nochmal zeigen, was anders aussieht? Also was du ja jetzt machst, ist dasselbe wie eben mit diesem, wo wir ja die Zeile reduziert haben, damit es nicht so überladen aussieht. Deshalb sollten wir hier auch etwas Ähnliches machen, denke ich. Zeig mir ruhig mal, was du meinst.
+
+> Also das finde ich nicht gut, dass fertig zu einem anderen Button wird und nachher wieder zum Export. Das sollte nicht so sein. Da muss dann eine andere Lösung für fertig gefunden werden. Die Frage ist, ob man fertig braucht, ob man oben in der Leiste zwichen Kasten und einzelteil hin und her schalte kann und ob das reiche und man fertig gar nicht braucht. Die Lösung für die Buttons mit Kamera und so finde ich aber okay.
+
+> Wir sollten es aber dann auf dem Computer analog machen, also auf dem Desktop meine ich.
+
+> Ja, kannst du gleich machen. Ich habe noch eine Sache. Am Desktop brauchen wir den Button mit der Kamera ansehen ja nicht. Das ist eine Sache, die nur im Handy funktionieren sollte. Oder sehe ich das falsch?
+
+> Wenn das dann am Desktop nur 2 Button werden, dann würde ich wieder zurückgehen zu den alten Schaltern, weil ich die besser finde.
+
+**Varianten:** A eine Leiste unter dem Kasten, B Knöpfe direkt am Teil, C Menü „Mehr“. Zu den Bildern gab es eine kleine Probe zum Anklicken. Claude empfahl zuerst A, Lioba wählte B, mit Wörtern unter den Symbolen.
+
+**Was sich geändert hat:**
+- „Duplizieren“, „Drehen“, „Stapeln“ und „Entfernen“ (am Handy auch „Bearbeiten“) stehen als kleine Leiste mit Symbol und Wort direkt am ausgewählten Teil, im Kasten und an der Wand. Beim Ziehen verschwindet sie. Würde sie die Nummer eines anderen Teils verdecken, steht sie unter der Zeichnung.
+- Unter der Zeichnung bleibt „Teil hinzufügen“. „Alle Teile entfernen“ ist ein kleiner Link unter der Liste der Teile.
+- Handy: „In den Kasten legen“, „Mit der Kamera ansehen“ und „Projekt im Konto speichern“ stehen in einer Zeile mit Symbolen statt untereinander.
+- „Fertig – zurück in den Kasten“ gibt es nicht mehr. Der Umschalter „Einzelteil | Kasten“ oben führt zurück, das Teil bleibt ausgewählt.
+- „Mit der Kamera ansehen“ erscheint nur noch an Handy und Tablet, nicht mehr an Laptops mit Touchscreen.
+
+**Verworfen:** Der grüne Knopf unten sollte beim Bearbeiten „Fertig“ statt „Zum Export“ heißen. Lioba lehnte das ab: Ein Knopf soll nicht seine Bedeutung wechseln. Die Symbolleiste unter der Prüfung war kurz auch am Computer im Entwurf; mit nur zwei Knöpfen gefielen Lioba dort die alten besser.
+
+**Beim Testen gefunden und behoben:** Die Leiste am Teil ragte am schmalen Handy und mit „Auf den Boden“ über den Rand der Zeichnung.
+
+**Geprüft:** In Edge am Computer (1280 × 800, hell und dunkel) und mit simulierten Handys (390 × 844 hell, 320 × 568 dunkel): alle Knöpfe am Teil, Ziehen, voller und flacher Kasten, Wand, Bearbeiten und zurück. Nicht geprüft: ein echtes iPhone.
+
+**Screenshots:** prompt-log-bilder/269-entwuerfe-handy.png, prompt-log-bilder/269-entwuerfe-computer.png, prompt-log-bilder/269-knoepfe-am-teil.png
+
+**Betroffene Dateien:** index.html, css/style.css, js/ui/anordnung.js, js/ui/symbole.js, js/ui/wandansicht.js, js/ui/kette-liste.js, js/ui/schritte.js, docs/wortliste.md, Versionsnummer 269
+
+**Commit-Nachricht:** Prompt 269: Knöpfe direkt am Teil, aufgeräumte Leiste am Handy
+
+### Etappen-Zusammenfassung: Prompts 267–269
+
+Kasten und Boxen sind leichter zu bedienen: Stücke lassen sich auch in mehreren Boxen selbst stapeln (267), links steht, welche Gruppe und Box man ändert (268), und die Knöpfe stehen direkt am Teil statt in vier Zeilen darunter (269).

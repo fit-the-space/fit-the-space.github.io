@@ -187,6 +187,18 @@ function boxenSchalter(){ const n=state.plan.box.items.length, it=boxGewaehlt();
   return w; }
 
 /* ---------- Bedienung ---------- */
+/* Prompt 269: Die Knöpfe für das ausgewählte Teil schweben in der Zeichnung direkt darüber oder darunter (vorher sieben große Knöpfe
+   unter dem Kasten, am Handy vier Zeilen). Beim Ziehen sind sie weg. Würden sie aus der Zeichnung ragen oder die Nummer eines anderen
+   Teils verdecken – die tippt man an –, stehen sie unter der Zeichnung. */
+for(const [id,bild] of [["planEdit","bearbeiten"],["planDup","duplizieren"],["planRot","drehen"],["planStack","stapeln"],["planDel","entfernen"]]) $(id).insertAdjacentHTML("afterbegin",symbol(bild));
+// Dieselbe Art Leiste am Handy unter der Prüfung: In den Kasten legen, Kamera, Konto (am Computer einzelne Knöpfe ohne Symbol)
+for(const [id,bild] of [["toPlan","hinein"],["wandAnsicht","kamera"],["kontoSpeichern","speichern"]]) $(id).insertAdjacentHTML("afterbegin",symbol(bild));
+function amTeilSetzen(){ const b=$("planAmTeil"), svg=$("planSvg"), el=svg.querySelector(".pl-item.sel"); b.hidden=!el||planZieht; b.classList.remove("unten"); if(b.hidden) return;
+  const k=b.parentElement, K=k.getBoundingClientRect(), x0=K.left+k.clientLeft, y0=K.top+k.clientTop, r=el.getBoundingClientRect(), w=b.offsetWidth, h=b.offsetHeight; if(!w) return;
+  const links=Math.max(3,Math.min(r.left-x0+r.width/2-w/2,k.clientWidth-w-6)), nummern=[...svg.querySelectorAll(".pl-nr")].map(t=>t.getBoundingClientRect()).map(t=>[t.left-x0+t.width/2,t.top-y0+t.height/2]);
+  const frei=y=>y>=2&&y+h<=k.clientHeight-4&&!nummern.some(([x,z])=>x>links-10&&x<links+w+10&&z>y-10&&z<y+h+10), oben=[r.top-y0-h-6,r.bottom-y0+6].find(frei);
+  if(oben===undefined){ b.classList.add("unten"); b.style.left=b.style.top=""; } else { b.style.left=links+"px"; b.style.top=oben+"px"; } }
+addEventListener("resize",()=>{ if(!$("plan").hidden) amTeilSetzen(); });
 function selectItem(id){
   const P=plan(); P.sel=id; const it=P.items.find(i=>i.id===id);
   if(it){ state.type=it.type; state.v[it.type]=clone(it.v); bauHolen(it); }
@@ -248,15 +260,13 @@ function wandLeeren(grund){ const P=plan(), A=planArt(); if(!P.items.length) ret
   if(!confirm(grund?`${grund} ${P.items.length===1?"wird":"werden"} ${n} ${A.ort} entfernt. Mit „Rückgängig“ holst du ${P.items.length===1?"es":"sie"} zurück. Weiter?`:`${n[0].toUpperCase()+n.slice(1)} ${A.ort} entfernen und neu anfangen? Die Größe ${A.rand} bleibt. Mit „Rückgängig“ holst du die Teile zurück.`)) return;
   verlaufMerken(true); P.items=[]; P.sel=null; P.edit=null; renderAll(); }
 $("planReset").addEventListener("click",()=>wandLeeren());
-$("planDel").addEventListener("click",()=>{ const P=plan(); P.items=P.items.filter(i=>i.id!==P.sel); P.sel=null; renderAll(); });
+$("planDel").addEventListener("click",()=>{ const P=plan(); P.items=P.items.filter(i=>i.id!==P.sel); P.sel=null; renderAll(); $("planAdd").focus({preventScroll:true}); });
 // Aus der Einzelteil-Ansicht: Teil hinzufügen und gleich zur Wand bzw. in den Kasten wechseln
-$("toPlan").addEventListener("click",()=>{ const P=plan(); P.on=true; planCamera(); $("bed").scrollIntoView({behavior:"smooth",block:"start"});
-  // Nach „Teil bearbeiten“: zurück in die Anordnung, das Teil bleibt ausgewählt
-  if(P.edit!=null){ P.sel=P.edit; P.edit=null; renderAll(); return; }
-  kettenTeileHinzufuegen(); });
+$("toPlan").addEventListener("click",()=>{ const P=plan(); P.on=true; planCamera(); $("bed").scrollIntoView({behavior:"smooth",block:"start"}); kettenTeileHinzufuegen(); });
 $("planEdit").addEventListener("click",()=>{ const P=plan(); if(P.sel==null) return; const id=P.sel; P.edit=id; P.on=false; werkzeug="masse"; planCamera(); selectItem(id); bearbeitenZeigen(); });
 for(const b of document.querySelectorAll("#viewMode button")) b.addEventListener("click",()=>{ const P=plan(), on=b.dataset.mode==="plan"; if(P.on===on) return;
-  P.on=on; if(!on){ P.sel=null; } else if(P.edit!=null){ P.sel=P.edit; P.edit=null; } planCamera(); renderAll(); });
+  // Nach „Bearbeiten“: zurück in die Anordnung, das Teil bleibt ausgewählt. Prompt 269: Das ist jetzt der einzige Rückweg („Fertig“ war doppelt), deshalb springt die Seite zur Ansicht
+  const zurueck=on&&P.edit!=null; P.on=on; if(!on){ P.sel=null; } else if(zurueck){ P.sel=P.edit; P.edit=null; } planCamera(); renderAll(); if(zurueck) $("bed").scrollIntoView({behavior:"smooth",block:"start"}); });
 
 // Blickwinkel: Druckbett im Export von vorne oben, Einzelteil schräg von vorne, Wand von vorne, Kasten von vorne oben
 // Prompt 247: an der Wand Zoom 1, den Ausschnitt mit den Teilen bestimmt showPlan
@@ -279,13 +289,13 @@ function numField(label,val,min,max,on){
 function planLabels(){ const P=plan(), A=planArt();
   // Auf dem Handy steht ein kurzer Name, damit der Umschalter in eine Zeile passt (z. B. „SKÅDIS“ statt „An der SKÅDIS-Platte“)
   const n=P.items.length?` (${P.items.length})`:"";
-  $("planBtn").innerHTML=`<span class="lang"></span><span class="kurz"></span>`; $("planBtn").firstChild.textContent=A.knopf+n; $("planBtn").lastChild.textContent=A.kurz+n; $("toPlan").textContent=P.edit!=null?`Fertig – zurück ${A.ort.startsWith("im")?"in den Kasten":"zur "+A.name}`:A.dazu; }
+  $("planBtn").innerHTML=`<span class="lang"></span><span class="kurz"></span>`; $("planBtn").firstChild.textContent=A.knopf+n; $("planBtn").lastChild.textContent=A.kurz+n; $("toPlan").querySelector("span").textContent=A.dazu; }
 let shownArt=null;
 function renderPlanPanel(){
   const P=plan(), A=planArt(), S=planSize(), an=planAn(); shownArt=A.art;
   for(const b of document.querySelectorAll("#viewMode button")) b.setAttribute("aria-pressed",String((b.dataset.mode==="plan")===P.on));
   { const box=$("planBoxen"), f=fokusMerken(box), w=an&&A.kind!=="wand"?boxenSchalter():null; box.innerHTML=""; box.hidden=!w; if(w) box.appendChild(w); if(f) f(); }   // Prompt 249: am Handy unter der Zeichnung, am Computer steht er links im Bauplan
-  planLabels(); $("plan").hidden=!an; $("toPlan").hidden=an; document.body.classList.toggle("plan-on",an);
+  planLabels(); $("plan").hidden=!an; $("toPlan").hidden=an||P.edit!=null; document.body.classList.toggle("plan-on",an);
   if(an) $("zeigen").hidden=true;   // Beides/Bauteil/Gegenstand gilt nur für das Einzelteil (Prompt 39)
   // Legende der 3D-Vorschau: in der Anordnung ausgewähltes Teil und weitere Teile
   $("legendGhostDot").style.background=an?"var(--placed)":geistFarbe(current&&current.model); $("legendGhostText").textContent=an?"Weitere Teile":geistName(current&&current.model);
@@ -293,7 +303,7 @@ function renderPlanPanel(){
   // Handy: Teil aus der Anordnung in der Einzelteil-Ansicht bearbeiten
   const ed=P.edit!=null&&P.items.find(i=>i.id===P.edit);
   if(!an) $("legendPasst").hidden=true;
-  if(!an){ $("formSel").hidden=!ed; if(ed) $("formSel").textContent=`Du bearbeitest ${state.page==="box"&&boxenGleich()?`alle ${P.items.length} ${boxenGlied(state.kette)?"Gruppen":"Boxen"}`:state.page==="box"?kastenName(ed):`Teil ${P.items.indexOf(ed)+1}`} ${A.ort}. „Fertig“ unter „Laufende Prüfung“ bringt dich zurück.`; return; }   // Prompt 196: eine Überschrift „Speichern“ gibt es nicht
+  if(!an){ $("formSel").hidden=!ed; if(ed) $("formSel").textContent=`Du bearbeitest ${state.page==="box"&&boxenGleich()?`alle ${P.items.length} ${boxenGlied(state.kette)?"Gruppen":"Boxen"}`:state.page==="box"?kastenName(ed):`Teil ${P.items.indexOf(ed)+1}`} ${A.ort}. Zurück geht es oben über „${A.kurz}“.`; return; }   // Prompt 196: eine Überschrift „Speichern“ gibt es nicht
   $("planTitle").textContent=A.name; { const h=$("planMassHinweis"); h.hidden=A.kind==="wand"; h.textContent="Innenmaße, z. B. deiner Schublade"; }   // Prompt 214
   $("planHint").textContent=A.kind==="wand"?WAND_ART[A.art].hint+" "+PLAN_ART.halterung.hint:A.hint; $("planRot").hidden=$("planStack").hidden=A.kind==="wand";
   // Prompt 198: A.hint ist bei der Wand schon der Text der Wandart (stand vorher doppelt), deshalb oben der allgemeine Wand-Hinweis
@@ -383,15 +393,15 @@ function planZeichnenRest({P,A,wand,CW,CH,rects,bad,warn,CH0,nr,L,Z}){
   const it=P.items.find(i=>i.id===P.sel);
   for(const id of ["planDup","planRot","planStack","planEdit","planDel"]) $(id).disabled=!it;
   $("planAdd").textContent=neuAnzahl()>1?`${neuAnzahl()} Teile hinzufügen`:"Teil hinzufügen";
-  $("planReset").disabled=!P.items.length;
+  $("planReset").hidden=!P.items.length;
   const meR=it&&rects.find(r=>r.it===it);
   // Fit the Space: „Stapeln“ bleibt auch ohne Stapelrand anklickbar und erklärt dann, was fehlt (vorher nur ausgegraut)
-  $("planStack").textContent=it&&it.stack?"Auf den Boden":"Stapeln";
+  $("planStack").querySelector("span").textContent=it&&it.stack?"Auf den\nBoden":"Stapeln";
   $("planPos").hidden=!it;
   if(it){ const ins=$("planPos").querySelectorAll("input"); [it.a,it.b].forEach((x,k)=>{ if(document.activeElement!==ins[k]) ins[k].value=Math.round(x); }); ins[1].disabled=A.art==="tuer"; }
   const nichtStapelbar = it&&!wand&&!stapelbar(meR) ? (HALTERUNGEN[it.type].fields.some(f=>f.k==="stack") ? " Zum Stapeln den Zusatz „Stapelrand“ antippen." : "") : "";
   $("planSel").textContent = planMsg ? planMsg : it ? `${wand?`Teil ${nr(it)}`:kastenName(it)} ist ausgewählt. Zum Verschieben ziehen.${nichtStapelbar}` : P.items.length ? `Kein Teil ausgewählt. Gestrichelt: was „${$("planAdd").textContent}“ aus dem Bauplan dort hinlegt. Ein Teil antippen, um es zu verschieben oder zu ändern.` : `Noch leer. Gestrichelt siehst du, wo das Teil aus dem Bauplan hinkäme. Stell im Bauplan ${wand?"eine Halterung":"eine Box"} ein und drück „${$("planAdd").textContent}“. Oder unter „Einzelteil“ das Teil ansehen und dort „${A.dazu}“ drücken.`;
-  planMsg="";
+  planMsg=""; amTeilSetzen();
   const fs=$("formSel"); fs.hidden=false;
   fs.textContent = it ? (!wand&&boxenGleich()?`Du bearbeitest ${P.items.length===2?"beide":`alle ${P.items.length}`} ${boxenGlied(state.kette)?"Gruppen":"Boxen"} ${A.ort}.`:`Du bearbeitest ${wand?`Teil ${nr(it)}`:kastenName(it)} ${A.ort}.`) : `Neues Teil: ${A.ort} gestrichelt zu sehen, bis du „${$("planAdd").textContent}“ drückst.`;
 
