@@ -479,7 +479,7 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
 | `js/operationen/grundformen.js`, `strecken.js`, `gegenstueck.js`, `vereinigen.js` (inkl. Abziehen), `versetzen.js`, `unterteilen.js`, `fase.js` | neu | neu |
 | `js/drucker/vorlagen.js`, `js/ui/drucker.js` | neu (Feld „Drucker“ aus FtS `index.html`/`main.js` geht darin auf) | neu: Vorlagen, Auswahl, eigene Drucker dauerhaft gespeichert |
 | `js/bausteine/bausteine.js` | neu, nutzt FtS-Builder | neu: Box/Schale → `buildBox`, Halter → `HALTERUNGEN.*`, Befestigung → `mountParts`, Beschriftung → `schriftModel`; Wandplatte, Fuß, Deckel/Stapelrand aus Randprofil neu |
-| `js/chat/chat.js`, `js/chat/vermittler.js` | neu | neu |
+| `js/chat/chat.js`, `js/chat/boxen-chat.js`, `js/chat/vermittler.js` | neu | neu |
 | `js/ui/kette-liste.js`, `katalog-auswahl.js`, `eingaben.js`, `pruefung.js`, `export.js`, `symbole.js` | neu (Export-Teil aus FtS `main.js`) | neu |
 | `vermittler/worker.js`, `kern.js`, `wrangler.toml`, `README.md` | neu | neu (Prompt 23): mehrere Anbieter, Klick-Anleitung im README |
 | `js/operationen/uebergang.js` | neu | neu (Prompt 28, F23): Bauteilart `adapter` – Rohr zwischen zwei Querschnitten (Kreis, Rechteck, Langloch), Schräge höchstens 45°; in der Kette ist der Übergang der Grundkörper (`KAT_B` übernimmt Operationen mit `"erzeugt": true`), die Querschnitte A und B sind Eingaben |

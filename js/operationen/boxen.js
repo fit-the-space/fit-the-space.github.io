@@ -52,7 +52,8 @@ function boxenAbgleichen(){
   if(u&&g&&g.b==="box"){ const w=opWerte(u), nx=Math.round(w.nx), ny=Math.round(w.ny);
     if(nx*ny>1&&!boxenGlied(k)){ boxenAn(nx,ny,w.fuge); boxMeldung="Die Box ist unterteilt. Du kannst jetzt jede Box einzeln füllen."; } }
   k.glieder=k.glieder.filter(x=>x.op!=="unterteilen");
-  const x=boxenGlied(k); if(!x) return; x.p={...(x.p||{}),groesse:"eigen"}; const n=boxenZahl(x); if(n<2) return boxenAus();   // z. B. im Chat auf 1 × 1 gestellt
+  const x=boxenGlied(k); if(!x) return; k.glieder=k.glieder.filter(y=>y===x||!SAMMEL_OPS.includes(y.op));   // Prompt 271: kein „Einlegen“ daneben
+  x.p={...(x.p||{}),groesse:"eigen"}; const n=boxenZahl(x); if(n<2) return boxenAus();   // z. B. im Chat auf 1 × 1 gestellt
   groessenOrdnen(x);
   x.p.art=Array.from({length:n},(_,i)=>boxArt(x,i));
   for(const e of gegenstaende(k)) if(boxVon(e)>=n) e.box=n-1; }

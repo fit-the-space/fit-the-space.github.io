@@ -66,6 +66,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Außenmaße der Box** | Überschrift der Maße bei jeder Box, auch mit Fächern (Prompt 194, 255) | – |
 | **Modell ändern** | Weg im Schritt Wunsch und Name des Films dazu (Prompt 194) | STL ändern |
 | **Im Kasten** | Umschalter der Vorschau am Computer; am Handy aus Platzgründen kurz „Kasten“ | – |
+| **Im Kasten ansehen** | Knopf unter der Chat-Antwort am Handy, wenn der Chat mehrere Boxen gebaut hat (Prompt 271) | Zur Anordnung |
 | **Kamera-Ansicht** | in Meldungen; Fenstertitel „An meiner Wand“ bzw. „In meiner Schublade“ | Wandansicht |
 | **im Kasten / an der Wand** | sichtbarer Ort der Teile, je nach Wandart auch „an der SKÅDIS-Platte“, „an der Tür“ („alle 3 Teile im Kasten“) – „Anordnung“ nur intern (Prompt 196) | Anordnung |
 | **Adapter** | Grundkörper und Bauschritt („Adapter · Übergang 15 mm …“); „Übergang“ nur für das schräge Mittelstück zwischen den Steckenden („Länge des Übergangs“) (Prompt 196) | Übergang (als Name des Grundkörpers) |

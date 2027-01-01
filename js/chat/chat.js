@@ -22,14 +22,16 @@ function chatSenden(ort,feld){
   // Verlauf: die letzten Texte vor diesem Wunsch (ohne Ausfall-Hinweise)
   const verlauf=state.chat.filter(m=>!m.ausfall&&!m.limit&&m.text).slice(-KONFIG.verlaufMax).map(m=>({von:m.von,text:m.text}));
   state.chat.push({von:"du",text,ort}); feld.value=""; feldHoehe(feld); chatWartet=true; renderChat(); speichern();
+  // Prompt 271: „Box 2 soll 80 mm lang sein“ macht die App selbst – oder sie wählt die Box aus und fragt dann
+  let frage=text; if(ort==="anpassen"){ let b=null; try{ b=boxBefehl(text); }catch(e){ console.error(e); } if(b&&b.nachricht){ chatWartet=false; antwortEintragen(b.nachricht,ort); return; } if(b&&b.text) frage=b.text; }
   const nr=++chatNr; let stand=null; setTimeout(()=>{ stand=bauStand(); },300);   // erst nach dem laufenden Neuberechnen
-  vermittlerFragen(text,verlauf,ort).then(r=>{
+  vermittlerFragen(frage,verlauf,ort).then(r=>{
     if(nr!==chatNr) return; chatWartet=false;
     // Prompt 179: Im Schritt Anpassen ist der Text eine Änderung am bestehenden Bauplan (siehe ketteAufbauen)
-    if(r.ok&&ort==="anpassen") r.d._aenderung={text,textZahlen:zahlenAus(text),alteZahlen:zahlenAus(verlauf.map(m=>m.text).join(" "))};
+    if(r.ok&&ort==="anpassen") r.d._aenderung={text:frage,textZahlen:zahlenAus(frage),alteZahlen:zahlenAus(verlauf.map(m=>m.text).join(" "))};
     if(r.ok&&stand!==null&&stand!==bauStand()&&(state.kette.glieder.length||state.kette.eingaben.length)){
-      antwortEintragen({von:"app",ort,text:"Du hast inzwischen selbst weitergebaut. Deshalb habe ich meinen Vorschlag noch nicht übernommen. Er würde deinen Bauplan ändern.",wartend:{d:r.d,text},gesprungen:ort==="wunsch"&&state.schritt!=="wunsch"},ort); return; }
-    antwortEintragen(r.ok?antwortVerarbeiten(r.d,ort,text):{von:"app",ort,ausfall:r.art==="ausfall",limit:r.art==="limit",text:r.art==="ausfall"?ausfallText(r.versuche):r.text,versuche:r.versuche},ort);
+      antwortEintragen({von:"app",ort,text:"Du hast inzwischen selbst weitergebaut. Deshalb habe ich meinen Vorschlag noch nicht übernommen. Er würde deinen Bauplan ändern.",wartend:{d:r.d,text:frage},gesprungen:ort==="wunsch"&&state.schritt!=="wunsch"},ort); return; }
+    antwortEintragen(r.ok?antwortVerarbeiten(r.d,ort,frage):{von:"app",ort,ausfall:r.art==="ausfall",limit:r.art==="limit",text:r.art==="ausfall"?ausfallText(r.versuche):r.text,versuche:r.versuche},ort);
   });
 }
 function wartendenUebernehmen(m){ const i=state.chat.indexOf(m); if(chatWartet||i<0||!m.wartend) return; verlaufMerken(true); state.chat.splice(i,1); const n=antwortVerarbeiten(m.wartend.d,m.ort,m.wartend.text); if(m.ort==="wunsch"&&state.schritt!=="wunsch") n.gesprungen=true; antwortEintragen(n,m.ort); }
@@ -56,7 +58,7 @@ function antwortEintragen(m,ort){
    anderes vorschlägt oder schreibt. Platten mit Operation (z. B. Kanal für ein Kabel) bleiben, wie sie sind. */
 function schildVorbereiten(d){
   const kv=d.kette, g=grundVon(state.kette);
-  if(!kv||!kv.glieder.some(x=>x.id==="wandplatte")||kv.glieder.some(x=>KATALOG.operationen[x.id])) return false;
+  if(!kv||!kv.glieder.some(x=>x.id==="wandplatte")||kv.glieder.some(x=>BOX_GRUND.includes(x.id))||kv.glieder.some(x=>KATALOG.operationen[x.id])) return false;
   kv.lage="mass"; kv.eingaben=(kv.eingaben||[]).filter(e=>e.art!=="netz"); d.fehlt=(d.fehlt||[]).filter(f=>f!=="netz"); d.suchbegriff="";
   if(!(g&&g.b==="wandplatte"&&!hatZusatz(state.kette,"beschriftung"))&&!kv.glieder.some(x=>x.id==="beschriftung")) kv.glieder=[...kv.glieder,{id:"beschriftung",werte:[]}];
   return true;
@@ -110,6 +112,7 @@ function wunschAbgleichen(text,erg,sichern,antwort){
   if(ausW.length) erg.abweichungen.push(`${ausW.join(" und ")} ergänzt – stand in deinem Wunsch`);
   if(ausA.length) erg.abweichungen.push(`${ausA.join(" und ")} ergänzt – stand in der Antwort`);
   let n=stueckzahlAusText(t); const k=state.kette;
+  if(boxenGlied(k)&&!/stück|exemplar|gruppe|schachteln/i.test(t)) return geaendert;   // Prompt 271: „3 Boxen nebeneinander“ meint die Boxen der Schachtel, nicht die Stückzahl
   if(!n){ const na=stueckzahlAusText(a); if(na>1&&new RegExp(`(^|\\D)${na}(\\D|$)|\\b${Object.keys(ZAHLWORT).find(w=>ZAHLWORT[w]===na&&w.length>3)||"#"}\\b`,"i").test(t)) n=na; }
   if(n&&(grundVon(k)||netzEingabe(k))&&(n!==(k.anzahl||1)||n!==stueckzahlJetzt())){ vorAenderung(); k.anzahl=n; geaendert=true; erg.anzahlNeu=true; erg.abweichungen.push(`Stückzahl ${n} – steht unter „Ergebnis“`); }
   if(geaendert){ const neu=state.kette.glieder.filter(x=>x.h==="chat"&&dazu.includes((KG(x)||{}).name)).map(x=>x.id); for(const id of neu) chatNeu.add(id); }
@@ -156,12 +159,7 @@ function faecherNachrechnen(text,erg){
 }
 /* Prompt 211: Maße eines Gegenstands aus dem Text lesen: „5 cm breit und 2 cm dick“, „Breite 5 cm, Höhe 18 cm“, „5 x 2 x 18 cm“
    → {B,T,H} in mm für den Köcher (Gegenstand steht aufrecht: Länge = Höhe). Jede Zahl gilt nur einmal. Unter zwei Maßen: null. */
-function gegenstandMasse(t){ t=String(t||""); const m={}, zahl=x=>parseFloat(x.replace(",","."));
-  const Z=[...t.matchAll(/(\d{1,4}(?:[.,]\d+)?)\s*(mm|cm)?(?![\d])/gi)].map(x=>({n:zahl(x[1]),u:(x[2]||"").toLowerCase(),a:x.index,e:x.index+x[0].trimEnd().length}));
-  Z.forEach((z,i)=>{ const u=z.u||(Z.slice(i).find(y=>y.u)||{}).u||(/\bcm\b/i.test(t)?"cm":"mm"); z.mm=Math.round(z.n*(u==="cm"?10:1)*10)/10; });
-  for(const w of t.matchAll(/(breit|dick|tief|lang|läng|hoch|hoh|höh)[a-zäöü]*/gi)){ const art={breit:"b",dick:"d",tief:"d",lang:"l",läng:"l",hoch:"h",hoh:"h",höh:"h"}[w[1].toLowerCase()], ende=w.index+w[0].length;
-    const davor=()=>Z.find(z=>!z.weg&&z.e<=w.index&&/^\s*$/.test(t.slice(z.e,w.index))), danach=()=>Z.find(z=>!z.weg&&z.a>=ende&&/^\s*(?:ist|sind|beträgt|von|etwa|ca\.?|[:=])?\s*(?:etwa|ca\.?)?\s*$/i.test(t.slice(ende,z.a)));
-    const z=/^[A-ZÄÖÜ]/.test(w[0])?danach()||davor():davor()||danach(); if(z&&m[art]==null){ z.weg=true; m[art]=z.mm; } }
+function gegenstandMasse(t){ t=String(t||""); const m=worteMasse(t), zahl=x=>parseFloat(x.replace(",","."));   // worteMasse: boxen-chat.js
   const o={}; if(m.b!=null) o.B=m.b; if(m.d!=null) o.T=m.d; else if(m.l!=null&&m.h!=null) o.T=m.h; if(m.l!=null||m.h!=null) o.H=m.l??m.h;
   if(Object.keys(o).length>=2) return o;
   const drei=masseAusText(t); if(drei){ const [T,B,H]=[...drei].sort((a,b)=>a-b); return {B,T,H}; }
@@ -252,7 +250,7 @@ function adapterSetzen(A,d,erg){ if(!A||erg.abgelehnt||state.type!=="adapter") r
 function antwortVerarbeiten(d,ort,text){
   d.grenzen=(d.grenzen||[]).filter(g=>!GRENZEN_APP_PRUEFT.includes(g.grenze));
   const such=suchwunsch(d,ort); if(such) return such;
-  const vorher=bauplanStand(), hatGlieder=!!((d.kette||{}).glieder||[]).length, halter=halterNachMass(d,ort,text), adapter=adapterVorbereiten(d,text), schublade=schubladeAusText(text);
+  const vorher=bauplanStand(), hatGlieder=!!((d.kette||{}).glieder||[]).length, halter=halterNachMass(d,ort,text), adapter=adapterVorbereiten(d,text), satz=satzVorbereiten(d,ort,text), schublade=satz?null:schubladeAusText(text);
   const schild=schildVorbereiten(d), leer=!((d.kette||{}).glieder||[]).length;
   const erg=vorschlagUebernehmen(d);
   // Bei einem leeren Vorschlag (nur Antwort) hat vorschlagUebernehmen nichts gesichert – dann sichert der Abgleich selbst
@@ -260,11 +258,12 @@ function antwortVerarbeiten(d,ort,text){
   // Prompt 110: Das Sprachmodell rechnet manchmal alle Stücke zusammen und verkleinert dann die Maße („Vier Boxen mit 49 × 49 × 49 mm
   // passen nicht in den Bauraum … auf 49 × 49 × 40 mm begrenzt“). Jedes Stück wird einzeln gedruckt: genannte Maße, die in den
   // Bauraum passen, gelten wie gewünscht; eine Bauraum-Behauptung in der Antwort wird nur stehen gelassen, wenn das Teil wirklich nicht passt.
-  if(!erg.abgelehnt) bauraumNachrechnen(schublade?schublade.rest:text,d,erg);
+  if(!erg.abgelehnt&&!satz) bauraumNachrechnen(schublade?schublade.rest:text,d,erg);
   adapterSetzen(adapter,d,erg);
   if(!erg.abgelehnt) faecherNachrechnen(text,erg);
   halterMasseSetzen(halter,d,erg);
-  if(ort==="anpassen"||BEHAUPTET_RE.test(d.antwort||"")) ehrlichAntworten(d,erg,text,vorher,hatGlieder);
+  if(satz) satzBauen(satz,d,erg,ort);   // Prompt 271: mehrere Boxen in verschiedenen Größen
+  else if(ort==="anpassen"||BEHAUPTET_RE.test(d.antwort||"")) ehrlichAntworten(d,erg,text,vorher,hatGlieder);
   // Prompt 109: Hat die App die Stückzahl selbst gesetzt, das Sprachmodell aber nachgefragt („Möchtest du 4 Boxen …?“): keine Rückfrage stehen lassen
   if(erg.anzahlNeu&&/\?/.test(d.antwort||"")){ const g=grundVon(state.kette), name=g&&KAT_B[g.b]?KAT_B[g.b].name:"Bauteil";
     d.antwort=`Gern: ${ketteAnzahl(state.kette)} × ${name}, alle gleich. Die Stückzahl kannst du unter „Ergebnis“ ändern.`; }
@@ -272,7 +271,7 @@ function antwortVerarbeiten(d,ort,text){
     d.antwort=`Hier ist dein Schild${t&&t!==SCHILD_TEXT?` mit „${t}“`:""}. Text, Größe und Schrift kannst du im Schritt Anpassen ändern.`; }
   if(hatGlieder||ort==="anpassen") schubladeFuellen(schublade,d,erg,ort,text);
   return {von:"app",ort,text:d.antwort,anbieter:d.anbieter,modell:d.modell,grenzen:d.grenzen||[],fehlt:d.fehlt||[],suchbegriff:d.suchbegriff||"",
-    uebernommen:erg.uebernommen,zuGross:erg.uebernommen&&!erg.unveraendert?chatZuGross():"",unveraendert:!!erg.unveraendert,ohneStl:(grundVon(state.kette)||{}).b==="formhalter",abgelehnt:erg.abgelehnt,anzahlNeu:!!erg.anzahlNeu,abweichungen:erg.abweichungen,weggelassen:erg.weggelassen||[],versuche:d.versuche};   // versuche: nur für Test und Protokoll, nicht angezeigt
+    uebernommen:erg.uebernommen,zuGross:erg.uebernommen&&!erg.unveraendert?chatZuGross():"",unveraendert:!!erg.unveraendert,ohneStl:(grundVon(state.kette)||{}).b==="formhalter",abgelehnt:erg.abgelehnt,anzahlNeu:!!erg.anzahlNeu,imKasten:!!erg.imKasten,abweichungen:erg.abweichungen,weggelassen:erg.weggelassen||[],versuche:d.versuche};   // versuche: nur für Test und Protokoll, nicht angezeigt
 }
 
 /* ---------- Vorschlag übernehmen oder ablehnen ---------- */
@@ -370,7 +369,8 @@ function ketteAufbauen(kv,erg,ablehnen,aend){
   if(kv.lage==="gegenstand"&&!netzEingabe(k)) netzRein("gegenstand");
   // Grundkörper zuerst, dann Zusätze und Operationen in der vorgeschlagenen Reihenfolge
   const grund=kv.glieder.filter(g=>KAT_B[g.id]&&KAT_B[g.id].art==="grundkoerper");
-  if(grund.length>1) return ablehnen(KAT_B[grund[1].id].name,"Der Vorschlag hat mehr als einen Grundkörper.","Einen Grundkörper wählen.");
+  // Prompt 271: nicht mehr alles ablehnen – das erste Teil bauen und sagen, was fehlt (verschieden große Boxen: boxen-chat.js)
+  for(const g of grund.splice(1)){ kv.glieder=kv.glieder.filter(y=>y!==g); if(g.id!==grund[0].id) weglassen(erg,KAT_B[g.id].name,"Der Chat baut ein Teil nach dem anderen. Schreib es danach als neuen Wunsch."); }
   // Prompt 75: Ein Netz, das selbst das Bauteil ist, und ein Grundkörper schließen sich aus (bis es „Vereinigen“ gibt).
   // „Modell ändern“: der Grundkörper fällt weg. Sonst wird das Netz zum Gegenstand, der Grundkörper bleibt.
   if(grund.length&&k.eingaben.some(e=>e.art==="netz"&&e.rolle==="modell")){
@@ -384,6 +384,7 @@ function ketteAufbauen(kv,erg,ablehnen,aend){
   // Halte-Art für einen Gegenstand: Die zugehörige Operation (z. B. Mulde am Boden beim Fuß) gehört immer dazu – wie bei der Wahl von Hand
   const H=kv.lage==="gegenstand"&&grund.length?HALTEARTEN.find(h=>h.grund===grund[0].id):null;
   if(H&&H.op&&!kv.glieder.some(g=>g.id===H.op||g.id==="boxen")) kv.glieder=[...kv.glieder,{id:H.op,werte:[]}];
+  if(H) kv.glieder=[...kv.glieder.filter(g=>g.id!=="unterteilen"),...kv.glieder.filter(g=>g.id==="unterteilen")];   // Prompt 271: erst Mulde oder Fach, dann mehrere Boxen daraus
   for(const g of kv.glieder){ if(grund.includes(g)) continue;
     ketteMeldung="";
     if(KAT_B[g.id]) zusatzHinzufuegen(g.id,"chat"); else opHinzufuegen(g.id,"chat");
@@ -473,6 +474,7 @@ function blaseApp(m,wo="wunsch"){
       :m.gesprungen?"✓ In den Bauplan übernommen. Im Schritt Anpassen änderst du Maße und Zusätze."
       :"✓ In den Bauplan übernommen. Mit „Bearbeiten“ änderst du Maße und Zusätze."; b.appendChild(s);
     for(const a of m.abweichungen||[]){ const z=document.createElement("p"); z.className="chat-status"; z.textContent="Abweichung: "+a; b.appendChild(z); } }
+  if(m.imKasten&&m===state.chat[state.chat.length-1]&&!state.plan.box.on){ const z=document.createElement("div"); z.className="chat-weiter"; const n=document.createElement("button"); n.type="button"; n.className="btn small primary"; n.textContent="Im Kasten ansehen"; n.addEventListener("click",()=>{ if(state.schritt!=="anpassen") schrittWechseln("anpassen"); const q=document.querySelector("#viewMode button[data-mode=plan]"); if(q) q.click(); $("bed").scrollIntoView({block:"start"}); }); z.appendChild(n); b.appendChild(z); }
   if(m.zuGross&&!state.kette.glieder.some(x=>x.op==="unterteilen")){ const a=document.createElement("div"); a.className="alert chat-ausfall"; const p=document.createElement("p"); p.textContent="! "+m.zuGross; a.appendChild(p);
     if(/Unterteile/.test(m.zuGross)&&m===state.chat[state.chat.length-1]&&!opMoeglich("unterteilen")){ const n=document.createElement("button"); n.type="button"; n.className="btn small"; n.textContent="Unterteilen"; n.addEventListener("click",()=>{ verlaufMerken(true); opHinzufuegen("unterteilen"); renderChat(); }); a.appendChild(n); }
     b.appendChild(a); }

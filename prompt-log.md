@@ -7588,3 +7588,34 @@ Kasten und Boxen sind leichter zu bedienen: Stücke lassen sich auch in mehreren
 **Betroffene Dateien:** js/operationen/boxen.js, js/operationen/operationen.js, js/ui/vorschau3d.js, js/ui/anordnung.js, css/style.css, docs/wortliste.md, Versionsnummer 270
 
 **Commit-Nachricht:** Prompt 270: Zeigen, was nicht in die Box passt
+
+## Prompt 271 – Chat baut mehrere Boxen in verschiedenen Größen (01.01.2027)
+
+**Prompts:**
+> Eventuell muss der Chat noch an die neuen Funktionen angepasst werden. Kannst du das später überprüfen und noch einmal durchschauen, ob andere Fehler auftreten durch die neuen Funktionen oder beziehungsweise abgeänderten Funktionen?
+
+(Mit Bildschirmfoto: Auf „Ich würde gerne 4 Boxen In unterschiedlicher Größe. Für kleines Material. Erzeugen, die ich dann später in eine Kiste legen kann“ antwortete der Chat „Nicht übernommen · Box – Der Vorschlag hat mehr als einen Grundkörper.“)
+
+> Ja, online stellen
+
+**Ursache:** Die KI schlug für vier Boxen vier Grundkörper vor, ein Bauplan hat aber nur einen. Die App lehnte deshalb alles ab, obwohl der Kasten verschieden große Boxen kann.
+
+**Was sich geändert hat:**
+- Der Chat stellt mehrere Boxen in verschiedenen Größen in den Kasten. Genannte Maße gelten, sonst schlägt die App Größen vor, die zusammen eine Kiste oder Schublade füllen.
+- „Die Kiste ist innen 30 × 20 × 6 cm groß“ verteilt die Boxen neu. „Box 2 soll 90 mm lang sein“ ändert nur diese Box, auch bei mehreren Boxen in einer Schachtel. Beides rechnet die App selbst, ohne KI-Dienst.
+- „3 Figuren, jede in einer eigenen Box“ ergibt drei Boxen, die man einzeln füllt.
+- Schlägt die KI verschiedene Grundkörper vor (Box und Schild), baut die App den ersten und sagt, was fehlt.
+- Am Handy steht unter der Antwort der Knopf „Im Kasten ansehen“.
+- Die Anleitung für die KI (Systemtext des Vermittlers) hat eine Regel und ein Beispiel dafür.
+
+**Beim Durchschauen gefunden und behoben:**
+- „3 Boxen nebeneinander und 2 hintereinander“ stellte zusätzlich die Stückzahl auf 3.
+- Bei mehreren Boxen für Gegenstände blieb manchmal ein überflüssiger Bauschritt „Einlegen“ im Bauplan.
+
+**Geprüft:** In Edge am Computer (1280 × 800) und mit simulierten Handys (390 × 844, 320 × 568), mit nachgestellten Antworten und mit der echten KI; dazu Rückgängig, Neuladen, Export, „Alle gleich“, Stapeln und frühere Tests zu Boxen, Kasten, Konto und Vorschau. Nicht geprüft: ein echtes iPhone, ein echter Druck.
+
+**Screenshots:** prompt-log-bilder/271-chat-handy.png, prompt-log-bilder/271-kasten-handy.png, prompt-log-bilder/271-computer.png
+
+**Betroffene Dateien:** js/chat/boxen-chat.js (neu), js/chat/chat.js, js/operationen/boxen.js, vermittler/kern.js, index.html, docs/wortliste.md, docs/design-und-uebernahme.md, Versionsnummer 271
+
+**Commit-Nachricht:** Prompt 271: Chat baut mehrere Boxen in verschiedenen Größen
