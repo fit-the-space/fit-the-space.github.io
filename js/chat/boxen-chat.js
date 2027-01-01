@@ -35,7 +35,8 @@ function satzVorbereiten(d,ort,text){ const kv=d.kette; if(!kv||!(kv.glieder||[]
   if(alle.length!==B.length||(ort==="anpassen"&&boxenGlied(state.kette))) return null;
   const zusammen=()=>{ const da=new Set(), eins={...B[0],werte:(B[0]||{}).werte||[]}; kv.glieder=kv.glieder.filter(g=>istBox(g)?g===B[0]:!da.has(g.id)&&da.add(g.id)).map(g=>g===B[0]?eins:g); return eins; };
   // Gegenstände, jeder in einer eigenen Box: eine Schachtel mit mehreren Boxen (Prompt 262)
-  if(kv.lage==="gegenstand"){ const jede=/(?:^|[^a-zäöüß])(?:jede[nmrs]?|je|pro)(?![a-zäöüß]).{0,40}(?:eigene[nmrs]?|eine[nr]?|separate[nr]?)\s+(?:[a-zäöüß]+\s+)?box/i.test(text)&&B.length&&!kv.glieder.some(g=>g.id==="unterteilen"), zahl=jede&&new RegExp(`(?:^|[^a-zäöüß\\d.,])${ZAHL_RE}\\s+(?!mm|cm|[x×])(?:[a-zäöüß]+\\s+){0,3}?[a-zäöüß]+[,.:;]?\\s+(?:und\\s+|die\\s+)?(?:jede|je|pro)`,"i").exec(text);
+  if(kv.lage==="gegenstand"){ for(const g of kv.glieder) if(g.id==="unterteilen") for(const w of g.werte||[]) if((w.name==="nx"||w.name==="ny")&&!(w.zahl>0)) w.zahl=1;   // „0 × 3“ vom Sprachmodell heißt 1 × 3
+    const jede=/(?:^|[^a-zäöüß])(?:jede[nmrs]?|je|pro)(?![a-zäöüß]).{0,40}(?:eigene[nmrs]?|eine[nr]?|separate[nr]?)\s+(?:[a-zäöüß]+\s+)?box/i.test(text)&&B.length, zahl=jede&&new RegExp(`(?:^|[^a-zäöüß\\d.,])${ZAHL_RE}\\s+(?!mm|cm|[x×])(?:[a-zäöüß]+\\s+){0,3}?[a-zäöüß]+[,.:;]?\\s+(?:und\\s+|die\\s+)?(?:jede|je|pro)`,"i").exec(text);
     const anz=Math.max(B.length,zahl?zahlVon(zahl[1]):0); if(anz>1){ const n=Math.min(SATZ_MAX,anz); zusammen().werte=[]; let b=1; for(let i=1;i*i<=n;i++) if(n%i===0) b=i; const a=Math.min(BOXEN_MAX,n/b);
       kv.glieder=[...kv.glieder.filter(g=>g.id!=="unterteilen"),{id:"unterteilen",werte:[{name:"nx",zahl:a,text:""},{name:"ny",zahl:b,text:""}]}]; } return null; }
   if(kv.lage==="modell") return null;

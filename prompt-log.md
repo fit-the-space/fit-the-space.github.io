@@ -7618,4 +7618,6 @@ Kasten und Boxen sind leichter zu bedienen: Stücke lassen sich auch in mehreren
 
 **Betroffene Dateien:** js/chat/boxen-chat.js (neu), js/chat/chat.js, js/operationen/boxen.js, vermittler/kern.js, index.html, docs/wortliste.md, docs/design-und-uebernahme.md, Versionsnummer 271
 
-**Commit-Nachricht:** Prompt 271: Chat baut mehrere Boxen in verschiedenen Größen
+**Nach dem Hochladen gefunden und behoben:** Mit der neuen Anleitung schickte die KI für drei Figuren „0 × 3“ Boxen, daraus wurden sechs statt drei. Die App zählt jetzt selbst nach (Versionsnummer 271b).
+
+**Commit-Nachrichten:** „Prompt 271: Chat baut mehrere Boxen in verschiedenen Größen“, „Prompt 271: Anzahl der Boxen je Gegenstand korrigiert“
