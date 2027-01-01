@@ -9,10 +9,13 @@ const NETZE=new Map();
    damit im Verlauf mitwandert. Die aufbereiteten Netze bleiben unter ihrer Nummer im Speicher (NETZ_STAENDE, die letzten
    acht), damit Wiederholen sie zurückbringt. verlaufNetze() stellt nach Rückgängig/Wiederholen den passenden Stand her. */
 const NETZ_STAENDE=new Map(); let netzNr=0;
+/* Prompt 265: Dasselbe Netz kann in zwei Teilen verschieden liegen (Mulde, Fach). Alle Lagen, die noch jemand braucht */
+let NETZ_LAGEN=[];
+const netzStand=e=>{ const k=standSchluessel(e); return NETZ_LAGEN.find(d=>d.nv===e.nv&&d.lageKey===k)||NETZ_STAENDE.get(e.nv); };
 function verlaufNetze(){
   for(const e of state.kette.eingaben){ if(e.art!=="netz") continue; const jetzt=NETZE.get(e.id);
     if(!e.nv){ if(jetzt&&jetzt.nv) NETZE.delete(e.id); continue; }   // in diesem Stand war noch nichts geladen
-    if(!jetzt||jetzt.nv!==e.nv){ const alt=NETZ_STAENDE.get(e.nv); if(alt) NETZE.set(e.id,alt); else NETZE.delete(e.id); } }
+    if(!jetzt||jetzt.nv!==e.nv){ const alt=netzStand(e); if(alt) NETZE.set(e.id,alt); else NETZE.delete(e.id); } }
 }
 /* Lizenzen in einfachen Worten; die Abkürzung steht nur in Klammern dahinter (Creative Commons, siehe Lastenheft Abschnitt 5) */
 const LIZENZEN=[["eigen","Mein eigenes Modell oder Scan"],["cc0","Frei verwendbar (CC0)"],["cc-by","Frei mit Namensnennung (CC BY)"],["cc-by-sa","Namensnennung, gleiche Lizenz weitergeben (CC BY-SA)"],["cc-by-nc","Namensnennung, nicht verkaufen (CC BY-NC)"],["cc-by-nd","Ändern verboten (CC BY-ND)"],["unbekannt","Weiß ich nicht"]];
@@ -99,15 +102,17 @@ function netzHinstellen(e,fest,netz){
      7 Schnitte je Richtung; zeigt keiner einen Innenumriss (Loch in der Schnittfläche), gibt es nichts zu ändern. */
   try{ if(d.einordnung&&!hatInnenraum(netz,bb)){ const nein={ok:false,grund:"Das Modell hat kein Loch und kein Fach mit Wänden ringsum."}; d.einordnung.aussparung=nein; d.einordnung.bohrung=nein; } }catch(err){}
   NETZE.set(e.id,d);
-  if(d.nv){ NETZ_STAENDE.delete(d.nv); NETZ_STAENDE.set(d.nv,d); while(NETZ_STAENDE.size>8) NETZ_STAENDE.delete(NETZ_STAENDE.keys().next().value); }
+  if(d.nv){ NETZ_STAENDE.delete(d.nv); NETZ_STAENDE.set(d.nv,d); const halten=netzGebraucht(); let zuviel=NETZ_STAENDE.size-8; for(const k of [...NETZ_STAENDE.keys()]){ if(zuviel<=0) break; if(!halten.has(k)){ NETZ_STAENDE.delete(k); zuviel--; } }
+    NETZ_LAGEN=NETZ_LAGEN.filter(q=>q.nv!==d.nv||q.lageKey!==d.lageKey).filter(q=>halten.has(q.nv)); NETZ_LAGEN.push(d); }
   // Abstandsfeld im Hintergrund; danach die dünnste Wand (nur, wenn inzwischen nicht neu hingestellt wurde)
-  feldBerechnen(netz,0,true).then(F=>{ if(NETZE.get(e.id)!==d) return; if(fest.silhouette) F.silhouette=fest.silhouette; d.feld=F; d.wand=netzWandstaerke(netz,F); renderAll(); }).catch(err=>{ if(NETZE.get(e.id)!==d) return; d.feldFehler=err.message; renderAll(); });
+  feldBerechnen(netz,0,true).then(F=>{ if(NETZE.get(e.id)!==d&&!d.halten&&!NETZ_LAGEN.includes(d)) return; if(fest.silhouette) F.silhouette=fest.silhouette; d.feld=F; d.wand=netzWandstaerke(netz,F); renderAll(); }).catch(err=>{ if(NETZE.get(e.id)!==d) return; d.feldFehler=err.message; renderAll(); });
   return d;
 }
 // Passt die Lage nicht mehr zur Eingabe (Standfläche gewählt, Fuß dazu oder weg, Rückgängig), neu hinstellen. Aus renderAll.
 function standAbgleichen(){
   for(const e of state.kette.eingaben){ if(e.art!=="netz") continue; if(e.umriss){ umrissAbgleichen(e); continue; } const d=NETZE.get(e.id);
-    if(d&&d.basis&&d.lageKey!==standSchluessel(e)){ const {name,datei,faktor,n0,n,zelle,abweichung,loch,basis,nv}=d; netzHinstellen(e,{name,datei,faktor,n0,n,zelle,abweichung,loch,basis,nv}); } } }
+    if(d&&d.basis&&d.lageKey!==standSchluessel(e)){ const da=e.nv&&netzStand(e); if(da&&da.lageKey===standSchluessel(e)){ NETZE.set(e.id,da); continue; }
+      const {name,datei,faktor,n0,n,zelle,abweichung,loch,basis,nv}=d; netzHinstellen(e,{name,datei,faktor,n0,n,zelle,abweichung,loch,basis,nv}); } } }
 /* Richtung aus der Vorschau (jetzige Lage) in Datei-Koordinaten: R ist eine Drehung, also R⁻¹ = Rᵀ */
 function richtungInDatei(d,v){ const R=d.lage.R||[[1,0,0],[0,1,0],[0,0,1]]; return [0,1,2].map(j=>R[0][j]*v[0]+R[1][j]*v[1]+R[2][j]*v[2]); }
 function standSetzen(e,richtungJetzt){

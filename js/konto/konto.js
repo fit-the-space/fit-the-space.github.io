@@ -232,12 +232,16 @@ function kontoProjekte(){
 function projektName(){ const g=grundVon(state.kette), e=netzEingabe(state.kette); return (g?KAT_B[g.b].name:e&&e.name?e.name.replace(/\.stl$/i,""):"Mein Teil").slice(0,80); }
 const projektPfad=(id,netz)=>`${DB.sitzung.user.id}/${id}_${netz.replace(/[^A-Za-z0-9_-]/g,"")}.stl`;
 async function projektDateienWeg(id,behalten){ const weg=(await dbEigeneDateien()).filter(p=>p.includes("/"+id+"_")&&!behalten.includes(p)); await dbDateienLoeschen("eigene",weg); }
+// Prompt 265: Netze, die nur ein anderes Teil im Kasten oder an der Wand braucht (nicht der aktuelle Bauplan), jedes einmal
+function teilNetze(plan,netze){ const da=new Set(netze.map(e=>e.nv)), aus=[]; for(const it of alleTeile(plan)) for(const e of bauNetze(it.bau)) if(!da.has(e.nv)){ da.add(e.nv); aus.push(e); } return aus; }
 function projektSpeichern(name,id){ if(!name) return; kontoTun("Wird gespeichert …",async()=>{
-  const netze=state.kette.eingaben.filter(e=>e.art==="netz"&&e.name&&!e.umriss), ohne=netze.find(e=>!NETZE.has(e.id));
+  const netze=state.kette.eingaben.filter(e=>e.art==="netz"&&e.name&&!e.umriss), ohne=netze.find(e=>!NETZE.has(e.id)), weitere=teilNetze(state.plan,netze);
   if(ohne) throw new Error(`Die STL „${ohne.name}“ ist nach dem Neuladen nicht mehr da. Lade sie zuerst neu.`);
   const {schritt,kette,page,type,format,farben,last,plan,v}=state, inhalt=clone({version:1,schritt,kette,page,type,format,farben,last,plan,v});
   delete inhalt.kette.chatGrenzen; delete inhalt.kette.chat;   // Texte aus dem Chat bleiben im Browser
-  const laden=async(pid,pfade)=>{ for(const e of netze){ kontoMelden(`„${e.name}“ wird hochgeladen …`); const pf=projektPfad(pid,e.id); await dbDateiSpeichern("eigene",pf,stl(NETZE.get(e.id).basis)); pfade.push(pf); } return pfade; };
+  const laden=async(pid,pfade)=>{ for(const e of netze){ kontoMelden(`„${e.name}“ wird hochgeladen …`); const pf=projektPfad(pid,e.id); await dbDateiSpeichern("eigene",pf,stl(NETZE.get(e.id).basis)); pfade.push(pf); }
+    for(const e of weitere){ const d=NETZ_STAENDE.get(e.nv); if(!d) throw new Error(`Die STL „${e.name}“ ist nach dem Neuladen nicht mehr da. Lade sie zuerst neu.`); kontoMelden(`„${e.name}“ wird hochgeladen …`); const pf=projektPfad(pid,"teil-"+e.nv); await dbDateiSpeichern("eigene",pf,stl(d.basis)); pfade.push(pf); }
+    return pfade; };
   // Vorhandenes Projekt: erst die Dateien, dann die Zeile – bricht es dazwischen ab, bleibt der alte Stand nutzbar
   let p=null;
   if(id&&(await dbLesen("projekte","select=id&id=eq."+id)).length){ const pfade=await laden(id,[]); p=await dbAendern("projekte",id,{name,inhalt}); if(p) await projektDateienWeg(id,pfade); }
@@ -250,10 +254,19 @@ function projektOeffnen(id){ kontoTun("Projekt wird geöffnet …",async()=>{
   // Erst alle Dateien holen, dann das aktuelle Teil ersetzen
   const netze=((p.inhalt.kette||{}).eingaben||[]).filter(e=>e.art==="netz"&&e.name&&!e.umriss), dateien=[];
   for(const e of netze){ kontoMelden(`„${e.name}“ wird geladen …`); dateien.push(await dbDateiLaden("eigene",projektPfad(p.id,e.id))); }
-  verlaufMerken(true);
+  const weitere=teilNetze(p.inhalt.plan,netze), mehr=[]; for(const e of weitere){ kontoMelden(`„${e.name}“ wird geladen …`); mehr.push(await dbDateiLaden("eigene",projektPfad(p.id,"teil-"+e.nv))); }
+  verlaufMerken(true); sicherungLaeuft=true;   // bis alles geladen ist, überschreibt nichts die Teile
+  try{
   for(const q in state.plan) state.plan[q]={...state.plan[q],items:[],sel:null,edit:null,on:false};
   zahlHinweis=null; state.v=clone(DEFAULTS); state.kette=ketteLeer(); state.chat=[]; zustandLesen(p.inhalt); state.projekt={id:p.id}; ketteMeldung=""; netzMeldung=""; eingabeZu.clear();
-  for(let i=0;i<netze.length;i++){ const e=state.kette.eingaben.find(x=>x.id===netze[i].id); if(e) await netzLaden(e,new File([dateien[i]],/\.stl$/i.test(e.name)?e.name:e.name+".stl"),kontoMelden); }
+  // Die Nummern der Netze bleiben die alten: Daran erkennen die Teile im Kasten ihre Gegenstände
+  const datei=(e,x)=>new File([x],/\.stl$/i.test(e.name)?e.name:e.name+".stl"), legen=async(e,x)=>{ const alt=e.nv, d=await netzLaden(e,datei(e,x),kontoMelden); if(alt){ NETZ_STAENDE.delete(d.nv); d.nv=e.nv=alt; NETZ_STAENDE.set(alt,d); netzHalten.add(alt); } netzSichern(d,true); };
+  const plan=state.plan, eigen={kette:state.kette,type:state.type,page:state.page,v:clone(state.v)}; for(const e of alleTeile(plan).flatMap(it=>bauNetze(it.bau))) netzHalten.add(e.nv);
+  { const leer=clone(plan); for(const P of Object.values(leer)) Object.assign(P,{items:[],sel:null,edit:null,on:false}); state.plan=leer; }
+  for(let i=0;i<weitere.length;i++){ state.kette={...ketteLeer(),eingaben:[clone(weitere[i])]}; await legen(state.kette.eingaben[0],mehr[i]); }
+  state.kette=eigen.kette; for(let i=0;i<netze.length;i++){ const e=state.kette.eingaben.find(x=>x.id===netze[i].id); if(e) await legen(e,dateien[i]); }
+  await teileWiederherstellen(plan); Object.assign(state,eigen,{plan}); await netzeWiederherstellen(false);
+  } finally { sicherungLaeuft=false; netzHalten.clear(); }
   if(!schrittErreichbar(state.schritt)) state.schritt="wunsch"; else if(state.schritt==="wunsch") state.schritt="anpassen";
   planCamera(); renderAll(); verlaufMerken(true); $("konto").close(); window.scrollTo({top:0}); }); }
 

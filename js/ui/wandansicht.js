@@ -70,6 +70,7 @@ function bodenGlb(){
     const P=plan(), R=P.items.map(planRect), L=planLayout(R), [CW,CH]=planDims(), r0=3;
     for(const r of R){ const b=r.e.bb, z=L.get(r.it.id).z-b[4], rot=!!r.it.rot;
       const dx=(rot?r.a+b[3]:r.a-b[0])-CW/2, dy=(rot?r.b-b[0]:r.b-b[2])-CH/2;
+      const bild=bildVon(r.it); if(bild){ for(const q of bild.stuecke) teile.push({mesh:netzBewegt(simplifyMesh(q.mesh,0.03),dx+(rot?-q.y:q.x),dy+(rot?q.x:q.y),z,rot),farbe:farbe(null)}); continue; }   // Prompt 265: einzelne Boxen, Mulden, Fächer
       teile.push({mesh:netzBewegt(simplifyMesh(r.e.mesh,0.03),dx,dy,z,rot),farbe:farbe(r.e.textMesh)});
       if(r.e.textMesh) teile.push({mesh:netzBewegt(simplifyMesh(r.e.textMesh,0.03),dx,dy,z,rot),farbe:schrift}); }
     // Rahmen 3 mm breit, 1 mm hoch, direkt außen um die Innenmaße des Kastens

@@ -26,6 +26,21 @@ function werteZeigen(model,rec,st){
 }
 // Prompt 198: Ohne Bauteil keine Zahlen vom vorigen Bauteil stehen lassen
 function werteLeeren(){ for(const id of ["outDim","outG","outDir","outRec"]) $(id).textContent="–"; $("outGInfo").textContent=$("outRecInfo").textContent=""; }
+/* Modell aus Werten und Bauplan (state.kette). Prompt 265: eigene Funktion, weil auch jedes Teil im Kasten so gerechnet wird (bauInfo) */
+function modellAusBauplan(v,ne,nd,vor){
+  const model=build(state.type,v,null,null);
+  // Etappe 3: Operationen der Kette (Einlegen, Mulde, Unterteilen) auf das Modell anwenden
+  const opsInfo=modellOps(model,v,state.kette.glieder,ne,nd,vor);
+  // Geladener Gegenstand statt des Platzhalters von Fill the Space (grau in der Vorschau)
+  if(nd&&ne.rolle==="gegenstand"&&!model.gegenstueck&&!model.ghost.some(g=>g.k==="netz")){ const [x,y,z]=gegenstandLage(model,nd); model.ghost=[{k:"netz",d:nd,x,y,z,z0:z}]; }
+  return {model,opsInfo}; }
+// Etappe 3, Teil 2: Fase unter Überhängen (nur am ersten Teil, z. B. der Box, nicht am Deckel daneben)
+function faseRechnen(model,teile,h){
+  if(!state.kette.glieder.some(x=>x.op==="fase")) return null; let mesh=null;
+  const m0=polygonize(teile[0].f,teile[0].bb,h), r=faseAnwenden(teile[0].f,m0,{...model,bb:teile[0].bb},h);
+  if(r.stellen){ teile[0]={...teile[0],f:r.f}; const rest=teile.slice(1); model.teile=teile; model.f=rest.length?(x,y,z)=>Math.min(r.f(x,y,z),...rest.map(t=>t.f(x,y,z))):r.f;
+    mesh=teile.map(t=>polygonize(t.f,t.bb,h)).reduce((a,m)=>a?netzeVerbinden(a,m):m,null); }
+  return {mesh,info:faseInfo(r)}; }
 function update(){ rechnet=true;
   const ne=netzEingabe(state.kette), nd=netzDaten(ne), ohneGrund=!grundVon(state.kette), leer=ohneGrund&&!nd;
   $("leer").hidden=!leer; $("tag").hidden=leer;
@@ -50,15 +65,11 @@ function update(){ rechnet=true;
   if(moved||rangeLimits(v)!==shownLimits) renderFields();
   // Anordnung: Ist ein Teil ausgewählt, übernimmt es die Werte
   const P=state.plan[state.page], selId=P.on?P.sel:P.edit, sel=(P.on||P.edit!=null)&&P.items.find(i=>i.id===selId);
-  teilUebernehmen(P,sel,v);   // Prompt 213: bei „Alle gleich“ alle Boxen im Kasten
   // Bauteil für einen Gegenstand: Maße aus den Gegenständen (Köcher, Kiste „passend“), Halter kennt seinen Gegenstand
   const vorher=[v.L,v.B,v.H,v.T].join(), autoVor=autoStand(v), vor=gegenstandVorbereiten(v); if(autoStand(v)!==autoVor) verlauf.auto=true;   // Prompt 241
   if([v.L,v.B,v.H,v.T].join()!==vorher) renderFields();   // automatische Maße auch in der Eingaben-Karte zeigen
-  const model=build(state.type,v,null,null);
-  // Etappe 3: Operationen der Kette (Einlegen, Mulde, Unterteilen) auf das Modell anwenden
-  const opsInfo=modellOps(model,v,state.kette.glieder,ne,nd,vor);
-  // Geladener Gegenstand statt des Platzhalters von Fill the Space (grau in der Vorschau)
-  if(nd&&ne.rolle==="gegenstand"&&!model.gegenstueck&&!model.ghost.some(g=>g.k==="netz")){ const [x,y,z]=gegenstandLage(model,nd); model.ghost=[{k:"netz",d:nd,x,y,z,z0:z}]; }
+  teilUebernehmen(P,sel,v);   // Prompt 213: bei „Alle gleich“ alle Boxen im Kasten; Prompt 265: nach den automatischen Maßen, damit das Teil dieselben hat
+  const {model,opsInfo}=modellAusBauplan(v,ne,nd,vor);
   // Nur Schraubenanzahlen anbieten, die auf die Rückwand passen
   if(model.screw){ const av=model.screw.avail, changed=av.join()!==screwAvail.join();
     screwAvail=av; if(v.holes&&model.screw.n&&v.sn!==model.screw.n){ v.sn=model.screw.n; renderFields(); } else if(changed) renderFields(); }
@@ -69,12 +80,7 @@ function update(){ rechnet=true;
   const b=model.bb, h=vorschauRaster(model,v);
   // Teile (z. B. Box und Deckel) einzeln rechnen, sonst wird das Raster durch den Platz dazwischen unnötig grob
   const teile=model.teile||[{f:model.f,bb:b}];
-  let mesh=teile.map(t=>polygonize(t.f,t.bb,h)).reduce((a,m)=>a?netzeVerbinden(a,m):m,null);
-  // Etappe 3, Teil 2: Fase unter Überhängen (nur am ersten Teil, z. B. der Box, nicht am Deckel daneben)
-  if(state.kette.glieder.some(x=>x.op==="fase")){ const m0=polygonize(teile[0].f,teile[0].bb,h), r=faseAnwenden(teile[0].f,m0,{...model,bb:teile[0].bb},h);
-    if(r.stellen){ teile[0]={...teile[0],f:r.f}; const rest=teile.slice(1); model.teile=teile; model.f=rest.length?(x,y,z)=>Math.min(r.f(x,y,z),...rest.map(t=>t.f(x,y,z))):r.f;
-      mesh=teile.map(t=>polygonize(t.f,t.bb,h)).reduce((a,m)=>a?netzeVerbinden(a,m):m,null); }
-    opsInfo.push(...faseInfo(r)); }
+  let mesh=teile.map(t=>polygonize(t.f,t.bb,h)).reduce((a,m)=>a?netzeVerbinden(a,m):m,null); const fase=faseRechnen(model,teile,h); if(fase){ if(fase.mesh) mesh=fase.mesh; opsInfo.push(...fase.info); }
   const st=meshStats(mesh);
   const tx=model.text||model.textPreview, textMesh=tx?polygonize(tx.f,tx.bb,Math.max(0.12,Math.min(0.3,tx.th/30))):null;
   werteZeigen(model,rec,st); if(model.beispiel){ for(const id of ["outDim","outG","outRec"]) $(id).textContent="–"; $("outGInfo").textContent=$("outRecInfo").textContent=""; }   // Beispiel-Tasse: keine Werte vortäuschen

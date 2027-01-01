@@ -7381,3 +7381,40 @@ Letzter Feinschliff vor dem Abschluss: Am Handy steht das Wichtige zuerst (260),
 **Betroffene Dateien:** js/ui/anordnung.js, js/ui/vorschau3d.js, js/operationen/boxen.js, js/operationen/operationen.js, css/style.css, Versionsnummer 264
 
 **Commit-Nachricht:** Prompt 264: Einzelne Boxen mit Inhalt im Kasten zeigen
+
+## Prompt 265 – Jede Schachtel im Kasten behält ihre Boxen und ihren Inhalt (31.12.2026)
+
+**Prompts:** (der zweite mit einem Bildschirmfoto: „Mehrere Boxen“, im Kasten weiter nur ein Block)
+> Kannst du mir mal gerade den Link schicken, bitte?
+
+> Bei mir sieht die Ansicht im Kasten immer noch so aus.
+
+> Obwohl es 4 Teile sind.
+
+> Ja, behebt den anderen Fehler auch noch.
+
+> ja, so online stellen
+
+**Ursache 1 (Bild):** Genau dieser Stand zeigte auf der Online-Seite vier Boxen. Im Browser lief sehr wahrscheinlich noch eine alte Version: Die Startseite durfte bis zu zehn Minuten aus dem Zwischenspeicher kommen, und offene Fenster laden nicht von selbst neu.
+
+**Ursache 2 (der „andere Fehler“ aus Prompt 264):** Ein Teil im Kasten bestand nur aus Bauteilart und Maßen. Boxen, Mulden und Gegenstände standen allein im Bauplan, den sich alle Teile teilten. War eine zweite Schachtel anders groß, wurde die erste leer gezeigt und leer exportiert.
+
+**Was sich geändert hat:**
+- Die App fragt beim Öffnen immer beim Server nach der neuesten Startseite. Ein schon offenes Fenster muss man weiter selbst neu laden.
+- Jedes Teil im Kasten und an der Wand merkt sich seinen eigenen Bauplan. Antippen holt ihn zurück. Zwei Schachteln dürfen verschieden groß, verschieden unterteilt und verschieden gefüllt sein – in der Ansicht, im Export, in der Kamera-Ansicht, nach dem Neuladen und im Konto.
+- Die Gegenstände aller Teile bleiben gespeichert, nicht nur die des ausgewählten.
+
+**Dabei gefundene und behobene Fehler:**
+- „Deckel“ bei einem ausgewählten Teil im Kasten wirkte nicht auf dieses Teil, sondern erzeugte ein zusätzliches Bauteil.
+- Wer mit offenem Kasten „Weiteres Bauteil bauen“ wählte, verlor die gemerkten Bauteile beim Neuladen.
+- „Rückgängig“ konnte hängen bleiben, nachdem ein Gegenstand geladen war, und brauchte bei Änderungen im Kasten zwei Klicks.
+
+**Geprüft:** In Edge am Computer (1280 × 800, hell und dunkel) und mit simulierten Handys (390 × 844 hell, 320 × 568 dunkel). Das Konto wurde mit einer nachgebildeten Datenbank geprüft. Nicht geprüft: das echte Konto, ein echtes iPhone, Änderungen über den echten Chat.
+
+**Gut zu wissen:** Teile aus älteren Projekten, die schon leer im Kasten liegen, bekommen ihren Inhalt nicht von selbst zurück.
+
+**Screenshot:** prompt-log-bilder/265-schachteln-vorher-nachher.png
+
+**Betroffene Dateien:** js/kette/teilbau.js (neu), js/kette/verlauf.js, js/main.js, js/ui/anordnung.js, js/ui/export.js, js/ui/wandansicht.js, js/netz/netze.js, js/netz/sicherung.js, js/konto/konto.js, sw.js, index.html, Versionsnummer 265
+
+**Commit-Nachricht:** Prompt 265: Jede Schachtel im Kasten behält Boxen und Inhalt

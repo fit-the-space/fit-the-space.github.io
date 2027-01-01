@@ -16,15 +16,18 @@ const teilKey=(type,v)=>type+JSON.stringify(Object.keys(v).filter(k=>k[0]!=="_"|
    fertigen Modell aus der Kette gespeichert, also auch mit Operationen wie Mulde oder Unterteilen.
    Besteht ein Teil aus mehreren Stücken (Box und Deckel, unterteilte Box), ist jedes Stück ein Eintrag (modellTeil bzw. netzTeil). */
 function exportTeile(){
-  const gruppen=new Map(), grund=grundVon(state.kette);
+  const gruppen=new Map(), grund=grundVon(state.kette), inKette=!!(grund&&current&&!current.netz), k0=inKette?teilKey(state.type,state.v[state.type]):"", keys=new Set();
+  // Prompt 265: Schlüssel samt Bauschritten; bei Teilen aus dem Kasten aus ihrem eigenen Bauplan
+  const mitOps=(k,b)=>{ const ops=b.glieder.filter(x=>x.op); return k+(ops.length?JSON.stringify(ops.map(x=>x.op==="boxen"?[x.op,x.p,gegenstaende(b).map(e=>[e.name,boxVon(e),e.anzahl||1])]:[x.op,x.p])):""); };
+  if(inKette) keys.add(mitOps(k0,state.kette));
   for(const [seite,ort] of [["box","im Kasten"],["halterung","an der Wand"]]) state.plan[seite].items.forEach((it,i)=>{
-    const k=teilKey(it.type,it.v); let g=gruppen.get(k);
-    if(!g){ g={key:k,basis:k,type:it.type,v:it.v,anzahl:0,ort,nrn:[]}; gruppen.set(k,g); }
+    const k=teilKey(it.type,it.v), gk=inKette&&wieBauplan(it)?"K":teilGleichKey(it); let g=gruppen.get(gk);
+    if(!g){ let key=k; if(gk!=="K"&&it.bau){ key=mitOps(k,it.bau); for(let n=2;keys.has(key);n++) key=mitOps(k,it.bau)+"#"+n; } keys.add(key);
+      g={key,basis:it.bau?gk+k:k,type:it.type,v:it.v,bau:it.bau,anzahl:0,ort,nrn:[]}; gruppen.set(gk,g); }
     g.anzahl++; g.nrn.push(i+1); });
   const geplant=gruppen.size>0;
-  if(grund&&current&&!current.netz){ const k=teilKey(state.type,state.v[state.type]), ops=state.kette.glieder.filter(x=>x.op); let g=gruppen.get(k);
-    if(!g){ g={basis:k,type:state.type,v:state.v[state.type],anzahl:ketteAnzahl(state.kette),nrn:[],neu:geplant}; gruppen.set(k,g); }
-    g.kette=true; g.key=k+(ops.length?JSON.stringify(ops.map(x=>x.op==="boxen"?[x.op,x.p,gegenstaende(state.kette).map(e=>[e.name,boxVon(e),e.anzahl||1])]:[x.op,x.p])):""); }
+  if(inKette){ let g=gruppen.get("K"); if(!g){ g={basis:k0,type:state.type,v:state.v[state.type],anzahl:ketteAnzahl(state.kette),nrn:[],neu:geplant}; gruppen.set("K",g); }
+    g.kette=true; g.key=mitOps(k0,state.kette); }
   const out=[...gruppen.values()].flatMap(g=>{ const m=teilInfo(g).model, T=m.teile||[], ut=m.unterteilt; if(m.beispiel) return []; if(T.length<2) return [g];   // Beispiel ohne geladene STL wird nicht gedruckt
     const mitText=ut?-1:textStueck(m);
     return T.map((t,i)=>({...g,key:g.key+":"+i,modellTeil:t,mitText:i===mitText,stueck:ut?`Stück ${t.nr||i+1} von ${ut.nx*ut.ny}`:"",deckel:ut?!!t.deckel:i>0,
@@ -76,6 +79,7 @@ const teilCache=new Map(), netzCache=new WeakMap();
 function teilInfo(t){
   if(t.info) return t.info;   // gemerktes Bauteil (Prompt 89)
   if(t.kette) return {model:current.model,rec:current.rec};
+  if(t.bau){ const c=bauInfo(t); if(c) return c; }   // Prompt 265: Teil im Kasten mit eigenem Bauplan
   const k=t.basis+JSON.stringify(state.bed); let c=teilCache.get(k);
   if(!c){ if(teilCache.size>80) teilCache.clear(); const model=build(t.type,t.v); c={model,rec:recommend(t.type,t.v,model)}; teilCache.set(k,c); }
   return c;

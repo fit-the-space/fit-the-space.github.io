@@ -4,6 +4,7 @@
    gespeicherten Stand; die neue Version wird im Hintergrund geholt und gilt beim nächsten Öffnen.
    Alle anderen Dateien (Skripte mit ?v=…, Schriften, three.js, Symbole) kommen aus dem Speicher und werden beim ersten
    Laden dort abgelegt. Neue Versionen haben durch ?v=… eine neue Adresse und werden deshalb neu geladen.
+   Prompt 265: „no-cache“ fragt immer beim Server nach; sonst gab der Browser bis zu zehn Minuten lang die alte Seite zurück.
    Prompt 252: Dateien alter Versionen werden danach gelöscht, vorher sammelten sie sich mit jedem Update an. */
 const SPEICHER="fit-the-space-13", WARTEN=2500;   // Anfragen an den Vermittler (anderer Server) werden nie zwischengespeichert
 self.addEventListener("install",e=>{ self.skipWaiting(); e.waitUntil(caches.open(SPEICHER).then(c=>c.addAll(["./","manifest.webmanifest","icons/icon-192.png"]))); });
@@ -28,7 +29,7 @@ self.addEventListener("fetch",e=>{
   const r=e.request; if(r.method!=="GET") return;
   const url=new URL(r.url), seite=r.mode==="navigate";
   if(seite){ if(!/\/(index\.html)?$/.test(url.pathname)) return;   // andere Seiten (Datenschutz) nie als Startseite ablegen
-    const netz=fetch(r), kopie=netz.then(a=>a.ok?a.clone():null);
+    const netz=fetch(r.url,{cache:"no-cache"}), kopie=netz.then(a=>a.ok?a.clone():null);
     e.waitUntil(kopie.then(k=>k&&versionAblegen(k)).catch(()=>{})); e.respondWith(startseite(netz)); return; }
   const erlaubt=url.origin===location.origin||/(cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)$/.test(url.hostname);
   if(!erlaubt) return;

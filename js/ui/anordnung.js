@@ -47,19 +47,22 @@ function planEntry(type,v){
       textMesh:(()=>{ const tx=m.textPlan||m.text||m.textPreview; return tx?polygonize(tx.f,tx.bb,Math.max(0.15,Math.min(0.4,tx.th/20))):null; })()}; planCache.set(k,e); }
   return e;
 }
-/* Prompt 264: Das Teil aus dem Bauplan steht im Kasten so da, wie es wirklich gebaut wird: mehrere Boxen einzeln nebeneinander, mit
-   Mulden, Fächern und Gegenständen. Vorher war es immer ein leerer Block aus Länge, Breite und Höhe. Andere Teile im Kasten kennen nur
-   ihre Maße und bleiben wie bisher. Liefert {stuecke:[{geo,x,y,b,h}], inhalt:[{geo,x,y,z}]} in mm ab der Ecke des Teils, sonst null. */
-let planBildVon=null, planBildWert=null;
-function planBild(){ const m=current&&!current.netz&&current.model; if(m===planBildVon) return planBildWert;
-  if(planBildWert) for(const g of new Set(planBildWert.stuecke.map(s=>s.geo))) g&&g.dispose(); planBildVon=m; planBildWert=null; if(!m||!renderer) return null;
+/* Prompt 264: Eine Box steht im Kasten so da, wie sie wirklich gebaut wird: mehrere Boxen einzeln nebeneinander, mit Mulden, Fächern
+   und Gegenständen. Vorher war es immer ein leerer Block aus Länge, Breite und Höhe. Prompt 265: Das gilt für jedes Teil im Kasten.
+   Liefert {stuecke:[{mesh,geo,x,y,b,h}], inhalt:[{geo,x,y,z}]} in mm ab der Ecke des Teils, sonst null (nur Maße, kein Inhalt). */
+const planBilder=new Map(); let planBilderDa=new Set();
+function planBild(m,v,fertig){ if(!m||!renderer) return null; planBilderDa.add(m); if(planBilder.has(m)) return planBilder.get(m); let bild=null;
   const netze=(G,x,y)=>(G||[]).filter(g=>g.k==="netz").map(g=>{ if(!g.d.geo) g.d.geo=meshGeo(g.d.netz); return {geo:g.d.geo,x:g.x+x,y:g.y+y,z:g.z}; });
   if(m.planStuecke){ const da=new Map();   // gleiche Boxen (z. B. alle leeren) nur einmal rechnen
-    planBildWert={stuecke:m.planStuecke.map(q=>{ let geo=da.get(q.gleich); if(!geo){ const b=q.bb, vol=(b[1]-b[0]+4)*(b[3]-b[2]+4)*(b[5]-b[4]+4); geo=meshGeo(polygonize(q.f,b,Math.max(1,Math.min(Math.cbrt(vol/120000),(state.v[state.type].t||3)*0.8)))); if(q.gleich) da.set(q.gleich,geo); }
-      return {geo,x:q.x,y:q.y,b:m.unterteilt.lx,h:m.unterteilt.ly}; }), inhalt:m.planStuecke.flatMap(q=>netze(q.ghost,q.x,q.y))}; }
-  else if(m.box&&(m.teile||[]).length<2&&(m.ghost||[]).some(g=>g.k==="netz")) planBildWert={stuecke:[{geo:meshGeo(current.mesh),x:0,y:0}],inhalt:netze(m.ghost,0,0)};
-  return planBildWert; }
-const ausBauplan=it=>bereichVon(state.type)==="box"&&it.type===state.type&&teilKey(it.type,it.v)===teilKey(state.type,state.v[state.type]);
+    bild={stuecke:m.planStuecke.map(q=>{ let g=da.get(q.gleich); if(!g){ const b=q.bb, vol=(b[1]-b[0]+4)*(b[3]-b[2]+4)*(b[5]-b[4]+4), mesh=polygonize(q.f,b,Math.max(1,Math.min(Math.cbrt(vol/120000),(v.t||3)*0.8))); g={mesh,geo:meshGeo(mesh)}; if(q.gleich) da.set(q.gleich,g); }
+      return {...g,x:q.x,y:q.y,b:m.unterteilt.lx,h:m.unterteilt.ly}; }), inhalt:m.planStuecke.flatMap(q=>netze(q.ghost,q.x,q.y))}; }
+  else if(m.box&&(m.teile||[]).length<2&&(m.ghost||[]).some(g=>g.k==="netz")){ const x=m.teile?m.teile[0]:m, mesh=fertig||polygonize(x.f,x.bb,vorschauRaster(m,v)); bild={stuecke:[{mesh,geo:meshGeo(mesh),x:0,y:0}],inhalt:netze(m.ghost,0,0)}; }
+  planBilder.set(m,bild); return bild; }
+// Bild des Bauplans bzw. eines Teils im Kasten
+const bildJetzt=()=>bereichVon(state.type)==="box"&&current&&!current.netz?planBild(current.model,state.v[state.type],current.mesh):null;
+function bildVon(it){ if(bereichVon(it.type)!=="box") return null; if(wieBauplan(it)) return bildJetzt(); const c=bauInfo(it); return c?planBild(c.model,it.v):null; }
+// Bilder, die kein Teil mehr braucht, wegwerfen (nach dem Zeichnen)
+function planBilderAufraeumen(){ for(const [m,b] of planBilder) if(!planBilderDa.has(m)){ if(b) for(const g of new Set(b.stuecke.map(s=>s.geo))) g.dispose(); planBilder.delete(m); } planBilderDa=new Set(); }
 // Umriss eines Teils in der Ansicht (Rechteck a, b, w, h in mm)
 function planRect(it){
   const e=planEntry(it.type,it.v), b=e.bb, wand=planArt().kind==="wand";
@@ -139,17 +142,25 @@ function savePlan(){ if(typeof sicherungLaeuft!=="undefined"&&sicherungLaeuft) r
    Box anders ist, steht plan.box.gleich auf false und bleibt so, bis man umschaltet (oder weniger als zwei Boxen da sind).
    Nur im Schritt Anpassen: Ein neuer Wunsch oder Grundkörper und Rückgängig überschreiben nie alle Boxen. */
 let boxenSchritt=null, boxenRuhe=false, boxenOrdnen=false, boxenMsg="";
-const boxenAlleSame=()=>{ const I=state.plan.box.items; return I.every(i=>teilKey(i.type,i.v)===teilKey(I[0].type,I[0].v)); };
+const boxenAlleSame=()=>{ const I=state.plan.box.items; return I.every(i=>teilGleichKey(i)===teilGleichKey(I[0])); };
 const boxenGleich=()=>state.plan.box.items.length>=2&&state.plan.box.gleich!==false&&boxenAlleSame();
 const boxGewaehlt=()=>{ const P=state.plan.box, id=P.on?P.sel:P.edit; return state.page==="box"&&id!=null?P.items.find(i=>i.id===id)||null:null; };
 // Aus main.js bei jedem Neuberechnen: Werte aus dem Bauplan in das ausgewählte Teil – bei „Alle gleich“ in alle Boxen
-function teilUebernehmen(P,sel,v){
-  const B=state.plan.box;
-  if(sel&&sel.type===state.type){
+/* Prompt 265: Mit den Werten geht auch der Bauplan (Boxen, Mulden, Gegenstände) in das Teil. Ist in der Einzelteil-Ansicht nichts
+   ausgewählt und ändert sich nur der Inhalt, bekommen ihn die Teile, die bis eben genau dem Bauplan glichen (z. B. erst in den
+   Kasten gelegt, dann gefüllt). Beim Wiederherstellen bleibt alles, wie es gespeichert ist. */
+let bauplanZuletzt=null;
+function teilUebernehmen(P,sel,v){ if(typeof sicherungLaeuft!=="undefined"&&sicherungLaeuft) return;
+  const B=state.plan.box, bau=bauVon(state.kette), tk=teilKey(state.type,v), bk=bauKey(bau), vorher=bauplanZuletzt; bauplanZuletzt={tk,bk};
+  for(const i of P.items) if(!i.bau&&i.type===state.type&&teilKey(i.type,i.v)===tk) i.bau=clone(bau);
+  if(!sel&&!P.on&&!boxenRuhe&&boxenSchritt==="anpassen"&&state.schritt==="anpassen"&&vorher&&vorher.tk===tk&&vorher.bk!==bk)
+    for(const i of P.items) if(i.type===state.type&&teilKey(i.type,i.v)===tk&&bauKey(i.bau)===vorher.bk) i.bau=clone(bau);
+  // Ein Deckel macht aus der Box eine andere Bauteilart – das ausgewählte Teil bekommt ihn trotzdem (gleicher Grundkörper)
+  if(sel&&(sel.type===state.type||v._grund&&sel.v._grund===v._grund&&bereichVon(sel.type)===state.page)){
     if(P===B&&!boxenRuhe&&boxenSchritt==="anpassen"&&state.schritt==="anpassen"&&boxenGleich()){
       if(sel.v.L!==v.L||sel.v.B!==v.B) boxenOrdnen=true;
-      for(const i of P.items) i.v=clone(v); }
-    else sel.v=clone(v); }
+      for(const i of P.items){ i.type=state.type; i.v=clone(v); i.bau=clone(bau); } }
+    else { sel.type=state.type; sel.v=clone(v); sel.bau=bau; } }
   if(B.items.length<2) delete B.gleich; else if(!boxenAlleSame()) B.gleich=false;
   boxenSchritt=state.schritt; boxenRuhe=false; }
 // Größer gewordene Boxen rücken auseinander: Wer überlappt oder über den Rand ragt, kommt auf den nächsten freien Platz (Stapel gehen mit)
@@ -162,7 +173,7 @@ function boxenAuseinander(){ boxenOrdnen=false; const P=state.plan.box, rects=P.
     fest.push(r); } }
 function boxenWaehlen(art){ const P=state.plan.box, it=boxGewaehlt(); if(!it||(art==="gleich")===boxenGleich()) return;
   verlaufMerken(true); boxenMsg="";
-  if(art==="gleich"){ if(!boxenAlleSame()){ for(const i of P.items) if(i!==it){ i.type=it.type; i.v=clone(it.v); } boxenOrdnen=true;
+  if(art==="gleich"){ if(!boxenAlleSame()){ for(const i of P.items) if(i!==it){ i.type=it.type; i.v=clone(it.v); i.bau=clone(it.bau||bauVon(state.kette)); } boxenOrdnen=true;
       boxenMsg=`Alle ${P.items.length} Boxen sind jetzt wie Teil ${P.items.indexOf(it)+1}. „Rückgängig“ holt die anderen Maße zurück.`; }
     P.gleich=true; }
   else P.gleich=false;
@@ -177,7 +188,7 @@ function boxenSchalter(){ const n=state.plan.box.items.length, it=boxGewaehlt();
 /* ---------- Bedienung ---------- */
 function selectItem(id){
   const P=plan(); P.sel=id; const it=P.items.find(i=>i.id===id);
-  if(it){ state.type=it.type; state.v[it.type]=clone(it.v); }
+  if(it){ state.type=it.type; state.v[it.type]=clone(it.v); bauHolen(it); }
   renderAll();
 }
 function addItem(it){
@@ -187,7 +198,7 @@ function addItem(it){
   const rects=P.items.map(planRect).filter(o=>!o.it.stack), r=planRect({...it,a:0,b:0}), s=placeFree(r,rects);
   // Prompt 198: Kein freier Platz mehr – das Teil kommt trotzdem dazu (zum Verschieben oder Stapeln), aber mit Hinweis
   const auf=rects.filter(o=>hit({...r,a:s.a,b:s.b},o)).map(o=>P.items.indexOf(o.it)+1);
-  it.id=++P.n; it.a=s.a; it.b=s.b; P.items.push(it);
+  it.bau=bauVon(state.kette); it.id=++P.n; it.a=s.a; it.b=s.b; P.items.push(it);
   if(auf.length){ const ort=A.ort[0].toUpperCase()+A.ort.slice(1);
     planMsg=`${ort} ist kein Platz mehr frei. Teil ${P.items.length} liegt deshalb auf Teil ${auf.join(" und ")}. ${A.kind==="wand"?"Die Fläche größer machen, Teile verschieben oder eines entfernen.":"Den Kasten größer machen, Boxen verschieben, stapeln oder eine entfernen."}`; }
   selectItem(it.id);
@@ -197,7 +208,7 @@ function addItem(it){
 /* Prompt 207: Liegt das Teil aus dem Bauplan schon im Kasten (oder an der Wand), zeigt „Stückzahl“ die echte Anzahl gleicher Teile dort.
    Gleich = gleicher Schlüssel wie im Export (teilKey); das ausgewählte Teil zählt immer mit. Plus und Minus legen hinein und nehmen heraus. */
 function gleicheTeile(){ if(!grundVon(state.kette)||bereichVon(state.type)!==state.page) return [];
-  const P=plan(), id=P.on?P.sel:P.edit, k=teilKey(state.type,state.v[state.type]); return P.items.filter(i=>i.type===state.type&&(i.id===id||teilKey(i.type,i.v)===k)); }
+  const P=plan(), id=P.on?P.sel:P.edit; return P.items.filter(i=>i.type===state.type&&(i.id===id||wieBauplan(i))); }
 const stueckzahlJetzt=()=>gleicheTeile().length||ketteAnzahl(state.kette);
 function stueckzahlSetzen(ziel){ const P=plan(), da=gleicheTeile(), rot=da.length?da[da.length-1].rot||0:0, vorher=P.items.length;
   for(let i=da.length;i<ziel;i++){ const n=P.items.length; addItem({type:state.type,v:clone(state.v[state.type]),rot}); if(P.items.length===n) break; }
@@ -342,11 +353,11 @@ function planZeichnenRest({P,A,wand,CW,CH,rects,bad,warn,CH0,nr,L,Z}){
     for(let x=A.raster;x<CW;x+=A.raster) h+=`<line class="pl-grid" x1="${x}" y1="0" x2="${x}" y2="${CH}"/>`;
     for(let y=A.raster;y<CH;y+=A.raster) h+=`<line class="pl-grid" x1="0" y1="${CH-y}" x2="${CW}" y2="${CH-y}"/>`; }
   // Prompt 264: einzelne Boxen in der Ansicht von oben
-  const bild=wand?null:planBild(), stuecke=bild&&bild.stuecke.length>1?bild.stuecke:[], teilen=r=>stuecke.map(q=>{ const [x,y,w,hh]=r.it.rot?[r.w-q.y-q.h,q.x,q.h,q.b]:[q.x,q.y,q.b,q.h];
-    return `<rect class="pl-teil" x="${r.a+x}" y="${CH-r.b-y-hh}" width="${w}" height="${hh}" rx="${Math.min(4,w/4)}"/>`; }).join("")+(stuecke.length?`<circle class="pl-kreis" cx="${r.a+r.w/2}" cy="${CH-r.b-r.h/2}" r="${Math.min(fs0,Math.min(r.w,r.h)*0.6)*0.72}"/>`:"");   // Kreis hinter der Nummer, sonst liefen die Linien durch sie
+  const bilder=new Map(rects.map(r=>[r,wand?null:bildVon(r.it)])), bild=wand?null:bildJetzt(), einzeln=b=>b&&b.stuecke.length>1?b.stuecke:[], teilen=(r,b)=>einzeln(b).map(q=>{ const [x,y,w,hh]=r.it.rot?[r.w-q.y-q.h,q.x,q.h,q.b]:[q.x,q.y,q.b,q.h];
+    return `<rect class="pl-teil" x="${r.a+x}" y="${CH-r.b-y-hh}" width="${w}" height="${hh}" rx="${Math.min(4,w/4)}"/>`; }).join("")+(einzeln(b).length?`<circle class="pl-kreis" cx="${r.a+r.w/2}" cy="${CH-r.b-r.h/2}" r="${Math.min(fs0,Math.min(r.w,r.h)*0.6)*0.72}"/>`:"");   // Kreis hinter der Nummer, sonst liefen die Linien durch sie
   // Von unten nach oben zeichnen; gestapelte Boxen etwas eingerückt, damit die Box darunter sichtbar bleibt
   for(const r of [...rects].sort((x,y)=>Z(x).z-Z(y).z)){ const y=CH-r.b-r.h, fs=Math.min(fs0,Math.min(r.w,r.h)*0.6), up=Z(r).z>0, k=einzug(r,L);
-    h+=`<rect class="pl-item${r.it.id===P.sel?" sel":""}${bad.has(r.it.id)?" bad":""}${up?" up":""}" x="${r.a+k}" y="${y+k}" width="${r.w-2*k}" height="${r.h-2*k}" rx="${Math.min(4,r.w/4)}"/>`+(!up&&ausBauplan(r.it)?teilen(r):"")+
+    h+=`<rect class="pl-item${r.it.id===P.sel?" sel":""}${bad.has(r.it.id)?" bad":""}${up?" up":""}" x="${r.a+k}" y="${y+k}" width="${r.w-2*k}" height="${r.h-2*k}" rx="${Math.min(4,r.w/4)}"/>`+(up?"":teilen(r,bilder.get(r)))+
        `<text class="pl-nr" x="${r.a+r.w/2}" y="${y+r.h/2}" font-size="${fs}">${nr(r.it)}${up?"▲":""}</text>`; }
   // Ohne Auswahl: das Teil aus der Kette gestrichelt dort zeigen, wo „Teil hinzufügen“ es hinlegen würde
   const it0=P.items.find(i=>i.id===P.sel);
@@ -354,7 +365,7 @@ function planZeichnenRest({P,A,wand,CW,CH,rects,bad,warn,CH0,nr,L,Z}){
   if(!it0&&bereichVon(state.type)===state.page&&(!wand||mountOf(state.v[state.type])===A.art)){ const r=planRect({type:state.type,v:state.v[state.type],a:0,b:0,rot:0}), belegt=rects.filter(o=>!o.it.stack);
     // Prompt 108: so viele gestrichelte Teile, wie „Teil hinzufügen“ hineinlegt (Stückzahl)
     for(let i=0;i<neuAnzahl();i++){ const s=placeFree(r,belegt), q={...r,a:s.a,b:s.b}; neue.push(q); belegt.push(q);
-      const y=CH-q.b-q.h; h+=`<rect class="pl-new" x="${q.a}" y="${y}" width="${q.w}" height="${q.h}" rx="${Math.min(4,q.w/4)}"/>${teilen(q)}<text class="pl-nr" x="${q.a+q.w/2}" y="${y+q.h/2}" font-size="${Math.min(fs0,Math.min(q.w,q.h)*0.6)}">+</text>`; } }
+      const y=CH-q.b-q.h; h+=`<rect class="pl-new" x="${q.a}" y="${y}" width="${q.w}" height="${q.h}" rx="${Math.min(4,q.w/4)}"/>${teilen(q,bild)}<text class="pl-nr" x="${q.a+q.w/2}" y="${y+q.h/2}" font-size="${Math.min(fs0,Math.min(q.w,q.h)*0.6)}">+</text>`; } }
   svg.innerHTML=h;
 
   // Liste der Teile: antippen wählt aus
@@ -362,7 +373,7 @@ function planZeichnenRest({P,A,wand,CW,CH,rects,bad,warn,CH0,nr,L,Z}){
   for(const r of rects){ const li=document.createElement("li"), b=document.createElement("button"); b.type="button"; b.setAttribute("aria-pressed",String(r.it.id===P.sel));
     const hz=r.e.bb[5]-r.e.bb[4], tief=r.e.bb[3]-r.e.bb[2];
     const auf=Z(r).rest.map(id=>P.items.findIndex(i=>i.id===id)+1);
-    b.textContent=`${nr(r.it)} · ${stuecke.length&&ausBauplan(r.it)?`${stuecke.length} Boxen`:nameOf(r.it.type,r.it.v)} · `+(wand?`${mm(r.w)} × ${mm(r.h)} mm, ${mm(tief)} mm tief`:`${mm(r.w)} × ${mm(r.h)} × ${mm(hz)} mm`)+(auf.length?` · steht auf Teil ${auf.join(" und ")}`:"");
+    b.textContent=`${nr(r.it)} · ${einzeln(bilder.get(r)).length?`${einzeln(bilder.get(r)).length} Boxen`:nameOf(r.it.type,r.it.v)} · `+(wand?`${mm(r.w)} × ${mm(r.h)} mm, ${mm(tief)} mm tief`:`${mm(r.w)} × ${mm(r.h)} × ${mm(hz)} mm`)+(auf.length?` · steht auf Teil ${auf.join(" und ")}`:"");
     b.addEventListener("click",()=>selectItem(r.it.id===P.sel?null:r.it.id)); li.appendChild(b); ul.appendChild(li); }
   $("legendPasst").hidden=!bad.size||!planAn();   // Prompt 214: was Gelb bedeutet
   if(!planZieht){ const w=$("planWarn"); w.innerHTML=""; for(const t of warn){ const p=document.createElement("p"); p.textContent=t; w.appendChild(p); } }
@@ -386,7 +397,7 @@ function planZeichnenRest({P,A,wand,CW,CH,rects,bad,warn,CH0,nr,L,Z}){
   // 3D: Netze aus dem Zwischenspeicher an ihre Stelle setzen
   const parts=rects.map(r=>{ const b=r.e.bb; if(!r.e.geo&&renderer) r.e.geo=meshGeo(r.e.mesh);
     if(r.e.textMesh&&!r.e.textGeo&&renderer) r.e.textGeo=meshGeo(r.e.textMesh);
-    const p={geo:r.e.geo, textGeo:r.e.textGeo, sel:r.it.id===P.sel, bad:bad.has(r.it.id), depth:b[3], bild:bild&&ausBauplan(r.it)?bild:null};
+    const p={geo:r.e.geo, textGeo:r.e.textGeo, sel:r.it.id===P.sel, bad:bad.has(r.it.id), depth:b[3], bild:bilder.get(r)};
     // Wand: Von vorne gesehen zeigt die x-Achse der Halterungen nach links, deshalb von rechts her einsetzen
     if(wand) Object.assign(p,{x:CW-r.a-r.w-b[0],y:0,z:r.b-b[4]});
     else if(r.it.rot) Object.assign(p,{x:r.a+b[3],y:r.b-b[0],z:Z(r).z-b[4],rot:1});
@@ -395,7 +406,7 @@ function planZeichnenRest({P,A,wand,CW,CH,rects,bad,warn,CH0,nr,L,Z}){
   for(const q of neue){ const b=q.e.bb; if(!q.e.geo&&renderer) q.e.geo=meshGeo(q.e.mesh);
     parts.push(wand?{geo:q.e.geo,ghost:true,x:CW-q.a-q.w-b[0],y:0,z:q.b-b[4]}:{geo:q.e.geo,ghost:true,x:q.a-b[0],y:q.b-b[2],z:-b[4],bild}); }
   const tuerDicke=(P.items.find(i=>mountOf(i.v)==="tuer")||{v:state.v[state.type]}).v.door||19;
-  showPlan({kind:A.kind, art:A.art, W:CW, H:wand?CH:P.H, L:P.L, B:P.B, slots, door:tuerDicke, parts});
+  showPlan({kind:A.kind, art:A.art, W:CW, H:wand?CH:P.H, L:P.L, B:P.B, slots, door:tuerDicke, parts}); planBilderAufraeumen();
 
   // Zwischenspeicher klein halten: Netze, die kein Teil mehr braucht, wegwerfen
   if(planCache.size>40){ const keep=new Set(Object.values(state.plan).flatMap(Q=>Q.items.map(i=>planKey(i.type,i.v))));

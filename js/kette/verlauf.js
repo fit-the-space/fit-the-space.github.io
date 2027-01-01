@@ -4,8 +4,15 @@
    Prompt 196: Auch die Teile im Kasten und an der Wand samt deren Größe gehören zum Stand (Duplizieren, Stapeln, Ziehen,
    „Alle Teile entfernen“, „Neu beginnen“ lassen sich damit zurücknehmen). Die Auswahl gehört nicht dazu. */
 const verlauf={zurueck:[],vor:[],letzter:null,timer:null,auto:false};
-const planStand=()=>{ const B=state.plan.box, W=state.plan.halterung; return {box:{items:B.items,L:B.L,B:B.B,H:B.H,gleich:B.gleich}, wand:{items:W.items,dims:W.dims}}; };
-const schnappschuss=()=>JSON.stringify({kette:state.kette,type:state.type,v:state.v[state.type],plan:planStand()});
+/* Prompt 265: Das ausgewählte Teil (bei „Alle gleich“ alle) bekommt Werte und Bauplan erst beim nächsten Rechnen. Im Stand steht es schon
+   so, sonst wäre jede Änderung im Kasten zwei Schritte. */
+function teileStand(seite){ const P=state.plan[seite], v=state.v[state.type]; if(seite!==state.page||!v) return P.items; const id=P.on?P.sel:P.edit, sel=id!=null&&P.items.find(i=>i.id===id);
+  if(!sel||!(sel.type===state.type||v._grund&&sel.v._grund===v._grund)) return P.items; const alle=seite==="box"&&boxenSchritt==="anpassen"&&state.schritt==="anpassen"&&boxenGleich(), bau=bauVon(state.kette);
+  return P.items.map(i=>i===sel||alle?{...i,type:state.type,v,bau}:i); }
+// Leere Einstellungen je Gegenstand legt die App beim Zeichnen an (e.einlegen = {}) – das ist keine Änderung
+const ohneLeere=(k,w)=>SAMMEL_OPS.includes(k)&&w&&typeof w==="object"&&!Object.keys(w).length?undefined:w;
+const planStand=()=>{ const B=state.plan.box, W=state.plan.halterung; return {box:{items:teileStand("box"),L:B.L,B:B.B,H:B.H,gleich:B.gleich}, wand:{items:teileStand("halterung"),dims:W.dims}}; };
+const schnappschuss=()=>JSON.stringify({kette:state.kette,type:state.type,v:state.v[state.type],plan:planStand()},ohneLeere);
 // Prompt 215: „Neu bauen“ nur aufklappen ändert am leeren Bauplan bloß den Weg (lage) – das ist kein Schritt für „Rückgängig“
 function nurAufgeklappt(a,b){ if(!a) return false; const A=JSON.parse(a), B=JSON.parse(b); if(B.kette.eingaben.length||B.kette.glieder.length) return false;
   A.kette.lage=B.kette.lage=null; return JSON.stringify(A)===JSON.stringify(B); }
@@ -34,6 +41,8 @@ function verlaufLaden(s){
     for(const P of [B,W]){ const n=Math.max(0,...P.items.map(i=>Math.max(i.id||0,i.so||0))); if(!(P.n>=n)) P.n=n;
       if(!P.items.some(i=>i.id===P.sel)) P.sel=null; if(!P.items.some(i=>i.id===P.edit)) P.edit=null; } }
   verlauf.letzter=s; verlauf.auto=false; ketteMeldung=""; ketteHinweis=""; boxMeldung=""; boxenRuhe=true;   // Prompt 213: der geholte Stand gilt, nicht auf alle Boxen übertragen
+  // Prompt 265: Der geholte Bauplan gehört vielleicht zu einem anderen Teil als dem ausgewählten – dann dieses auswählen, sonst überschriebe er das falsche
+  { const P=state.plan[state.page]; for(const f of ["sel","edit"]) if(P[f]!=null){ const i=P.items.find(i=>i.id===P[f]); if(i&&!wieBauplan(i)){ const n=P.items.find(wieBauplan); P[f]=n?n.id:null; } } }
   if(typeof verlaufNetze==="function") verlaufNetze();   // Prompt 139: geladenes Netz passend zum Stand
   // Prompt 76: Geändert wird nur in Wunsch und Anpassen. Aus dem Export (oder wenn Anpassen nicht mehr erreichbar ist)
   // führt Rückgängig dorthin zurück, wo man die Änderung sieht und weiterarbeiten kann.
