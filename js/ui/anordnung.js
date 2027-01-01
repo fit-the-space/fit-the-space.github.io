@@ -179,7 +179,8 @@ function boxenWaehlen(art){ const P=state.plan.box, it=boxGewaehlt(); if(!it||(a
   else P.gleich=false;
   renderAll(); boxenMsg=""; verlaufMerken(); }
 function boxenSchalter(){ const n=state.plan.box.items.length, it=boxGewaehlt(); if(!it||n<2) return null;
-  const w=segment("Boxen im Kasten",[["gleich","Alle gleich"],["versch","Unterschiedlich"]],boxenGleich()?"gleich":"versch",boxenWaehlen,
+  const w=segment(boxenGlied(state.kette)?"Gruppen im Kasten":"Boxen im Kasten",[["gleich","Alle gleich"],["versch","Unterschiedlich"]],boxenGleich()?"gleich":"versch",boxenWaehlen,
+    boxenGlied(state.kette)?"Die Boxen mit derselben Nummer im Kasten sind eine Gruppe. Alle gleich: Eine Änderung gilt für alle Gruppen. Unterschiedlich: Sie gilt nur für die Gruppe, die du im Kasten antippst. Wechselst du zurück zu „Alle gleich“, werden alle wie die ausgewählte.":
     "Alle gleich: Eine Änderung gilt für alle Boxen im Kasten. Unterschiedlich: Sie gilt nur für die ausgewählte Box, so bekommt jede ihre eigene Höhe oder Beschriftung. Wechselst du zurück zu „Alle gleich“, werden alle wie die ausgewählte Box.");
   w.dataset.anker="boxen"; w.classList.add("boxen-schalter");
   if(boxenMsg){ const p=document.createElement("p"); p.className="selnote"; p.setAttribute("role","status"); p.textContent=boxenMsg; w.appendChild(p); }
@@ -292,7 +293,7 @@ function renderPlanPanel(){
   // Handy: Teil aus der Anordnung in der Einzelteil-Ansicht bearbeiten
   const ed=P.edit!=null&&P.items.find(i=>i.id===P.edit);
   if(!an) $("legendPasst").hidden=true;
-  if(!an){ $("formSel").hidden=!ed; if(ed) $("formSel").textContent=`Du bearbeitest ${state.page==="box"&&boxenGleich()?`alle ${P.items.length} Boxen`:`Teil ${P.items.indexOf(ed)+1}`} ${A.ort}. „Fertig“ unter „Laufende Prüfung“ bringt dich zurück.`; return; }   // Prompt 196: eine Überschrift „Speichern“ gibt es nicht
+  if(!an){ $("formSel").hidden=!ed; if(ed) $("formSel").textContent=`Du bearbeitest ${state.page==="box"&&boxenGleich()?`alle ${P.items.length} ${boxenGlied(state.kette)?"Gruppen":"Boxen"}`:state.page==="box"?kastenName(ed):`Teil ${P.items.indexOf(ed)+1}`} ${A.ort}. „Fertig“ unter „Laufende Prüfung“ bringt dich zurück.`; return; }   // Prompt 196: eine Überschrift „Speichern“ gibt es nicht
   $("planTitle").textContent=A.name; { const h=$("planMassHinweis"); h.hidden=A.kind==="wand"; h.textContent="Innenmaße, z. B. deiner Schublade"; }   // Prompt 214
   $("planHint").textContent=A.kind==="wand"?WAND_ART[A.art].hint+" "+PLAN_ART.halterung.hint:A.hint; $("planRot").hidden=$("planStack").hidden=A.kind==="wand";
   // Prompt 198: A.hint ist bei der Wand schon der Text der Wandart (stand vorher doppelt), deshalb oben der allgemeine Wand-Hinweis
@@ -389,10 +390,10 @@ function planZeichnenRest({P,A,wand,CW,CH,rects,bad,warn,CH0,nr,L,Z}){
   $("planPos").hidden=!it;
   if(it){ const ins=$("planPos").querySelectorAll("input"); [it.a,it.b].forEach((x,k)=>{ if(document.activeElement!==ins[k]) ins[k].value=Math.round(x); }); ins[1].disabled=A.art==="tuer"; }
   const nichtStapelbar = it&&!wand&&!stapelbar(meR) ? (HALTERUNGEN[it.type].fields.some(f=>f.k==="stack") ? " Zum Stapeln den Zusatz „Stapelrand“ antippen." : "") : "";
-  $("planSel").textContent = planMsg ? planMsg : it ? `Teil ${nr(it)} ist ausgewählt. Zum Verschieben ziehen.${nichtStapelbar}` : P.items.length ? `Kein Teil ausgewählt. Gestrichelt: was „${$("planAdd").textContent}“ aus dem Bauplan dort hinlegt. Ein Teil antippen, um es zu verschieben oder zu ändern.` : `Noch leer. Gestrichelt siehst du, wo das Teil aus dem Bauplan hinkäme. Stell im Bauplan ${wand?"eine Halterung":"eine Box"} ein und drück „${$("planAdd").textContent}“. Oder unter „Einzelteil“ das Teil ansehen und dort „${A.dazu}“ drücken.`;
+  $("planSel").textContent = planMsg ? planMsg : it ? `${wand?`Teil ${nr(it)}`:kastenName(it)} ist ausgewählt. Zum Verschieben ziehen.${nichtStapelbar}` : P.items.length ? `Kein Teil ausgewählt. Gestrichelt: was „${$("planAdd").textContent}“ aus dem Bauplan dort hinlegt. Ein Teil antippen, um es zu verschieben oder zu ändern.` : `Noch leer. Gestrichelt siehst du, wo das Teil aus dem Bauplan hinkäme. Stell im Bauplan ${wand?"eine Halterung":"eine Box"} ein und drück „${$("planAdd").textContent}“. Oder unter „Einzelteil“ das Teil ansehen und dort „${A.dazu}“ drücken.`;
   planMsg="";
   const fs=$("formSel"); fs.hidden=false;
-  fs.textContent = it ? (!wand&&boxenGleich()?`Du bearbeitest ${P.items.length===2?"beide":`alle ${P.items.length}`} Boxen ${A.ort}.`:`Du bearbeitest Teil ${nr(it)} ${A.ort}.`) : `Neues Teil: ${A.ort} gestrichelt zu sehen, bis du „${$("planAdd").textContent}“ drückst.`;
+  fs.textContent = it ? (!wand&&boxenGleich()?`Du bearbeitest ${P.items.length===2?"beide":`alle ${P.items.length}`} ${boxenGlied(state.kette)?"Gruppen":"Boxen"} ${A.ort}.`:`Du bearbeitest ${wand?`Teil ${nr(it)}`:kastenName(it)} ${A.ort}.`) : `Neues Teil: ${A.ort} gestrichelt zu sehen, bis du „${$("planAdd").textContent}“ drückst.`;
 
   // 3D: Netze aus dem Zwischenspeicher an ihre Stelle setzen
   const parts=rects.map(r=>{ const b=r.e.bb; if(!r.e.geo&&renderer) r.e.geo=meshGeo(r.e.mesh);

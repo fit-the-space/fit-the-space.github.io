@@ -7480,3 +7480,37 @@ Letzter Feinschliff vor dem Abschluss: Am Handy steht das Wichtige zuerst (260),
 **Betroffene Dateien:** js/operationen/boxen.js, js/operationen/operationen.js, js/ui/eingaben.js, js/ui/kette-liste.js, css/style.css, docs/wortliste.md, Versionsnummer 267
 
 **Commit-Nachricht:** Prompt 267: Stücke in Boxen selbst stapeln, kein Sprung am Handy
+
+## Prompt 268 – Links steht, welche Gruppe und welche Box man ändert (01.01.2027)
+
+**Prompts:** (die ersten beiden mit Bildschirmfotos)
+> In dieser Ansicht wird ja die Box-Darstellung gezeigt. Auf der linken Seite sieht man, wie man die Boxen verändern kann, was sehr gut funktioniert. Allerdings kann man natürlich immer nur alle Boxen zusammen verändern. In der Box selber ist die Box ja nummeriert mit 1 und 2 und ich kann sie sogar anklicken. Ich frage mich halt, könnte man nicht klicken auf 2, sieht dann in dem linken Feld, dass jetzt Box 2 angewählt ist oder die Box mit der Nummer 2, die 4 Boxen mit der Nummer 2 und kann die dann separat verändern. Und wenn man dann 1 anwählt, verändert man 1. Oder funktioniert das in der Logik der App so nicht?
+
+> Bevor du jetzt einen Entwurf baust, kann ich als erstes mal sagen, dass mir auffällt, dass da über Länge und Breite der Boxen immer Box 1 steht, egal welche Box ich anwähle. Auch wenn ich jetzt oben den richtigen Klick mache, dass nicht alle gleich sind, bleibt trotzdem, egal ob ich die Variante 1 oder 2 der Boxen anwähle, immer Box 1 da stehen. Trotzdem kann ich die Maße für Box 2 verändern, wenn ich es angeklickt habe, aber es steht trotzdem Box 1 da.
+
+> Was meinst du mit Teil 2 Box 1? Was soll Teil 2 sein?
+
+> Für mich ist der Name nicht verwirrend, sondern die Anzahl. Wenn ich jetzt eine Anzahl von zum Beispiel 4 Boxen in dem Fall habe und benenne es mit einem Wort  teil, ist das für mich nur ein Teil. Bei Schachtel wäre es in dem Fall genau dasselbe. Ich hätte eher sowas wie Baugruppe gesagt, aber das finde ich jetzt hier auch nicht so passend. Irgendwas mit Gruppe und ein Wort davor.
+
+> Ich glaube, ich würde nur Gruppe 2 schreiben.
+
+> a
+
+**Ursache:** Getrennt ändern ging schon, mit dem Schalter „Unterschiedlich“ ganz oben links. Der war beim Arbeiten an den Boxen aus dem Bild gescrollt. Außerdem gab es zwei Nummern (im Kasten und im Plan der Boxen), links stand aber nur die zweite.
+
+**Entscheidung:** Der erste Entwurf hieß „Teil 2 · Box 1“ und war unverständlich, weil „Teil“ wie ein einziges Ding klingt. Nach „Schachtel“ (vorgeschlagen, abgelehnt) und „Boxengruppe“ (Entwurf) wählte Lioba „Gruppe 2“. „a“ war die Antwort „Ja, online stellen“.
+
+**Was sich geändert hat:**
+- Über Länge und Breite steht „Gruppe 2 · Box 1“, bei den Maßen „Maße · Gruppe 2“. Bei „Alle gleich“ steht „Alle Gruppen“. Liegt nur eine Gruppe im Kasten, steht wie bisher nur „Box 1“.
+- Der Schalter „Alle gleich / Unterschiedlich“ steht bei mehreren Boxen in der Karte „Boxen“ und heißt dort „Gruppen im Kasten“. Darunter: „Du änderst: Gruppe 2“.
+- Auch die Hinweise unter dem Kasten und beim Bearbeiten sagen „Gruppe 2“. Einzelne Boxen im Kasten heißen weiter „Teil“.
+
+**Beim Bauen gefunden und behoben:** Eine neue Funktion hatte denselben Namen wie eine vorhandene, der Entwurf lief zuerst nicht.
+
+**Geprüft:** In Edge am Computer (1280 × 800 hell) und mit simulierten Handys (390 × 844 hell, 320 × 568 dunkel): Gruppen anklicken, getrennt ändern, Box wechseln, Auswahl aufheben; frühere Tests zu Kasten, Konto (nachgebildet) und Neuladen. Nicht geprüft: ein echtes iPhone.
+
+**Screenshot:** prompt-log-bilder/268-gruppe-und-box.png
+
+**Betroffene Dateien:** js/operationen/boxen.js, js/ui/anordnung.js, js/ui/eingaben.js, css/style.css, docs/wortliste.md, Versionsnummer 268
+
+**Commit-Nachricht:** Prompt 268: Anzeigen, welche Gruppe und Box man ändert

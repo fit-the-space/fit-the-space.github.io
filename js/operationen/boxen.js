@@ -203,11 +203,16 @@ function boxMassFelder(c,x,M,i){ const n=document.createElement("div"); n.classN
     const f=numField(name,Math.round(M.box[i][seite]*10)/10,M.min,Math.max(M.min,max),mm=>{ boxMassSetzen(x,i,seite,mm); boxMeldung=""; const h=document.querySelector(".box-meldung"); if(h) h.remove(); schedule(); }), e=f.querySelector("input"); e.id=`box-mass-${seite}`; e.step="any"; e.disabled=zahl<2||max<=M.min; n.appendChild(f); }
   const p=document.createElement("p"); p.className="hint box-hinweis"; p.textContent=boxMassHinweis(x,M,i); c.append(n,p);
   const q=document.createElement("button"); q.type="button"; q.className="btn small box-gleich"; q.textContent="Alle gleich groß"; q.hidden=!x.p.groessen; q.addEventListener("click",()=>{ verlaufMerken(true); delete x.p.groessen; x.h="du"; boxMeldung=""; renderAll(); verlaufMerken(true); }); c.appendChild(q); }
+/* Prompt 268: Zwei Nummern auseinanderhalten – Gruppe 2 steht im Kasten, Box 1 ist eine ihrer Boxen. Ab zwei Teilen im Kasten
+   steht deshalb immer dabei, was man ändert. "" = es gibt nichts zu unterscheiden. */
+const kastenName=it=>`${it.bau&&it.bau.glieder.some(x=>x.op==="boxen")?"Gruppe":"Teil"} ${state.plan.box.items.indexOf(it)+1}`;
+function teilWort(){ const I=state.plan.box.items, it=boxGewaehlt(); return !it||I.length<2?"":boxenGleich()?"Alle Gruppen":`Gruppe ${I.indexOf(it)+1}`; }
 function boxenKarte(karte){
   const k=state.kette, x=boxenGlied(k), w=opWerte(x), nx=Math.round(w.nx), ny=Math.round(w.ny), aktiv=boxAktiv(), G=boxInhalt(k,aktiv), M=boxenMasse(x,state.v[state.type]);
   const c=document.createElement("div"); c.className="eingabe-karte boxen-karte"; c.dataset.anker="boxenplan";
   const h=document.createElement("div"); h.className="karte-kopf"; h.innerHTML=symbol("unterteilen"); const b=document.createElement("b"); b.textContent="Boxen"; const je=document.createElement("small"); je.className="box-mass"; je.textContent=boxMassText(M); h.append(b,je);
   c.append(...mitInfo(h,"Boxen","Der Plan zeigt die Boxen von oben: Die untere Reihe ist vorne. Tippe eine Box an, dann siehst du darunter ihre Größe und ihren Inhalt. Die Länge änderst du für jede Box einzeln, die Breite gilt für die ganze Reihe. Die Schachtel bleibt gleich groß, die anderen Boxen gleichen den Unterschied aus. Höhe, Wandstärke und Rundung gelten für alle Boxen."));
+  const teil=teilWort(), bs=boxenSchalter(); if(bs){ const p=document.createElement("p"); p.className="hint box-teil"; p.setAttribute("role","status"); const t=document.createElement("b"); t.textContent=teil; p.append("Du änderst: ",t); bs.appendChild(p); c.appendChild(bs); }
   const zahl=document.createElement("div"); zahl.className="box-zahl";
   for(const [achse,text,wert] of [["nx","Nebeneinander",nx],["ny","Hintereinander",ny]]){ const z=document.createElement("div"); z.className="box-zaehler"; z.setAttribute("role","group"); z.setAttribute("aria-label",`Boxen ${text.toLowerCase()}`);
     const l=document.createElement("span"); l.className="seg-label"; l.textContent=text; const o=document.createElement("output"); o.textContent=wert; o.setAttribute("aria-live","polite");
@@ -219,7 +224,7 @@ function boxenKarte(karte){
     q.addEventListener("click",()=>{ boxWahl=i; boxMeldung=""; if(gegenstaende(k).some(e=>e.id===k.wahl)) k.wahl=klappWahl=null; renderKette(); }); plan.lastChild.appendChild(q); }
   boxPlanMasse(plan,M); c.appendChild(plan);
   if(boxMeldung){ const p=document.createElement("p"); p.className="hint box-meldung"; p.setAttribute("role","status"); p.textContent=boxMeldung; c.appendChild(p); }
-  gegenstandTitel(c,`Box ${aktiv+1}`); boxMassFelder(c,x,M,aktiv);
+  gegenstandTitel(c,`${teil?teil+" · ":""}Box ${aktiv+1}`); boxMassFelder(c,x,M,aktiv);
   if(G.length){ const s=segment(G.length>1||dingZahl(G[0])>1?"Wie liegen die Gegenstände darin?":"Wie liegt der Gegenstand darin?",[["einlegen","In einer Mulde"],["fach","Lose im Fach"]],boxArt(x,aktiv),val=>{ x.p.art[aktiv]=val; x.h="du"; renderAll(); },
       "In einer Mulde: Die Box wird aufgefüllt, jedes Stück liegt passgenau in seiner Mulde. Lose im Fach: eine leere Box, jede Sorte bekommt ein eigenes Fach. Das gilt nur für diese Box."); s.dataset.anker="kisteart"; c.appendChild(s); }
   for(const e of G) c.appendChild(karte(e));

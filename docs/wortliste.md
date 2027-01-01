@@ -26,6 +26,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Nebeneinander · Hintereinander** | Zähler für die Anzahl der Boxen im Plan (Prompt 262) | Spalten, Reihen |
 | **Länge · Breite (einer Box)** | Felder unter dem Plan für die angetippte Box; die Breite gilt für die ganze **Reihe** (Boxen nebeneinander) (Prompt 266) | Größe X/Y, Spalte |
 | **Alle gleich groß** | Knopf darunter: alle Boxen der Schachtel wieder gleich lang und breit (Prompt 266) | Zurücksetzen |
+| **Gruppe 1, Gruppe 2 …** | mehrere Boxen, die zusammen als ein Teil im Kasten stehen; die Nummer ist die im Kasten. Ab zwei Teilen im Kasten steht links „Du änderst: Gruppe 2“ und „Gruppe 2 · Box 1“, bei „Alle gleich“ „Alle Gruppen“ (Prompt 268) | Teil 2, Schachtel 2, Baugruppe, Boxengruppe |
 | **Mehrere Stücke: Automatisch · Übereinander · Nebeneinander · Beides** | wie mehrere gleiche Gegenstände lose im Fach liegen; „Automatisch“ gibt es nur bei mehreren Boxen: Die App verteilt die Stücke nach Platz (Prompt 144, 267) | Verteilung, Anordnung |
 | **Schachtel** | die Verpackung, in die mehrere Boxen gestellt werden, z. B. die eines Spiels: „Maße · Schachtel“ (Prompt 262) | für das gedruckte Teil |
 | **Zusatz** | was zum Grundkörper dazukommt: Deckel, Stapelrand, Befestigung, Beschriftung; Knöpfe bei „Maße“; mit Gegenstand oder ohne Maße-Karte unter „+ Bauschritt hinzufügen“ (Prompt 206, 234) | Baustein |
@@ -68,7 +69,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **im Kasten / an der Wand** | sichtbarer Ort der Teile, je nach Wandart auch „an der SKÅDIS-Platte“, „an der Tür“ („alle 3 Teile im Kasten“) – „Anordnung“ nur intern (Prompt 196) | Anordnung |
 | **Adapter** | Grundkörper und Bauschritt („Adapter · Übergang 15 mm …“); „Übergang“ nur für das schräge Mittelstück zwischen den Steckenden („Länge des Übergangs“) (Prompt 196) | Übergang (als Name des Grundkörpers) |
 | **Stückzahl** | wie oft das Teil gedruckt wird (unter „Ergebnis“); liegt es schon im Kasten oder an der Wand: „Stückzahl im Kasten“, „Stückzahl an der Wand“ = Anzahl gleicher Teile dort (Prompt 207) | Anzahl (als Name des Feldes) |
-| **Boxen im Kasten: Alle gleich / Unterschiedlich** | Schalter ab zwei Boxen im Kasten: Eine Änderung gilt für alle Boxen oder nur für die ausgewählte (Prompt 213) | Nur dieses Teil, Änderungen gelten für |
+| **Boxen im Kasten: Alle gleich / Unterschiedlich** | Schalter ab zwei Boxen im Kasten: Eine Änderung gilt für alle Boxen oder nur für die ausgewählte (Prompt 213); bei mehreren Boxen „Gruppen im Kasten“, in der Karte „Boxen“ (Prompt 268) | Nur dieses Teil, Änderungen gelten für |
 | **Kein Bild** | Feld in den Suchergebnissen, wenn ein Treffer kein Vorschaubild hat (Prompt 250) | Name der Plattform im Bildfeld |
 | **Alle Filme** | Überschrift über der Filmauswahl am Handy (Prompt 208) | Weitere Filme |
 | **SKÅDIS-Platte** | die Lochplatte von IKEA, überall gleich: Titel, Knopf „An der SKÅDIS-Platte“, „Teil 2 an der SKÅDIS-Platte“; „SKÅDIS“ allein nur als Name der Befestigung (Schrauben · Türhaken · SKÅDIS) und als Kurzform am Handy (Prompt 198) | SKÅDIS-Lochplatte, Lochplatte, IKEA-Lochplatte |

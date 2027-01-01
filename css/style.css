@@ -52,6 +52,7 @@ legend,.group-label{font-family:var(--display);font-weight:700;font-size:13px;te
 .seg button:first-child{border-left:0}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 /* Prompt 267: vier lange Namen in zwei Zeilen, sonst ist der letzte abgeschnitten */
+.box-teil{margin:0;font-size:14px} .box-teil b{color:var(--ink)}
 .seg.vier{grid-auto-flow:row;grid-template-columns:1fr 1fr;border-radius:22px}
 .seg.vier button:nth-child(odd){border-left:0}
 .seg.vier button:nth-child(n+3){border-top:2px solid var(--line)}
