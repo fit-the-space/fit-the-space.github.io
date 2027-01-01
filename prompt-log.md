@@ -7418,3 +7418,40 @@ Letzter Feinschliff vor dem Abschluss: Am Handy steht das Wichtige zuerst (260),
 **Betroffene Dateien:** js/kette/teilbau.js (neu), js/kette/verlauf.js, js/main.js, js/ui/anordnung.js, js/ui/export.js, js/ui/wandansicht.js, js/netz/netze.js, js/netz/sicherung.js, js/konto/konto.js, sw.js, index.html, Versionsnummer 265
 
 **Commit-Nachricht:** Prompt 265: Jede Schachtel im Kasten behält Boxen und Inhalt
+
+## Prompt 266 – Einzelne Boxen in Länge und Breite ändern (31.12.2026 / 01.01.2027)
+
+**Prompts:**
+> Kann man die Boxen noch einzeln in der Größe verändern? Wenn man zum Beispiel auf die eine Box draufklickt, dass dann ein Fenster aufgeht, in dem man die Länge und die Breite einfach anpassen kann. Rundung und so kann allgemein angepasst werden. Es geht nur um die Standardmaße.
+
+> Felder unter dem Plan
+
+> Ich gehe jetzt ins Bett und Mache morgen weiter.
+
+> ja
+
+**Entscheidung:** Zwei Entwürfe standen zur Wahl: A ein kleines Fenster über dem Plan, B Felder direkt unter dem Plan. Lioba wählte B. Das letzte „ja“ galt der Frage, ob das Ergebnis so online gehen soll.
+
+**Was sich geändert hat:**
+- Box im Plan antippen: Darunter stehen ihre Länge und Breite zum Ändern.
+- Die Schachtel bleibt gleich groß. Die Länge gilt für die eine Box, die Boxen daneben gleichen aus. Die Breite gilt für die ganze Reihe, die anderen Reihen gleichen aus.
+- Der zuletzt eingetragene Wert gilt zuerst. Jede Box bleibt mindestens 10 mm groß; zu große Werte setzt die App auf das Höchstmaß und sagt es.
+- Der Plan ist maßstäblich und zeigt die Maße jeder Box.
+- „Alle gleich groß“ setzt zurück. Wer die Anzahl der Boxen ändert, bekommt sie in dieser Richtung wieder gleich groß, mit Hinweis.
+- Höhe, Wandstärke und Rundung gelten weiter für alle Boxen.
+
+**Beim Testen gefunden und behoben:** Bei drei Boxen nebeneinander wurde der gerade eingetragene Wert verkleinert statt der älteren.
+
+**Geprüft:** In Edge am Computer (1280 × 800 hell) und mit simulierten Handys (390 × 844 hell, 320 × 568 dunkel): Vorschau, Kasten, Liste der Exportteile, Deckel mit Stapelrand, lose im Fach, Rückgängig und Wiederholen, Neuladen. Nicht geprüft: das echte Konto, ein echtes iPhone, die Kamera-Ansicht mit verschieden großen Boxen, ein echter Druck.
+
+**Offen:** Der Chat kann die Größe einzelner Boxen noch nicht ändern.
+
+**Screenshots:** prompt-log-bilder/266-entwuerfe.png, prompt-log-bilder/266-boxen-einzeln.png
+
+**Betroffene Dateien:** js/operationen/boxen.js, js/ui/anordnung.js, js/katalog/katalog.js, css/style.css, docs/wortliste.md, Versionsnummer 266
+
+**Commit-Nachricht:** Prompt 266: Einzelne Boxen in Länge und Breite ändern
+
+### Etappen-Zusammenfassung: Prompts 264–266
+
+„Mehrere Boxen“ ist ausgebaut: Im Kasten sind die einzelnen Boxen mit Inhalt zu sehen (264), jede Schachtel merkt sich ihre eigene Unterteilung und Füllung (265), und jede Box lässt sich in Länge und Breite anpassen (266).

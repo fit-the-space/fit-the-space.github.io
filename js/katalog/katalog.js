@@ -62,7 +62,7 @@ const KATALOG = {
                     "p": {"nx": {"typ": "range", "l": "Teile in der Länge", "u": "", "min": 1, "max": 8, "step": 1, "dyn": true},
                           "ny": {"typ": "range", "l": "Teile in der Breite", "u": "", "min": 1, "max": 8, "step": 1, "dyn": true},
                           "fuge": {"typ": "range", "l": "Luft zwischen den Teilen", "u": "mm", "min": 0, "max": 3, "step": 0.1, "std": 0.5}}},
-    "boxen":       {"name": "Mehrere Boxen", "stufe": "nurApp", "bereit": true, "braucht": [], "nurFuer": ["box"], "hint": "Gleich große Boxen, die zusammen eine Schachtel füllen; jede hat ihren eigenen Inhalt.",
+    "boxen":       {"name": "Mehrere Boxen", "stufe": "nurApp", "bereit": true, "braucht": [], "nurFuer": ["box"], "hint": "Boxen, die zusammen eine Schachtel füllen; jede hat ihren eigenen Inhalt und auf Wunsch eigene Länge und Breite.",
                     "p": {"nx": {"typ": "range", "l": "Boxen nebeneinander", "u": "", "min": 1, "max": 8, "step": 1, "std": 2},
                           "ny": {"typ": "range", "l": "Boxen hintereinander", "u": "", "min": 1, "max": 8, "step": 1, "std": 2},
                           "fuge": {"typ": "range", "l": "Luft zwischen den Boxen", "u": "mm", "min": 0, "max": 3, "step": 0.1, "std": 0.5}}},

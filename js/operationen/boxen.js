@@ -2,6 +2,7 @@
    „Box für Gegenstände“ gibt es in zwei Aufbauten: Eine Box (Glied „einlegen“ oder „fach“, wie bisher) oder mehrere Boxen, die
    zusammen eine Schachtel füllen, z. B. für ein Brettspiel. Mehrere Boxen sind ein einziges Glied:
    {op:"boxen", p:{nx, ny, fuge, art:["einlegen"|"fach", …], groesse:"eigen", dazu Rand, Spiel, Tiefe … für alle Boxen}}
+   Eigene Maße einzelner Boxen (Prompt 266) stehen in p.groessen, siehe boxenMasse.
    Der Gegenstand merkt sich seine Box (e.box, ab 0). Gezählt wird wie gelesen: Box 1 ist hinten links, Box 2 rechts daneben.
    Jede Box wird für sich gebaut (eigene Wände, auf Wunsch Deckel und Stapelrand) und mit denselben Rechnungen gefüllt wie die
    einzelne Box. In der Vorschau stehen sie etwas auseinander. */
@@ -32,7 +33,7 @@ function boxenAn(nx,ny,fuge){
 }
 function boxenAus(){
   const k=state.kette, x=boxenGlied(k); if(!x) return;
-  const G=gegenstaende(k), lose=G.filter(e=>boxArt(x,boxVon(e))==="fach").length, {nx,ny,fuge,art,war,...p}=x.p;
+  const G=gegenstaende(k), lose=G.filter(e=>boxArt(x,boxVon(e))==="fach").length, {nx,ny,fuge,art,war,groessen,...p}=x.p;
   k.glieder=k.glieder.filter(y=>y!==x); k.glieder.push({id:"g"+(++k.n),op:lose*2>G.length?"fach":"einlegen",h:"du",p:{...p,groesse:war||"eigen"}});
   for(const e of G) delete e.box; if(!G.length) netzHinzufuegen("gegenstand").rolle="gegenstand";
 }
@@ -52,19 +53,42 @@ function boxenAbgleichen(){
     if(nx*ny>1&&!boxenGlied(k)){ boxenAn(nx,ny,w.fuge); boxMeldung="Die Box ist unterteilt. Du kannst jetzt jede Box einzeln füllen."; } }
   k.glieder=k.glieder.filter(x=>x.op!=="unterteilen");
   const x=boxenGlied(k); if(!x) return; x.p={...(x.p||{}),groesse:"eigen"}; const n=boxenZahl(x); if(n<2) return boxenAus();   // z. B. im Chat auf 1 × 1 gestellt
+  groessenOrdnen(x);
   x.p.art=Array.from({length:n},(_,i)=>boxArt(x,i));
   for(const e of gegenstaende(k)) if(boxVon(e)>=n) e.box=n-1; }
 // Anzahl der Boxen ändern. Werden es weniger, wandern Gegenstände in die letzte Box; die App sagt, welche.
 function boxenAnzahl(achse,d){
   const k=state.kette, x=boxenGlied(k), w=opWerte(x), neu={nx:Math.round(w.nx),ny:Math.round(w.ny)}; neu[achse]+=d; const n=neu.nx*neu.ny;
   if(neu[achse]<1||neu[achse]>BOXEN_MAX||n<2) return;
-  verlaufMerken(true); const weg=gegenstaende(k).filter(e=>boxVon(e)>=n); Object.assign(x.p,neu); x.h="du"; for(const e of weg) e.box=n-1;
+  verlaufMerken(true); const weg=gegenstaende(k).filter(e=>boxVon(e)>=n); const eigen=groessenOrdnen(x); Object.assign(x.p,neu); const jetzt=groessenOrdnen(x); x.h="du"; for(const e of weg) e.box=n-1;
   boxMeldung=weg.length?`${weg.map(e=>`„${dingName(e)}“`).join(", ").replace(/, ([^,]*)$/," und $1")} ${weg.length>1?"liegen":"liegt"} jetzt in Box ${n}.`:"";
+  if(eigen!==jetzt) boxMeldung=(boxMeldung?boxMeldung+" ":"")+(achse==="nx"?"Die Boxen einer Reihe sind wieder gleich lang.":"Die Reihen sind wieder gleich breit.");
   if(weg.length) boxWahl=n-1; renderAll(); verlaufMerken(true);
 }
 
 /* ---------- Rechnen ---------- */
-function boxenMasse(x,v){ const w=opWerte(x), nx=Math.round(w.nx), ny=Math.round(w.ny), fuge=w.fuge; return {nx,ny,fuge,n:nx*ny,lx:(v.L-(nx-1)*fuge)/nx,ly:(v.B-(ny-1)*fuge)/ny}; }
+/* Prompt 266: Länge und Breite je Box. p.groessen = {nx, ny, l:{Reihe:[[Spalte,mm], …]}, b:[[Reihe,mm], …]}, Reihe 0 ist hinten, zuletzt
+   Geändertes steht hinten. nx und ny sagen, zu welcher Aufteilung die Maße gehören. Was nicht eingetragen ist, teilt sich den Rest;
+   die Schachtel bleibt also immer genau gefüllt. Die Breite gilt für die ganze Reihe, sonst blieben Lücken. */
+const boxMin=v=>Math.max(10,Math.ceil(2*v.t+6));
+// Gesamtmaß auf n Boxen verteilen: feste Maße bleiben, solange für die übrigen genug übrig ist; wird es eng, gilt das zuletzt geänderte zuerst
+function boxenVerteilen(gesamt,n,fuge,fest,min){ const rest=gesamt-(n-1)*fuge, F=new Map((fest||[]).filter(([i])=>i>=0&&i<n).slice(-Math.max(1,n-1))), frei=n-F.size;
+  if(!F.size||n<2||rest<=n*min) return Array(n).fill(rest/n);
+  let platz=rest-n*min; for(const [i,z] of [...F].reverse()){ const mehr=Math.min(platz,Math.max(0,z-min)); F.set(i,min+mehr); platz-=mehr; }
+  const r=(rest-[...F.values()].reduce((s,z)=>s+z,0))/frei; return Array.from({length:n},(_,i)=>F.has(i)?F.get(i):r); }
+function boxenMasse(x,v){ const w=opWerte(x), nx=Math.round(w.nx), ny=Math.round(w.ny), fuge=w.fuge, g=x.p&&x.p.groessen||{}, min=boxMin(v), box=[];
+  const B=boxenVerteilen(v.B,ny,fuge,g.ny===ny?g.b:null,min); let oben=v.B;
+  for(let r=0;r<ny;r++){ oben-=B[r]; let l=0; for(const L of boxenVerteilen(v.L,nx,fuge,g.nx===nx?(g.l||{})[r]:null,min)){ box.push({l:L,b:B[r],x:l,y:oben}); l+=L+fuge; } oben-=fuge; }
+  const lx=Math.max(...box.map(q=>q.l)), ly=Math.max(...box.map(q=>q.b)); return {nx,ny,fuge,n:nx*ny,lx,ly,min,box,gleich:box.every(q=>lx-q.l<0.01&&ly-q.b<0.01)}; }
+// Maße, die zu einer anderen Aufteilung gehören, vergessen. Gibt den Stand als Text zurück.
+function groessenOrdnen(x){ const g=x.p&&x.p.groessen; if(!g) return ""; const w=opWerte(x), nx=Math.round(w.nx), ny=Math.round(w.ny);
+  const l=g.nx===nx?Object.fromEntries(Object.entries(g.l||{}).filter(([r,z])=>+r<ny&&z.length)):{}, b=g.ny===ny?g.b||[]:[];
+  if(!Object.keys(l).length&&!b.length){ delete x.p.groessen; return ""; } x.p.groessen={nx,ny,l,b}; return JSON.stringify([l,b]); }
+// Ein Maß einer Box setzen: seite "l" (Länge) oder "b" (Breite der Reihe). Sind alle fest, gibt das am längsten nicht geänderte nach.
+function boxMassSetzen(x,i,seite,mm){ const w=opWerte(x), nx=Math.round(w.nx), ny=Math.round(w.ny), r=Math.floor(i/nx), g=x.p.groessen||{}, l={...(g.nx===nx?g.l:{})}, b=g.ny===ny?g.b||[]:[];
+  const dazu=(A,nr,n)=>[...(A||[]).filter(([q])=>q!==nr),[nr,mm]].slice(-(n-1));
+  if(seite==="l"){ if(nx<2) return; l[r]=dazu(l[r],i%nx,nx); } else if(ny<2) return;
+  x.p.groessen={nx,ny,l,b:seite==="b"?dazu(b,r,ny):b}; x.h="du"; }
 /* Gegenstand um 90° gedreht (von oben gesehen gegen den Uhrzeigersinn), falls er nur so in die Box passt */
 function querVon(d){
   if(d.quer&&d.quer.feld.von===d.feld) return d.quer;
@@ -100,10 +124,10 @@ function boxFachLayout(w,v,ps,G,boden,deckel){
 /* Vor dem Bauen: je Box ihre Werte, ihr Inhalt und was nicht passt. warn = [Überschrift, Erklärung] */
 function boxenVorbereiten(x,v,k){
   const M=boxenMasse(x,v), boden=(v.stack?BOX_FUSS:0)+v.tb, deckel=hatZusatz(k,"deckel")?3:0, mm=z=>mmDE(Math.ceil(z-0.01)), boxen=[];
-  for(let i=0;i<M.n;i++){ const G=boxInhalt(k,i).map(e=>({e,d:NETZE.get(e.id)})).filter(q=>q.d&&q.d.feld), ps=boxGlied(x,i), w={...opWerte(ps),groesse:"eigen"};
-    const vb={...v,L:M.lx,B:M.ly,r:Math.max(0,Math.min(v.r,Math.min(M.lx,M.ly)/2-0.5)),holes:false,txt:false}, B={nr:i+1,sp:i%M.nx,j:M.ny-1-Math.floor(i/M.nx),vb,G,art:ps.op,w,warn:[]};
+  for(let i=0;i<M.n;i++){ const {l:lx,b:ly}=M.box[i], G=boxInhalt(k,i).map(e=>({e,d:NETZE.get(e.id)})).filter(q=>q.d&&q.d.feld), ps=boxGlied(x,i), w={...opWerte(ps),groesse:"eigen"};
+    const vb={...v,L:lx,B:ly,r:Math.max(0,Math.min(v.r,Math.min(lx,ly)/2-0.5)),holes:false,txt:false}, B={nr:i+1,sp:i%M.nx,j:M.ny-1-Math.floor(i/M.nx),mass:M.box[i],vb,G,art:ps.op,w,warn:[]};
     if(G.length){ vb.fx=1; vb.fy=1; const eins=G.length===1&&dingZahl(G[0].e)===1, was=eins?`„${dingName(G[0].e)}“ ist`:"";
-      const rat="Verteil die Gegenstände anders, nimm weniger Boxen oder trag bei „Maße“ eine größere Schachtel ein.";
+      const rat="Mach diese Box größer, verteil die Gegenstände anders, nimm weniger Boxen oder trag bei „Maße“ eine größere Schachtel ein.";
       if(ps.op==="einlegen"){ const L=boxMuldenLayout(w,vb,ps,G), gz=boden+w.boden; B.vor={L:{...L,nicht:0,maxH:0},w,gz,fuellOben:gz+L.maxH*w.tiefe/100,id:x.id};
         if(L.nicht){ const zu=d=>[d.dims[0]+2*(w.spiel+w.rand)-L.innenL,d.dims[1]+2*(w.spiel+w.rand)-L.innenB], s=z=>Math.max(0,z[0])+Math.max(0,z[1]), a=zu(G[0].d), b=zu(querVon(G[0].d)), z=s(b)<s(a)?b:a;
           B.warn.push([eins?`${was} ${z[0]>0.01?mm(z[0])+" mm zu lang":mm(z[1])+" mm zu breit"}`:`${L.nicht} von ${L.n} Gegenständen ${L.nicht===1?"passt":"passen"} nicht hinein`,`Innen ist die Box ${mmDE(L.innenL)} × ${mmDE(L.innenB)} mm groß, rundum bleiben ${mmDE(w.rand)} mm Rand. ${rat} Auch weniger „Rand und Abstand“ hilft.`]); }
@@ -133,11 +157,13 @@ function boxFachAnwenden(m,v,B){
 }
 function boxenAnwenden(model,v,{M,boxen},info){
   const T=HALTERUNGEN[state.type], teile=[], ghost=[], schnitte=[]; let voll=0; model.boxWarn=[]; model.planStuecke=[];
-  for(const B of boxen){ const m=T.build(B.vb), inf=[]; m.ghost=[]; m.schnitte=[];
+  // Vorschau mit Abstand: in jeder Reihe der Länge nach, die Reihen nach ihrer breitesten Box
+  const M1=boxen.map(B=>T.build(B.vb)), dxs=[], tief=Array(M.ny).fill(0); boxen.forEach((B,i)=>{ const b=M1[i].bb; dxs[i]=(B.sp?dxs[i-1]+Math.max(M.box[i-1].l+M.fuge,M1[i-1].bb[1]-M1[i-1].bb[0])+8:0); tief[B.j]=Math.max(tief[B.j],B.mass.b+M.fuge,b[3]-b[2]); });
+  for(const [i,B] of boxen.entries()){ const m=M1[i], inf=[]; m.ghost=[]; m.schnitte=[];
     if(B.vor&&B.vor.L.pos.length) einlegenAnwenden(m,B.vb,B.vor,inf); if(B.fach) boxFachAnwenden(m,B.vb,B); if(B.G.length) voll++;
-    const dx=B.sp*(Math.max(M.lx+M.fuge,m.bb[1]-m.bb[0])+8), dy=B.j*(Math.max(M.ly+M.fuge,m.bb[3]-m.bb[2])+8), inhalt=dingListe(B.G.map(q=>q.e));
+    const dx=dxs[i], dy=tief.slice(0,B.j).reduce((s,z)=>s+z+8,0), inhalt=dingListe(B.G.map(q=>q.e));
     (m.teile||[{f:m.f,bb:m.bb}]).forEach((t,q)=>teile.push({nr:B.nr,deckel:q>0,titel:q?`Deckel für Box ${B.nr}`:`Box ${B.nr}${inhalt?" · "+inhalt:""}`,f:(x,y,z)=>t.f(x-dx,y-dy,z),bb:[t.bb[0]+dx,t.bb[1]+dx,t.bb[2]+dy,t.bb[3]+dy,t.bb[4],t.bb[5]]}));
-    { const zu=(m.teile||[]).length>1; model.planStuecke.push({f:zu?m.plan.f:m.teile?m.teile[0].f:m.f,bb:zu?m.plan.bb:m.teile?m.teile[0].bb:m.bb,x:B.sp*(M.lx+M.fuge),y:B.j*(M.ly+M.fuge),ghost:zu?[]:m.ghost,gleich:zu||!B.G.length?"leer":null}); }   // Kasten (Prompt 264): dicht nebeneinander, Deckel zu
+    { const zu=(m.teile||[]).length>1; model.planStuecke.push({f:zu?m.plan.f:m.teile?m.teile[0].f:m.f,bb:zu?m.plan.bb:m.teile?m.teile[0].bb:m.bb,x:B.mass.x,y:B.mass.y,b:B.mass.l,h:B.mass.b,ghost:zu?[]:m.ghost,gleich:zu||!B.G.length?`leer ${B.mass.l.toFixed(2)} ${B.mass.b.toFixed(2)}`:null}); }   // Kasten (Prompt 264): dicht nebeneinander, Deckel zu
     ghost.push(...m.ghost.map(g=>({...g,x:g.x+dx,y:g.y+dy}))); schnitte.push(...m.schnitte.map(g=>schnittRuecken(g,dx,dy)));
     for(const [t,l] of B.warn) info.push([false,`Box ${B.nr}: ${t}`,l]); for(const [ok,t,l] of inf) if(!ok) info.push([false,`Box ${B.nr}: ${t}`,l]);
     model.boxWarn.push(B.warn.length>0||inf.some(z=>!z[0])); }
@@ -146,7 +172,7 @@ function boxenAnwenden(model,v,{M,boxen},info){
   model.ghost=ghost; model.schnitte=schnitte; model.gegenstueck={}; model.printDims=[M.lx,M.ly,model.dims[2]]; model.unterteilt={nx:M.nx,ny:M.ny,lx:M.lx,ly:M.ly};
   if(model.text||v.txt) info.push([false,"Mehrere Boxen ohne Beschriftung","Die einzelnen Boxen bekommen keine Schrift. Den Bauschritt „Beschriftung“ entfernen."]);
   model.text=null; model.textPreview=null;
-  info.push([true,`${M.n} Boxen (${M.nx} × ${M.ny}) zu je ${mmDE(M.lx)} × ${mmDE(M.ly)} mm, ${voll} davon gefüllt – zusammen ${mmDE(v.L)} × ${mmDE(v.B)} mm`]);
+  info.push([true,`${M.n} Boxen (${M.nx} × ${M.ny}) ${M.gleich?`zu je ${mmDE(M.lx)} × ${mmDE(M.ly)} mm`:"in verschiedenen Größen"}, ${voll} davon gefüllt – zusammen ${mmDE(v.L)} × ${mmDE(v.B)} mm`]);
 }
 
 /* ---------- Oberfläche ---------- */
@@ -156,26 +182,40 @@ function aufbauSchalter(){
   s.dataset.anker="aufbau"; return s; }
 const boxPlanText=(x,i)=>{ const G=boxInhalt(state.kette,i); return G.length?dingListe(G):"leer"; };
 // Beschriftung einer Box im Plan; ab fünf nebeneinander ist nur Platz für die Nummer
-function boxKnopfText(b,x,i,warn){ const inhalt=boxPlanText(x,i), schmal=opWerte(x).nx>4, T=b.querySelector("b"), S=b.querySelector("small");
-  T.textContent=(warn?"! ":"")+(schmal?i+1:`Box ${i+1}`); S.textContent=inhalt; b.title=`Box ${i+1}: ${inhalt}`; b.setAttribute("aria-label",b.title+(warn?", passt nicht":"")); }
-const boxMassText=x=>{ const M=boxenMasse(x,state.v[state.type]); return `je ${mmDE(M.lx)} × ${mmDE(M.ly)} mm`; };
+function boxKnopfText(b,x,i,warn,M){ const inhalt=boxPlanText(x,i), q=M.box[i], mass=`${mmDE(q.l)} × ${mmDE(q.b)} mm`, schmal=M.nx>4||q.l*boxPlanF(M)<64, T=b.querySelector("b"), S=b.querySelector("small"), G=b.querySelector(".mass");
+  T.textContent=(warn?"! ":"")+(schmal?i+1:`Box ${i+1}`); S.textContent=inhalt; G.textContent=schmal?"":mass; b.title=`Box ${i+1}: ${inhalt}, ${mass}`; b.setAttribute("aria-label",b.title+(warn?", passt nicht":"")); }
+const boxMassText=M=>{ const v=state.v[state.type]; return M.gleich?`je ${mmDE(M.lx)} × ${mmDE(M.ly)} mm`:`Schachtel ${mmDE(v.L)} × ${mmDE(v.B)} mm`; };
+// Prompt 266: Der Plan ist maßstäblich (Pixel je mm), soweit Box und Schrift groß genug bleiben
+const boxPlanF=M=>Math.min(290/(M.box[M.nx-1].x+M.box[M.nx-1].l),300/(M.box[0].y+M.box[0].b));
+function boxPlanMasse(plan,M){ [...plan.children].forEach((z,r)=>{ const R=M.box.slice(r*M.nx,(r+1)*M.nx); z.style.gridTemplateColumns=R.map(q=>`minmax(44px,${q.l.toFixed(2)}fr)`).join(" "); z.style.minHeight=Math.round(Math.max(M.nx>4?56:78,R[0].b*boxPlanF(M)))+"px"; }); }
+function boxMassHinweis(x,M,i){ const v=state.v[state.type], g=x.p.groessen||{}, r=Math.floor(i/M.nx), sp=i%M.nx, teil=[];
+  if(g.nx===M.nx&&((g.l||{})[r]||[]).length) teil.push(M.nx===2?`Box ${r*2+2-sp} daneben ist ${mmDE(M.box[r*2+1-sp].l)} mm lang`:"die Boxen daneben gleichen die Länge aus");
+  if(g.ny===M.ny&&(g.b||[]).length) teil.push(M.ny===2?`die Reihe ${r?"dahinter":"davor"} ist ${mmDE(M.box[(1-r)*M.nx].b)} mm breit`:"die anderen Reihen gleichen die Breite aus");
+  const t=teil.join(", "), fest=M.nx<2?"Länge":M.ny<2?"Breite":"";
+  return `Die Schachtel bleibt ${mmDE(v.L)} × ${mmDE(v.B)} mm groß.${t?` ${t[0].toUpperCase()+t.slice(1)}.`:""}${fest?` Die ${fest} stellst du bei „Maße“ ein.`:""}`; }
+// Länge und Breite der angetippten Box
+function boxMassFelder(c,x,M,i){ const n=document.createElement("div"); n.className="nums two"; n.dataset.anker="boxmasse"; const v=state.v[state.type];
+  for(const [seite,name,zahl,ganz] of [["l","Länge",M.nx,v.L],["b","Breite",M.ny,v.B]]){ const max=Math.floor((ganz-(zahl-1)*(M.fuge+M.min))*10)/10;
+    const f=numField(name,Math.round(M.box[i][seite]*10)/10,M.min,Math.max(M.min,max),mm=>{ boxMassSetzen(x,i,seite,mm); boxMeldung=""; const h=document.querySelector(".box-meldung"); if(h) h.remove(); schedule(); }), e=f.querySelector("input"); e.id=`box-mass-${seite}`; e.step="any"; e.disabled=zahl<2||max<=M.min; n.appendChild(f); }
+  const p=document.createElement("p"); p.className="hint box-hinweis"; p.textContent=boxMassHinweis(x,M,i); c.append(n,p);
+  const q=document.createElement("button"); q.type="button"; q.className="btn small box-gleich"; q.textContent="Alle gleich groß"; q.hidden=!x.p.groessen; q.addEventListener("click",()=>{ verlaufMerken(true); delete x.p.groessen; x.h="du"; boxMeldung=""; renderAll(); verlaufMerken(true); }); c.appendChild(q); }
 function boxenKarte(karte){
-  const k=state.kette, x=boxenGlied(k), w=opWerte(x), nx=Math.round(w.nx), ny=Math.round(w.ny), aktiv=boxAktiv(), G=boxInhalt(k,aktiv);
+  const k=state.kette, x=boxenGlied(k), w=opWerte(x), nx=Math.round(w.nx), ny=Math.round(w.ny), aktiv=boxAktiv(), G=boxInhalt(k,aktiv), M=boxenMasse(x,state.v[state.type]);
   const c=document.createElement("div"); c.className="eingabe-karte boxen-karte"; c.dataset.anker="boxenplan";
-  const h=document.createElement("div"); h.className="karte-kopf"; h.innerHTML=symbol("unterteilen"); const b=document.createElement("b"); b.textContent="Boxen"; const je=document.createElement("small"); je.className="box-mass"; je.textContent=boxMassText(x); h.append(b,je);
-  c.append(...mitInfo(h,"Boxen","Alle Boxen sind gleich groß. Der Plan zeigt sie von oben: Die untere Reihe ist vorne. Tippe eine Box an, dann siehst du darunter, was darin liegt."));
+  const h=document.createElement("div"); h.className="karte-kopf"; h.innerHTML=symbol("unterteilen"); const b=document.createElement("b"); b.textContent="Boxen"; const je=document.createElement("small"); je.className="box-mass"; je.textContent=boxMassText(M); h.append(b,je);
+  c.append(...mitInfo(h,"Boxen","Der Plan zeigt die Boxen von oben: Die untere Reihe ist vorne. Tippe eine Box an, dann siehst du darunter ihre Größe und ihren Inhalt. Die Länge änderst du für jede Box einzeln, die Breite gilt für die ganze Reihe. Die Schachtel bleibt gleich groß, die anderen Boxen gleichen den Unterschied aus. Höhe, Wandstärke und Rundung gelten für alle Boxen."));
   const zahl=document.createElement("div"); zahl.className="box-zahl";
   for(const [achse,text,wert] of [["nx","Nebeneinander",nx],["ny","Hintereinander",ny]]){ const z=document.createElement("div"); z.className="box-zaehler"; z.setAttribute("role","group"); z.setAttribute("aria-label",`Boxen ${text.toLowerCase()}`);
     const l=document.createElement("span"); l.className="seg-label"; l.textContent=text; const o=document.createElement("output"); o.textContent=wert; o.setAttribute("aria-live","polite");
     const knopf=(t,d,lab)=>{ const q=document.createElement("button"); q.type="button"; q.className="btn small"; q.textContent=t; q.setAttribute("aria-label",`${lab} ${text.toLowerCase()}`); q.disabled=d<0?wert<=1||nx*ny/wert*(wert-1)<2:wert>=BOXEN_MAX; q.addEventListener("click",()=>boxenAnzahl(achse,d)); return q; };
     z.append(l,knopf("−",-1,"Eine Box weniger"),o,knopf("+",1,"Eine Box mehr")); zahl.appendChild(z); }
   c.appendChild(zahl);
-  const plan=document.createElement("div"); plan.className="box-plan"; plan.style.setProperty("--spalten",nx); plan.setAttribute("role","group"); plan.setAttribute("aria-label","Plan der Boxen von oben");
-  for(let i=0;i<nx*ny;i++){ const q=document.createElement("button"); q.type="button"; q.dataset.box=i; q.setAttribute("aria-pressed",String(i===aktiv)); const t=document.createElement("b"), s=document.createElement("small"); q.append(t,s); boxKnopfText(q,x,i,false);
-    q.addEventListener("click",()=>{ boxWahl=i; boxMeldung=""; if(gegenstaende(k).some(e=>e.id===k.wahl)) k.wahl=klappWahl=null; renderKette(); }); plan.appendChild(q); }
-  c.appendChild(plan);
-  if(boxMeldung){ const p=document.createElement("p"); p.className="hint"; p.setAttribute("role","status"); p.textContent=boxMeldung; c.appendChild(p); }
-  gegenstandTitel(c,`Box ${aktiv+1}`);
+  const plan=document.createElement("div"); plan.className="box-plan"; plan.setAttribute("role","group"); plan.setAttribute("aria-label","Plan der Boxen von oben");
+  for(let i=0;i<nx*ny;i++){ if(i%nx===0){ const z=document.createElement("div"); z.className="box-reihe"; plan.appendChild(z); } const q=document.createElement("button"); q.type="button"; q.dataset.box=i; q.setAttribute("aria-pressed",String(i===aktiv)); const t=document.createElement("b"), s=document.createElement("small"), g=document.createElement("small"); g.className="mass"; q.append(t,s,g); boxKnopfText(q,x,i,false,M);
+    q.addEventListener("click",()=>{ boxWahl=i; boxMeldung=""; if(gegenstaende(k).some(e=>e.id===k.wahl)) k.wahl=klappWahl=null; renderKette(); }); plan.lastChild.appendChild(q); }
+  boxPlanMasse(plan,M); c.appendChild(plan);
+  if(boxMeldung){ const p=document.createElement("p"); p.className="hint box-meldung"; p.setAttribute("role","status"); p.textContent=boxMeldung; c.appendChild(p); }
+  gegenstandTitel(c,`Box ${aktiv+1}`); boxMassFelder(c,x,M,aktiv);
   if(G.length){ const s=segment(G.length>1||dingZahl(G[0])>1?"Wie liegen die Gegenstände darin?":"Wie liegt der Gegenstand darin?",[["einlegen","In einer Mulde"],["fach","Lose im Fach"]],boxArt(x,aktiv),val=>{ x.p.art[aktiv]=val; x.h="du"; renderAll(); },
       "In einer Mulde: Die Box wird aufgefüllt, jedes Stück liegt passgenau in seiner Mulde. Lose im Fach: eine leere Box, jede Sorte bekommt ein eigenes Fach. Das gilt nur für diese Box."); s.dataset.anker="kisteart"; c.appendChild(s); }
   for(const e of G) c.appendChild(karte(e));
@@ -192,5 +232,7 @@ function boxenKarte(karte){
 function boxWahlFeld(e){ const x=boxenGlied(state.kette);
   return segment("In welche Box?",Array.from({length:boxenZahl(x)},(_,i)=>[i,String(i+1)]),boxVon(e),i=>{ verlaufMerken(true); e.box=boxWahl=i; e.h="du"; boxMeldung=""; state.kette.wahl=e.id; renderAll(); verlaufMerken(true); }); }
 // Nach jedem Rechnen: Größe je Box, Inhalt und Warnzeichen im Plan
-function boxenNachfuehren(){ const x=boxenGlied(state.kette), K=document.querySelector(".boxen-karte"); if(!x||!K) return; K.querySelector(".box-mass").textContent=boxMassText(x);
-  const W=(current&&current.model&&current.model.boxWarn)||[]; for(const b of K.querySelectorAll(".box-plan button")){ const i=+b.dataset.box; b.classList.toggle("warn",!!W[i]); boxKnopfText(b,x,i,!!W[i]); } }
+function boxenNachfuehren(){ const x=boxenGlied(state.kette), K=document.querySelector(".boxen-karte"); if(!x||!K) return; const M=boxenMasse(x,state.v[state.type]), i=boxAktiv(); K.querySelector(".box-mass").textContent=boxMassText(M);
+  const plan=K.querySelector(".box-plan"); if(plan.children.length===M.ny) boxPlanMasse(plan,M);
+  for(const s of ["l","b"]){ const e=$(`box-mass-${s}`); if(e&&e!==document.activeElement) e.value=Math.round(M.box[i][s]*10)/10; } const H=K.querySelector(".box-hinweis"), A=K.querySelector(".box-gleich"); if(H) H.textContent=boxMassHinweis(x,M,i); if(A) A.hidden=!x.p.groessen;
+  const W=(current&&current.model&&current.model.boxWarn)||[]; for(const b of K.querySelectorAll(".box-plan button")){ const j=+b.dataset.box; if(!M.box[j]) continue; b.classList.toggle("warn",!!W[j]); boxKnopfText(b,x,j,!!W[j],M); } }

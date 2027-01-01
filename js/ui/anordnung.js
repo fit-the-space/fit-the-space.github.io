@@ -55,7 +55,7 @@ function planBild(m,v,fertig){ if(!m||!renderer) return null; planBilderDa.add(m
   const netze=(G,x,y)=>(G||[]).filter(g=>g.k==="netz").map(g=>{ if(!g.d.geo) g.d.geo=meshGeo(g.d.netz); return {geo:g.d.geo,x:g.x+x,y:g.y+y,z:g.z}; });
   if(m.planStuecke){ const da=new Map();   // gleiche Boxen (z. B. alle leeren) nur einmal rechnen
     bild={stuecke:m.planStuecke.map(q=>{ let g=da.get(q.gleich); if(!g){ const b=q.bb, vol=(b[1]-b[0]+4)*(b[3]-b[2]+4)*(b[5]-b[4]+4), mesh=polygonize(q.f,b,Math.max(1,Math.min(Math.cbrt(vol/120000),(v.t||3)*0.8))); g={mesh,geo:meshGeo(mesh)}; if(q.gleich) da.set(q.gleich,g); }
-      return {...g,x:q.x,y:q.y,b:m.unterteilt.lx,h:m.unterteilt.ly}; }), inhalt:m.planStuecke.flatMap(q=>netze(q.ghost,q.x,q.y))}; }
+      return {...g,x:q.x,y:q.y,b:q.b??m.unterteilt.lx,h:q.h??m.unterteilt.ly}; }), inhalt:m.planStuecke.flatMap(q=>netze(q.ghost,q.x,q.y))}; }
   else if(m.box&&(m.teile||[]).length<2&&(m.ghost||[]).some(g=>g.k==="netz")){ const x=m.teile?m.teile[0]:m, mesh=fertig||polygonize(x.f,x.bb,vorschauRaster(m,v)); bild={stuecke:[{mesh,geo:meshGeo(mesh),x:0,y:0}],inhalt:netze(m.ghost,0,0)}; }
   planBilder.set(m,bild); return bild; }
 // Bild des Bauplans bzw. eines Teils im Kasten
