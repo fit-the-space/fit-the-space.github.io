@@ -20,6 +20,7 @@ function opMoeglich(id){
 }
 /* Normteil (Eingabe): Schraube für „Bohrung vergrößern“ und „Abziehen · Bohrung“. Steht in der Kette, sobald eine dieser
    Operationen darin ist, und verschwindet wieder ohne sie. Durchgangsloch nach ISO 273 mittel (KATALOG.normteile). */
+const bohrungReicht=(B,dn)=>B.r*2>=dn-.05;   // Loch ist schon so weit wie gewünscht; 0,05 mm Spielraum, weil runde Löcher im Netz aus geraden Stücken bestehen
 const normVon=k=>{ const e=k.eingaben.find(e=>e.art==="normteil"); return e&&KATALOG.normteile[e.norm]?e.norm:"M4"; };
 function brauchtNormteil(k){ return k.glieder.some(x=>x.op==="bohrung"||(x.op==="abziehen"&&((x.p&&x.p.form)||"bohrung")==="bohrung")); }
 function normteilAbgleichen(){
@@ -59,7 +60,7 @@ function opText(x){ const O=KATALOG.operationen[x.op]; if(!O) return x.op; const
   if(x.op==="lose"){ const G=gegenstaende(state.kette), anz=G.reduce((s,e)=>s+Math.max(1,Math.round(e.anzahl||1)),0); return `Lose im Köcher · ${G.length>1?G.length+" Fächer, ":""}${anz} Stück, ${Math.round(w.hoehe)} % hoch`; }
   if(x.op==="unterteilen") return `Unterteilen · ${w.nx} × ${w.ny} Teile`;
   // Prompt 196: Bohrungen, die schon größer als die Schraube sind, bleiben – dann nicht „auf M4“ schreiben
-  if(x.op==="bohrung"){ const L=(x.p&&x.p.bohrungen)||[], norm=normVon(state.kette), dn=KATALOG.normteile[norm]||4.5, kl=L.filter(B=>B.r*2<dn).length, gr=L.length-kl;
+  if(x.op==="bohrung"){ const L=(x.p&&x.p.bohrungen)||[], norm=normVon(state.kette), dn=KATALOG.normteile[norm]||4.5, kl=L.filter(B=>!bohrungReicht(B,dn)).length, gr=L.length-kl;
     return `Bohrung vergrößern · ${!L.length?"noch keine gewählt":[kl?`${kl} × auf ${norm}`:"",gr?`${gr} × schon groß genug`:""].filter(Boolean).join(", ")}`; }
   if(x.op==="aussparung"){ const L=(x.p&&x.p.aussparungen)||[]; return `Aussparung ändern · ${!L.length?"noch keine gewählt":L.length>1?L.length+" Stellen":aussparungMass(L[0])+(aussparungGeaendert(L[0])?" → "+aussparungMass(L[0],true):"")}`; }
   if(x.op==="abziehen") return `Ausschneiden · ${({bohrung:`Bohrung ${normVon(state.kette)}`,mulde:`Mulde ${n(w.laenge)} × ${n(w.breite)} × ${n(w.tiefe)} mm`,kanal:`Kanal ${n(w.breite)} mm breit, ${n(w.tiefe)} mm tief`})[w.form]} von ${w.richtung}`;
@@ -658,12 +659,13 @@ function netzSdfOps(nd,m,sdf,info,schluessel){
         info.push([false,`„Dicker oder dünner“ ändert ${bo?"die Bohrungen":"die Aussparung"} noch einmal`,`Der Schritt kommt nach „${KATALOG.operationen[vor.op].name}“. ${bo?"Die Bohrungen werden":"Die Aussparung wird"} dadurch rundum ${mmDE(Math.abs(d))} mm ${d>0?"enger":"weiter"} als eingestellt. Soll das eingestellte Maß bleiben: „Dicker oder dünner“ mit dem Pfeil nach oben davor schieben.`]); } }
     if(x.op==="bohrung"){ const lst=(x.p&&x.p.bohrungen)||[], norm=normVon(state.kette), dn=KATALOG.normteile[norm]||4.5; w.norm=norm;
       if(!lst.length) info.push([true,"Bohrung vergrößern: In der Vorschau auf eine Bohrung klicken"]);
-      for(const [i,B] of lst.entries()){ const rn=Math.max(dn/2,B.r), rand=randAbstand(f0,B.punkt,B.achse,rn), g=f, P=B.punkt, A=B.achse;
-        f=(X,Y,Z)=>{ const dx=X-P[0],dy=Y-P[1],dz=Z-P[2], s=dx*A[0]+dy*A[1]+dz*A[2]; return Math.max(g(X,Y,Z),-(Math.hypot(dx-s*A[0],dy-s*A[1],dz-s*A[2])-rn)); };
+      for(const [i,B] of lst.entries()){ const bleibt=bohrungReicht(B,dn), rn=bleibt?B.r:dn/2, rand=randAbstand(f0,B.punkt,B.achse,rn), g=f, P=B.punkt, A=B.achse, rr=rn+F.h*F.h/(6*rn);   // Im Raster werden Rundungen aus geraden Stücken etwas enger; das gleicht rr aus (nachgemessen bei 5,5 und 9 mm)
+        // Prompt 275: Der neue Zylinder ist enger als eine Senkung, sie bleibt deshalb stehen. Was schon weit genug ist, wird nicht angefasst.
+        if(!bleibt) f=(X,Y,Z)=>{ const dx=X-P[0],dy=Y-P[1],dz=Z-P[2], s=dx*A[0]+dy*A[1]+dz*A[2]; return Math.max(g(X,Y,Z),-(Math.hypot(dx-s*A[0],dy-s*A[1],dz-s*A[2])-rr)); };
         // Spezifikation 3.3 / F16: Achse ↔ Außenfläche mindestens 1,5 × Ø (wie beim Abziehen). Prompt 196: Eine Bohrung, die schon
         // groß genug ist, ändert die App nicht – dann auch keine Warnung. Überschrift und Text nennen dieselbe Zahl (Material bis außen).
-        const bleibt=B.r*2>=dn, ok=bleibt||!isFinite(rand)||rand+rn>=1.5*dn;
-        const alt=mmDE(Math.round(B.r*20)/10), was=bleibt?`Ø ${alt} mm bleibt (schon größer als ${w.norm} mit ${mmDE(dn)} mm)`:`Ø ${alt} → ${mmDE(dn)} mm (${w.norm})`;
+        const ok=bleibt||!isFinite(rand)||rand+rn>=1.5*dn;
+        const alt=mmDE(Math.round(B.r*20)/10), was=bleibt?`Ø ${alt} mm bleibt (schon groß genug für ${w.norm} mit ${mmDE(dn)} mm)`:`Ø ${alt} → ${mmDE(dn)} mm (${w.norm})${B.senk?dn/2<B.senk-.3?", Senkung bleibt":", die Senkung geht darin auf":""}`;
         const randT=mmDE(Math.round(Math.max(0,rand)*10)/10);
         info.push(ok?[true,`Bohrung ${i+1}: ${was}, Rand ${isFinite(rand)?randT+" mm":"ausreichend"}`]
           :[false,`Bohrung ${i+1}: Rand nur ${randT} mm`,`Nach dem Vergrößern auf ${w.norm} (${mmDE(dn)} mm) bleiben zwischen Bohrung und Außenseite nur ${randT} mm Material. Empfohlen sind von der Mitte der Bohrung bis zur Außenseite mindestens ${mmDE(1.5*dn)} mm (1,5 × Ø), hier sind es ${mmDE(Math.round((rand+rn)*10)/10)} mm – das Teil kann dort ausbrechen. Kleinere Schraube wählen.`]); } }
@@ -681,7 +683,12 @@ function bohrungWaehlen(){ return !!bohrungGlied(); }
 function vorschauKlick(P){
   const x=bohrungGlied(), nd=netzDaten(netzEingabe(state.kette)); if(!x||!nd) return;
   if(x.op==="aussparung") return aussparungKlick(x,nd,P);
-  const mesh=(nd.erg&&nd.erg.alle)||nd.netz, B=bohrungFinden(mesh,P);
+  /* Prompt 275: Am Netz vor dem Vergrößern messen. Das Ergebnis ist nach der ersten Bohrung neu gerechnet und gröber, die nächste käme
+     ungenau heraus. Ändert ein Schritt davor das Loch selbst (dicker, ausgeschnitten …), zählt das sichtbare Ergebnis. */
+  const E=nd.erg, dn=KATALOG.normteile[normVon(state.kette)]||4.5, da=x.op==="bohrung"&&(x.p.bohrungen||[]).find(o=>{ const d=[0,1,2].map(i=>P[i]-o.punkt[i]), s=d[0]*o.achse[0]+d[1]*o.achse[1]+d[2]*o.achse[2]; return Math.hypot(d[0]-s*o.achse[0],d[1]-s*o.achse[1],d[2]-s*o.achse[2])<Math.max(o.r,dn/2)+.3; });
+  if(da){ ketteMeldung="Diese Bohrung ist schon ausgewählt."; renderKette(); return; }
+  const genau=x.op==="bohrung"&&E&&E.vorSdf&&!state.kette.glieder.some(g=>["abziehen","versetzen","aussparung"].includes(g.op)); let B=genau?bohrungFinden(E.vorSdf,P):{fehler:"-"};
+  if(B.fehler&&(!genau||E.vorSdf!==E.alle)) B=bohrungFinden((E&&E.alle)||nd.netz,P);
   if(B.fehler){ ketteMeldung=B.fehler; renderKette(); return; }
   x.p.bohrungen=x.p.bohrungen||[];
   // dieselbe Bohrung nicht zweimal (Achsen fast gleich)

@@ -642,6 +642,10 @@ Herkunft: **FtS** = Fill the Space, **StS** = Shape the Scan (verschachtelter St
   - Videos laden erst beim Ansehen und kommen nicht in den Offline-Speicher (`sw.js`); ohne Internet steht im Filmfenster ein Hinweis. Bei „weniger Bewegung“ starten sie nicht von selbst.
   - `server.py` liefert Teilstücke (Range), sonst springt ein Video beim Testen immer an den Anfang.
 - **Ergänzung (Prompt 274, 02.01.2027, Lioba): Viertes Video „Modell ändern“.** Es sind jetzt vier Videos. Die neue Kachel liegt am Computer breit unter den beiden kleinen, am Handy unter allen anderen; in der Filmauswahl stehen vier Bilder in einer Reihe. Der Film zeigt Laden aus der Datenbank, Strecken, ein neues Loch und „Aussparung ändern“.
+- **Ergänzung (Prompt 275, 02.01.2027, Lioba): Löcher mit Senkung richtig erkennen.** `bohrungFinden` in `js/operationen/sdfops.js` misst mit Schnitten quer zur Achse (`lochMessen`) statt aus den Flächen um den Klick zu schätzen.
+  - Klick auf die Senkung → das gerade Loch darunter; gespeichert werden Radius und `senk` (Radius der Senkung). Schräge Löcher über den ganzen Ring (`ringAchse`). Die alte Schätzung (`bohrungSchaetzen`) bleibt Ersatzweg für zur Seite offene Bohrungen.
+  - Vergrößert wird nur, was enger ist als das gewünschte Maß; die Senkung bleibt. Gemessen wird am Netz vor dem Vergrößern.
+  - `hatInnenraum` in `js/netz/netze.js` schaut enger nach, damit Löcher in dünnen Platten die Bauschritte „Bohrung vergrößern“ und „Aussparung ändern“ freischalten.
 - **Ergänzung (Prompt 116, 17.12.2026, Lioba): Datenbank mit Anmeldung.**
   - **Dienst:** Supabase, kostenlose Stufe, Standort Frankfurt. Die App bleibt ohne Konto vollständig nutzbar.
   - **Rollen:** Neue Konten sind immer einfache Nutzer. Lioba ist Administratorin; die Rolle lässt sich nur im SQL Editor von Supabase ändern.

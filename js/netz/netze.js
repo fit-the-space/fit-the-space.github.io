@@ -92,6 +92,10 @@ function lageArtVon(e){ if(e.rolle!=="gegenstand") return false; const k=state.k
 const standSchluessel=e=>JSON.stringify([e.stand||null,!!e.aufrecht,lageArtVon(e)]);
 function hatInnenraum(netz,bb){
   for(const ax of [2,1,0]) for(let i=1;i<8;i++) if(innenUmrisse(netz,ax,bb[2*ax]+(bb[2*ax+1]-bb[2*ax])*i/8+1.3e-4).innen.length) return true;
+  /* Prompt 275: Löcher in dünnen Platten (Winkel, 4 mm) liegen oft zwischen diesen Schnitten. Dann etwa jeden Millimeter nachsehen;
+     der Umriss muss 0,3 mm daneben noch da sein, sonst ist es nur eine Unebenheit in einer ebenen Fläche. */
+  for(const ax of [2,1,0]){ const L=bb[2*ax+1]-bb[2*ax], st=Math.max(1,L/40); for(let z=bb[2*ax]+st/2;z<bb[2*ax+1];z+=st) for(const l of innenUmrisse(netz,ax,z+1.3e-4).innen){ const F=flaecheAbs(l);
+    if([.3,-.3].some(d=>innenUmrisse(netz,ax,z+d).innen.some(q=>Math.abs(flaecheAbs(q)/F-1)<.3&&Math.abs(poly2(...q[0],l))<.6))) return true; } }
   return false; }
 function netzHinstellen(e,fest,netz){
   netz=netz||{pos:fest.basis.pos.slice(),idx:fest.basis.idx};

@@ -71,7 +71,71 @@ function faseInfo(r){
       +" Diese Stelle bleibt deshalb ohne Fase. Schalte im Slicer die Stützstruktur ein (sie wird nach dem Druck abgebrochen) oder leg das Teil anders hin. Steht die Fase nur dafür im Bauplan, kannst du sie entfernen."]); }
   return z;
 }
-/* Bohrung erkennen, wo geklickt wurde (örtlich, wie in Shape the Scan, aber ohne Server):
+/* ---------- Bohrung erkennen ----------
+   Prompt 275: Zuerst mit Schnitten quer zur Achse. Ein Loch ist dort ein runder Innenumriss. Entlang der Achse wird gemessen, wo er
+   gleich bleibt (gerades Loch) und wo er weiter wird (Senkung). Geschätzt aus den Flächen um den Klick (bohrungSchaetzen) kippte die
+   Achse an einer Senkung um bis zu 45°, und der Durchmesser war viel zu groß.
+   Liefert {punkt, achse, r, senk} oder {fehler}; punkt = Mitte des geraden Teils, senk = größter Radius der Senkung (0 = keine). */
+// Kreis durch einen Umriss: Mitte (Schwerpunkt der Fläche) und Radius (gleiche Fläche); null, wenn er nicht rund ist
+function kreisVon(l){ let F=0, sx=0, sy=0; const [ox,oy]=l[0];
+  l.forEach((p,i)=>{ const q=l[(i+1)%l.length], ax=p[0]-ox, ay=p[1]-oy, bx=q[0]-ox, by=q[1]-oy, k=ax*by-bx*ay; F+=k/2; sx+=(ax+bx)*k/6; sy+=(ay+by)*k/6; });
+  if(Math.abs(F)<.5) return null; const c=[ox+sx/F,oy+sy/F], r=Math.sqrt(Math.abs(F)/Math.PI); let a=0, g=0;
+  l.forEach((p,i)=>{ const q=l[(i+1)%l.length], w=Math.hypot(q[0]-p[0],q[1]-p[1]); a+=w*(Math.hypot((p[0]+q[0])/2-c[0],(p[1]+q[1])/2-c[1])-r)**2; g+=w; });
+  return Math.sqrt(a/g)<=Math.max(.08,.03*r)?{c,r}:null; }
+/* Das Loch am Klickpunkt P, gemessen entlang der Hauptachse ax. null = hier kein rundes Loch; {nurSenkung:true} = nirgends gerade */
+function lochMessen(mesh,ax,P){
+  const U=[0,1,2].filter(i=>i!==ax), p=U.map(i=>P[i]), bb=netzBox(mesh); let K=null;
+  for(const ab of [0,.6,-.6,1.5,-1.5]){ const z=P[ax]+ab+1.3e-4, S=innenUmrisse(mesh,ax,z);   // daneben: Klick dicht an der Kante
+    // Der nächste Umriss zählt: Ist das eine Außenkante (Zapfen, Rohr von außen), ist es kein Loch
+    let l=null, d=.6+Math.abs(ab); for(const q of S.alle){ const e=Math.abs(poly2(...p,q)); if(e<d){ d=e; l=q; } }
+    const k=l&&S.innen.includes(l)&&kreisVon(l); if(k){ K={...k,z}; break; } }
+  if(!K) return null;
+  const st=.2, rund=z=>{ let b=null; for(const l of innenUmrisse(mesh,ax,z).innen){ if(!punktInUmriss(K.c,l)) continue; const k=kreisVon(l); if(k&&Math.hypot(k.c[0]-K.c[0],k.c[1]-K.c[1])<.35+.05*K.r&&(!b||k.r<b.r)) b=k; } return b&&{...b,z}; };
+  // Profil in beide Richtungen: bis das Loch aufhört, höchstens 30 mm; ein langes gerades Stück muss nicht ganz abgetastet werden
+  const weg=r=>{ const o=[]; let gleich=0, vor=K; for(let z=K.z+r*st;Math.abs(z-K.z)<30&&z>bb[2*ax]&&z<bb[2*ax+1];z+=r*st){ const k=rund(z); if(!k) break; o.push(k); gleich=Math.abs(k.r-vor.r)<.03?gleich+st:0; vor=k; if(gleich>8) break; } return o; };
+  const Q=[...weg(-1).reverse(),K,...weg(1)], hier=Q.indexOf(K), tol=r=>Math.max(.06,.015*r);
+  // Gerade Stücke: Schnitte hintereinander mit gleichem Radius, mindestens 0,4 mm
+  const G=[]; for(let i=0;i<Q.length;){ let j=i, mn=Q[i].r, mx=mn; while(j+1<Q.length){ const r=Q[j+1].r, a=Math.min(mn,r), b=Math.max(mx,r); if(b-a>2*tol(a)||Math.abs(r-Q[j].r)>tol(a)) break; mn=a; mx=b; j++; }
+    if((j-i)*st>=.39) G.push({i,j}); i=j+1; }
+  if(!G.length) return {nurSenkung:true};
+  // Auf die Wand geklickt: dieses Stück. Auf die Senkung: das nächste Stück, das enger ist als die Klickstelle; gibt es keins
+  // (Klick auf den Grund eines Sacklochs), das nächste überhaupt
+  const mittel=g=>{ const L=Q.slice(g.i,g.j+1).map(q=>q.r).sort((a,b)=>a-b); return L[L.length>>1]; };
+  const weite=g=>Math.min(Math.abs(g.i-hier),Math.abs(g.j-hier)), naechstes=L=>L.sort((a,b)=>weite(a)-weite(b))[0];
+  const g=G.find(g=>g.i<=hier&&hier<=g.j)||naechstes(G.filter(g=>mittel(g)<K.r+.02))||naechstes(G);
+  const r=mittel(g), T=Q.slice(g.i,g.j+1), m=[0,1].map(i=>T.reduce((s,q)=>s+q.c[i],0)/T.length), punkt=[0,0,0], a=T[0], b=T[T.length-1], weit=Math.max(...Q.map(q=>q.r));
+  punkt[U[0]]=m[0]; punkt[U[1]]=m[1]; punkt[ax]=(a.z+b.z)/2;
+  return {punkt,r,senk:weit>Math.max(r+.6,1.25*r)?weit:0,neigung:[(b.c[0]-a.c[0])/(b.z-a.z),(b.c[1]-a.c[1])/(b.z-a.z)],lang:b.z-a.z}; }
+/* Achse aus dem ganzen Ring um den Klick: vom angeklickten Dreieck über gemeinsame Kanten weiter, solange die Fläche höchstens 30°
+   abknickt. Auf Zylinder und Kegel liegen die Normalen auf einem Kreis; die Achse steht senkrecht darauf. */
+function ringAchse(mesh,P){
+  const p=mesh.pos, t=mesh.idx, n=t.length/3, N=q=>{ const A=3*t[3*q],B=3*t[3*q+1],C=3*t[3*q+2], ux=p[B]-p[A],uy=p[B+1]-p[A+1],uz=p[B+2]-p[A+2],vx=p[C]-p[A],vy=p[C+1]-p[A+1],vz=p[C+2]-p[A+2], x=uy*vz-uz*vy, y=uz*vx-ux*vz, z=ux*vy-uy*vx, l=Math.hypot(x,y,z)||1e-12; return [x/l,y/l,z/l,l/2]; };
+  // angeklicktes Dreieck: P liegt (fast) in seiner Fläche und innerhalb seiner drei Kanten
+  let s=-1, best=1e9; for(let q=0;q<n;q++){ const V=[0,1,2].map(j=>{ const a=3*t[3*q+j]; return [p[a],p[a+1],p[a+2]]; }); if([0,1,2].some(i=>Math.min(V[0][i],V[1][i],V[2][i])>P[i]+1||Math.max(V[0][i],V[1][i],V[2][i])<P[i]-1)) continue;
+    const m=N(q); let d=Math.abs(m[0]*(P[0]-V[0][0])+m[1]*(P[1]-V[0][1])+m[2]*(P[2]-V[0][2]));
+    for(let j=0;j<3;j++){ const a=V[j], b=V[(j+1)%3], e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]], k=[e[1]*m[2]-e[2]*m[1],e[2]*m[0]-e[0]*m[2],e[0]*m[1]-e[1]*m[0]], l=Math.hypot(...k)||1; d=Math.max(d,(k[0]*(P[0]-a[0])+k[1]*(P[1]-a[1])+k[2]*(P[2]-a[2]))/l); }
+    if(d<best){ best=d; s=q; } }
+  if(s<0) return null;
+  const nah=q=>{ const A=3*t[3*q],B=3*t[3*q+1],C=3*t[3*q+2]; return [0,1,2].every(i=>Math.min(p[A+i],p[B+i],p[C+i])<P[i]+25&&Math.max(p[A+i],p[B+i],p[C+i])>P[i]-25); }, kante=new Map(), key=(a,b)=>a<b?a*1e7+b:b*1e7+a;
+  for(let q=0;q<n;q++) if(nah(q)) for(let j=0;j<3;j++){ const k=key(t[3*q+j],t[3*q+(j+1)%3]); if(kante.has(k)) kante.get(k).push(q); else kante.set(k,[q]); }
+  const da=new Map([[s,N(s)]]), L=[s]; for(let i=0;i<L.length&&L.length<20000;i++){ const q=L[i], m=da.get(q); for(let j=0;j<3;j++) for(const o of kante.get(key(t[3*q+j],t[3*q+(j+1)%3]))||[]){ if(da.has(o)) continue; const k=N(o); if(m[0]*k[0]+m[1]*k[1]+m[2]*k[2]<.866) continue; da.set(o,k); L.push(o); } }
+  const c=[0,0,0]; let g=0; for(const m of da.values()){ for(let i=0;i<3;i++) c[i]+=m[3]*m[i]; g+=m[3]; }
+  const M=[[0,0,0],[0,0,0],[0,0,0]]; for(const m of da.values()) for(let a=0;a<3;a++) for(let b=0;b<3;b++) M[a][b]+=m[3]*(m[a]-c[a]/g)*(m[b]-c[b]/g);
+  return eigenKleinster(M); }
+function bohrungFinden(mesh,P){
+  const aus=(B,punkt,achse)=>({punkt:punkt.map(v=>Math.round(v*100)/100),achse:achse.map(v=>Math.round(v*1e4)/1e4),r:Math.round(B.r*100)/100,...(B.senk?{senk:Math.round(B.senk*100)/100}:{})});
+  let senkung=false;
+  for(const ax of [2,1,0]){ const B=lochMessen(mesh,ax,P); if(B&&B.r) return aus(B,B.punkt,[0,1,2].map(i=>i===ax?1:0)); senkung=senkung||!!B; }
+  // Schräges Loch: Netz so drehen, dass die Achse z ist; aus den Mitten der Schnitte die Achse einmal nachstellen
+  let a=senkung?null:ringAchse(mesh,P);
+  for(let i=0;a&&i<3;i++){ const e1=Math.abs(a[0])<.9?[0,-a[2],a[1]]:[-a[2],0,a[0]], l=Math.hypot(...e1); e1.forEach((v,j)=>e1[j]=v/l); const e2=[a[1]*e1[2]-a[2]*e1[1],a[2]*e1[0]-a[0]*e1[2],a[0]*e1[1]-a[1]*e1[0]];
+    const hin=(x,y,z)=>[x*e1[0]+y*e1[1]+z*e1[2],x*e2[0]+y*e2[1]+z*e2[2],x*a[0]+y*a[1]+z*a[2]], q=mesh.pos, pos=new Float32Array(q.length); for(let j=0;j<q.length;j+=3) pos.set(hin(q[j],q[j+1],q[j+2]),j);
+    const B=lochMessen({pos,idx:mesh.idx},2,hin(...P)); if(!B) break; if(!B.r){ senkung=true; break; }
+    const neig=Math.hypot(...B.neigung); if(i<2&&neig>.003&&neig<.3&&B.lang>1){ const n=[0,1,2].map(j=>a[j]+B.neigung[0]*e1[j]+B.neigung[1]*e2[j]), k=Math.hypot(...n); a=n.map(v=>v/k); continue; }
+    return aus(B,[0,1,2].map(j=>B.punkt[0]*e1[j]+B.punkt[1]*e2[j]+B.punkt[2]*a[j]),a); }
+  if(senkung) return {fehler:"Hier ist nur eine Senkung, darunter wurde kein gerades Loch gefunden. Vergrößern lassen sich nur gerade, runde Löcher."};
+  return bohrungSchaetzen(mesh,P); }
+/* Ersatzweg, wenn kein ringsum geschlossener, runder Umriss da ist (z. B. eine zur Seite offene Bohrung oder ein sehr rauer Scan):
    Dreiecke um den Klickpunkt sammeln; die Achse steht senkrecht auf ihren Normalen (kleinster Eigenwert der Normalen-
    Streuung); Mittelpunkt und Radius per Kreisanpassung in der Ebene quer zur Achse. Eine Bohrung ist es nur, wenn die
    Flächen zur Achse hin zeigen (hohl), nicht davon weg (Zapfen). Liefert {punkt, achse, r} oder {fehler}. */
@@ -83,7 +147,7 @@ function eigenKleinster(M){ // symmetrische 3×3-Matrix, Jacobi-Verfahren
     for(let k=0;k<3;k++){ const apk=A[p][k], aqk=A[q][k]; A[p][k]=c*apk-s*aqk; A[q][k]=s*apk+c*aqk; }
     for(let k=0;k<3;k++){ const vkp=V[k][p], vkq=V[k][q]; V[k][p]=c*vkp-s*vkq; V[k][q]=s*vkp+c*vkq; } }
   let m=0; for(let i=1;i<3;i++) if(A[i][i]<A[m][m]) m=i; return [V[0][m],V[1][m],V[2][m]]; }
-function bohrungFinden(mesh,P){
+function bohrungSchaetzen(mesh,P){
   const p=mesh.pos, t=mesh.idx;
   for(const R of [4,7,11]){
     const tri=[]; for(let q=0;q<t.length;q+=3){ const A=3*t[q],B=3*t[q+1],C=3*t[q+2], cx=(p[A]+p[B]+p[C])/3, cy=(p[A+1]+p[B+1]+p[C+1])/3, cz=(p[A+2]+p[B+2]+p[C+2])/3;

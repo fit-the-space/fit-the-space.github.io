@@ -47,6 +47,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Fingermulde** | runde Vertiefung neben dem eingelegten Gegenstand, damit man ihn herausnehmen kann; je Gegenstand an/aus, Lage und Größe (Prompt 223) | Griffmulde, Fingerloch |
 | **Ausschnitt ausblenden / einblenden** | Knopf in der Vorschau über „Maße ausblenden“; bei „Einlegen“ heißt er „Fingermulde ausblenden / einblenden“ (Prompt 226) | ausschalten, verstecken |
 | **Größe der Bohrung** | Auswahl M3 bis M8 im Bauschritt mit der Bohrung, darunter „Schraube M4 → Loch 4,5 mm“; keine eigene Karte bei den Eingaben (Prompt 224) | Karte „Normteil · Schraube“ |
+| **Senkung** | die schräge Erweiterung eines Lochs für den Schraubenkopf; „Senkung bleibt“, „die Senkung geht darin auf“ (Prompt 275) | Kegel, Ansenkung |
 | **Halter** | eine bestimmte Halterung, z. B. „Halter um den Gegenstand“ (Formhalter) | – |
 | **In seiner Form** | dritte Art im Köcher mit Gegenstand (neben „In einer Mulde“ und „Lose im Köcher“): Hülle in der Form des Gegenstands auf einer Rückwand; im Bauplan heißt der Grundkörper dann „Halter um den Gegenstand“ (Prompt 171) | Formhalter (nur intern) |
 | **Maße** | Zahlen in mm („Maße · Box“, „Eigene Maße“) | – |

@@ -7702,3 +7702,76 @@ Was nicht in eine Box passt, ist rot zu sehen. Der Chat baut mehrere Boxen in ve
 **Betroffene Dateien:** filme/aendern.mp4, filme/kachel-aendern.webp, filme/start-aendern.webp (neu), js/start/film.js, js/start/startbild.js, css/startbild.css, docs/wortliste.md, docs/design-und-uebernahme.md, Versionsnummer 274
 
 **Commit-Nachricht:** Prompt 274: Viertes Video „Modell ändern“
+
+## Prompt 275 – „Bohrung vergrößern“ erkennt Löcher mit Senkung richtig (02.01.2027)
+
+**Prompt:** (zweite von zwei Aufgaben, Einleitung und erste Aufgabe siehe Prompt 274)
+> AUFGABE 2: „Bohrung vergrößern“ erkennt Senklöcher falsch
+>
+> Fehler nachstellen:
+> 1. Aus der Datenbank den „Flachverbinder“ laden.
+> 2. Bauschritt „Bohrung vergrößern“ hinzufügen und M5 wählen.
+> 3. In der Vorschau auf eines der vier Löcher tippen.
+>
+> Erwartet: Die App erkennt ein Loch mit Ø 4,5 mm und vergrößert es auf 5,5 mm.
+>
+> Tatsächlich, je nach Klickstelle:
+> - Meldung „Das ist keine Bohrung, sondern ein Zapfen oder eine Außenrundung.“ und keine Auswahl. Das kam beim gestreckten Flachverbinder (160 mm) vor.
+> - Oder die Bohrung wird erkannt, aber viel zu groß.
+>
+> Gemessen:
+> - In der Datei flachverbinder_100.stl ist jedes Loch von z = 0 bis 1,75 mm zylindrisch mit Ø 4,5 mm. Darüber öffnet sich ein Kegel bis Ø 9 mm an der Oberseite (z = 4 mm, 45 Grad).
+> - bohrungFinden() liefert an vielen Klickstellen Radien von etwa 2,8 bis 4,6 mm, also Ø 5,6 bis 9,2 mm statt 4,5 mm. Auch der Mittelpunkt liegt teils 1 bis 2 mm daneben.
+>
+> Folge: In js/operationen/operationen.js gilt eine Bohrung als groß genug, wenn B.r*2 >= dn ist. Bei Ø 5,6 mm oder mehr statt 4,5 mm trifft das für M5 (5,5 mm) zu. Die App meldet dann „bleibt (schon größer als M5)“ und vergrößert das Loch nicht.
+>
+> Betroffene Stelle: bohrungFinden(mesh,P) in js/operationen/sdfops.js, aufgerufen von vorschauKlick(P) in js/operationen/operationen.js.
+>
+> Vermutete Ursache (bitte zuerst prüfen, noch nicht bewiesen): Man trifft beim Antippen meist den Kegel, weil er von oben sichtbar ist. Die Achse wird aus den Flächen geschätzt, die ähnlich stehen wie die angetippte Fläche. Auf dem Kegel stehen sie schräg, dadurch kippt die Achse. Dann bleiben Kegelflächen in der Auswahl „seite“ und verfälschen Kreis und Mittelpunkt.
+>
+> Vorschlag für die Lösung:
+> - Bei einem Klick auf einen Kegel die Achse aus dem ganzen Ring bestimmen und danach nur Flächen parallel zur Achse für den Kreis verwenden, also den zylindrischen Teil darunter.
+> - Liefert das keinen Zylinder, eine verständliche Meldung zeigen.
+> - Beim Vergrößern nur den zylindrischen Teil aufweiten, die Senkung bleibt erhalten.
+> - Den Hinweis „bleibt (schon größer …)“ auf den echten Lochdurchmesser beziehen.
+>
+> Prüfen:
+> - Flachverbinder und T-Verbinder: alle Löcher, Klick auf Kegel und auf Lochwand, von oben und von unten, jeweils Ø 4,5 mm.
+> - Flachverbinder auf 160 mm gestreckt, danach alle Löcher auf M5. In der exportierten STL nachmessen: 5,5 mm.
+> - „Winkel mit Rippe“ (Senkbohrungen Ø 6 mm, Senkung Ø 11 mm).
+> - Gegenprobe mit normalen Löchern: „Winkel“ (Ø 6 mm) und „Platte mit Tasche und Nut“ (Ø 5,5 mm) werden weiter richtig erkannt.
+> - Zapfen und Außenrundungen werden weiterhin abgelehnt.
+> - Prüfen, ob „Aussparung ändern“ und „Grundformen finden“ unverändert funktionieren.
+>
+> Erkläre mir zuerst kurz die gefundene Ursache und behebe sie danach.
+
+**Ursache (nachgemessen):** Die Vermutung stimmt. Beim Klick auf die Senkung kippte die geschätzte Achse um etwa 45°. Es traf aber auch Klicks auf die Lochwand: Die Flächen der Senkung zählten bei der Schätzung mit, die Achse kippte um 38 bis 42°, heraus kamen Ø 5 bis 6,5 mm. Außerdem maß die App nach dem ersten vergrößerten Loch am neu gerechneten, gröberen Modell.
+
+**Was sich geändert hat:**
+- Die App schneidet das Loch in Gedanken in Scheiben und misst, wo es gerade ist und wo die Senkung beginnt. Ein Tipp auf die Senkung wählt das gerade Loch darunter.
+- Beim Vergrößern bleibt die Senkung stehen. Ist das neue Loch so breit wie sie, steht das im Hinweis.
+- „Schon groß genug“ richtet sich nach dem echten Durchmesser. Solche Löcher fasst die App nicht mehr an.
+- Neue Meldung, wenn unter einer Senkung kein gerades Loch ist.
+- Zusätzlich gefunden: Bei „Winkel mit Rippe“ und „Regalkonsole“ fehlten „Bohrung vergrößern“ und „Aussparung ändern“, weil die App ihre Löcher in den dünnen Platten übersah. Behoben.
+
+**Unterwegs verworfen:** Eine kleinere Fangweite und eine Abkürzung für Zapfen machten den Rand der Senkung am „Winkel mit Rippe“ schlechter und sind wieder entfernt. Das vergrößerte Loch war zuerst nur 5,43 statt 5,5 mm weit, weil die App Rundungen aus kurzen geraden Stücken baut. Das gleicht sie jetzt aus.
+
+**Geprüft:**
+- Flachverbinder und T-Verbinder: alle zehn Löcher, je etwa 150 Stellen auf Senkung und Lochwand, immer Ø 4,5 mm. Auch umgedreht, hochkant und 30° und 50° schräg.
+- Flachverbinder auf 160 mm gestreckt, alle Löcher auf M5: in der gespeicherten STL Ø 5,49 mm, Senkung erhalten.
+- „Winkel mit Rippe“ Ø 6 mm an jeder Stelle, auf M6 vergrößert 6,6 mm. „Winkel“ Ø 6 mm, „Platte mit Tasche und Nut“ Ø 5,5 mm, auch mit verrauschtem Scan.
+- Zapfen werden abgelehnt. „Aussparung ändern“ (6 → 8 mm, gemessen 7,97 mm) und „Grundformen finden“ funktionieren.
+- Alle Bauteile der Datenbank alt gegen neu verglichen: Keins wurde schlechter erkannt, viele besser, zum Beispiel Nutensteine, Stiftköcher und Werkzeugleiste.
+- In Edge mit 390 × 844, 320 × 568 (dunkel) und 1280 × 800 (hell und dunkel), ohne Fehler in der Konsole. Nicht geprüft: ein echtes Handy, ein echter Druck.
+
+**Bekannt:** An der Kante unten wird das Loch beim Neuberechnen auf dem ersten Millimeter etwas weiter (bei 160 mm Länge Ø 5,7 statt 5,5 mm in 0,5 mm Höhe). Das war vorher schon so.
+
+**Screenshots:** prompt-log-bilder/275-handy.png, prompt-log-bilder/275-computer.png
+
+**Betroffene Dateien:** js/operationen/sdfops.js, js/operationen/operationen.js, js/netz/netze.js, docs/wortliste.md, docs/design-und-uebernahme.md, Versionsnummer 275
+
+**Commit-Nachricht:** Prompt 275: „Bohrung vergrößern“ erkennt Löcher mit Senkung richtig
+
+### Etappen-Zusammenfassung: Prompts 273–275
+
+Vier Videos ersetzen die gezeichneten Filme. „Bohrung vergrößern“ misst Löcher jetzt genau, auch mit Senkung und in dünnen Platten.
