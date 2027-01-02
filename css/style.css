@@ -924,3 +924,7 @@ body:not([data-schritt="wunsch"]) .wrap>header .kopf-netz{--nb:270px;top:50%;bot
 .box-plan button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)} .box-plan button[aria-pressed="true"] small{color:inherit}
 .box-plan button.warn{border-color:var(--alert-line);border-style:dashed}
 .boxen-karte .eingabe-karte{background:var(--panel)}
+/* Prompt 278: Hinweis, wenn eine Datei der App nicht ankam (index.html) */
+.lade-fehler{max-width:30rem;margin:18vh auto 0;padding:0 20px;display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.lade-fehler h1,.lade-fehler p{margin:0}
+.lade-fehler h1{font-size:1.4rem}

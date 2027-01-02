@@ -7827,3 +7827,33 @@ Vier Videos ersetzen die gezeichneten Filme. „Bohrung vergrößern“ misst L�
 **Betroffene Dateien:** js/operationen/operationen.js, js/operationen/aussparung.js, docs/design-und-uebernahme.md, Versionsnummer 277
 
 **Commit-Nachricht:** Prompt 277: Kürzen und Strecken lassen die Löcher heil
+
+## Prompt 278 – Technische Analyse, Schutz beim Laden (02.01.2027)
+
+**Prompt:** (zweiter Satz der Nachricht aus Prompt 277)
+> Und danach mach nochmal eine volle technische Analyse der App auf dem Desktop und in der Handyversion.
+
+**Gefunden und behoben:** Kam beim Öffnen eine einzelne Datei der App nicht an (schlechter Empfang), startete die App oft halb und ohne Hinweis. Nachgestellt mit jeder der 66 Dateien: In drei Fällen waren danach eingestellte Maße weg (Länge wieder 200 statt 171 mm). Jetzt hält die Seite sofort an und lädt sich bis zu zweimal selbst neu. Hilft das nicht, steht „Nicht alles geladen“ mit dem Knopf „Neu laden“ da. Die Arbeit blieb danach in allen 66 Fällen erhalten.
+
+**Geprüft und in Ordnung** (Edge, 390 × 844 und 1280 × 800; zum Teil auch 320 × 568 und quer 844 × 390):
+- **Wege:** Startbild, Filme, alle Grundkörper und Zusätze, Bauschritte, geladene Modelle, Gegenstände, mehrere Boxen, Kasten und Wand, Datenbank, Online-Suche, Foto-Fenster, Export als STL und 3MF, Neuladen, Bauen und Speichern ohne Internet, Chat mit der echten KI. Die gespeicherten Netze sind geschlossen. „Dünner um 1 mm“ bei dünnen Wänden lässt nichts übrig, davor warnt die App.
+- **Zufallstest:** rund 2.900 zufällige Klicks und Eingaben in zehn Läufen, auch mit unsinnigen Zahlen und Zeichen. Kein Absturz, nichts ragt über den Rand.
+- **Ladezeit (simuliert, erster Besuch):** am Handy bei gutem Netz nach etwa 1 s bedienbar, bei langsamem Netz nach knapp 4 s; am Computer nach 0,7 s. Rund 830 kB, beim zweiten Besuch 31 kB.
+- **Speicher:** nach 300 Änderungen gleichbleibend etwa 10 MB.
+- **Bedienbarkeit:** Alle Knöpfe und Felder haben einen Namen für Vorleseprogramme, der Tastaturfokus ist sichtbar, am Handy ist keine Tippfläche kleiner als 24 px.
+- **Sicherheit:** keine geheimen Schlüssel im Repository. Ohne Anmeldung sind nur die 58 Teile lesbar, Projekte und Profile gesperrt. Der Vermittler nimmt nur die eigene Seite an. Zugriffsregeln 49 von 49, Umriss 9 von 9, Vermittler-Test ohne Fehler.
+
+**Offen:**
+- In `datenschutz.html` stehen noch Platzhalter (Name und Vertragspartner).
+- Acht kleine Stücke Code werden nirgends mehr benutzt. Sie stören nicht und sind nicht entfernt.
+- Nicht geprüft: ein echtes iPhone oder Android-Handy, die Kamera vor einer echten Wand, das Teilen-Menü, Anmelden und Speichern im Konto, ein echter Druck.
+
+**Screenshots:** prompt-log-bilder/278-handy.png, prompt-log-bilder/278-computer.png
+
+**Betroffene Dateien:** index.html, css/style.css, docs/wortliste.md, docs/design-und-uebernahme.md, Versionsnummer 278
+
+**Commit-Nachricht:** Prompt 278: Technische Analyse, Schutz beim Laden
+
+### Etappen-Zusammenfassung: Prompts 276–278
+
+Strecken, Kürzen und Bohrungen passen jetzt in jeder Reihenfolge zusammen. Eine technische Analyse am Computer und am Handy fand noch eine Schwachstelle bei schlechtem Empfang, sie ist behoben.
