@@ -68,7 +68,7 @@ function aussparungAnwenden(f,A,h){
 const aussparungMass=(A,neu)=>{ const n=v=>mmDE(Math.round(v*10)/10), [l,b,t]=neu?[A.nL,A.nB,A.nT]:[A.L,A.B,A.T]; return (A.rund&&Math.abs(l-b)<.05?`Ø ${n(l)} mm`:`${n(l)} × ${n(b)} mm`)+(A.T?`, ${n(t)} mm tief`:""); };   // Prompt 198: Einheit an jedem Maß („48 × 12 mm, 3,9 mm tief“)
 const aussparungGeaendert=A=>Math.abs(A.nL-A.L)+Math.abs(A.nB-A.B)+Math.abs(A.nT-A.T)>.01;
 // Woran man erkennt, dass das Modell noch dasselbe ist und gleich liegt (gedreht, skaliert, gestreckt, andere Datei)
-const netzMarke=m=>[m.idx.length/3,...netzBox(m).map(v=>Math.round(v*10)/10),...[0,1,2].map(i=>Math.round(m.pos[i]*10)/10)].map(v=>v||0).join("|");
+const netzMarke=m=>[m.zahl||m.idx.length/3,   /* zahl: Dreiecke vor dem Strecken, damit ältere Projekte passen (Prompt 277) */ ...netzBox(m).map(v=>Math.round(v*10)/10),...[0,1,2].map(i=>Math.round(m.pos[i]*10)/10)].map(v=>v||0).join("|");
 function aussparungenRechnen(f,m,x,h,info){ const marke=netzMarke(m); const L=(x.p&&x.p.aussparungen)||[];
   if(!L.length) info.push([true,"Aussparung ändern: In der Vorschau in die Aussparung klicken"]);
   L.forEach((A,i)=>{ if(A.netz!==marke){ info.push([false,`Aussparung ${i+1} passt nicht mehr zum Modell`,"Das Modell wurde gedreht, gestreckt, in der Größe geändert oder ausgetauscht. Aussparung mit ✕ entfernen und neu antippen."]); return; }

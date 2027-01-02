@@ -7803,3 +7803,27 @@ Vier Videos ersetzen die gezeichneten Filme. „Bohrung vergrößern“ misst L�
 **Betroffene Dateien:** js/operationen/operationen.js, docs/wortliste.md, docs/design-und-uebernahme.md, Versionsnummer 276
 
 **Commit-Nachricht:** Prompt 276: Gewählte Bohrungen wandern beim Strecken mit
+
+## Prompt 277 – Kürzen und Strecken lassen die Löcher heil (02.01.2027)
+
+**Prompt:** (Antwort auf die Frage „Soll ich auch beheben, dass beim starken Kürzen Löcher verschwinden, und es nach der Prüfung online stellen?“; der zweite Satz ist Prompt 278)
+> Ja, kannst du gerne machen. Und danach mach nochmal eine volle technische Analyse der App auf dem Desktop und in der Handyversion.
+
+**Ursache:** Beim Kürzen schob die App nur das Stück rechts der Schnittebene zusammen und kam so bis ins nächste Loch.
+
+**Was sich geändert hat:**
+- Das gekürzte Stück liegt jetzt mittig um die Schnittebene und bleibt im geraden Teil des Modells. Der Flachverbinder lässt sich bis 80 mm kürzen und behält alle vier Löcher.
+- **Beim Nachmessen zusätzlich gefunden:** Ein Loch neben der Schnittebene war am Rand angeschnitten, mit vergrößerten Bohrungen entstand sogar ein kleines Zusatzloch. Die App verschob nur Eckpunkte; lange Dreiecke legten sich dabei schräg über das Loch. Jetzt teilt sie das Modell zuerst an der Schnittebene. Das galt auch beim Verlängern.
+
+**Geprüft:**
+- Alle 42 Datenbankteile in drei Richtungen, länger und so kurz wie möglich (252 Fälle): Außerhalb des gekürzten oder gedehnten Stücks bleibt jeder Querschnitt gleich, alle Netze sind geschlossen. Mit dem alten Verschieben waren es 10 Fälle mit Schäden.
+- Flachverbinder auf 92, 84 und 80 mm, auch mit Bohrungen auf M5 und verschobener Schnittebene; dazu alle Fälle aus Prompt 276.
+- In Edge mit 390 × 844, 320 × 568 (dunkel) und 1280 × 800, ohne Fehler in der Konsole.
+
+**Bekannt:** Ganz am Anschlag (80 mm) wird der obere Rand der Senkung um 0,1 bis 0,2 mm schmaler, mit verschobener Schnittebene bis 0,6 mm.
+
+**Screenshots:** prompt-log-bilder/277-handy.png, prompt-log-bilder/277-computer.png
+
+**Betroffene Dateien:** js/operationen/operationen.js, js/operationen/aussparung.js, docs/design-und-uebernahme.md, Versionsnummer 277
+
+**Commit-Nachricht:** Prompt 277: Kürzen und Strecken lassen die Löcher heil

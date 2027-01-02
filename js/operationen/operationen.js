@@ -184,9 +184,25 @@ function bohrungJetzt(B,weg){
     else p[2]+=i; }
   return {...B,punkt:p,achse:a,fort}; }
 
+/* Prompt 277: Beim Kürzen wird ein Streifen zusammengeschoben. Er lag immer rechts der Schnittebene und reichte so bis ins nächste Loch.
+   Jetzt liegt er mittig um die Ebene und bleibt ganz im gleichbleibenden Bereich. Liefert, wo der Streifen beginnt. */
+const schnittAb=(ber,pos,delta)=>delta<0&&ber&&pos>=ber.von-1e-6&&pos<=ber.bis+1e-6?Math.max(ber.von,Math.min(pos+delta/2,ber.bis+delta)):pos;
+
+// Netz an der Ebene q quer zur Achse teilen: Jedes Dreieck liegt danach ganz auf einer Seite. Gemeinsame Kanten bekommen denselben neuen Punkt.
+function netzTeilen(m,ax,q){ const p=Array.from(m.pos), t=m.idx, n=p.length/3, S=new Int8Array(n), idx=[], K=new Map();
+  for(let i=0;i<n;i++){ const d=p[3*i+ax]-q; S[i]=Math.abs(d)<1e-5?0:Math.sign(d); }
+  const neu=(a,b)=>{ if(a>b) [a,b]=[b,a]; const k=a*n+b; let i=K.get(k); if(i===undefined){ const s=(q-p[3*a+ax])/(p[3*b+ax]-p[3*a+ax]); K.set(k,i=p.length/3); for(let j=0;j<3;j++) p.push(j===ax?q:p[3*a+j]+s*(p[3*b+j]-p[3*a+j])); } return i; };
+  for(let j=0;j<t.length;j+=3){ const V=[t[j],t[j+1],t[j+2]], s=V.map(i=>S[i]); if(!(s.includes(1)&&s.includes(-1))){ idx.push(...V); continue; }
+    const e=s.indexOf(0); if(e>=0){ const a=V[e], b=V[(e+1)%3], c=V[(e+2)%3], x=neu(b,c); idx.push(a,b,x,a,x,c); continue; }
+    const o=s.findIndex((w,i)=>w!==s[(i+1)%3]&&w!==s[(i+2)%3]), a=V[o], b=V[(o+1)%3], c=V[(o+2)%3], x=neu(a,b), y=neu(a,c); idx.push(a,x,y,x,b,c,x,c,y); }
+  return {pos:new Float32Array(p),idx:new Uint32Array(idx),zahl:m.zahl||t.length/3}; }
+/* Um delta länger oder kürzer: Nur der schmale Streifen um die Schnittebene wird gedehnt oder gestaucht, alles dahinter rückt als Ganzes.
+   Prompt 277: Vorher wurde an den Rändern des Streifens geteilt – sonst legen sich lange Dreiecke schräg über die Löcher daneben. */
+function netzStrecken(m,ax,ab,delta){ const b=netzBox(m), r=Math.min(.25,(b[2*ax+1]-b[2*ax])/40), a=ab-r, e=(delta<0?ab-delta:ab)+r, f=(e+delta-a)/(e-a);
+  const N=netzTeilen(netzTeilen(m,ax,a),ax,e), p=N.pos; for(let i=ax;i<p.length;i+=3){ const x=p[i]; if(x>=e-1e-5) p[i]=x+delta; else if(x>a) p[i]=a+(x-a)*f; } return N; }
+
 /* ---------- Netz als Bauteil: Strecken, Stapelrand, Deckel ---------- */
 const AXN=["Länge","Breite","Höhe"];
-function netzKopie(m){ return {pos:new Float32Array(m.pos), idx:m.idx}; }
 /* Ergebnis der Kette für ein Netz. Liefert {mesh, teile:[{name,mesh}], bb, dims, info, ebene} und merkt Infos fürs Strecken. */
 function netzErgebnis(nd,glieder){
   let m=nd.netz, info=[], ebene=null, streck=null, grundEbene=null; const teile=[], weg=[];
@@ -202,9 +218,9 @@ function netzErgebnis(nd,glieder){
       if(W) for(const a of [0,1,2]){ const v=W[a]; if(!v||a===ax) continue;
         const bA=netzBox(m), altA=bA[2*a+1]-bA[2*a], L0A=bA[2*a];
         const berA=nd.bereiche?.[a]??(nd.bereiche=nd.bereiche||{}, nd.bereiche[a]=konstanterBereich(m,a));
-        const lageA=v.lage!==undefined?v.lage:(berA?Math.round((berA.mitte-L0A)/altA*100):50), posA=L0A+altA*lageA/100;
-        const neuA=Math.max(altA-(berA?berA.laenge*0.9:0),Math.min(Math.min(altA*3,[state.bed.x,state.bed.y,state.bed.z][a]),v.mass!==undefined?v.mass:altA)), dA=neuA-altA;
-        if(Math.abs(dA)>1e-6){ weg.push(["d",a,posA,dA]); m=netzKopie(m); const p=m.pos; for(let i=a;i<p.length;i+=3){ if(p[i]>posA) p[i]=dA>=0?p[i]+dA:Math.max(posA,p[i]+dA); }
+        const lageA=v.lage!==undefined?v.lage:(berA?Math.round((berA.mitte-L0A)/altA*100):50);
+        const neuA=Math.max(altA-(berA?berA.laenge*0.9:0),Math.min(Math.min(altA*3,[state.bed.x,state.bed.y,state.bed.z][a]),v.mass!==undefined?v.mass:altA)), dA=neuA-altA, posA=schnittAb(berA,L0A+altA*lageA/100,dA);
+        if(Math.abs(dA)>1e-6){ weg.push(["d",a,posA,dA]); m=netzStrecken(m,a,posA,dA);
           info.push([true,`Gestreckt in ${AXN[a]}: ${mmDE(Math.round(altA*10)/10)} → ${mmDE(Math.round(neuA*10)/10)} mm`]); } }
       b0=netzBox(m);
       const ber=nd.bereiche?.[ax]??(nd.bereiche=nd.bereiche||{}, nd.bereiche[ax]=konstanterBereich(m,ax));
@@ -216,10 +232,9 @@ function netzErgebnis(nd,glieder){
       current&&(current.streckInfo=streck);
       let neu=x.p&&x.p.mass!==undefined?x.p.mass:alt; neu=Math.max(alt-(ber?ber.laenge*0.9:0),Math.min(Math.min(alt*3,bauraum),neu));
       const delta=neu-alt; streck.neu=neu;
-      if(Math.abs(delta)>1e-6){ weg.push(["d",ax,pos,delta]); m=netzKopie(m); const p=m.pos;
-        // Verkürzen: Punkte im Streifen hinter der Ebene zusammenschieben (nur im gleichbleibenden Bereich sinnvoll)
-        for(let i=ax;i<p.length;i+=3){ if(p[i]>pos) p[i]=delta>=0?p[i]+delta:Math.max(pos,p[i]+delta); } }
-      ebene={ax,pos,neu};
+      const ab=schnittAb(ber,pos,delta);
+      if(Math.abs(delta)>1e-6){ weg.push(["d",ax,ab,delta]); m=netzStrecken(m,ax,ab,delta); }
+      ebene={ax,pos:ab,neu};
       const imBereich=ber&&pos>=ber.von-1e-6&&pos<=ber.bis+1e-6;
       info.push(imBereich?[true,`Gestreckt an einer Ebene mit gleichbleibendem Querschnitt (${AXN[ax]} ${mmDE(Math.round((pos-L0)*10)/10)} mm von der Kante) – Bohrungen bleiben rund`]
         :[false,`Die Schnittebene liegt außerhalb des gleichbleibenden Bereichs`,`Dort ändert sich der Querschnitt; Bohrungen oder Rundungen an dieser Stelle werden verzerrt. Lage der Schnittebene auf ${lageStd} % stellen.`]);
@@ -227,14 +242,14 @@ function netzErgebnis(nd,glieder){
     else if(x.op==="spiegeln"){ const w=opWerte(x), i=w.achse==="y"?1:0, b=netzBox(m), s=b[2*i]+b[2*i+1], p=new Float32Array(m.pos), idx=new Uint32Array(m.idx);
       for(let j=i;j<p.length;j+=3) p[j]=s-p[j];
       for(let j=0;j<idx.length;j+=3){ const t=idx[j+1]; idx[j+1]=idx[j+2]; idx[j+2]=t; }   // Umlaufsinn umdrehen, sonst zeigen die Flächen nach innen
-      m={pos:p,idx}; weg.push(["s",i,s]); info.push([true,`Gespiegelt (${w.achse==="y"?"vorne ↔\uFE0E hinten":"links ↔\uFE0E rechts"})`]); }
+      m={pos:p,idx,zahl:m.zahl}; weg.push(["s",i,s]); info.push([true,`Gespiegelt (${w.achse==="y"?"vorne ↔\uFE0E hinten":"links ↔\uFE0E rechts"})`]); }
     else if(!x.op&&x.b==="stapelrand"){ const w=opWerte(x), r=randOben(m);
       if(!r||!r.innen){ info.push([false,"Stapelrand: kein oberer Rand mit Öffnung gefunden","Der Fuß wird aus der Öffnung oben abgeleitet. Das geht bei Boxen, die oben offen sind."]); continue; }
       const innen=versetzePolygon(r.innen,-w.spiel), H=w.hoehe;
       const f=(px,py,pz)=>ext(poly2(px,py,innen),pz,-H,0.4), bb=polyBox(innen,-H,0.4);
       const fuss=polygonize(f,bb,Math.max(0.25,Math.min(0.6,polyKleinsteBreite(innen)/40)));
       // Netz und Fuß um die Fußhöhe anheben, damit alles auf z ≥ 0 steht
-      m=netzVerbindenVerschoben(m,fuss,[0,0,H]); weg.push(["h",H]);
+      const zahl=m.zahl&&m.zahl+fuss.idx.length/3; m=netzVerbindenVerschoben(m,fuss,[0,0,H]); if(zahl) m.zahl=zahl; weg.push(["h",H]);
       info.push([true,`Stapelrand: Fuß ${mmDE(H)} mm hoch aus der Öffnung oben (${mmDE(Math.round(polyMasse(r.innen)[0]))} × ${mmDE(Math.round(polyMasse(r.innen)[1]))} mm) mit ${mmDE(w.spiel)} mm Spiel`]);
     }
     else if(!x.op&&x.b==="deckel"){ const w=opWerte(x), r=randOben(m);
