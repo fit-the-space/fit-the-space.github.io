@@ -7775,3 +7775,31 @@ Was nicht in eine Box passt, ist rot zu sehen. Der Chat baut mehrere Boxen in ve
 ### Etappen-Zusammenfassung: Prompts 273–275
 
 Vier Videos ersetzen die gezeichneten Filme. „Bohrung vergrößern“ misst Löcher jetzt genau, auch mit Senkung und in dünnen Platten.
+
+## Prompt 276 – Gewählte Bohrungen wandern beim Strecken mit (02.01.2027)
+
+**Prompt:** (Antwort auf die Frage „Soll ich beheben, dass die Bohrungen beim nachträglichen Strecken an der falschen Stelle bleiben?“)
+> ja
+
+**Ausgangslage:** Beim Prüfen von Prompt 275 gefunden, der Fehler war schon älter. Wer erst Löcher wählte und danach streckte, bekam beim Flachverbinder (160 mm) zwei zusätzliche Löcher, und zwei echte blieben klein. Eine Warnung gab es nicht.
+
+**Ursache:** Die App merkte sich jede Bohrung als festen Punkt. Strecken verschiebt das Modell, der Punkt blieb stehen. Dasselbe passierte, wenn man das Strecken später änderte oder entfernte, das Modell nachträglich spiegelte oder einen Stapelrand hinzufügte.
+
+**Was sich geändert hat:**
+- Gewählte Bohrungen wandern beim Strecken, Kürzen, Spiegeln und beim Stapelrand mit. Die Reihenfolge der Bauschritte ist dafür egal.
+- Wird das Modell genau an einer gewählten Bohrung kürzer gemacht, steht unter „Laufende Prüfung“ „Bohrung 3 fehlt“ mit einem Rat. Die App bohrt dort nicht mehr an falscher Stelle.
+- Ältere Projekte: Die Bohrungen gelten so, wie sie gespeichert sind, und wandern ab dann mit. Saß eine schon falsch, muss man sie mit ✕ entfernen und neu antippen.
+
+**Geprüft:**
+- Flachverbinder mit M5: auf 160, 130, 100 und 92 mm, Strecken entfernt, erst 130 dann 160 mm, Länge und Breite zusammen, gespiegelt. Immer genau vier Löcher an der richtigen Stelle. In der gespeicherten STL (160 mm) alle vier Ø 5,49 mm.
+- „Winkel mit Rippe“ mit Löchern von oben und von der Seite, in alle drei Richtungen gestreckt: Ø 6,6 mm (M6). Box mit Stapelrand: Das Loch geht 3 mm mit nach oben.
+- Seite neu geladen und weiter gestreckt, Rückgängig und Wiederholen, doppeltes Antippen.
+- In Edge mit 390 × 844, 320 × 568 (dunkel) und 1280 × 800 (hell und dunkel), Gesamtweg vom Startbild bis zum Export, ohne Fehler in der Konsole. Nicht geprüft: ein echtes Handy, ein echter Druck.
+
+**Bekannt, nicht geändert:** Beim starken Kürzen kann ein Loch im Modell ganz verschwinden, beim Flachverbinder schon bei 84 mm, obwohl der Regler bis 80 mm reicht. Die App schiebt nur das Stück rechts der Schnittebene zusammen. Ist dort keine Bohrung gewählt, warnt sie nicht.
+
+**Screenshots:** prompt-log-bilder/276-handy.png, prompt-log-bilder/276-computer.png
+
+**Betroffene Dateien:** js/operationen/operationen.js, docs/wortliste.md, docs/design-und-uebernahme.md, Versionsnummer 276
+
+**Commit-Nachricht:** Prompt 276: Gewählte Bohrungen wandern beim Strecken mit

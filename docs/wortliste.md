@@ -87,6 +87,7 @@ App ändern – und ganze Wendungen ersetzen, nicht nur das Wort, damit die Gram
 | **Kreis · Rechteck · Langloch · Scan** | Form eines Anschlusses beim Adapter; in Sätzen „aus dem Scan“ (Prompt 261) | Aus dem Scan (als Knopf) |
 | **Im Köcher · Lasche oben · Seitlich** | wo die Schraublöcher beim Köcher sitzen; „Seitlich“ = Laschen links und rechts (Prompt 261) | Laschen seitlich |
 | **Bauschritt wird berechnet …** | Meldung unter „Laufende Prüfung“, solange ein Bauschritt am Modell rechnet (Prompt 244) | Fuß, Bohrung, Aussparung oder Fase werden berechnet |
+| **Bohrung 3 fehlt** | Hinweis, wenn „Strecken“ das Modell genau an einer gewählten Bohrung kürzer macht (Prompt 276) | Bohrung ungültig, weggefallen |
 | **−3 bis 5 mm** | Grenzen unter einem Regler, mit echtem Minuszeichen und „bis“ (Prompt 244) | -3 mm – 5 mm |
 | **Teil suchen** | Suchfeld in der Datenbank; darunter die Gruppen „Alle · Gegenstände · Boxen und Gehäuse · Aufhängen · Nutprofile · Verbinder und Winkel · Rohr, Kabel, Möbel · Weitere“ mit der Anzahl, dann „58 Teile · zum Laden antippen“. Nichts gefunden: „Nichts gefunden. Versuch ein anderes Wort.“ (Prompt 246) | – |
 | **Legende am Handy** | Leiste unten im Bild: „Bauteil · Gegenstand · Fingermulde“ (oder Beispiel, Modell, Ausschnitt, Überhang); Antippen blendet aus und ein. „Beides“ und „… ausblenden“ gibt es nur am Laptop (Prompt 245) | – |

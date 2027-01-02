@@ -167,12 +167,29 @@ function fingerPunkt(d,lage,sp){
 const fingerWo=(x,v)=>{ const d=x.eingabe&&NETZE.get(x.eingabe.id); if(!d||!d.feld) return "vorne"; const P=fingerPunkt(d,+v,0), w=Math.atan2(P.ux,-P.uy);
   return ["vorne","vorne rechts","rechts","hinten rechts","hinten","hinten links","links","vorne links"][(Math.round(w/(Math.PI/4))+8)%8]; };
 
+/* Prompt 276: Gewählte Bohrungen wandern mit. punkt und achse gelten für das Modell, wie es beim Antippen stand; B.weg sind die
+   Schritte, die es bis dahin verschoben hatten: ["d",Achse,Ebene,Zugabe] gestreckt, ["s",Achse,Summe] gespiegelt, ["h",Höhe] angehoben.
+   Sind es jetzt andere (weg), geht es über die alten zurück zum geladenen Modell und über die neuen wieder vor.
+   fort = true: Die Stelle fehlt, weil das Modell dort gekürzt ist. */
+function bohrungJetzt(B,weg){
+  const alt=B.weg||weg; if(JSON.stringify(alt)===JSON.stringify(weg)) return B;
+  const p=B.punkt.slice(), a=B.achse.slice(); let fort=false;
+  for(const [art,i,e,d] of alt.slice().reverse()){
+    if(art==="d") p[i]=d>=0?(p[i]>e+d?p[i]-d:Math.min(p[i],e)):(p[i]>e?p[i]-d:p[i]);
+    else if(art==="s"){ p[i]=e-p[i]; a[i]=-a[i]; }
+    else p[2]-=i; }
+  for(const [art,i,e,d] of weg){
+    if(art==="d"){ if(p[i]>e){ if(p[i]+d<e) fort=true; p[i]=Math.max(e,p[i]+d); } }
+    else if(art==="s"){ p[i]=e-p[i]; a[i]=-a[i]; }
+    else p[2]+=i; }
+  return {...B,punkt:p,achse:a,fort}; }
+
 /* ---------- Netz als Bauteil: Strecken, Stapelrand, Deckel ---------- */
 const AXN=["Länge","Breite","Höhe"];
 function netzKopie(m){ return {pos:new Float32Array(m.pos), idx:m.idx}; }
 /* Ergebnis der Kette für ein Netz. Liefert {mesh, teile:[{name,mesh}], bb, dims, info, ebene} und merkt Infos fürs Strecken. */
 function netzErgebnis(nd,glieder){
-  let m=nd.netz, info=[], ebene=null, streck=null, grundEbene=null; const teile=[];
+  let m=nd.netz, info=[], ebene=null, streck=null, grundEbene=null; const teile=[], weg=[];
   for(const x of glieder){
     if(x.op==="grundformen"){ const g=grundformenErkennen(m,nd,x); info.push(...g.info); grundEbene=g.ebene; continue; }
     if(x.op==="strecken"){ const w=opWerte(x); let b0=netzBox(m);
@@ -187,7 +204,7 @@ function netzErgebnis(nd,glieder){
         const berA=nd.bereiche?.[a]??(nd.bereiche=nd.bereiche||{}, nd.bereiche[a]=konstanterBereich(m,a));
         const lageA=v.lage!==undefined?v.lage:(berA?Math.round((berA.mitte-L0A)/altA*100):50), posA=L0A+altA*lageA/100;
         const neuA=Math.max(altA-(berA?berA.laenge*0.9:0),Math.min(Math.min(altA*3,[state.bed.x,state.bed.y,state.bed.z][a]),v.mass!==undefined?v.mass:altA)), dA=neuA-altA;
-        if(Math.abs(dA)>1e-6){ m=netzKopie(m); const p=m.pos; for(let i=a;i<p.length;i+=3){ if(p[i]>posA) p[i]=dA>=0?p[i]+dA:Math.max(posA,p[i]+dA); }
+        if(Math.abs(dA)>1e-6){ weg.push(["d",a,posA,dA]); m=netzKopie(m); const p=m.pos; for(let i=a;i<p.length;i+=3){ if(p[i]>posA) p[i]=dA>=0?p[i]+dA:Math.max(posA,p[i]+dA); }
           info.push([true,`Gestreckt in ${AXN[a]}: ${mmDE(Math.round(altA*10)/10)} → ${mmDE(Math.round(neuA*10)/10)} mm`]); } }
       b0=netzBox(m);
       const ber=nd.bereiche?.[ax]??(nd.bereiche=nd.bereiche||{}, nd.bereiche[ax]=konstanterBereich(m,ax));
@@ -199,7 +216,7 @@ function netzErgebnis(nd,glieder){
       current&&(current.streckInfo=streck);
       let neu=x.p&&x.p.mass!==undefined?x.p.mass:alt; neu=Math.max(alt-(ber?ber.laenge*0.9:0),Math.min(Math.min(alt*3,bauraum),neu));
       const delta=neu-alt; streck.neu=neu;
-      if(Math.abs(delta)>1e-6){ m=netzKopie(m); const p=m.pos;
+      if(Math.abs(delta)>1e-6){ weg.push(["d",ax,pos,delta]); m=netzKopie(m); const p=m.pos;
         // Verkürzen: Punkte im Streifen hinter der Ebene zusammenschieben (nur im gleichbleibenden Bereich sinnvoll)
         for(let i=ax;i<p.length;i+=3){ if(p[i]>pos) p[i]=delta>=0?p[i]+delta:Math.max(pos,p[i]+delta); } }
       ebene={ax,pos,neu};
@@ -210,14 +227,14 @@ function netzErgebnis(nd,glieder){
     else if(x.op==="spiegeln"){ const w=opWerte(x), i=w.achse==="y"?1:0, b=netzBox(m), s=b[2*i]+b[2*i+1], p=new Float32Array(m.pos), idx=new Uint32Array(m.idx);
       for(let j=i;j<p.length;j+=3) p[j]=s-p[j];
       for(let j=0;j<idx.length;j+=3){ const t=idx[j+1]; idx[j+1]=idx[j+2]; idx[j+2]=t; }   // Umlaufsinn umdrehen, sonst zeigen die Flächen nach innen
-      m={pos:p,idx}; info.push([true,`Gespiegelt (${w.achse==="y"?"vorne ↔\uFE0E hinten":"links ↔\uFE0E rechts"})`]); }
+      m={pos:p,idx}; weg.push(["s",i,s]); info.push([true,`Gespiegelt (${w.achse==="y"?"vorne ↔\uFE0E hinten":"links ↔\uFE0E rechts"})`]); }
     else if(!x.op&&x.b==="stapelrand"){ const w=opWerte(x), r=randOben(m);
       if(!r||!r.innen){ info.push([false,"Stapelrand: kein oberer Rand mit Öffnung gefunden","Der Fuß wird aus der Öffnung oben abgeleitet. Das geht bei Boxen, die oben offen sind."]); continue; }
       const innen=versetzePolygon(r.innen,-w.spiel), H=w.hoehe;
       const f=(px,py,pz)=>ext(poly2(px,py,innen),pz,-H,0.4), bb=polyBox(innen,-H,0.4);
       const fuss=polygonize(f,bb,Math.max(0.25,Math.min(0.6,polyKleinsteBreite(innen)/40)));
       // Netz und Fuß um die Fußhöhe anheben, damit alles auf z ≥ 0 steht
-      m=netzVerbindenVerschoben(m,fuss,[0,0,H]);
+      m=netzVerbindenVerschoben(m,fuss,[0,0,H]); weg.push(["h",H]);
       info.push([true,`Stapelrand: Fuß ${mmDE(H)} mm hoch aus der Öffnung oben (${mmDE(Math.round(polyMasse(r.innen)[0]))} × ${mmDE(Math.round(polyMasse(r.innen)[1]))} mm) mit ${mmDE(w.spiel)} mm Spiel`]);
     }
     else if(!x.op&&x.b==="deckel"){ const w=opWerte(x), r=randOben(m);
@@ -232,11 +249,12 @@ function netzErgebnis(nd,glieder){
       info.push([true,`Deckel aus dem Umriss oben, Steckrand ${mmDE(R)} mm mit ${mmDE(w.spiel)} mm Spiel – liegt neben dem Teil`]);
     }
   }
+  for(const x of glieder) for(const B of (x.p&&x.p.bohrungen)||[]) if(!B.weg) B.weg=weg;   // Projekte von vor Prompt 276: gilt so, wie es gespeichert ist
   // Etappe 3, Teil 2: Fuß/Wandplatte, Bohrungen und Fase über das Abstandsfeld des bisherigen Ergebnisses (dazu Abziehen, Versetzen)
   const sdf=glieder.filter(x=>["vereinigen","bohrung","aussparung","fase","abziehen","versetzen"].includes(x.op)), vorSdf=m;
-  if(sdf.length) m=netzSdfOps(nd,m,sdf,info,JSON.stringify(glieder.filter(x=>!sdf.includes(x)).map(x=>[x.op||x.b,x.p])));
+  if(sdf.length) m=netzSdfOps(nd,m,sdf,info,JSON.stringify(glieder.filter(x=>!sdf.includes(x)).map(x=>[x.op||x.b,x.p])),weg);
   const alle=teile.reduce((a,t)=>netzeVerbinden(a,t.mesh),m), bb=netzBox(alle);
-  return {mesh:m, alle, teile, bb, dims:[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]], info, ebene, streck, grundEbene, vorSdf};
+  return {mesh:m, alle, teile, bb, dims:[bb[1]-bb[0],bb[3]-bb[2],bb[5]-bb[4]], info, ebene, streck, grundEbene, vorSdf, weg};
 }
 function verschieben(m,d){ const p=new Float32Array(m.pos); for(let i=0;i<p.length;i+=3){ p[i]+=d[0]; p[i+1]+=d[1]; p[i+2]+=d[2]; } return {pos:p,idx:m.idx}; }
 function netzVerbindenVerschoben(a,b,d){ return netzeVerbinden(verschieben(a,d),verschieben(b,d)); }
@@ -633,7 +651,7 @@ function fussKippen(m,b,x,r,d){
 }
 /* Netz → Abstandsfeld (im Hintergrund, zwischengespeichert je Stand der Kette davor) → Fuß/Wandplatte vereinigen,
    Bohrungen vergrößern, Fase → wieder Dreiecke. Solange das Feld noch rechnet, bleibt das bisherige Netz sichtbar. */
-function netzSdfOps(nd,m,sdf,info,schluessel){
+function netzSdfOps(nd,m,sdf,info,schluessel,weg){
   nd.sdfFelder=nd.sdfFelder||{};
   let F=nd.sdfFelder[schluessel];
   if(!F){ const b=netzBox(m), h=Math.max(0.3,Math.max(b[1]-b[0],b[3]-b[2],b[5]-b[4])/220);
@@ -659,7 +677,9 @@ function netzSdfOps(nd,m,sdf,info,schluessel){
         info.push([false,`„Dicker oder dünner“ ändert ${bo?"die Bohrungen":"die Aussparung"} noch einmal`,`Der Schritt kommt nach „${KATALOG.operationen[vor.op].name}“. ${bo?"Die Bohrungen werden":"Die Aussparung wird"} dadurch rundum ${mmDE(Math.abs(d))} mm ${d>0?"enger":"weiter"} als eingestellt. Soll das eingestellte Maß bleiben: „Dicker oder dünner“ mit dem Pfeil nach oben davor schieben.`]); } }
     if(x.op==="bohrung"){ const lst=(x.p&&x.p.bohrungen)||[], norm=normVon(state.kette), dn=KATALOG.normteile[norm]||4.5; w.norm=norm;
       if(!lst.length) info.push([true,"Bohrung vergrößern: In der Vorschau auf eine Bohrung klicken"]);
-      for(const [i,B] of lst.entries()){ const bleibt=bohrungReicht(B,dn), rn=bleibt?B.r:dn/2, rand=randAbstand(f0,B.punkt,B.achse,rn), g=f, P=B.punkt, A=B.achse, rr=rn+F.h*F.h/(6*rn);   // Im Raster werden Rundungen aus geraden Stücken etwas enger; das gleicht rr aus (nachgemessen bei 5,5 und 9 mm)
+      for(const [i,B0] of lst.entries()){ const B=bohrungJetzt(B0,weg);
+        if(B.fort){ info.push([false,`Bohrung ${i+1} fehlt`,"Das Modell wurde an dieser Stelle kürzer gemacht. Mit „Strecken“ wieder länger machen oder die Bohrung mit ✕ entfernen."]); continue; }
+        const bleibt=bohrungReicht(B,dn), rn=bleibt?B.r:dn/2, rand=randAbstand(f0,B.punkt,B.achse,rn), g=f, P=B.punkt, A=B.achse, rr=rn+F.h*F.h/(6*rn);   // Im Raster werden Rundungen aus geraden Stücken etwas enger; das gleicht rr aus (nachgemessen bei 5,5 und 9 mm)
         // Prompt 275: Der neue Zylinder ist enger als eine Senkung, sie bleibt deshalb stehen. Was schon weit genug ist, wird nicht angefasst.
         if(!bleibt) f=(X,Y,Z)=>{ const dx=X-P[0],dy=Y-P[1],dz=Z-P[2], s=dx*A[0]+dy*A[1]+dz*A[2]; return Math.max(g(X,Y,Z),-(Math.hypot(dx-s*A[0],dy-s*A[1],dz-s*A[2])-rr)); };
         // Spezifikation 3.3 / F16: Achse ↔ Außenfläche mindestens 1,5 × Ø (wie beim Abziehen). Prompt 196: Eine Bohrung, die schon
@@ -685,14 +705,14 @@ function vorschauKlick(P){
   if(x.op==="aussparung") return aussparungKlick(x,nd,P);
   /* Prompt 275: Am Netz vor dem Vergrößern messen. Das Ergebnis ist nach der ersten Bohrung neu gerechnet und gröber, die nächste käme
      ungenau heraus. Ändert ein Schritt davor das Loch selbst (dicker, ausgeschnitten …), zählt das sichtbare Ergebnis. */
-  const E=nd.erg, dn=KATALOG.normteile[normVon(state.kette)]||4.5, da=x.op==="bohrung"&&(x.p.bohrungen||[]).find(o=>{ const d=[0,1,2].map(i=>P[i]-o.punkt[i]), s=d[0]*o.achse[0]+d[1]*o.achse[1]+d[2]*o.achse[2]; return Math.hypot(d[0]-s*o.achse[0],d[1]-s*o.achse[1],d[2]-s*o.achse[2])<Math.max(o.r,dn/2)+.3; });
+  const E=nd.erg, dn=KATALOG.normteile[normVon(state.kette)]||4.5, weg=(E&&E.weg)||[], L=(x.p.bohrungen||[]).map(B=>bohrungJetzt(B,weg)).filter(B=>!B.fort), da=x.op==="bohrung"&&L.find(o=>{ const d=[0,1,2].map(i=>P[i]-o.punkt[i]), s=d[0]*o.achse[0]+d[1]*o.achse[1]+d[2]*o.achse[2]; return Math.hypot(d[0]-s*o.achse[0],d[1]-s*o.achse[1],d[2]-s*o.achse[2])<Math.max(o.r,dn/2)+.3; });
   if(da){ ketteMeldung="Diese Bohrung ist schon ausgewählt."; renderKette(); return; }
   const genau=x.op==="bohrung"&&E&&E.vorSdf&&!state.kette.glieder.some(g=>["abziehen","versetzen","aussparung"].includes(g.op)); let B=genau?bohrungFinden(E.vorSdf,P):{fehler:"-"};
   if(B.fehler&&(!genau||E.vorSdf!==E.alle)) B=bohrungFinden((E&&E.alle)||nd.netz,P);
   if(B.fehler){ ketteMeldung=B.fehler; renderKette(); return; }
   x.p.bohrungen=x.p.bohrungen||[];
   // dieselbe Bohrung nicht zweimal (Achsen fast gleich)
-  const gleich=x.p.bohrungen.find(o=>{ const d=[0,1,2].map(i=>B.punkt[i]-o.punkt[i]), s=d[0]*o.achse[0]+d[1]*o.achse[1]+d[2]*o.achse[2]; return Math.hypot(d[0]-s*o.achse[0],d[1]-s*o.achse[1],d[2]-s*o.achse[2])<Math.max(o.r,1.5); });
+  const gleich=L.find(o=>{ const d=[0,1,2].map(i=>B.punkt[i]-o.punkt[i]), s=d[0]*o.achse[0]+d[1]*o.achse[1]+d[2]*o.achse[2]; return Math.hypot(d[0]-s*o.achse[0],d[1]-s*o.achse[1],d[2]-s*o.achse[2])<Math.max(o.r,1.5); });
   if(gleich){ ketteMeldung="Diese Bohrung ist schon ausgewählt."; renderKette(); return; }
-  x.p.bohrungen.push(B); x.h="du"; ketteMeldung=`Bohrung erkannt: Ø ${mmDE(Math.round(B.r*20)/10)} mm.`; nd.ergKey=null; renderAll();
+  x.p.bohrungen.push({...B,weg}); x.h="du"; ketteMeldung=`Bohrung erkannt: Ø ${mmDE(Math.round(B.r*20)/10)} mm.`; nd.ergKey=null; renderAll();
 }
