@@ -28,10 +28,18 @@ Alle anderen Konten sind automatisch einfache Nutzerkonten. Ändern lässt sich 
 ## 5. Mails für neue Nutzer
 Ohne eigenen Mail-Dienst schickt Supabase Mails nur an Mitglieder deines Supabase-Teams. Damit sich andere selbst registrieren können, braucht es einen Mail-Dienst, z. B. Brevo (Firma in Frankreich). Brevo verlangt eine bestätigte Absender-Adresse, für zuverlässige Zustellung eine eigene Domain.
 Eintragen unter „Authentication“ → „Emails“ → „SMTP Settings“: Host `smtp-relay.brevo.com`, Port `587`, Benutzername = Brevo-Login, Passwort = SMTP-Schlüssel (nicht der API-Schlüssel).
+**Erst einschalten, wenn Schritt 6 erledigt ist.**
 Bis dahin: „Allow new users to sign up“ ausschalten und Testkonten wie in Schritt 4 selbst anlegen (ohne das SQL).
 
 ## 6. Datenschutz
-- In `datenschutz.html` die Angaben in eckigen Klammern ergänzen (Name, Anschrift, E-Mail, Vertragspartner, Mail-Dienst).
+**Bevor die Registrierung eingeschaltet wird, müssen in `datenschutz.html` eingetragen sein (Prompt 279):**
+- unter „Wer ist verantwortlich?“: Name, ladungsfähige Anschrift und eine Kontaktmöglichkeit (E-Mail),
+- unter „Wo liegen die Kontodaten?“: der Vertragspartner laut Supabase-Vertrag und der Mail-Dienst, der die Bestätigungs-Mails verschickt,
+- unter „Mit Konto“: der Satz „Zurzeit können keine neuen Konten angelegt werden.“ kommt weg.
+
+Seit Prompt 279 nennt die Seite auf Liobas Wunsch weder Name noch Kontakt (Studienprojekt, nur ein eigenes Admin-Konto). Art. 13 DSGVO verlangt beides auch ohne Konten, denn die App verarbeitet IP-Adressen und Chat-Texte. Das mit der Datenschutzstelle der FH klären.
+
+Außerdem:
 - Den Vertrag zur Auftragsverarbeitung (DPA) von Supabase speichern: https://supabase.com/legal/dpa. Mit dem Mail-Dienst ebenso.
 - Den Text von der Datenschutzstelle der FH prüfen lassen.
 

@@ -7857,3 +7857,37 @@ Vier Videos ersetzen die gezeichneten Filme. „Bohrung vergrößern“ misst L�
 ### Etappen-Zusammenfassung: Prompts 276–278
 
 Strecken, Kürzen und Bohrungen passen jetzt in jeder Reihenfolge zusammen. Eine technische Analyse am Computer und am Handy fand noch eine Schwachstelle bei schlechtem Empfang, sie ist behoben.
+
+## Prompt 279 – Datenschutzseite ohne Platzhalter (02.01.2027)
+
+**Prompt:**
+> Bitte überarbeite datenschutz.html. Die App ist ein Studienprojekt, und die Registrierung ist in Supabase ausgeschaltet. Es gibt nur mein eigenes Admin-Konto.
+>
+> 1. Abschnitt „Wer ist verantwortlich?“: Ersetze die drei Platzhalter durch diesen Text:
+> „FIT THE SPACE ist ein nicht kommerzielles Studienprojekt im Masterstudiengang Digitale Technologien an der FH Südwestfalen. Die App ist ein Prototyp. Kontakt: [PROJEKT-E-MAIL]. Die Anschrift nennen wir auf Anfrage.“
+> Frag mich nach der E-Mail-Adresse, bevor du etwas änderst. Erfinde keine Namen, Adressen oder E-Mail-Adressen.
+>
+> 2. Abschnitt „Mit Konto“: Schreib an den Anfang, dass zurzeit keine neuen Konten angelegt werden können. Der Rest bleibt für später stehen.
+>
+> 3. Abschnitt „Wo liegen die Kontodaten?“: Entferne den Satz mit dem Platzhalter für den Mail-Dienst, solange keiner eingerichtet ist. Nenne beim Vertragspartner nur „Supabase“, ohne Platzhalter.
+>
+> 4. Notiere in der Dokumentation: Bevor die Registrierung eingeschaltet wird, müssen Name, ladungsfähige Anschrift, Vertragspartner und Mail-Dienst eingetragen sein.
+>
+> Prüfe danach, dass auf der Seite keine eckigen Klammern mehr stehen, am Handy und am Computer.
+
+**Nachfrage von Claude:** Welche E-Mail-Adresse soll auf der Seite stehen? Dazu der Hinweis, dass die DSGVO (Art. 13) Namen und Kontakt auch ohne Konten verlangt.
+
+**Antwort:**
+> Ich werde keine E-Mail-Adresse angeben. Wie gesagt, es ist nur ein Studienprojekt für die FH.
+
+**Was geändert wurde:** Der Text zum Studienprojekt steht ohne Kontakt auf der Seite. Weil man ohne Kontakt nirgends anfragen kann, fehlen auch „Die Anschrift nennen wir auf Anfrage“ und unter „Deine Rechte“ der Halbsatz „für alles andere genügt eine E-Mail“. Bei den Konten steht, dass zurzeit keine neuen angelegt werden können. Mail-Dienst und Platzhalter beim Vertragspartner sind weg, der Stand ist der 2. Januar 2027. Die Markierung „Entwurf“ bleibt. Was vor dem Einschalten der Registrierung eingetragen sein muss, steht in `datenbank/README.md`, Schritt 6.
+
+**Geprüft:** 390 × 844, 320 × 568 (dunkel) und 1280 × 800: keine eckigen Klammern, nichts ragt über den Rand. Die Registrierung ist in Supabase tatsächlich ausgeschaltet.
+
+**Offen:** Name und Kontakt der verantwortlichen Person fehlen bewusst. Ob das für ein Studienprojekt reicht, kann nur die Datenschutzstelle der FH sagen.
+
+**Screenshots:** prompt-log-bilder/279-handy.png, prompt-log-bilder/279-computer.png
+
+**Betroffene Dateien:** datenschutz.html, datenbank/README.md, docs/design-und-uebernahme.md
+
+**Commit-Nachricht:** Prompt 279: Datenschutzseite ohne Platzhalter
